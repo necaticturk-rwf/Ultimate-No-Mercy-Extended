@@ -1,0 +1,67 @@
+{
+  "about": "2026-11-26, rumbleout (the user: 'When player is eliminated, the Royal Rumble continues with his character outside the ring indefinitely. He can walk around, pull people under the ropes from the ring, etc. The match should end (unless continues are set)'): a Royal Rumble from Regular's own Multi Play menu (qa_reg 257; PLAYER: player 1 and the computer, qa_reg_player 3), F2's defaults (15 entrants, 6 in the ring, every 30 s, RUMBLE CONTINUE off in Regular), Steve Austin on controller 1, put outside on the floor 40 s into the match (qa_out_p1: under COUNT OUT Lose he is out, the game's own elimination). Expect: he is out, never held (no CONTINUE? in Regular with it off), and the match ends for him the game's own way at once (its end check: his elimination is the players' end -- no time left outside on his controller) (its decision, forced -- the clock never more than 15 s past his elimination; the Multi Play results table).",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 600,
+  "shots": 6.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 257,
+    "qa_reg_player": 3,
+    "qa_out_p1": 40,
+    "rumble_continue_regular": false
+  },
+  "expect": [
+    {
+      "name": "Regular all along",
+      "when": "always",
+      "check": "(bs_tries & 1) == 0"
+    },
+    {
+      "name": "the game-menu Rumble live",
+      "when": "any",
+      "check": "mode == -2 and (bs_step >> 28) == 3"
+    },
+    {
+      "name": "player 1 on controller 1 in slot 0 in the match",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 600 and s0_pad == 1 and s0_elim < 0"
+    },
+    {
+      "name": "player 1 eliminated (the game's own: out at the count-out rule)",
+      "when": "any",
+      "check": "mode == -2 and s0_elim >= 0"
+    },
+    {
+      "name": "never held for a continue (RUMBLE CONTINUE off)",
+      "when": "always",
+      "check": "mode != -2 or (rr_next >> 24) != 0xC0 or ((rr_next >> 8) & 1) == 0"
+    },
+    {
+      "name": "not left outside in the match: gone within 10 s of his elimination",
+      "when": "always",
+      "check": "mode != -2 or s0_elim < 0 or clock - s0_elim < 10 or s0_id == 0xFFFF"
+    },
+    {
+      "name": "the match ended for him: the clock never more than 15 s past his elimination",
+      "when": "always",
+      "check": "mode != -2 or s0_elim < 0 or clock - s0_elim <= 15"
+    },
+    {
+      "name": "the Rumble decided",
+      "when": "any",
+      "check": "match_state == 4"
+    },
+    {
+      "name": "the Multi Play results table",
+      "when": "any",
+      "check": "mode == 0 and screen == 28"
+    }
+  ],
+  "shot_when": "$c.mode -eq -2 -and $c.s0_elim -ge 0"
+}

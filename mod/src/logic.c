@@ -193,8 +193,19 @@ extern int qa_gr_p1; extern u32 qa_gr_words[4]; void guestref_qa_pad(u32 pad);  
 void lumberjack_qa_pad(u32 pad);
 int lumberjack_select_picks(void); int lumberjack_competitors(void); int lumberjack_variant(void);
 void lumberjack_finalize_pre(void); void lumberjack_finalize_post(void); void lumberjack_qa2(u32 q);
+// (survivor, 2026-11-27: the Survivor Series request from the menus, teams.c)
+void survivor_arm(int on); void survivor_menu_set(int size, int pick); int survivor_armed(void);
 static int qa_lj_w[4];           // QA: the lumberjacks the Regular driver picks first on the select (0: any box free)
 static int qa_lumberjacks;       // QA: a Lumberjack match with this many lumberjacks (the QA match is the one-on-one)
+static int qa_sameperson;              // QA (sameperson): lj_y / lj_z carry the draws' same-person measure; the value - 1 = the picks
+static int qa_tl_state;               // QA (survivor round 7): lj_q / lj_r carry the strikes' and grabs' target lists' measure in any match
+static int qa_survivor, qa_sv_elim;   // QA (survivor): the QA tag match is this many a side (teams.c); with the elimination rule
+extern int qa_sv_p1;
+static int qa_sv_menu;                // QA (survivor round 3): 1 Regular's Survivor Series row and page driven, 2 Arcade's Versus row
+static int qa_sv_rules_co;          // QA (svfix): on the RULES page, COUNT OUT set to this choice - 1 by the pad (0: as it is)
+static int qa_sv_size, qa_sv_mask;    // QA (survivor round 6): the Regular page set to this many a side (0: as it is) and these
+                                      //  teams Select (bit 0 team 1, bit 1 team 2; 4 + the mask: set)
+static u32 dbg_sv_nav;                // (QA: where the drivers' presses left the cursor and the settings -- see qa_state)
 static int qa_lj_menu;           // QA (ljround8): the Regular driver's type on the Lumberjack MATCH page (0 single, 1 tag, 2 triple;
 static int qa_lj_walk;           //  ljmenu10: + 16, the page walked first -- every row, Exhibition's page and back: qa_lj_walk its step)
 static int qa_outfight, qa_of_a, qa_of_b = 1, qa_of_stage;   // QA (ljround9): the same fight outside, any match (qa_outfight_step)
@@ -206,6 +217,7 @@ static int qa_ring(void);        // (the ring size the QA scenario asks for this
 static u32 qa_watch[2];           // QA: words for the exe's write-watch, chosen by the scenario (0: none)
 static int qa_modes;             // QA: state.csv's bs_tries / bs_grabs / bs_step carry the two modes' state (qa_state)
 static int qa_ctlmode;           // QA (ctrlsave): state.csv's bs_tries / bs_grabs / bs_step carry CONTROL MODE as read, set and saved (qa_state)
+static int qa_ctlmap;            // QA (ctrlmap): state.csv's bs_tries / bs_grabs / bs_step carry the controls' captures and setups (qa_state)
 static u32 dbg_ctl_loaded;       // (QA: "controls" as the last settings load read it, + 1; 0 not read yet)
 static u32 dbg_ctl_saved;        // (QA: "controls" read back from the settings after the last save, + 1; 0 none yet)
 static u32 dbg_ctl_saves;        // (QA: the settings' saves)
@@ -216,8 +228,18 @@ enum { QR_BOOT, QR_TITLE, QR_MAIN, QR_F2, QR_MULTI, QR_MATCHPAGE, QR_PLAYERS, QR
        QR_SP_PAGE, QR_SP_LIST, QR_SP_OPEN, QR_SP_PICK, QR_SP_SELECT, QR_SP_PAGES, QR_RESET, QR_RR_PAGES, QR_OPT_PAGE, QR_OPT_WAIT };
 static int qr_step, qr_wait;     // (qa_regular_frame's step, and frames to wait before the next)
 static int qa_reg_right;         // (QA, qa_reg 256: RIGHT presses on the Rumble's NUMBER page -- qa_regular_rumble)
+static int qa_reg_player;        // (QA, qa_reg 256: the PLAYER page's row -- 1 the computer's only (a Rumble to watch), 2 players 1 and 2, 3 player 1)
+static int qa_out_p[2];          // (QA: seconds into a Royal Rumble when controller 1's / 2's man is put outside: qa_players_out_step)
+static int qa_rr_credits;        // (QA, qa_mode 2: the Rumble played on that many credits, not free play: its CONTINUE? with Start)
 static int qa_reg_order;         // (QA, qa_reg 256: the ORDER page's row to take, 1 the first shown; 0: Random -- 2026-11-15)
 static int qa_number_way;        // (QA: the NUMBER page's ways tried so far -- qa_state)
+static int qa_st_own;            // (QA, qa_reg 16: the game's own World Heavyweight story instead of a story of ours -- champloss)
+static int qa_st_result;         // (QA: the game's own story's matches ended for the player -- bit 0 on, bit 1 + k: match k lost)
+static int qa_st_matches;        // (QA: the matches qa_st_result has ended so far)
+static int qa_st_no;             // (QA, storyloop: the game's own Retry? answered No -- DOWN on the card at phase 6, then the driver's A)
+static int qa_st_p1;             // (QA, storyloop: the game's own story's matches played by player 1 at his controller, not the CPU)
+static int qa_st_row;            // (QA, storyloop: qa_story 4's championship row -- 0 World Heavyweight, 4 Hardcore ...)
+static u32 qa_st_end;            // (QA, storyloop: the card's entries at phase 11 | 0x10 sequence 0x6D seen | 0x20 No answered)
 static int unlock_all = 1;     // everything the SmackDown Mall sells and the championships unlock
 static int rumble_ai = 1;       // the CPU goes for eliminations in a Royal Rumble (gameplay.c)
 // The coin's sound: one of the game's own (func_800173C0's sound numbers, the same in the menus and
@@ -289,6 +311,7 @@ static int op_paused;           // the operator menu paused the match
 static u16 held_back[2];        // buttons the arcade took (a row it answers): kept from the game until let go
 static u8 key_prev[256 / 8], key_latch[256 / 8];
 static u8 pad_coin_prev[2], pad_coin_latch[2];
+static int wiz_player, bind_on;  // (F2's controller setup / a binding's capture on -- declared again with the menu's, below)
 static const u8 watched_keys[] = { SC_1, SC_2, SC_5, SC_6, SC_F2, SC_UP, SC_DOWN, SC_LEFT, SC_RIGHT, SC_RETURN };
 
 static u32 rng_state = 0x1234567u;
@@ -445,14 +468,10 @@ static int mode_migrated;           // (QA: what the migration did to game_mode:
 static void settings_migrate(void) {
     int sv = (int)plat_config("settings_version", 0);
     mode_sv_seen = sv;
-    if (sv < 2) {
-        int ext = (int)plat_config("new_superstars", 1) != 0;
-        plat_config_set("titantron", 0);
-        for (int k = RO_EXT0; k < RO_EXT0 + 4; k++) plat_config_set(roster_opt_key[k], (u32)ext);
-        plat_config_set("benoit", 0);
-    }
-    if (sv < 3) { plat_config_set("jarrett", 0); plat_config_set("meanie", 0); }
-    if (sv < 4) { plat_config_set("jarrett", 1); plat_config_set("meanie", 1); }
+    // (folderdata 2026-11-26: versions 2-4 also wrote the old wrestler switches -- "new_superstars", the four new Superstars',
+    //  "benoit", "jarrett", "meanie" -- which nothing reads any more: no longer written. The user: "We don't need any option
+    //  to turn off a wrestler"; who is in is his folder and his source game.)
+    if (sv < 2) plat_config_set("titantron", 0);
     if (sv >= 1 && sv < 5) {
         int arcade_was_on = (int)plat_config("enabled", 1) != 0;
         plat_config_set("game_mode", arcade_was_on ? MODE_ARCADE : MODE_REGULAR);   // (an Enum: its index)
@@ -485,24 +504,14 @@ static const char* mode_key(const char* arcade_key, const char* regular_key) { r
 // options are no longer the operator's: every one is ON -- every added Superstar in, Big Show in Benoit's box AND Chris
 // Benoit among the added ones (before, Benoit was off by default: no one is left out now; leaving a man out is data, his
 // line in a families.json "hidden" list, or his folder taken out). No Mercy Plus's themes and videos stay the operator's.
-// A value an older version kept in the settings is not read; the log names each that was off.
+// Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26 (the user: "We don't need any option to turn off a
+// wrestler"): a value an older version kept in the settings for a wrestler is not even read now (it used to be, for a log
+// line), and nothing can set one: who is in is his folder (deleted: removed) and his source game (arcade_roster_opt).
 static void roster_opts_load(void) {
-    nm_mode();   // (the migration first: it may change the roster's options -- the controller read can ask before the settings load)
-    void removal_s(const char* s); void removal_say(void);
-    for (int k = 0; k < ROSTER_OPTS; k++) {
-        if (k == RO_MEDIA) {           // (No Mercy Plus's themes and videos: not a wrestler -- still the operator's, SOUND page)
-            roster_opt[k] = roster_live[k] = plat_config(roster_opt_key[k], roster_opt_def[k]) != 0;
-            continue;
-        }
-        roster_opt[k] = roster_live[k] = 1;
-        if (k >= RO_BANK0) continue;                          // (the second IDs: their base's key, said once there)
-        if (plat_config(roster_opt_key[k], roster_opt_def[k]) == 0) {
-            removal_s("roster option \""); removal_s(roster_opt_key[k]);
-            removal_s("\" was off: no longer read (the operator menu has no wrestler switches; every added Superstar is in) -- "
-                      "to leave him out, name him in a families.json \"hidden\" list, or take his folder out");
-            removal_say();
-        }
-    }
+    nm_mode();   // (the migration first -- the controller read can ask before the settings load)
+    for (int k = 0; k < ROSTER_OPTS; k++) roster_opt[k] = roster_live[k] = 1;
+    // (No Mercy Plus's themes and videos: not a wrestler -- still the player's, the settings menu's SOUND page)
+    roster_opt[RO_MEDIA] = roster_live[RO_MEDIA] = plat_config(roster_opt_key[RO_MEDIA], roster_opt_def[RO_MEDIA]) != 0;
     roster_opt_loaded = 1;
 }
 static void load_settings(void) {
@@ -548,6 +557,13 @@ static void load_settings(void) {
     if (lj_count < 2 || lj_count > NM_SLOTS_CAP - 2) lj_count = 12;
     lj_pick = (int)plat_config("lumberjack_pick", 0) != 0;            // (lumberjack2: RANDOM / SELECT)
     lj_variant = (int)plat_config("lumberjack_match", 0);             // (lumberjack2: ONE ON ONE / TRIPLE THREAT / TORNADO TAG)
+    { extern int sv_size, sv_pick;                                      // (survivor, 2026-11-27: F2 > SURVIVOR SERIES, teams.c)
+      sv_size = (int)plat_config("survivor_size", 4); if (sv_size < 2 || sv_size > 8) sv_size = 4;
+      sv_pick = (int)plat_config("survivor_pick", 0) != 0;
+      { extern int sv_pick_b; sv_pick_b = (int)plat_config("survivor_pick_b", 0) != 0; } }   // (round 6: team 2's own)
+    { extern u32 sv_rules_word; extern int sv_rules_set;              // (svfix: a Survivor Series' own RULES, teams.c)
+      sv_rules_set = (int)plat_config("survivor_rules_set", 0) != 0;
+      sv_rules_word = (plat_config("survivor_rules_lo", 0) & 0xFFFFu) | (plat_config("survivor_rules_hi", 0) & 0xFFFFu) << 16; }
     if (lj_variant < 0 || lj_variant > 2) lj_variant = 0;
     rumble_interval = (int)plat_config("rumble_interval", 30);
     if (rumble_interval < 10 || rumble_interval > 120) rumble_interval = 30;
@@ -569,6 +585,7 @@ static void load_settings(void) {
         dbg_ctl_loaded = c + 1u;
     }
     qa_ctlmode = (int)plat_config("qa_ctlmode", 0) != 0;
+    qa_ctlmap = (int)plat_config("qa_ctlmap", 0) != 0;
     comm_volume = (int)plat_config("commentary_volume", 80);
     if (comm_volume < 0 || comm_volume > 100) comm_volume = 80;
     comm_volume -= comm_volume % 10;
@@ -609,6 +626,19 @@ static void load_settings(void) {
     qa_extras_rule = (int)plat_config("qa_extras_rule", 0);
     qa_extras_wait = (int)plat_config("qa_extras_wait", 0);
     qa_lumberjacks = qa_on == 1 ? (int)plat_config("qa_lumberjacks", 0) : 0;   // (lumberjack: lumberjack.c)
+    qa_survivor = qa_on == 1 ? (int)plat_config("qa_survivor", 0) : 0;   // (survivor: teams.c)
+    qa_sv_elim = (int)plat_config("qa_sv_elim", 0);
+    { extern int teams_trace; teams_trace = qa_survivor ? 1 : 0; }
+    { extern int qa_sv_p1; qa_sv_p1 = (int)plat_config("qa_sv_p1", 0); }   // (survivor round 2: player 1 plays -- teams.c teams_qa_pad)
+    qa_sv_menu = (int)plat_config("qa_sv_menu", 0);
+    qa_sv_size = (int)plat_config("qa_sv_size", 0); qa_sv_mask = (int)plat_config("qa_sv_mask", 0);   // (survivor round 6)
+    qa_sv_rules_co = (int)plat_config("qa_sv_rules_co", 0);           // (svfix: COUNT OUT chosen on the RULES page)
+    { extern int qa_sv_taunt_stock; qa_sv_taunt_stock = (int)plat_config("qa_sv_taunt_stock", 0); }   // (svfix: the taunts as the game chooses them)
+    { extern int qa_tag_reach; qa_tag_reach = (int)plat_config("qa_tag_reach", 0); }   // (svfix: player 1 tags by reach, teams.c)
+    qa_sameperson = (int)plat_config("qa_sameperson", 0);              // (sameperson: the draws' QA measure, qa_state)
+    { extern int qa_apron; qa_apron = (int)plat_config("qa_apron", 0); }   // (apronaudit: the apron men and the ropes, teams.c apron_audit_*)
+    qa_tl_state = (int)plat_config("qa_tl_state", 0);                  // (survivor round 7: the target lists' measure in any match, qa_state)                       // (survivor round 3: the menus driven -- 1 Regular, 2 Arcade)
+    { extern int teams_trace; if (qa_sv_menu) teams_trace = 1; }
     // (lumberjack2: read whatever the QA mode -- the menu drivers, qa_reg / qa_versus, run with qa_on 0, as qa_reg itself is
     //  read; every default is 0 = nothing. b5's select run lost its picks and its brawl rate to "qa_on ? ...")
     qa_lj_out = (int)plat_config("qa_lj_out", 0);
@@ -663,6 +693,16 @@ static void load_settings(void) {
     qa_reg = (int)plat_config("qa_reg", 0);            // (QA: Regular's own menus driven -- qa_regular_frame)
     qa_reg_right = (int)plat_config("qa_reg_right", 0); // (QA: RIGHT presses on the Rumble's NUMBER page -- qa_regular_rumble)
     qa_reg_order = (int)plat_config("qa_reg_order", 0);  // (QA: the ORDER page's row, 1.. the rows shown; 0 Random)
+    qa_reg_player = (int)plat_config("qa_reg_player", 0);   // (QA: the Rumble's PLAYER row -- 1 the computer's only, 2 players 1 and 2)
+    qa_out_p[0] = (int)plat_config("qa_out_p1", 0); qa_out_p[1] = (int)plat_config("qa_out_p2", 0);   // (QA: the players put out)
+    qa_rr_credits = (int)plat_config("qa_rr_credits", 0);   // (QA, qa_mode 2: credits instead of free play)
+    qa_st_own = (int)plat_config("qa_st_own", 0);           // (QA: the game's own World Heavyweight story -- champloss)
+    qa_st_result = (int)plat_config("qa_st_result", 0);     // (QA: its matches won / lost by the player, forced)
+    qa_st_no = (int)plat_config("qa_st_no", 0);             // (QA: its Retry? answered No -- storyloop)
+    qa_st_p1 = (int)plat_config("qa_st_p1", 0);             // (QA: its matches played by player 1 -- storyloop)
+    qa_st_row = (int)plat_config("qa_st_row", 0);           // (QA: qa_story 4's championship row -- storyloop)
+    if (qa_st_row < 0 || qa_st_row > 6) qa_st_row = 0;
+    if (qa_st_p1 && !qa_gr_p1) qa_gr_p1 = 4;                // (player 1 at his controller: guestref.c's competitor)
     settings_loaded = 1;
 }
 
@@ -691,6 +731,10 @@ static void save_settings(void) {
     plat_config_set("rumble_entrants", (u32)rumble_size);
     plat_config_set("lumberjacks", (u32)lj_count);
     plat_config_set("lumberjack_pick", (u32)lj_pick); plat_config_set("lumberjack_match", (u32)lj_variant);
+    { extern int sv_size, sv_pick, sv_pick_b; plat_config_set("survivor_size", (u32)sv_size); plat_config_set("survivor_pick", (u32)sv_pick);
+      plat_config_set("survivor_pick_b", (u32)sv_pick_b); }   // (survivor; round 6: each team its own PICKED)
+    { extern u32 sv_rules_word; extern int sv_rules_set; if (sv_rules_set) {   // (svfix: a Survivor Series' own RULES)
+      plat_config_set("survivor_rules_lo", sv_rules_word & 0xFFFFu); plat_config_set("survivor_rules_hi", sv_rules_word >> 16); plat_config_set("survivor_rules_set", 1); } }
     plat_config_set("rumble_interval", (u32)rumble_interval);
     plat_config_set("rumble_ring", (u32)rumble_ring);
     plat_config_set("rumble_start4", (u32)rumble_start4);
@@ -720,11 +764,12 @@ static void factory_settings(void) {
     free_play = 0; continue_secs = 10; attract_demos = 1; fast_getup = 1; titantron = 0; tron_screens = 1; tron_live = 1; unlock_all = 1; coin_sound = 1; rumble_ai = 1;
     rumble_size = 15; rumble_interval = 30; rumble_ring = NM_SLOTS_CAP < 6 ? NM_SLOTS_CAP : 6; arcade_speed = 1; speed_boost = 15; rumble_no_women = 1; rumble_one_each = 1;
     lj_count = 12; lj_pick = 0; lj_variant = 0;
+    { extern int sv_size, sv_pick, sv_pick_b; sv_size = 4; sv_pick = 0; sv_pick_b = 0; }   // (survivor)
     custom_story = 1;
     merge_next = 0;                                   // (automerge: MERGE SAME WRESTLERS off, the game's own boxes)
     comm_on = 1; comm_volume = 80; comm_talk = 2; comm_lines = 0; comm_splice = 1; ann_on = 1; arc_controls = 0;
     if (pad_swap) { plat_pad_swap(); pad_swap = 0; }
-    for (int k = 0; k < ROSTER_OPTS; k++) roster_opt[k] = k == RO_MEDIA ? roster_opt_def[k] : 1;   // (2026-11-14, revfix: all in)
+    roster_opt[RO_MEDIA] = roster_opt_def[RO_MEDIA];   // (folderdata: the one roster option left -- no wrestler has one)
     // (the per-mode toggles: the running mode's factory values -- ON in Arcade, OFF in Regular; splash and attract ON)
     int arc = nm_arcade();
     arcade_speed = arc; fast_getup = arc; rr_cont_on = arc; short_menus = arc; rules_preset_on = arc; stage_cam_on = arc;
@@ -758,7 +803,10 @@ static int between_games(void) {
 int arcade_roster_opt(int i) {
     if (i >= RO_BANK0 && i < RO_BANK0 + ROSTER_BANKS_N) i = ro_bank_base[i - RO_BANK0];   // (a second ID: his base's option)
     if (!roster_opt_loaded) roster_opts_load();
-    if (!op_open && between_games()) roster_live[i] = roster_opt[i];
+    // (folderdata 2026-11-26: only No Mercy Plus's themes and videos follow the settings -- a wrestler is in whenever his
+    //  source game is, below: there is no switch for him)
+    if (i != RO_MEDIA) roster_live[i] = 1;
+    else if (!op_open && between_games()) roster_live[i] = roster_opt[i];
     // (firstrun 2026-11-17) Without the built-in extras (extras.c: a first start that had only the No Mercy ROM) none of them
     // is in, whatever the options say: no added Superstar, no No Mercy Plus themes and videos -- the game's own roster. With
     // them (every build of the mod) the options as they always were.
@@ -1046,6 +1094,11 @@ static u8 np_cap_tex[4][2096] __attribute__((aligned(8)));   // (rumblemenu 2026
 // (rumblemenu, 2026-11-25: the NUMBER page's own caption, "Number of Superstars" / "Number of Teams", as a picture like the
 //  other three, so all four light up the same way: after the Lumberjack pages' files)
 #define FILE_NP_CAP_NUM (FILE_NP_CAP0 + 6u)
+// (survivor, 2026-11-27: the Survivor Series row's picture, and its MATCH page's two settings rows -- "Teams: N on N" (label_tex.h
+//  label_sv_size, N 2..8) and "Picked: Random / Select" (label_lj_pick, the Lumberjack page's own) -- after the NUMBER page's)
+#define FILE_SV_LABEL   (FILE_NP_CAP0 + 7u)
+#define FILE_SV_OPT0    (FILE_NP_CAP0 + 8u)
+static int sv_mc = 4, sv_mp;               // the Survivor Series page's settings: men a side (2..8), picked (bit 0 team 1 Select, bit 1 team 2)
 static int lj_mc = 12, lj_mp;              // the page's settings: how many lumberjacks (2..30), picked (0 random, 1 select)
 static u8 lj_label_ram[2096] __attribute__((aligned(8)));   // (ljround8: the row's picture, served from here as rounds 1-7's was)
 static u32 dbg_lj_label_reads, dbg_lj_label_sizes;           // (QA: the game's reads of it, its size asked)
@@ -1253,6 +1306,16 @@ u32 storylist_file(u32 file, u32 dest) {
         else dbg_lj_label_sizes++;
         return sizeof lj_label_ram;
     }
+    if (file == FILE_SV_LABEL) {                                      // (survivor: the row, in the labels' own lettering)
+        if (dest) for (u32 k = 0; k < sizeof label_survivor; k++) RD8(dest + k) = label_survivor[k];
+        return sizeof label_survivor;
+    }
+    if (file >= FILE_SV_OPT0 && file < FILE_SV_OPT0 + 3u) {          // (survivor: the Survivor Series page's settings rows)
+        int n = sv_mc < 2 ? 2 : sv_mc > 8 ? 8 : sv_mc, team = (int)(file - FILE_SV_OPT0) - 1;   // (round 6: a row a team)
+        const unsigned char* src = file == FILE_SV_OPT0 ? label_sv_size + 2096u * (u32)(n - 2) : label_sv_pick + 2096u * (u32)(team * 2 + ((sv_mp >> team) & 1));
+        if (dest) for (u32 k = 0; k < 2096; k++) RD8(dest + k) = src[k];
+        return 2096;
+    }
     if (file >= FILE_LJ_OPT0 && file < FILE_LJ_OPT0 + 2u) {          // (ljround8: the Lumberjack MATCH page's settings rows --
         // ljmenu10: the picture of the setting as it is now, in the labels' lettering: "Lumberjacks: N" (N 2..30), "Picked:
         // Random" / "Picked: Select")
@@ -1450,6 +1513,8 @@ extern int dbg_passive;
 static void exh_ladder_defs(void);
 static void multiplay_lj_defs(void);   // (ljround8: Regular, Multi Play's Lumberjack Match row)
 static void lj_page_data(int on);      // (ljmenu10: the Lumberjack MATCH page's own rows, while it is asked for)
+static void sv_page_data(int on);      // (survivor: the Survivor Series page's, the same way)
+static int sv_menu;
 static int lj_menu;
 static void number_page_defs(void);
 void arcade_overlay_loaded(void) {
@@ -1458,6 +1523,7 @@ void arcade_overlay_loaded(void) {
     if (!dbg_passive && !nm_arcade()) champ_custom_defs();   // (Regular's own layout of the Custom Story row, W5)
     if (!dbg_passive && !nm_arcade()) multiplay_lj_defs();   // (ljround8: Multi Play's Lumberjack Match row, Regular)
     if (!dbg_passive && !nm_arcade()) lj_page_data(lj_menu); // (ljmenu10: the ROM's data again -- the Lumberjack page's rows put back while asked for)
+    if (!dbg_passive && !nm_arcade()) sv_page_data(sv_menu); // (survivor: the same for the Survivor Series page)
     if (!dbg_passive) number_page_defs();                    // (the Rumble's NUMBER page's own rows, both modes: W10b)
     story_install();
 }
@@ -1592,6 +1658,11 @@ static u32 lj_row_at;
 #define MP_DEFS_MAX 16
 static u8 mp_defs[MP_DEFS_MAX * 0x16] __attribute__((aligned(4)));
 static int mp_lj_row = -1;                 // the row (its index on Multi Play's page), -1 none
+static int mp_sv_row = -1;                 // (survivor: the Survivor Series row, under it; -1 none)
+                                           // (sv_menu: the Survivor Series MATCH page is up / on its way -- declared above)
+#define LABEL_SV        0x852D             // (survivor: Regular's Survivor Series row -- a PPV MATCH page's match type, as 0x852E; Arcade
+                                           //  lends it for good to the championship list's Versus row, so Arcade's row is 0x852F's)
+#define LABEL_SV_ARCADE 0x852F             // (survivor: Arcade's -- Regular's Custom Story label, never lent in Arcade)
 static u16 mp_lj_variant = 9;              // (the bottom row's label quads)
 static int lj_menu;                        // the Lumberjack MATCH page is up / on its way (the row chosen; declared above too)
 static u32 dbg_lj_reg;                     // (QA: the Regular flow -- rr_kept_out with qa_reg 16384)
@@ -1602,8 +1673,8 @@ static void multiplay_lj_defs(void) {
     u32 e = PAGE_ENTRY(SCR_MULTIPLAY), defs = RD32(e);
     int n = RD8(e + 4);
     if (defs == (u32)mp_defs) return;                              // (done: until the overlay comes back from the ROM)
-    mp_lj_row = -1;
-    if (!GAME_PTR(defs) || n < 3 || n >= MP_DEFS_MAX) return;
+    mp_lj_row = -1; mp_sv_row = -1;
+    if (!GAME_PTR(defs) || n < 3 || n + 2 > MP_DEFS_MAX) return;   // (survivor: room for two rows more)
     // the list's bottom row and the one above it: the lowest two of its picture rows (label 0x85xx) at the bottom one's x
     int b = -1, u = -1;
     for (int i = 0; i < n; i++) {
@@ -1633,8 +1704,19 @@ static void multiplay_lj_defs(void) {
     for (int i = 0; i < n; i++) if (i != b && RD8(m + 0x16u * (u32)i + 6) == (u8)b && (u8)i == wrap) RD8(m + 0x16u * (u32)i + 6) = (u8)n;   // (the top row: up to it)
     mp_lj_variant = 9;                                              // (the 128-px quads, as the MATCH pages' 128-px rows; r6 took
                                                                     //  Ironman Match's entry's and the picture never showed)
-    RD32(e) = m; RD8(e + 4) = (u8)(n + 1);
-    mp_lj_row = n;
+    // (survivor, 2026-11-27: the Survivor Series row under it, as far below it as it is below Ironman Match; DOWN from the
+    //  Lumberjack row to it, from it round to the top row; the top row's UP to it)
+    u32 sd = m + 0x16u * (u32)(n + 1);
+    for (u32 k = 0; k < 0x16u; k++) RD8(sd + k) = RD8(nd + k);
+    RDS16(sd + 2) = (s16)(RDS16(nd + 2) + (RDS16(nd + 2) - RDS16(mb + 2)));
+    RD8(sd + 6) = (u8)n; RD8(sd + 7) = wrap;
+    if (RD8(nd + 8) == (u8)n) RD8(sd + 8) = (u8)(n + 1);
+    if (RD8(nd + 9) == (u8)n) RD8(sd + 9) = (u8)(n + 1);
+    RD16(sd + 0xA) = LABEL_SV;
+    RD8(nd + 7) = (u8)(n + 1);
+    for (int i = 0; i < n; i++) if (RD8(m + 0x16u * (u32)i + 6) == (u8)n && (u8)i == wrap) RD8(m + 0x16u * (u32)i + 6) = (u8)(n + 1);
+    RD32(e) = m; RD8(e + 4) = (u8)(n + 2);
+    mp_lj_row = n; mp_sv_row = n + 1;
 }
 // The page's own rows (ljmenu10). Their labels: Single / Tag / Triple Threat Match the game's own; the two settings rows
 // 0x8525 / 0x8526, the kinds 9 / 10 of Ladder Match's MATCH page ("Ladder: Single" / "Ladder: Tag", menu context 3 -- a
@@ -1766,6 +1848,7 @@ static void lj_regular_frame(void) {
             u16 lb = RD16(row + 0x60);
             if ((RD16(row + 0x4A) & 0xFu) || !RD8(row + 0x56)) continue;              // (hidden, or not faded in at all)
             int ours = lb == LJ_OPT_LABEL0 || lb == LJ_OPT_LABEL0 + 1;
+            if (sv_menu) break;                                                       // (survivor: its own page -- sv_regular_frame)
             if (lj_menu ? (i >= LJ_PAGE_ROWS || lb != lj_page_label[i])
                         : ours && (RD8(0x800A9578u) == 0 || RD16(LABEL_ENTRY(LJ_OPT_LABEL0)) == (u16)FILE_LJ_OPT0)) { dbg_lj_flash++; break; }
         }
@@ -1844,6 +1927,157 @@ static void lj_regular_pad(u16* ob, u16* oe, u8* ox, u16 any) {
         lumberjack_menu_set(lj_mc, lj_mp, variant_of_row[cur]);
     }
 }
+// ---- Regular: Multi Play's Survivor Series row and its MATCH page (survivor, 2026-11-27) ---------------------------------
+// Made as the Lumberjack row and page are (above): the row under Lumberjack Match on Multi Play (multiplay_lj_defs), its label
+// 0x852D -- a Pay Per View MATCH page match type, given back before that page is built (lj_mp_away) -- lent while Multi Play
+// is up, its picture "Survivor Series" in the labels' own lettering (label_tex.h label_survivor, made by the first start from
+// the player's ROM). Its action is Exhibition's: the game's MATCH page comes up, built from the page's own row list while the
+// Survivor Series is asked for (sv_page_data) -- Tag Match (the game's own row: A on it is the game's tag match, PLAYER,
+// ARENA, RULES, the Superstar Select, the card, with the Survivor Series asked for: teams.c survivor_arm), then its two
+// settings, "Teams: N on N" (2..8, F2's MEN A SIDE the default) and "Picked: Random / Select" (F2's PICKED), on the Ladder
+// Match page's labels 0x8525 / 0x8526 (never up with this page), LEFT / RIGHT or A to change them. Nothing of Exhibition's
+// page is drawn and written over: the list and the pictures are the page's own from its first picture, and given back as
+// soon as the request ends (another row of Multi Play, another main page).
+// (round 6: four rows -- Tag Match, "Teams: N on N", "Team 1: Random / Select", "Team 2: ..." -- the third settings row on
+//  0x8527, the Ladder Match page's third kind, likewise never up with this page)
+#define SV_PAGE_ROWS 4
+#define SV_OPTS      3
+static const u16 sv_page_label[SV_PAGE_ROWS] = { 0x851D, LJ_OPT_LABEL0, LJ_OPT_LABEL0 + 1, LJ_OPT_LABEL0 + 2 };
+static int sv_lent, sv_rows_saved, sv_opt_saved;
+static u16 sv_lend_was[2], sv_opt_lend_was[SV_OPTS][2];
+static s8 sv_rows_was[8];
+static u32 dbg_sv_flash, dbg_sv_reg;       // (QA: frames of the page with a row not its own; the Regular flow's bits)
+static int exh_rows_are_n(const u16* labels, int n) {
+    for (int i = 0; i < n; i++) {
+        int k = RDS8(EXH_ROWS_CTX0 + (u32)i);
+        if (k < 0 || k >= EXH_KINDS_N || RD16(EXH_KIND_TABLE + 4u * (u32)k) != labels[i]) return 0;
+    }
+    return RDS8(EXH_ROWS_CTX0 + (u32)n) < 0;
+}
+static void sv_opt_show(int k) {           // (as lj_opt_show: the setting's new picture straight into the sprite cache)
+    u32 file = FILE_SV_OPT0 + (u32)k;
+    for (u32 e = SPRITE_CACHE; e < SPRITE_CACHE + 0x80u * 0x10u; e += 0x10u) {
+        if (RD32(e) != file) continue;
+        u32 pic = RD32(e + 4);
+        if (RD32(e + 0xC) & 1u) return;
+        if (GAME_PTR(pic) && RD32(pic) == 0x54455800u && RD16(pic + 4) == 128 && RD16(pic + 6) == 32) storylist_file(file, pic);
+        else plat_game_call(GF_SPRITE_RELEASE, file, 0, 0);
+        return;
+    }
+}
+static void sv_page_data(int on) {
+    if (nm_arcade() || !title_loaded()) return;
+    if (on && exh_rows_are(exh_page_label)) {
+        int kind[SV_PAGE_ROWS];
+        for (int i = 0; i < SV_PAGE_ROWS; i++) if ((kind[i] = exh_kind_of(sv_page_label[i])) < 0) return;
+        for (u32 i = 0; i < 8; i++) sv_rows_was[i] = RDS8(EXH_ROWS_CTX0 + i);
+        sv_rows_saved = 1;
+        for (int i = 0; i < SV_PAGE_ROWS; i++) RDS8(EXH_ROWS_CTX0 + (u32)i) = (s8)kind[i];
+        RDS8(EXH_ROWS_CTX0 + SV_PAGE_ROWS) = -1;
+    } else if (!on && exh_rows_are_n(sv_page_label, SV_PAGE_ROWS) && sv_rows_saved) {
+        for (u32 i = 0; i < 8; i++) RDS8(EXH_ROWS_CTX0 + i) = sv_rows_was[i];
+    }
+    int lent = RD16(LABEL_ENTRY(LJ_OPT_LABEL0)) == (u16)FILE_SV_OPT0;
+    if (on && !lent) {
+        for (int k = 0; k < SV_OPTS; k++) { sv_opt_lend_was[k][0] = RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k)); sv_opt_lend_was[k][1] = RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k) + 2); }
+        sv_opt_saved = 1;
+        for (int k = 0; k < SV_OPTS; k++) {
+            RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k)) = (u16)(FILE_SV_OPT0 + (u32)k); RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k) + 2) = 9;
+            sv_opt_show(k);
+        }
+    } else if (!on && lent && sv_opt_saved)
+        for (int k = 0; k < SV_OPTS; k++) { RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k)) = sv_opt_lend_was[k][0]; RD16(LABEL_ENTRY(LJ_OPT_LABEL0 + k) + 2) = sv_opt_lend_was[k][1]; }
+}
+static int sv_page_up(void) {
+    if (!in_menus() || RDS16(NM_SCREEN) != SCR_EXHIBITION || !sv_menu) return 0;
+    u32 items = RD32(menu_record(SCR_EXHIBITION) + 0x14);
+    if (!GAME_PTR(items)) return 0;
+    for (int i = 0; i < SV_PAGE_ROWS; i++) if (RD16(items + (u32)i * 0x88u + 0x60) != sv_page_label[i]) return 0;
+    return RD8(items + (u32)(SV_PAGE_ROWS - 1) * 0x88u + 0x4B) == 0;
+}
+static void sv_regular_frame(void) {
+    int scr = in_menus() ? RDS16(NM_SCREEN) : -1;
+    int mp_up = scr == SCR_MULTIPLAY && mp_sv_row >= 0 && RD32(PAGE_ENTRY(SCR_MULTIPLAY)) == (u32)mp_defs;
+    int page = sv_page_up();
+    int lend = mp_sv_row >= 0 && RD32(PAGE_ENTRY(SCR_MULTIPLAY)) == (u32)mp_defs && in_menus() && !lj_mp_away &&
+               (scr != SCR_EXHIBITION || page || exh_is_exhibition() || lj_page_up());
+    if (lend || page) {
+        if (!sv_lent) {
+            sv_lend_was[0] = RD16(LABEL_ENTRY(LABEL_SV)); sv_lend_was[1] = RD16(LABEL_ENTRY(LABEL_SV) + 2); sv_lent = 1;
+            plat_game_call(GF_SPRITE_RELEASE, FILE_SV_LABEL, 0, 0);
+        }
+        RD16(LABEL_ENTRY(LABEL_SV)) = (u16)FILE_SV_LABEL; RD16(LABEL_ENTRY(LABEL_SV) + 2) = mp_lj_variant;
+    } else if (sv_lent) {
+        if (title_loaded()) { RD16(LABEL_ENTRY(LABEL_SV)) = sv_lend_was[0]; RD16(LABEL_ENTRY(LABEL_SV) + 2) = sv_lend_was[1]; }
+        sv_lent = 0;
+    }
+    if (mp_up) {                                                    // (the row's own picture and fade, on the built row: as lj's)
+        u32 mitems = RD32(menu_record(SCR_MULTIPLAY) + 0x14);
+        if (GAME_PTR(mitems) && RD32(mitems + (u32)mp_sv_row * 0x88u + 0x64) == (u32)mp_defs + 0x16u * (u32)mp_sv_row) {
+            u32 row = mitems + (u32)mp_sv_row * 0x88u, up = mitems + (u32)mp_lj_row * 0x88u;
+            RD16(row + 0x60) = LABEL_SV;
+            if (RD8(row + 0x56) < RD8(up + 0x56)) RD8(row + 0x56) = RD8(up + 0x56);
+            if (!RD8(row + 0x57)) RD8(row + 0x57) = 0x80;
+            if (RD16(row + 0x4A) & 0xFu) RD16(row + 0x4A) &= 0xFFF0u;
+        }
+    }
+    if (mp_up && !menus_loading() && RD8(menu_record(SCR_MULTIPLAY) + 5) != (u8)mp_sv_row) sv_menu = 0;   // (another row)
+    if (scr == SCR_SINGLEPLAY || scr == SCR_COMMISSIONER || scr == SCR_TITLE || scr == SCR_CHAMPIONSHIP) sv_menu = 0;
+    if (in_menus() && (scr == SCR_MULTIPLAY || scr == SCR_TITLE || scr == SCR_CHAMPIONSHIP) && survivor_armed()) survivor_arm(0);
+    sv_page_data(sv_menu);
+    // (QA: a frame of the page with a row shown that is not one of its three)
+    u32 items = (sv_menu && scr == SCR_EXHIBITION) ? RD32(menu_record(SCR_EXHIBITION) + 0x14) : 0;
+    if (GAME_PTR(items))
+        for (int i = 0; i < 17; i++) {
+            u32 row = items + (u32)i * 0x88u;
+            if ((RD16(row + 0x4A) & 0xFu) || !RD8(row + 0x56)) continue;
+            if (i >= SV_PAGE_ROWS || RD16(row + 0x60) != sv_page_label[i]) { dbg_sv_flash++; break; }
+        }
+    dbg_sv_reg = (u32)(mp_sv_row & 0xF) | (u32)(sv_menu & 1) << 4 | (u32)page << 5 | (u32)(dbg_sv_flash != 0) << 6 |
+                 (u32)(label_survivor[100] != 0 || label_survivor[600] != 0) << 7 | (u32)(sv_mc & 0xF) << 8 | (u32)(sv_mp & 1) << 12 |
+                 (u32)(survivor_armed() & 1) << 13 | (u32)(RD16(LABEL_ENTRY(LABEL_SV)) == (u16)FILE_SV_LABEL) << 14 |
+                 (u32)(page ? RD8(menu_record(SCR_EXHIBITION) + 5) & 0xF : 0xF) << 16 |
+                 (u32)(scr == SCR_MULTIPLAY ? RD8(menu_record(SCR_MULTIPLAY) + 5) & 0xF : 0xF) << 20;
+}
+static u8 sv_stick_was;
+static void sv_regular_pad(u16* ob, u16* oe, u8* ox, u16 any) {
+    int scr = RDS16(NM_SCREEN);
+    if (scr == SCR_MULTIPLAY && mp_sv_row >= 0 && (any & (BTN_A | BTN_START))) {
+        int on = RD8(menu_record(SCR_MULTIPLAY) + 5) == (u8)mp_sv_row;
+        if (on && !sv_menu) { extern int sv_size, sv_pick, sv_pick_b; sv_mc = sv_size < 2 ? 4 : sv_size > 8 ? 8 : sv_size; sv_mp = (sv_pick & 1) | (sv_pick_b & 1) << 1; }
+        sv_menu = on;
+        sv_page_data(on);                // (before the game sees the press: the page it opens is built from it)
+        if (on) for (int k = 0; k < SV_OPTS; k++) sv_opt_show(k);
+        return;
+    }
+    if (!sv_page_up()) return;
+    u32 rec = menu_record(SCR_EXHIBITION);
+    int cur = RD8(rec + 5);
+    int dir = 0, stick = 0;
+    for (int i = 0; i < 4; i++) {
+        if (oe[i] & BTN_DL) dir = -1;
+        if (oe[i] & BTN_DR) dir = 1;
+        s8 sx = (s8)ox[i];
+        if (sx < -40) stick = -1; else if (sx > 40) stick = 1;
+        ob[i] &= (u16)~(BTN_DL | BTN_DR); oe[i] &= (u16)~(BTN_DL | BTN_DR); ox[i] = 0;
+    }
+    if (stick && !sv_stick_was) dir = stick;
+    sv_stick_was = (u8)(stick != 0);
+    RD16(NM_PRESSED) &= (u16)~(BTN_DL | BTN_DR);
+    int ab = (any & (BTN_A | BTN_START)) != 0;
+    if (cur >= 1 && cur <= 3) {
+        if (ab) {                                                   // (A on a setting: the next value; the game never sees it)
+            for (int i = 0; i < 4; i++) { reg_held[i] |= (u16)(oe[i] & (BTN_A | BTN_START)); ob[i] &= (u16)~(BTN_A | BTN_START); }
+            RD16(NM_PRESSED) &= (u16)~(BTN_A | BTN_START);
+            if (!dir) dir = 1;
+        }
+        if (dir && cur == 1) { sv_mc += dir; if (sv_mc < 2) sv_mc = 8; if (sv_mc > 8) sv_mc = 2; sv_opt_show(0); }
+        if (dir && (cur == 2 || cur == 3)) { sv_mp ^= 1 << (cur - 2); sv_opt_show(cur - 1); }   // (round 6: team 1's / team 2's)
+        return;
+    }
+    if (ab && cur == 0) { survivor_arm(1); survivor_menu_set(sv_mc, sv_mp); }   // (Tag Match: the game's own, asked for as a Survivor Series)
+}
+
 // ---- Arcade: the seventh row of Versus's MATCH page (lumberjack2) ---------------------------------------------------------
 static void exh_lumberjack_slot(void) {
     {   // (lumberjack2: picked by the player -- the Superstar Select takes the competitors, then N more picks: the lumberjacks)
@@ -1851,7 +2085,16 @@ static void exh_lumberjack_slot(void) {
         if (want && in_menus() && is_select(RDS16(NM_SCREEN)) && !menus_loading() && RDS16(0x800A9582u) == lumberjack_competitors())
             RDS16(0x800A9582u) = (s16)want;                       // (NM_SEL_PICKS: the picks the select asks for)
     }
-    if (!nm_arcade()) { lj_regular_frame(); return; }
+    {   // (survivor, 2026-11-27: the same for a Survivor Series picked by the player -- the four, then the men past two a side)
+        extern int survivor_select_picks(void);
+        int want = survivor_select_picks();
+        if (want && in_menus() && is_select(RDS16(NM_SCREEN)) && !menus_loading() && RDS16(0x800A9582u) == 4)
+            RDS16(0x800A9582u) = (s16)want;
+        // (svfix: the select in team order -- each Select team's whole team in turn, a Random team not on it: teams.c)
+        extern void survivor_select_step(int on_select, s32 scr);
+        if (!menus_loading()) survivor_select_step(in_menus() && is_select(RDS16(NM_SCREEN)), RDS16(NM_SCREEN));
+    }
+    if (!nm_arcade()) { lj_regular_frame(); sv_regular_frame(); return; }
     int up = in_menus() && RDS16(NM_SCREEN) == SCR_EXHIBITION && exh_is_exhibition();
     if (up && !lj_lent) {
         lj_lend_was[0] = RD16(LABEL_ENTRY(LABEL_LJ)); lj_lend_was[1] = RD16(LABEL_ENTRY(LABEL_LJ) + 2); lj_lent = 1;
@@ -1915,6 +2158,74 @@ static void exh_lumberjack_pad(const u16* raw, u16 any) {
         }
         else lumberjack_arm(0);
     }
+}
+
+// ---- Arcade: the eighth row of Versus's MATCH page, under Lumberjack Match (survivor, 2026-11-27) -----------------------
+// As the Lumberjack row there (exh_lumberjack_slot): "Survivor Series" on the page's eighth row, as far under Lumberjack Match
+// as Lumberjack Match is under Ladder Match, its label 0x852F (Regular's Custom Story row's, never lent in Arcade) lent while
+// the page is up, the row's own label and flags put back as soon as it isn't. DOWN from Lumberjack Match comes to it, UP from
+// it goes back there, DOWN from it goes where DOWN from Lumberjack Match went before; LEFT / RIGHT never land on it (the
+// page as it was without it), from it they stay. A on it is the game's Tag Match row (row 1) with the Survivor Series asked
+// for, F2's MEN A SIDE and PICKED its settings (teams.c survivor_arm).
+#define EXH_SV_ROW 7u
+static int sv_row_shown, sv_cur_was = -1, sv_ud, sv_lr, sv_after = -1, sv_alent;
+static u16 sv_alend_was[2], sv_row_label, sv_row_flags;
+static u32 sv_row_at;
+static void exh_survivor_slot(void) {
+    if (!nm_arcade()) return;
+    int up = in_menus() && RDS16(NM_SCREEN) == SCR_EXHIBITION && exh_is_exhibition() && lj_row_shown;
+    if (up && !sv_alent) {
+        sv_alend_was[0] = RD16(LABEL_ENTRY(LABEL_SV_ARCADE)); sv_alend_was[1] = RD16(LABEL_ENTRY(LABEL_SV_ARCADE) + 2); sv_alent = 1;
+        plat_game_call(GF_SPRITE_RELEASE, FILE_SV_LABEL, 0, 0);
+    }
+    if (up) { RD16(LABEL_ENTRY(LABEL_SV_ARCADE)) = (u16)FILE_SV_LABEL; RD16(LABEL_ENTRY(LABEL_SV_ARCADE) + 2) = 9; }
+    else if (sv_alent) {
+        if (title_loaded()) { RD16(LABEL_ENTRY(LABEL_SV_ARCADE)) = sv_alend_was[0]; RD16(LABEL_ENTRY(LABEL_SV_ARCADE) + 2) = sv_alend_was[1]; }
+        sv_alent = 0;
+    }
+    u32 items = in_menus() ? RD32(menu_record(SCR_EXHIBITION) + 0x14) : 0;
+    if (!up) {
+        if (GAME_PTR(items) && sv_row_at == items + EXH_SV_ROW * 0x88u && RD16(sv_row_at + 0x60) == LABEL_SV_ARCADE) {
+            RD16(sv_row_at + 0x60) = sv_row_label; RD16(sv_row_at + 0x4A) = sv_row_flags;
+        }
+        sv_row_shown = 0; sv_cur_was = -1;
+        if (in_menus() && (RDS16(NM_SCREEN) == SCR_MULTIPLAY || RDS16(NM_SCREEN) == SCR_TITLE || RDS16(NM_SCREEN) == SCR_CHAMPIONSHIP) && survivor_armed()) survivor_arm(0);
+        return;
+    }
+    if (!GAME_PTR(items)) return;
+    u32 row = items + EXH_SV_ROW * 0x88u, lj = items + EXH_LJ_ROW * 0x88u, r4 = items + 4u * 0x88u, r3 = items + 3u * 0x88u;
+    if (RD16(row + 0x60) != LABEL_SV_ARCADE) { sv_row_at = row; sv_row_label = RD16(row + 0x60); sv_row_flags = RD16(row + 0x4A); }
+    RD16(row + 0x60) = LABEL_SV_ARCADE;
+    union { float f; u32 u; } xl, yl, y4, y3, ys;
+    xl.u = RD32(lj + 0x40); yl.u = RD32(lj + 0x44); y4.u = RD32(r4 + 0x44); y3.u = RD32(r3 + 0x44);
+    ys.f = yl.f + (y4.f - y3.f);
+    RD32(row + 0x40) = xl.u; RD32(row + 0x44) = ys.u;
+    if (RD16(row + 0x4A) & 0xF) RD16(row + 0x4A) &= 0xFFF0u;    // (the game's own unhide: it fades in with the rest)
+    sv_row_shown = 1;
+}
+static void exh_survivor_pad(const u16* raw, u16 any) {
+    u32 rec = menu_record(SCR_EXHIBITION), items = RD32(rec + 0x14);
+    if (!GAME_PTR(items)) return;
+    int cur = RD8(rec + 5);
+    if (sv_cur_was >= 0 && cur != sv_cur_was) {                 // (where last frame's press took the cursor, put right)
+        if (sv_ud == 2 && sv_cur_was == (int)EXH_LJ_ROW && cur != (int)EXH_SV_ROW) { sv_after = cur; cur = EXH_SV_ROW; }
+        else if (sv_ud == 1 && sv_cur_was == (int)EXH_SV_ROW && cur != (int)EXH_LJ_ROW) cur = EXH_LJ_ROW;
+        else if (sv_ud == 2 && sv_cur_was == (int)EXH_SV_ROW) cur = sv_after >= 0 ? sv_after : 0;
+        else if (sv_lr && sv_cur_was == (int)EXH_SV_ROW) cur = EXH_SV_ROW;
+        else if (sv_lr && cur == (int)EXH_SV_ROW) cur = sv_cur_was;
+        RD8(rec + 5) = (u8)cur;
+    }
+    int ud = 0, lr = 0;
+    for (int i = 0; i < 4; i++) {
+        s8 sx = RDS8(NM_PADS + 6u * (u32)i + 2u), sy = RDS8(NM_PADS + 6u * (u32)i + 3u);
+        if ((raw[i] & BTN_DU) || sy > 40) ud = 1;
+        if ((raw[i] & BTN_DD) || sy < -40) ud = 2;
+        if ((raw[i] & (BTN_DL | BTN_DR)) || sx < -40 || sx > 40) lr = 1;
+    }
+    sv_ud = ud; sv_lr = lr; sv_cur_was = cur;
+    if ((any & (BTN_A | BTN_START)) && cur == (int)EXH_SV_ROW) {   // (Tag Match, row 1: the game's own, asked for as a Survivor Series)
+        RD8(rec + 5) = 1; survivor_arm(1); sv_cur_was = 1;
+    } else if ((any & (BTN_A | BTN_START)) && survivor_armed()) survivor_arm(0);
 }
 
 enum { RR_OFF, RR_SELECT, RR_START, RR_LIVE };
@@ -2122,6 +2433,11 @@ static int rr_next_cap;        // (... and how many had come in when it stopped)
 int rr_num_offset;             // a list place -> the entrant's number (+ 1): after a challenge, the list starts again
 static int rr_time0;           // (seconds of the wait for the next entrant already run)
 static int rr_player_out;      // the player has been eliminated (the Rumble goes on; a continue puts him back)
+static int reg_cont[NM_SLOTS_CAP];      // (Regular, RUMBLE CONTINUE: frames each human slot's CONTINUE? has run; 0: none, -1: run out)
+static int rr_players_over;    // (rumbleout: the players' match over -- 1 its decision to be forced, 2 done: arcade_rr_co_call)
+static int rr_reelim_slot = -1;  // (rumbleout: a player marked out again for the end check -- his elimination's time kept)
+static s32 rr_reelim_time;
+static int rr_players_in(int slots, int not_this);
 static int rr_restore_due;            // frames until he's put back (free play: no countdown)
 static int rr_walk_in;                // frames the computer still has him (getting back in)
 static int rr_walk_slot = -1;
@@ -2152,9 +2468,19 @@ static int rr_cpu(int s) { return RDS32(NM_SLOT_PAD + 4u * (u32)s) == 0; }
 // SUPERSTARS pages (1-5, and 6-7 with the new Superstars), not the ladies' or the hidden ones.
 // The same man twice: two versions of one Superstar -- a base and his costume variants (variants.c's table: the game's
 // Undertaker 0x003 and No Mercy Plus's, his 1999 look, 0x00A) -- with rumble_one_each, a Royal Rumble has one of them
+// (sameperson, 2026-11-27: the user's rule for every random draw -- never another version or variant of anyone in the
+//  match, picked or drawn -- so the draws' test is variants.c same_person whatever ONE OF EACH says; a player's own picks
+//  are never tested)
+int same_person(u16 a, u16 b);
+static u32 sp_caught;                   // (QA, qa_sameperson: the draws' refusals the old test let through -- below)
 static int rr_same_man(u16 a, u16 b) {
-    if (!rumble_one_each || a == b) return a == b;
-    return variant_same_man(a, b);
+    if (a == b) return 1;
+    if (!same_person(a, b)) return 0;
+    if (!variant_same_man(a, b) && ++sp_caught <= 12) {   // (a version the families in play don't join: the old test drew him)
+        extern void removal_s(const char* s); extern void removal_who(u32 id); extern void removal_say(void);
+        removal_s("sameperson: not drawn -- "); removal_who(a); removal_s(" is the same person as "); removal_who(b); removal_say();
+    }
+    return 1;
 }
 // (QA, qa_rr_ports: the Superstars brought over from other games -- their models made as the match goes on have
 // packed palettes, skel.c pal_group_guard)
@@ -2649,6 +2975,7 @@ static void gm_start(void) {
 // the roster at random (func_8013486C), the slots from the picks.
 void arcade_rr_finalize_pre(void) {
     lumberjack_finalize_pre();                   // (lumberjack2: a Lumberjack tornado tag: the RULES page's tag row tornado, for now)
+    { extern void survivor_finalize_pre(void); survivor_finalize_pre(); }   // (survivor: a Survivor Series' tag row never tornado, for now)
     // (W10) a Royal Rumble from the game's own menus with the match's copy of F2's values: IN THE RING AT ONCE for this
     // match (written each time: the engine's byte otherwise keeps whatever the last Rumble left -- discovery D2), and for
     // ORDER Random SUPERSTARS IN IT (four at least: the four picks start it)
@@ -2703,7 +3030,9 @@ static int rr_not_a_wrestler(u16 id) {
 // staging), the boxes come from every page of the whole layout (roster_boxes_to_rumble), not the window's.
 int roster_boxes_to_rumble(void);
 void roster_probe(int on);
-static u16 rr_pool[128], rr_pool_keep[4];
+#define RR_KEEP_MAX 16                  // (survivor round 6: the men already in a match a draw keeps clear of -- a Survivor Series'
+                                        //  four and its picked men: up to 16; a Rumble's kept places 2 or 4)
+static u16 rr_pool[128], rr_pool_keep[RR_KEEP_MAX];
 static int rr_pool_n, rr_pool_past, rr_from;
 static int lj_drawing;                          // (the pool drawn for a Lumberjack match's lumberjacks: arcade_draw_lumberjacks)
 void arcade_rr_offer(u16 box) {
@@ -2713,7 +3042,7 @@ void arcade_rr_offer(u16 box) {
     for (int k = 0; k < nf; k++) {
         u16 id = variant_family_at(box, k);
         int kept = 0;
-        for (int k = 0; k < rr_from && k < 4 && !kept; k++) kept = rr_same_man(id, rr_pool_keep[k]);
+        for (int k = 0; k < rr_from && k < RR_KEEP_MAX && !kept; k++) kept = rr_same_man(id, rr_pool_keep[k]);
         if (kept) continue;
         if ((rumble_no_women || lj_drawing) && rr_not_a_wrestler(id)) continue;   // (lumberjacks: wrestlers only, below)
         { int arcade_not_a_wrestler(u16 id); if (lj_drawing && arcade_not_a_wrestler(id)) continue; }   // (lumberjack2: imports' women too)
@@ -2763,9 +3092,9 @@ static int rr_draw_field(int w) { return rr_draw_field_from(2, w); }
 // title match): the core roster's in turn. -> how many drawn.
 // (lumberjack2, 2026-11-21: the competitors are 2, 3 or 4 -- a one on one, a triple threat, a tornado tag -- none of them drawn)
 int arcade_draw_lumberjacks(u16* ids, u8* looks, int n, const u16* not_these, int n_not) {
-    if (n_not > 4) n_not = 4;
+    if (n_not > RR_KEEP_MAX) n_not = RR_KEEP_MAX;
     rr_pool_n = 0; rr_pool_past = 0; rr_from = n_not;
-    for (int k = 0; k < 4; k++) rr_pool_keep[k] = k < n_not ? (u16)(not_these[k] & 0x0FFFu) : 0;
+    for (int k = 0; k < RR_KEEP_MAX; k++) rr_pool_keep[k] = k < n_not ? (u16)(not_these[k] & 0x0FFFu) : 0;
     lj_drawing = 1;
     if (!roster_boxes_to_rumble())
         for (u32 pg = 0; pg < SEL_PAGE_SLOTS; pg++) {
@@ -2781,7 +3110,7 @@ int arcade_draw_lumberjacks(u16* ids, u8* looks, int n, const u16* not_these, in
     for (int i = 0; i < 4 * ROSTER_N && k < n; i++) {           // (too few: the core roster, then its second looks)
         u16 id = roster_id[i % ROSTER_N]; int used = 0;
         for (int c = 0; c < n_not && !used; c++) used = rr_same_man(id, rr_pool_keep[c]);
-        for (int j = 0; j < k && !used; j++) used = ids[j] == id && looks[j] == (u8)(i / ROSTER_N);
+        for (int j = 0; j < k && !used; j++) used = same_person(ids[j], id);   // (sameperson: never two of one man -- was: the same look)
         if (used || arcade_not_a_wrestler(id)) continue;
         ids[k] = id; looks[k] = (u8)(i / ROSTER_N); k++;
     }
@@ -2912,17 +3241,40 @@ static void rt_qa_field(int w) {
 }
 void arcade_rr_finalize_post(void) {
     lumberjack_finalize_post();                  // (lumberjack2: ... and back as the player left it)
+    { extern void survivor_finalize_post(void); survivor_finalize_post(); }   // (survivor: ... and back)
     if (gm_live == 2 && rr_mode == RR_OFF) {     // (W10: the game-menu Rumble -- see arcade_rr_finalize_pre, gm_start)
-        if ((RD32(NM_SEL_FLAGS) & 0x20000u) && (rumble_no_women || rumble_one_each)) {
-            int w = RDS32(NM_RR_COUNT_SRC);
-            if (w > 4 && w <= 100) rr_draw_field_from(4, w);
+        if (plat_config("qa_tags", 0)) {          // (rumbleout, QA qa_tags: the game-menu Rumble's set-up as the field is made)
+            extern void removal_s(const char* s); extern void removal_num(s32 v); extern void removal_say(void);
+            removal_s("tags: game-menu Rumble, set-up bits "); removal_num((s32)RD32(NM_SEL_FLAGS)); removal_s(", entrants ");
+            removal_num(RDS32(NM_RR_COUNT_SRC)); removal_s(" (NUMBER "); removal_num(RDS16(NM_SEL_COUNT)); removal_s("), picks' controllers ");
+            for (u32 k = 0; k < 4; k++) { removal_num(RD8(NM_SEL_REC + k * NM_SEL_REC_SIZE + 3u)); removal_s(" "); }
+            removal_say();
         }
+        // (rumbleout, 2026-11-26: the players' report on 0.86.0 -- a Rumble they watched, the computer's men only, had a
+        //  man drawn as the bare template, and crashed. The field's size is NUMBER, NM_SEL_COUNT: the game's own field
+        //  (func_8013486C, just run) is made to it, and Multi Play's select finish (finish_select_and_pick_next_screen,
+        //  context 1) copies it to the entrant count NM_RR_COUNT_SRC only AFTER this function returns. The count was read
+        //  here, before the game set it -- 0 after a start, else the last match's -- so the redraw below never ran for a
+        //  game-menu Rumble (and the W10b cut was written over): its field was the game's own, one Superstar from each
+        //  page in turn, the women's, the announcers' and the officials' pages too, whatever NO WOMEN / ANNOUNCERS said
+        //  (QA rumble_cpu_tags: "entrants 0" here; Jim Ross and The Kat in the Rumble). The arcade's own Rumble (context
+        //  7) never had this: its select finish leaves the count to us. Now the count is NUMBER here, and what is
+        //  written goes to NUMBER, which the game then copies.)
+        int w = RDS16(NM_SEL_COUNT);
+        if (w < 0 || w > 100) w = 0;
+        // (sameperson, 2026-11-27, the user: every random draw skips other versions or variants -- the Rumble's too: the field
+        //  is drawn again whatever NO WOMEN / ANNOUNCERS and ONE OF EACH say, so the game's own one-a-page field, which may
+        //  hold two of one man, never stands; the women's and announcers' pages are in it when NO WOMEN is off, as before)
+        if ((RD32(NM_SEL_FLAGS) & 0x20000u) && w > 4) w = rr_draw_field_from(4, w);
         // (W10b: SUPERSTARS IN IT 2 or 3 with ORDER Random: the order the game made (four, its picks) cut to that many;
         //  the start below never keeps more in the ring than that)
-        if ((RD32(NM_SEL_FLAGS) & 0x20000u) && gm_size >= NUMBER_MIN && gm_size < 4 && RDS32(NM_RR_COUNT_SRC) > gm_size) {
-            RDS32(NM_RR_COUNT_SRC) = gm_size;
-            for (int i = gm_size; i < 101; i++) RD16(NM_RR_LIST + 2u * (u32)i) = 0xFFFF;
+        if ((RD32(NM_SEL_FLAGS) & 0x20000u) && gm_size >= NUMBER_MIN && gm_size < 4 && w > gm_size) w = gm_size;
+        if (w > 0) {
+            for (int i = w; i < 101; i++) RD16(NM_RR_LIST + 2u * (u32)i) = 0xFFFF;
+            RDS16(NM_SEL_COUNT) = (s16)w;            // (the game copies it to the entrant count as the select finishes)
+            RDS32(NM_RR_COUNT_SRC) = w;
         }
+        rt_qa_field(w);                           // (rumbleout, QA qa_tags: the field as drawn, each entrant with his class)
         gm_fill_ring();
         gm_start();
         rr_rebuild = 0; rr_num_offset = 0;
@@ -3020,7 +3372,7 @@ void arcade_rr_match_setup(void) {
     // entry time, so one comes out every entry time from the bell)
     rr_last_call = (rr_rebuild ? -rr_time0 : 0) - RR_COUNTDOWN;
     rr_rebuild = 0;
-    rr_player_out = 0;
+    rr_player_out = 0; rr_players_over = 0; rr_reelim_slot = -1;
     rr_restore_due = 0; rr_walk_in = 0; rr_walk_slot = -1; rr_walk_rule = 0;
     rr_mode = RR_LIVE;
 }
@@ -3136,6 +3488,21 @@ static void qa_area_trace_step(void) {
         }
         float ax = x < 0.0f ? -x : x, az = z < 0.0f ? -z : z, d = ax > az ? ax : az;
         int fl = (qa_area_trace & 2) && y > 60.0f && d > 300.0f && (a & 3);
+        {   // (ringfall, with 4: a man at the floor's height (y < 45) inside the ropes (230) -- under the ring -- as it begins and
+            //  every 30 steps while it lasts: his place bits, state and the one before, file, end level, his root bone's x / z)
+            static u8 under_n[NM_SLOTS_CAP];
+            int un = (qa_area_trace & 4) && y < 45.0f && d < 230.0f;
+            if (!un) under_n[s] = 0;
+            else if (under_n[s]++ % 30u == 0) {
+                removal_s("areatr under f "); removal_num((s32)RD16(NM_MATCH_FRAMES)); removal_s(" s "); removal_num(s);
+                removal_s(" a "); removal_num((s32)a); removal_s(" st "); removal_num(RDS32(r + 0x14)); removal_s(" pv "); removal_num(RDS32(r + 0x1C));
+                removal_s(" an "); removal_num(RDS16(r + 0xA6)); removal_s(" fr "); removal_num(RDS16(r + 0xA4)); removal_s(" el "); removal_num(RD8(r + 0x2EE));
+                removal_s(" x "); removal_num((s32)x); removal_s(" y "); removal_num((s32)y); removal_s(" z "); removal_num((s32)z);
+                removal_s(" rx "); removal_num((s32)*(volatile float*)(r + 0x120)); removal_s(" rz "); removal_num((s32)*(volatile float*)(r + 0x128));
+                removal_s(" mv "); removal_num(RDS16(r + 0x30A)); removal_s(" en "); removal_num(RDS16(r + 0x308)); removal_s(" id "); removal_num(RDS16(r + 0xA0));
+                removal_say();
+            }
+        }
         if (a == qa_area_was[s] && !fl) continue;
         s32 t = RDS32(r + 0x08); u32 tr = (t >= 0 && t < NM_SLOTS_CAP) ? W(t) - 8u : r;
         removal_s(fl && a == qa_area_was[s] ? "areatr float f " : "areatr f "); removal_num((s32)RD16(NM_MATCH_FRAMES));
@@ -3259,7 +3626,20 @@ static int rr_player_slot(void) {
 }
 // While the player is out with a continue to come (or free play's moment), his slot counts as in for
 // the match's own "is it over?" (func_8011723C): the Rumble isn't over round him.
-static int rr_holding(void) { return rr_live() && rr_player_out; }
+// (rumbleout, 2026-11-26: the players' report on 0.86.0 -- "when player is eliminated, the Royal Rumble continues with his
+// character outside the ring indefinitely. He can walk around, pull people under the ropes from the ring, etc. The match
+// should end (unless continues are set)".) A controller's slot is held out for a continue -- counted as in for the match's
+// own "is it over?", kept in the match where he is, never given an entrant -- only while a continue is really on offer for
+// it: RUMBLE CONTINUE on, and in Arcade the arcade's own Royal Rumble (the one watch_match puts on CONTINUE?, with credits,
+// a coin in its countdown or free play), in Regular his CONTINUE? countdown not run out. It used to be held whenever the
+// continue might come (in Regular with RUMBLE CONTINUE off, or after the countdown, too): his man stayed in the match,
+// outside and on his controller, to the Rumble's end. Not held, he is out as the game has an eliminated man: he leaves
+// (arcade_rr_frame) and, with no other player still in, the match ends for the players (rr_players_out_step).
+static int rr_cont_held(int s) {
+    if (!rr_cont_on || rr_absent(s) || rr_cpu(s)) return 0;
+    if (nm_arcade()) return active_any() && game_mode == GM_STORY && sp_kind == SP_RUMBLE;
+    return s < NM_SLOTS_CAP && reg_cont[s] >= 0;
+}
 // He's back: in the Rumble again (out of the match no more, the clock's elimination time gone, in
 // the HUD's count), at full power. Down in the ring (pinned), he gets up the game's own way; outside,
 // the computer takes him back in under the ropes (rr_walk_in_step) and hands him back.
@@ -3309,35 +3689,95 @@ static void rr_walk_in_step(void) {
     rr_walk_cpu(rr_walk_slot, outside);
 }
 // func_8011723C (ovl_e), the game's: slot is eliminated (out of the match, +0x94 bit 0) -> 1: the
-// match is over. For the arcade's Rumble the player's slot, while held (rr_holding), counts as in.
+// match is over. For the arcade's Rumble the player's slot, while held (rr_cont_held), counts as in.
 s32 arcade_elim_check(s32 slot) {
     u32 flags = RD32(NM_MATCH_FLAGS);
     // (RUMBLE CONTINUE off, W9: nothing held -- the player's elimination is the game's own)
-    // (Regular has no paying players: a human slot is held whenever the continue is on -- W9/W10)
-    int slots = nm_slots(), hold = rr_cont_on && (rr_holding() || (rr_live() && !rr_cpu(slot) && (nm_arcade() ? active_any() : 1)));
+    // (Regular has no paying players: a human slot is held while his CONTINUE? countdown runs, W9/W10 -- rumbleout: it was
+    //  held whenever the continue was on, the countdown run out too)
+    // (rumbleout: a controller's slot is held only while a continue is on offer for it -- rr_cont_held, each slot its own)
+    int slots = nm_slots(), live = rr_live(), hold = live && rr_cont_held(slot);
     RD16(W(slot) + 0x8C) |= 1;
     flight_event(FL_ELIM, (u32)slot, (u32)hold | (u32)RD16(W(slot) + 0x98) << 16);
+    if (slot == rr_reelim_slot) {                // (rumbleout: marked out again for this check -- his elimination's time as it was)
+        RDS32(NM_SLOT_ELIM_TIME + 4u * (u32)slot) = rr_reelim_time;
+        rr_reelim_slot = -1;
+    }
+    // (survivor, 2026-11-26: a Survivor Series elimination match -- the man's team has men left: the match goes on, teams.c)
+    { extern int teams_elim_live(void); extern int teams_on_elim(s32 slot);
+      if (teams_elim_live()) { int r = teams_on_elim(slot); if (r >= 0) return r; } }
     if (flags & 0x3B000u) return 1;
     if (!(flags & 0x4000u)) return 0;
+    // (rumbleout) a controller's man out with no continue for him, and no other player in: the players' match is over --
+    // 1, and the decision this check asks for next is forced (arcade_rr_co_call), as the game's Survival's for its player
+    if (live && !rr_cpu(slot) && !rr_absent(slot) && !hold && !rr_players_over && !rr_players_in(slots, slot)) {
+        rr_players_over = 1;
+        flight_event(FL_MATCH_OVER, (u32)slot, 0xFFu);
+        return 1;
+    }
     int b = (RD32(NM_RR_RULES) & 0x100000u) || (flags & 0x400000u);
     if (b && slot == 0) return 1;
     int in = 0;
     if (!(flags & 0x04000000u)) {
         if (RDS32(NM_RR_NEXT) < RDS32(NM_RR_COUNT)) return 0;
-        for (int s = 0; s < slots; s++) in += !(RD16(W(s) + 0x8C) & 1) || (hold && !rr_cpu(s) && !rr_absent(s));
+        for (int s = 0; s < slots; s++) in += !(RD16(W(s) + 0x8C) & 1) || (live && rr_cont_held(s));
     } else {
         int k = 0;
         for (int s = 0; s < slots; s++) k += (RD8(W(s) + 0xE9) & 4) != 0;
         if (k < slots - 1) return 0;
         for (int s = 0; s < slots; s++)
             if (!(RD16(W(s) + 0x8C) & 1) || (RD8(W(s) + 0xE9) & 1) || RDS32(W(s) + 0x0C) == 0xA3 ||
-                (hold && !rr_cpu(s) && !rr_absent(s))) in++;
+                (live && rr_cont_held(s))) in++;
         if (!(RD8(W(slot) + 0xE9) & 4)) return 0;
     }
     if (in < 2) flight_event(FL_MATCH_OVER, (u32)slot, (u32)in);
     return in < 2;
 }
 
+// (rumbleout) The players' match is over -- a Rumble a controller plays in, every controller's man out (eliminated, or
+// gone) and none held for a continue -- and it ends the game's own way, through the game's own end check, as the game ends
+// its Survival when its player (slot 0, rule 0x100000) is eliminated: func_80116CDC, a man's out bit, eliminate_slot
+// (arcade_elim_check: 1, the match is over) and the match's decision forced (story.c story_co_call -> arcade_rr_co_call:
+// func_80117438(0x80000 count-out, 1) -- the men in the ring the winners, those out the losers), then the check's bell and
+// its yes to the match step (func_80114514: the state on). The player's own elimination goes that way at once
+// (arcade_elim_check). A player held for a continue had his elimination answered "not over": once his countdown runs out
+// with no other player in, he is marked as the game's count-out marks a man out -- his result's lost bit 0x10 (+0x94, here
+// W + 0x8C: the survivor branch's way, f9651eac) -- and the game's end check finds him at the end of this step. Once a
+// match; never once the game's own end has come (the result up, 0x801594D0); never in a Rumble nobody plays.
+#define NM_RESULT_UP_RR 0x801594D0u   // s16: the match's result is up (note_match_end_reason; story.c, commentary.c)
+// any controller's man still in the Rumble but `not_this` -- in, coming in, or held for a continue
+static int rr_players_in(int slots, int not_this) {
+    for (int s = 0; s < slots; s++) {
+        s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)s);
+        if (s == not_this || pad < 1 || pad > 4 || rr_absent(s)) continue;   // (the computer's, an empty slot, or gone)
+        if (!(RD16(W(s) + 0x8C) & 1) || (RD8(W(s) + 0xE9) & 1) || rr_cont_held(s)) return 1;
+    }
+    return 0;
+}
+// -> 1: a player's man marked out for the game's end check this step (he doesn't leave before it has seen him)
+static int rr_players_out_step(int slots) {
+    if (rr_players_over || rr_reelim_slot >= 0 || RD16(NM_RESULT_UP_RR) || RD8(NM_MATCH_DONE)) return 0;
+    if (rr_players_in(slots, -1)) return 0;
+    for (int s = 0; s < slots; s++) {
+        s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)s);
+        if (pad < 1 || pad > 4 || rr_absent(s) || !(RD16(W(s) + 0x8C) & 1)) continue;
+        rr_reelim_slot = s; rr_reelim_time = RDS32(NM_SLOT_ELIM_TIME + 4u * (u32)s);
+        RD16(W(s) + 0x8C) |= 0x10u;                       // (the count-out lost bit: the end check's)
+        flight_event(FL_MATCH_OVER, 0xFFu, (u32)s);
+        return 1;
+    }
+    return 0;
+}
+// (rumbleout) story.c story_co_call -- the game's end check (func_80116CDC) asking for the match's decision once a slot's
+// elimination said "over": the players' end (rr_players_over 1, arcade_elim_check) -> the decision forced, as the check
+// forces it for its Survival's player: func_80117438(how, 1); its answer is the check's. -1: not ours.
+extern s32 func_80117438(u32 how, s32 forced);
+s32 arcade_rr_co_call(u32 how, s32 forced) {
+    if (rr_players_over != 1 || !rr_live()) return -1;
+    rr_players_over = 2;
+    (void)forced;
+    return func_80117438(how, 1);
+}
 // Each frame of the match, before the game's Rumble entrance manager (func_8011D400) runs.
 void arcade_rr_frame(void) {
     if (!rr_live()) {
@@ -3374,11 +3814,13 @@ void arcade_rr_frame(void) {
     // the player's continue (or free play's moment) is through: back in the Rumble where he is
     if (rr_restore_due > 0 && --rr_restore_due == 0) rr_back_in();
     rr_walk_in_step();
+    const int marked = rr_players_out_step(slots);   // (rumbleout: a held player's countdown run out, nobody else in)
     // an eliminated Superstar who has landed outside, with nobody coming for his slot, leaves --
-    // not the player: he stays where he is while his CONTINUE? countdown runs (his slot is held, the
-    // Rumble goes on round him), and is back in it at full power with a continue
+    // not a player whose continue is on offer: he stays where he is while his CONTINUE? countdown runs (his slot is held,
+    // the Rumble goes on round him), and is back in it at full power with a continue. A player with none to come leaves as
+    // the computer's men do (rumbleout: he stayed, on his controller, to the Rumble's end)
     for (int s = 0; s < slots; s++) {
-        if (!rr_out(s) || !rr_cpu(s)) continue;
+        if (!rr_out(s) || rr_cont_held(s) || (marked && s == rr_reelim_slot)) continue;
         s32 ph = RDS32(W(s) + 0x0C);
         if ((ph == 1 || ph == 0x31) && (RD16(W(s) + 0x7A) & 4)) rr_leave(s);
     }
@@ -3893,6 +4335,8 @@ void arcade_pad_hook(void) {
     if (qa_pspecial) qa_pspecial_pad();   // (QA: player 1's controller pressed as a player would -- a grab, his special)
     if (qa_lj_p1) lumberjack_qa_pad(NM_PADS + 6u * (u32)port_player[0]);   // (QA: player 1 in a Lumberjack match, lumberjack.c)
     if (qa_gr_p1) guestref_qa_pad(NM_PADS + 6u * (u32)port_player[0]);     // (QA: player 1 in a Guest Referee match, guestref.c)
+    { extern int qa_sv_p1; extern void teams_qa_pad(u32 pad); if (qa_sv_p1) teams_qa_pad(NM_PADS + 6u * (u32)port_player[0]); }   // (QA: player 1 in a team match, teams.c)
+    { extern int qa_apron; extern void apron_audit_pad(u32 pad, int q); if (qa_apron & 2) for (int q = 0; q < 2; q++) apron_audit_pad(NM_PADS + 6u * (u32)port_player[q], q); }   // (QA apronaudit: the players' legal men whip and run, teams.c)
     if (qa_ringstage & 4) qa_ringstage_pad();   // (QA: slot 0's player walks up to the stage, fights there, whips)
     if (dbg_sfx >= 0) { plat_sound((u32)dbg_sfx); dbg_sfx = -1; }
     if (sfx_pending >= 0) { plat_sound((u32)sfx_pending); sfx_pending = -1; }
@@ -3914,7 +4358,9 @@ void arcade_pad_hook(void) {
     // the controllers' BACK / SELECT: the player's coin
     for (int i = 0; i < 2; i++) {
         int c = (plat_pad_buttons(i) & 1) != 0;
-        if (c && !pad_coin_prev[i]) pad_coin_latch[i] = 1;
+        // (not while a control is being set in F2: a press then teaches the controller or binds a row, it's no coin --
+        //  CONTROLLER SETUP's COIN step, 2026-11-26)
+        if (c && !pad_coin_prev[i] && !wiz_player && !bind_on) pad_coin_latch[i] = 1;
         pad_coin_prev[i] = (u8)c;
     }
     // the operator menu holds a match where it is (the match loop's own pause state, no pause menu)
@@ -4001,6 +4447,7 @@ void arcade_pad_hook(void) {
         }
         // (lumberjack2) Versus: the Lumberjack Match row of the MATCH page, under Ladder Match (exh_lumberjack_pad)
         if (versus_menus() && scr == SCR_EXHIBITION && !menus_loading() && lj_row_shown) exh_lumberjack_pad(ob, (u16)(oe[0] | oe[1]));
+        if (versus_menus() && scr == SCR_EXHIBITION && !menus_loading() && sv_row_shown) exh_survivor_pad(ob, (u16)(oe[0] | oe[1]));   // (survivor)
         // Versus: the Ladder Match row of the MATCH page
         if (versus_menus() && scr == SCR_EXHIBITION && !menus_loading() && exh_is_exhibition() &&
             RD8(menu_record(SCR_EXHIBITION) + 5) == EXH_LADDER_ROW && ((oe[0] | oe[1]) & (BTN_A | BTN_START))) {
@@ -4127,6 +4574,7 @@ static void regular_pads(const u16* raw, const u16* edge) {
         }
         if (scr == SCR_ARENA) { extern void arena_page_pad(u16* ob, u16* oe, int ports); arena_page_pad(ob, oe, 4); }
         if (scr == SCR_MULTIPLAY || scr == SCR_EXHIBITION) lj_regular_pad(ob, oe, ox, any);   // (ljround8: Multi Play's Lumberjack row, its MATCH page)
+        if (scr == SCR_MULTIPLAY || scr == SCR_EXHIBITION) sv_regular_pad(ob, oe, ox, any);   // (survivor: Multi Play's Survivor Series row, its page)
     }
     for (int i = 0; i < 4; i++) ob[i] &= (u16)~reg_held[i];
     if (!op_open && arc_controls && match_running() && !RDS16(NM_MATCH_PAUSED))
@@ -4277,7 +4725,7 @@ static void demo_label_off(void) {
 
 // ---- losing and continuing -----------------------------------------------------------------------
 // The player continues the Royal Rumble he was eliminated from: the Rumble never stopped (his slot
-// was held, rr_holding), he's back in it where he is, at full power (rr_back_in, after wait frames).
+// was held, rr_cont_held), he's back in it where he is, at full power (rr_back_in, after wait frames).
 static void rr_continue(int wait) {
     rr_restore_due = wait > 0 ? wait : 1;
 }
@@ -4446,12 +4894,12 @@ static void continue_screen(u16 pr[2], int start[2]) {
 // or SAVE AND EXIT, keeps the settings; EXIT WITHOUT SAVING puts them back as they were.
 enum { MI_VAL, MI_PAGE, MI_ACT, MI_INFO_PAD, MI_BIND };
 enum { ACT_SAVE_EXIT, ACT_EXIT, ACT_DEFAULTS, ACT_QUIT, ACT_BACK, ACT_PADSETUP1, ACT_PADSETUP2,
-       ACT_QUIT_MATCH, ACT_RESET, ACT_BIND_RESET };
+       ACT_QUIT_MATCH, ACT_RESET, ACT_BIND_RESET, ACT_PADSETUP3, ACT_PADSETUP4 };   // (ctrlfix 2026-11-28: P3 / P4 setups)
 static int quiet_over;           // GAME OVER from RESET GAME: no "GAME OVER" words
 // (2026-11-19: PG_KEYS / PG_PADKEYS / PG_P1KEYS..PG_P4KEYS, every N64 input bindable: the keyboard, the controllers'
 //  default, each player's own -- reached from the CONTROLS page, not the main list)
 enum { PG_MAIN, PG_GAME, PG_COIN, PG_RUMBLE, PG_WRESTLERS, PG_CONTROLS, PG_TEST, PG_COMM, PG_PICTURE, PG_SOUND,
-       PG_KEYS, PG_PADKEYS, PG_P1KEYS, PG_P2KEYS, PG_P3KEYS, PG_P4KEYS, PG_LUMBERJACK, PG_COUNT };
+       PG_KEYS, PG_PADKEYS, PG_P1KEYS, PG_P2KEYS, PG_P3KEYS, PG_P4KEYS, PG_LUMBERJACK, PG_SURVIVOR, PG_COUNT };
 enum { VF_PLAIN, VF_SEC, VF_SPEED };   // how a number shows: 10, 10 SEC, +15% / OFF
 typedef struct { const char* label; u8 type, fmt; int* p; s16 min, max, step; const char* const* names; s16 arg; } MI;
 static const char* const off_on[] = { "OFF", "ON" };
@@ -4471,22 +4919,57 @@ static const char* const lj_variant_names[] = { "ONE ON ONE", "TRIPLE THREAT", "
 static const char* const start_names[] = { "2 (1 ON 1)", "4" };   // (W10: STARTS WITH)   // (GAME MODE: MODE_REGULAR, MODE_ARCADE)
 static const char* const page_title[PG_COUNT] = { "OPERATOR MENU", "GAME SETTINGS", "COIN / CREDIT SETTINGS",
     "ROYAL RUMBLE", "WRESTLER OPTIONS", "CONTROLS", "INPUT TEST", "COMMENTARY", "PICTURE", "SOUND & FEEL",
-    "KEYBOARD (P1)", "ALL CONTROLLERS", "P1 CONTROLLER", "P2 CONTROLLER", "P3 CONTROLLER", "P4 CONTROLLER", "LUMBERJACK MATCH" };
+    "KEYBOARD MANUAL MAPPING", "DEFAULT MAPPING", "P1 MANUAL BUTTON MAPPING", "P2 MANUAL BUTTON MAPPING",
+    "P3 MANUAL BUTTON MAPPING", "P4 MANUAL BUTTON MAPPING", "LUMBERJACK MATCH", "SURVIVOR SERIES" };
+    // (ctrlfix 2026-11-28, the user's choice "shorter, full size": the mapping pages' titles "... MANUAL BUTTON MAPPING" where
+    //  that fits at the title's size -- P1..P4's -- else their rows' wording, KEYBOARD MANUAL MAPPING; the shared page's
+    //  DEFAULT MAPPING, the user's "DEFAULT MAPPING (ALL PLAYERS)" without its last words, which don't fit at the title's size)
 static int menu_page, menu_sel, menu_top, nav_last, nav_repeat, speed_pct;
 static int menu_note_frames;
 static const char* menu_note;
 // controller setup: each control in turn (ESC cancels, SPACE skips one)
-#define WIZ_N 15
+// (2026-11-26, ctrlmap -- the user: "input mapping wizard doesn't include analog stick or special button". Now the N64
+//  analog stick and SPECIAL too, after C-RIGHT: the stick moved -- the one to use, all the way round: its two axes -- or, a
+//  stick of buttons (an encoder's), its four ways pressed in turn; SPECIAL one press. The exe's slots, in the order of its
+//  layout (arcade_pads.cpp targets): 0-14 as before, 15-18 the stick's up, down, left, right (a stick moved: "*A<n>" in 15 its
+//  up / down axis, in 17 its left / right one), 19 SPECIAL. And the layout is put on the controller only once the last
+//  control's press is let go: a press that teaches it is never one the game or the menu then reads.)
+// (round 2, the same day -- the user, on that build: "I still don't see analog stick in input wizard". It came 14th of 17,
+//  after the buttons, and nothing said more was to come: the setup now asks for the stick right after the four
+//  directions (the d-pad: what moves him), SPECIAL right after C-RIGHT, and shows "STEP 5 OF 17". A stick moved counts
+//  once it has gone all four ways -- two axes, each pushed both ways: a stick let go after RIGHT springs back past its
+//  centre one way only, which is no stick.)
+// (and the same day, a player -- GitHub issue #3: "Input setup doesn't recognize either joystick ... I like to keep
+//  movement mapped to both the D-Pad and the left stick". The setup's layout never had the left stick, which the d-pad
+//  rows read beside the d-pad: a pad the game doesn't know had none after it. A LEFT STICK step now, after the four
+//  directions: the stick moved round is the layout's left stick (slots 20 / 21, its axes), and the player's d-pad rows read
+//  it too; SPACE: none. The ANALOG STICK step after it is the N64 stick -- the taunts and specials -- the right stick.)
+#define WIZ_N 18                         // (the N64 controls' steps)
+#define WIZ_SLOTS 22                     // (the exe's slots: 22 x 16 bytes)
+#define WIZ_STICK 15
+#define WIZ_SPECIAL 19
+#define WIZ_MOVE 20                      // (the left stick: 20 its left / right axis, 21 its up / down)
+#define WIZ_STICK_AXES 8                 // (wiz_sub: a stick moved, one axis in, the other one awaited)
 static int wiz_player, wiz_step, wiz_released, wiz_space_last;
-static char wiz[WIZ_N][16] __attribute__((aligned(4)));
-static const char* const wiz_name[WIZ_N] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "Z", "L", "R",
-    "C-UP", "C-DOWN", "C-LEFT", "C-RIGHT", "START", "COIN" };
-static const char* const wiz_hint[WIZ_N] = {
-    "JOYSTICK / D-PAD UP", "JOYSTICK / D-PAD DOWN", "JOYSTICK / D-PAD LEFT", "JOYSTICK / D-PAD RIGHT",
+static int wiz_sub;                      // (the stick's step: 1..3 its down / left / right next, a stick of buttons; WIZ_STICK_AXES)
+static s8 wiz_ax[4], wiz_ax_ways[4];     // (a stick moved: up to four centred axes seen, the ways each went -- 1 +, 2 -)
+static int wiz_starts, wiz_result;       // (QA: setups started; the last one's end -- 1 set up, 2 not taken, 3 nothing, 4 cancelled)
+static char wiz[WIZ_SLOTS][16] __attribute__((aligned(4)));
+static const s8 wiz_n64_at[WIZ_N] = { 0, 1, 2, 3, WIZ_MOVE, WIZ_STICK, 4, 5, 6, 7, 8, 9, 10, 11, 12, WIZ_SPECIAL, 13, 14 };
+static const char* const wiz_name[WIZ_SLOTS] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "Z", "L", "R",
+    "C-UP", "C-DOWN", "C-LEFT", "C-RIGHT", "START", "COIN",
+    "ANALOG STICK", "STICK DOWN", "STICK LEFT", "STICK RIGHT", "SPECIAL", "LEFT STICK", "" };
+static const char* const wiz_hint[WIZ_SLOTS] = {
+    "THE D-PAD (OR THE JOYSTICK THAT MOVES YOU) UP", "THE D-PAD (OR THE JOYSTICK THAT MOVES YOU) DOWN",
+    "THE D-PAD (OR THE JOYSTICK THAT MOVES YOU) LEFT", "THE D-PAD (OR THE JOYSTICK THAT MOVES YOU) RIGHT",
     "THE N64 PAD'S A BUTTON", "THE N64 PAD'S B BUTTON", "THE N64 PAD'S Z TRIGGER", "THE N64 PAD'S L BUTTON",
     "THE N64 PAD'S R BUTTON", "THE N64 PAD'S C-UP BUTTON", "THE N64 PAD'S C-DOWN BUTTON",
     "THE N64 PAD'S C-LEFT BUTTON", "THE N64 PAD'S C-RIGHT BUTTON", "START BUTTON  (JOIN / START GAME)",
-    "COIN / SELECT BUTTON  (INSERT CREDIT)" };
+    "COIN / SELECT BUTTON  (INSERT CREDIT)",
+    "THE N64 STICK (TAUNTS, SPECIALS): MOVE IT ROUND  (OF BUTTONS: PUSH IT UP)",
+    "THE STICK'S DOWN", "THE STICK'S LEFT", "THE STICK'S RIGHT",
+    "HELD: THE STICK PUSHED THE D-PAD'S WAY  (TAUNTS; SPECIAL LIT: FINISHER)",
+    "MOVES YOU TOO, WITH THE D-PAD: MOVE IT ROUND  (NONE: SPACE)", "" };
 // ARCADE controls: the cabinet's six buttons, each put on the N64 button the arcade reads it as
 #define WIZ_ARC_N 12
 static const s8 wiz_arc_at[WIZ_ARC_N] = { 0, 1, 2, 3, 5, 4, 10, 8, 11, 12, 13, 14 };
@@ -4497,10 +4980,13 @@ static const char* const wiz_arc_hint[WIZ_ARC_N] = {
     "PUNCHES AND KICKS", "TIE-UPS AND THROWS", "RUN / CLIMB / SLIDE IN",
     "BLOCK STRIKES, REVERSE GRAPPLES  (WITH ACTION: FOCUS)", "PIN / PICK UP / ROPES / WEAPON  (WITH DEFEND: FOCUS)", "TAUNT  (SPECIAL LIT, IN A GRAPPLE: FINISHER)",
     "START BUTTON  (JOIN / START GAME)", "COIN / SELECT BUTTON  (INSERT CREDIT)" };
-static int wiz_steps(void) { return arc_controls ? WIZ_ARC_N : WIZ_N; }
-static int wiz_slot(int step) { return arc_controls ? wiz_arc_at[step] : step; }
-static const char* wiz_step_name(int step) { return arc_controls ? wiz_arc_name[step] : wiz_name[step]; }
-static const char* wiz_step_hint(int step) { return arc_controls ? wiz_arc_hint[step] : wiz_hint[step]; }
+// (ctrlfix 2026-11-28) a controller with a layout is set up on its own controls (the exe binds the player's rows: his BUTTONS
+// & STICK page shows them): no COIN step there -- its BACK / SELECT is the coin. COIN is the last step of both orders.
+static int wiz_logical;
+static int wiz_steps(void) { return (arc_controls ? WIZ_ARC_N : WIZ_N) - (wiz_logical ? 1 : 0); }
+static int wiz_slot(int step) { return arc_controls ? wiz_arc_at[step] : wiz_n64_at[step]; }
+static const char* wiz_step_name(int step) { return arc_controls ? wiz_arc_name[step] : wiz_name[wiz_n64_at[step]]; }
+static const char* wiz_step_hint(int step) { return arc_controls ? wiz_arc_hint[step] : wiz_hint[wiz_n64_at[step]]; }
 #define SC_SPACE 44
 #define SC_ESC 41
 #define SC_BACKSPACE 42
@@ -4526,6 +5012,8 @@ static int bind_pos(int row) { for (int i = 0; i < BIND_LIST; i++) if (bind_orde
 static int bind_on, bind_dev, bind_row, bind_del_last;   // a capture on (the exe's bind_poll each frame), its device and row
 static int bind_chain;           // the keyboard's whole stick: the four rows asked for in turn (bind_row 14..17)
 static int bind_last;            // (QA: the last capture's end -- 1 set and saved, 2 cancelled; state.csv's bs_grabs >> 24)
+static int bind_drain;           // (set and saved, the press that set it not let go yet: bind_poll's 3)
+static int bind_begins, bind_sets;   // (QA, qa_ctlmap: captures started, captures ended with a binding set)
 // the buttons' pages: the exe's set -- 0 the keyboard, 1 the controllers' default, 2..5 players 1..4's own
 static int bind_page(int page) { return page >= PG_KEYS && page <= PG_P4KEYS; }
 static int bind_page_dev(void) { return menu_page - PG_KEYS; }
@@ -4549,6 +5037,7 @@ static int page_items(int page, MI* a) {
         if (arc) PG("COIN / CREDIT SETTINGS", PG_COIN);
         PG("ROYAL RUMBLE", PG_RUMBLE);
         PG("LUMBERJACK MATCH", PG_LUMBERJACK);      // (New feature (Ultimate No Mercy) -- lumberjack, 2026-11-21: lumberjack.c)
+        PG("SURVIVOR SERIES", PG_SURVIVOR);         // (New feature (Ultimate No Mercy) -- survivor, 2026-11-27: teams.c)
         // (2026-11-14, revfix: no WRESTLER OPTIONS page -- the wrestlers are their folders and families.json; its last line,
         //  NO WOMEN / ANNOUNCERS IN RUMBLE, is on the ROYAL RUMBLE page)
         PG("CONTROLS", PG_CONTROLS);
@@ -4622,19 +5111,30 @@ static int page_items(int page, MI* a) {
         V("PICKED", &lj_pick, 0, 1, 1, lj_pick_names, VF_PLAIN);              // (lumberjack2: at random, or on the select)
         V("MATCH", &lj_variant, 0, 2, 1, lj_variant_names, VF_PLAIN);         // (lumberjack2: the Lumberjack Match row's match)
         break;
+    case PG_SURVIVOR:      // (survivor: men a side, and how the men past the first two a side are chosen)
+        { extern int sv_size, sv_pick, sv_pick_b;
+          V("MEN A SIDE", &sv_size, 2, 8, 1, 0, VF_PLAIN);
+          V("TEAM 1 PICKED", &sv_pick, 0, 1, 1, lj_pick_names, VF_PLAIN);     // (round 6: each team its own)
+          V("TEAM 2 PICKED", &sv_pick_b, 0, 1, 1, lj_pick_names, VF_PLAIN); }
+        break;
     case PG_CONTROLS:
         V("CONTROL MODE", &arc_controls, 0, 1, 1, control_names, VF_PLAIN);
         a[n++] = (MI){ "P1 CONTROLLER", MI_INFO_PAD, 0, 0, 0, 0, 0, 0, 0 };
         a[n++] = (MI){ "P2 CONTROLLER", MI_INFO_PAD, 0, 0, 0, 0, 0, 0, 1 };
-        ACT("P1 CONTROLLER SETUP", ACT_PADSETUP1);
-        ACT("P2 CONTROLLER SETUP", ACT_PADSETUP2);
+        // (ctrlfix 2026-11-28 -- the user: "I don't even know what 'Buttons and Stick' means. Can't it just be Manual Button
+        //  Mapping and Mapping Wizard": the rows were "P1 CONTROLLER SETUP" and "P1 CONTROLLER: BUTTONS & STICK")
+        ACT("P1 MAPPING WIZARD", ACT_PADSETUP1);
+        ACT("P2 MAPPING WIZARD", ACT_PADSETUP2);
+        ACT("P3 MAPPING WIZARD", ACT_PADSETUP3);   // (ctrlfix 2026-11-28 -- the user: "Also add wizards for Players 3 and 4")
+        ACT("P4 MAPPING WIZARD", ACT_PADSETUP4);
         V("SWAP CONTROLLERS 1/2", &pad_swap, 0, 1, 1, off_on, VF_PLAIN);
-        PG("KEYBOARD (P1): BUTTONS & STICK", PG_KEYS);       // (2026-11-19: every N64 input, both control modes)
-        PG("ALL CONTROLLERS: BUTTONS & STICK", PG_PADKEYS);  // (the default: every player's row he hasn't set himself)
-        PG("P1 CONTROLLER: BUTTONS & STICK", PG_P1KEYS);
-        PG("P2 CONTROLLER: BUTTONS & STICK", PG_P2KEYS);
-        PG("P3 CONTROLLER: BUTTONS & STICK", PG_P3KEYS);
-        PG("P4 CONTROLLER: BUTTONS & STICK", PG_P4KEYS);
+        // (the user's choice, "shorter, full size": every row at the menu's size)
+        PG("KEYBOARD MANUAL MAPPING", PG_KEYS);       // (2026-11-19: every N64 input, both control modes; player 1's keys)
+        PG("DEFAULT MAPPING (ALL PLAYERS)", PG_PADKEYS);   // (the base every player starts from: the rows a player hasn't set)
+        PG("P1 MANUAL MAPPING", PG_P1KEYS);
+        PG("P2 MANUAL MAPPING", PG_P2KEYS);
+        PG("P3 MANUAL MAPPING", PG_P3KEYS);
+        PG("P4 MANUAL MAPPING", PG_P4KEYS);
         break;
     case PG_KEYS:
     case PG_PADKEYS:
@@ -4687,20 +5187,34 @@ static int menu_nav(void) {
     return e;
 }
 
+// controller setup ended with nothing to put on the controller (ESC, all skipped, the menu left): the exe told -- it holds
+// the game's N64 pads while a setup is on (arcade_pads.cpp arcade_pads_capture_hold); an all-empty layout changes nothing
+static void wiz_abandon(void) {
+    if (!wiz_player) return;
+    for (int k = 0; k < WIZ_SLOTS; k++) wiz[k][0] = 0;
+    plat_pad_learn_apply(wiz_player - 1, &wiz[0][0]);
+    wiz_player = 0;
+}
+// a binding's capture or a setup left unfinished (the menu opened or closed): ended, the exe's side too (bind_start's row -1)
+static void controls_left(void) {
+    wiz_abandon();
+    if (bind_on) plat_bind_start(0, -1);
+    bind_on = 0; bind_drain = 0; bind_chain = 0;
+}
+
 static int op_pause_was;          // (Regular: the match's pause flag as it was when F2 opened -- the game's pause menu)
 static void menu_open(void) {
     op_open = 1;
     op_pause_was = match_running() ? RDS16(NM_MATCH_PAUSED) : 0;
     menu_page = PG_MAIN; menu_sel = 0; menu_top = 0;
-    wiz_player = 0;
-    bind_on = 0;                        // (a capture left when the menu closed: not picked up again)
+    controls_left();                    // (a capture or a setup left when the menu closed: not picked up again)
     if (!roster_opt_loaded) roster_opts_load();
     speed_pct = arcade_speed ? speed_boost : 0;
     nav_last = menu_nav_raw();          // (what's held now doesn't count)
 }
 static void menu_close(void) {
     op_open = 0;
-    wiz_player = 0;
+    controls_left();
     // (the match let go: in Arcade, which has no pause menu, always; in Regular, put back as it was -- if the player
     //  had the game's own pause menu up when F2 opened, it is still up, 2026-11-07 -- the plan's risk 6)
     if (op_paused) { RDS16(NM_MATCH_PAUSED) = nm_arcade() ? 0 : (s16)op_pause_was; op_paused = 0; }
@@ -4774,7 +5288,7 @@ static void menu_action(int act) {
     case ACT_BACK:
         if (menu_page == PG_MAIN) { menu_action(ACT_EXIT); break; }
         if (bind_page(menu_page)) {     // (the buttons' pages: back to their lines on CONTROLS, from 6 on)
-            menu_sel = 6 + menu_page - PG_KEYS;
+            menu_sel = 8 + menu_page - PG_KEYS;    // (ctrlfix: P3 / P4 MAPPING WIZARD above them)
             menu_page = PG_CONTROLS; menu_top = 0;
             break;
         }
@@ -4804,13 +5318,18 @@ static void menu_action(int act) {
         menu_note_show(bind_page_dev() >= 2 ? "THE DEFAULT'S BUTTONS, EVERY ROW (SAVED)" : "THE FACTORY BUTTONS (SAVED)");
         break;
     case ACT_PADSETUP1:
-    case ACT_PADSETUP2: {
-        int pl = act == ACT_PADSETUP1 ? 0 : 1;
+    case ACT_PADSETUP2:
+    case ACT_PADSETUP3:
+    case ACT_PADSETUP4: {
+        int pl = act == ACT_PADSETUP1 ? 0 : act == ACT_PADSETUP2 ? 1 : act == ACT_PADSETUP3 ? 2 : 3;
+        static const char* const none[4] = { "NO CONTROLLER FOR PLAYER 1", "NO CONTROLLER FOR PLAYER 2",
+                                             "NO CONTROLLER FOR PLAYER 3", "NO CONTROLLER FOR PLAYER 4" };
         char nm[4];
-        if (!plat_pad_name(pl, nm, sizeof nm)) { menu_note_show(pl ? "NO CONTROLLER FOR PLAYER 2" : "NO CONTROLLER FOR PLAYER 1"); break; }
-        for (int k = 0; k < WIZ_N; k++) wiz[k][0] = 0;
-        wiz_player = pl + 1; wiz_step = 0; wiz_released = 0; wiz_space_last = 1;
-        plat_pad_learn_start(pl);
+        if (!plat_pad_name(pl, nm, sizeof nm)) { menu_note_show(none[pl]); break; }
+        for (int k = 0; k < WIZ_SLOTS; k++) wiz[k][0] = 0;
+        wiz_player = pl + 1; wiz_step = 0; wiz_released = 0; wiz_space_last = 1; wiz_sub = 0;
+        wiz_starts++;
+        wiz_logical = plat_pad_learn_start(pl) == 2;   // (2: a controller with a layout -- the exe binds his rows)
         break;
     }
     }
@@ -4821,9 +5340,76 @@ static void bind_begin(int dev, int row) {
     bind_chain = 0;
     if (row == BIND_STICK && dev == 0) { bind_chain = 1; row = BIND_STICK_UP; }   // (the keyboard's whole stick: key by key)
     int r = plat_bind_start(dev, row);
-    if (r == 1) { bind_on = 1; bind_dev = dev; bind_row = row; return; }
-    menu_note_show(r == 2 ? "THAT CONTROLLER HAS NO LAYOUT: CONTROLLER SETUP FIRST"
+    if (r == 1) { bind_on = 1; bind_drain = 0; bind_dev = dev; bind_row = row; bind_begins++; return; }
+    menu_note_show(r == 2 ? "THAT CONTROLLER HAS NO LAYOUT: ITS MAPPING WIZARD FIRST"
                           : dev >= 2 ? "NO CONTROLLER FOR THIS PLAYER" : "NO CONTROLLER PLUGGED IN");
+}
+
+// controller setup: one control's element (the exe's name for it: "B3", "H0.1", "+A2") into its slot
+static void wiz_copy(int at, const char* el) {
+    int i = 0;
+    for (; el[i] && i < 15; i++) wiz[at][i] = el[i];
+    wiz[at][i] = 0;
+}
+// controller setup, the N64 analog stick's step. The first thing moved says what the stick is: a centred axis ("+A3" / "-A3")
+// a stick that moves -- taken once two axes have each gone both ways (moved round: all four), the lower numbered its
+// left / right, the higher its up / down (SDL's, and the controllers': x first, y down). Anything else (a button, a hat:
+// an encoder's stick of buttons) is its UP, then its DOWN, LEFT and RIGHT are asked for, a press each.
+static int wiz_axis_of(const char* el) {   // a centred axis' number, else -1
+    if ((el[0] != '+' && el[0] != '-') || el[1] != 'A' || el[2] < '0' || el[2] > '9') return -1;
+    int n = el[2] - '0';
+    if (el[3] >= '0' && el[3] <= '9') n = n * 10 + el[3] - '0';
+    return n;
+}
+static void wiz_stick_axis(int at, int axis) {
+    char* d = wiz[at];
+    d[0] = '*'; d[1] = 'A';
+    if (axis >= 10) { d[2] = (char)('0' + axis / 10); d[3] = (char)('0' + axis % 10); d[4] = 0; }
+    else { d[2] = (char)('0' + axis); d[3] = 0; }
+}
+// (a stick moved's axis given to the LEFT STICK step already: not the N64 stick's too)
+static int wiz_move_axis(int axis) {
+    for (int k = WIZ_MOVE; k <= WIZ_MOVE + 1; k++)
+        if (wiz[k][0] == '*') {          // ("*A<n>")
+            int n = wiz[k][2] - '0';
+            if (wiz[k][3] >= '0' && wiz[k][3] <= '9') n = n * 10 + wiz[k][3] - '0';
+            if (n == axis) return 1;
+        }
+    return 0;
+}
+// at: WIZ_STICK (the N64 stick: a stick moved or one of buttons) or WIZ_MOVE (the left stick: a stick moved only)
+static void wiz_stick_take(int at, const char* el) {
+    int axis = wiz_axis_of(el);
+    if (axis >= 0 && at == WIZ_STICK && wiz_move_axis(axis)) return;
+    if (at == WIZ_MOVE && axis < 0) return;
+    if (wiz_sub == 0 && axis >= 0) {     // (a stick that moves: no letting go between, it goes round)
+        for (int i = 0; i < 4; i++) { wiz_ax[i] = -1; wiz_ax_ways[i] = 0; }
+        wiz_sub = WIZ_STICK_AXES;
+    }
+    if (wiz_sub == WIZ_STICK_AXES) {
+        if (axis < 0) return;
+        int i = 0;
+        while (i < 4 && wiz_ax[i] != axis && wiz_ax[i] >= 0) i++;
+        if (i == 4) return;              // (four other axes already: this one is noise)
+        wiz_ax[i] = (s8)axis;
+        wiz_ax_ways[i] |= (s8)(el[0] == '+' ? 1 : 2);
+        int x = -1, y = -1;              // (the first two axes to have gone both ways)
+        for (int k = 0; k < 4; k++)
+            if (wiz_ax[k] >= 0 && wiz_ax_ways[k] == 3) { if (x < 0) x = wiz_ax[k]; else if (y < 0) y = wiz_ax[k]; }
+        if (y < 0) return;
+        if (y < x) { int t = x; x = y; y = t; }
+        if (at == WIZ_MOVE) { wiz_stick_axis(WIZ_MOVE, x); wiz_stick_axis(WIZ_MOVE + 1, y); }
+        else {
+            wiz_stick_axis(WIZ_STICK + 2, x);   // (left / right)
+            wiz_stick_axis(WIZ_STICK, y);       // (up / down)
+            wiz[WIZ_STICK + 1][0] = 0; wiz[WIZ_STICK + 3][0] = 0;
+        }
+        wiz_sub = 0; wiz_step++; wiz_released = 0;
+        return;
+    }
+    wiz_copy(WIZ_STICK + wiz_sub, el);  // (a stick of buttons: up, down, left, right)
+    if (++wiz_sub == 4) { wiz_sub = 0; wiz_step++; }
+    wiz_released = 0;
 }
 
 // one frame of the menu (the arcade's game logic waits)
@@ -4833,6 +5419,17 @@ static void menu_tick(void) {
     if (menu_note_frames > 0) menu_note_frames--;
     if (bind_on) {                      // (a capture: no navigation till it's done; what's held then doesn't count)
         int r = plat_bind_poll();
+        // (3: set and saved, the press that set it still held -- the capture goes on till it's let go, so the menu never reads
+        //  that press as its own A / ENTER: the exe's bind_poll, 2026-11-26)
+        // (round 2: and the page is drawn again from that moment, its row showing what it is now -- the capture's own page
+        //  staying up while the button was still held looked like the binding asked for again)
+        if (r == 3) {
+            if (!bind_drain && !(bind_chain && bind_row < BIND_STICK_UP + 3)) menu_note_show("SET AND SAVED");
+            bind_drain = 1;
+            return;
+        }
+        bind_drain = 0;
+        if (r == 1) bind_sets++;
         if (r == 1 && bind_chain && bind_row < BIND_STICK_UP + 3 && plat_bind_start(bind_dev, bind_row + 1) == 1) {
             bind_row++;                 // (the keyboard's whole stick: the next way's key)
             return;
@@ -4848,24 +5445,28 @@ static void menu_tick(void) {
         int pl = wiz_player - 1;
         char el[16];
         int held = plat_pad_learn_read(pl, el, sizeof el), space = plat_key_down(SC_SPACE);
-        if (plat_key_down(SC_ESC)) { wiz_player = 0; nav_last = menu_nav_raw(); return; }
+        if (plat_key_down(SC_ESC)) { wiz_abandon(); wiz_result = 4; nav_last = menu_nav_raw(); return; }
         if (!wiz_released) { wiz_released = !held && !space; wiz_space_last = space; return; }
-        if (space && !wiz_space_last) { wiz[wiz_slot(wiz_step)][0] = 0; wiz_step++; wiz_released = 0; }
-        else if (held && el[0]) {
-            int i = 0, at = wiz_slot(wiz_step);
-            for (; el[i] && i < 15; i++) wiz[at][i] = el[i];
-            wiz[at][i] = 0;
-            wiz_step++; wiz_released = 0;
-        }
-        wiz_space_last = space;
-        if (wiz_step >= wiz_steps()) {
+        if (wiz_step >= wiz_steps()) {  // (every control asked for, the last one's press let go: only now the layout)
             int any = 0;
-            for (int k = 0; k < WIZ_N; k++) if (wiz[k][0]) any = 1;
-            if (any) menu_note_show(plat_pad_learn_apply(pl, &wiz[0][0]) ? "CONTROLLER SET UP" : "THE CONTROLLER DIDN'T TAKE IT");
-            else menu_note_show("NOTHING PRESSED: THE CONTROLLER IS AS IT WAS");
+            for (int k = 0; k < WIZ_SLOTS; k++) if (wiz[k][0]) any = 1;
+            if (any) {
+                wiz_result = plat_pad_learn_apply(pl, &wiz[0][0]) ? 1 : 2;
+                menu_note_show(wiz_result == 1 ? "CONTROLLER SET UP" : "THE CONTROLLER DIDN'T TAKE IT");
+            } else { wiz_abandon(); wiz_result = 3; menu_note_show("NOTHING PRESSED: THE CONTROLLER IS AS IT WAS"); }
             wiz_player = 0;
             nav_last = menu_nav_raw();
+            return;
         }
+        int at = wiz_slot(wiz_step);
+        if (space && !wiz_space_last) { // (SPACE: this one skipped -- the stick's: the whole stick)
+            for (int k = at; k <= (at == WIZ_STICK ? WIZ_STICK + 3 : at == WIZ_MOVE ? WIZ_MOVE + 1 : at); k++) wiz[k][0] = 0;
+            wiz_step++; wiz_sub = 0; wiz_released = 0;
+        } else if (held && el[0]) {
+            if (at == WIZ_STICK || at == WIZ_MOVE) wiz_stick_take(at, el);
+            else { wiz_copy(at, el); wiz_step++; wiz_released = 0; }
+        }
+        wiz_space_last = space;
         return;
     }
     int nav = menu_nav();
@@ -4923,14 +5524,16 @@ static void str_cat(char* d, const char* s, int max) {
 }
 
 static void menu_draw_test(void) {
-    static const char* const lab[WIZ_N] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "Z", "L", "R",
+    // (the controls lit when held: the N64 pad's buttons, START and COIN -- slots 0-14 of the controller setup's)
+    enum { TEST_N = 15 };
+    static const char* const lab[TEST_N] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "Z", "L", "R",
         "C-U", "C-D", "C-L", "C-R", "START", "COIN" };
     static const u16 bit[13] = { BTN_DU, BTN_DD, BTN_DL, BTN_DR, BTN_A, BTN_B, BTN_Z, BTN_L, BTN_R,
         BTN_CU, BTN_CD, BTN_CL, BTN_CR };
     char sz[64];
     for (int pl = 0; pl < 2; pl++) {
         u16 b = pad_prev[pl];
-        int st[WIZ_N];
+        int st[TEST_N];
         for (int k = 0; k < 13; k++) st[k] = (b & bit[k]) != 0;
         st[0] |= pad_stick[pl][1] > 40; st[1] |= pad_stick[pl][1] < -40;
         st[2] |= pad_stick[pl][0] < -40; st[3] |= pad_stick[pl][0] > 40;
@@ -4943,8 +5546,8 @@ static void menu_draw_test(void) {
         plat_pad_name(pl, nm, sizeof nm);
         str_cat(sz, nm, 46);
         draw_ptext(sz, 40, y + 24, 1, MC(20, 20, 20));
-        for (int j = 0; j < wiz_steps(); j++) {        // (ARCADE controls: the cabinet's names)
-            int k = wiz_slot(j);
+        for (int j = 0; j < (arc_controls ? WIZ_ARC_N : TEST_N); j++) {   // (ARCADE controls: the cabinet's names)
+            int k = arc_controls ? wiz_arc_at[j] : j;
             const char* l = arc_controls ? wiz_arc_name[j] : lab[k];
             int x = 40 + (j % 8) * 72, yy = y + 46 + (j / 8) * 34;
             draw_fill(x - 4, yy - 6, 66, 28, st[k] ? MC(31, 24, 0) : MC(4, 4, 6));
@@ -4962,11 +5565,13 @@ static void menu_draw(void) {
     int n = page_items(menu_page, a), rows = 16;
     char val[64];
     draw_fill(0, 0, 640, 480, MC(0, 0, 3));
-    if (bind_on) {                      // (a binding asked for: what to press)
+    // (a binding asked for: what to press -- not once it's set, its press not let go yet: the page then, the row as it is now;
+    //  the keyboard's whole stick keeps this page between its four keys)
+    if (bind_on && !(bind_drain && !(bind_chain && bind_row < BIND_STICK_UP + 3))) {
         draw_ptext(page_title[PG_KEYS + bind_dev], -1, 30, 2, MC(31, 24, 0));
         if (bind_dev >= 2) draw_ptext("ON THIS PLAYER'S OWN CONTROLLER", -1, 236, 1, MC(24, 28, 31));
-        draw_ptext(bind_row == BIND_STICK ? "MOVE THE STICK TO USE AS" : bind_dev ? "PRESS A BUTTON OR MOVE A STICK FOR" : "PRESS A KEY FOR",
-                   -1, 130, 2, MC(24, 24, 24));
+        draw_ptext(bind_drain ? "SET AND SAVED: NOW LET GO OF IT" : bind_row == BIND_STICK ? "MOVE THE STICK TO USE AS"
+                   : bind_dev ? "PRESS A BUTTON OR MOVE A STICK FOR" : "PRESS A KEY FOR", -1, 130, 2, MC(24, 24, 24));
         draw_ptext(bind_row == BIND_STICK ? "THE N64 ANALOG STICK" : bind_label[bind_row], -1, 172, 3, MC(31, 31, 0));
         if (bind_chain) {
             char sz[32];
@@ -4987,18 +5592,45 @@ static void menu_draw(void) {
     if (bind_page(menu_page)) rows = 14;   // (room for the page's notes under the list)
     if (wiz_player) {
         char sz[64];
-        sz[0] = 0; str_cat(sz, wiz_player == 1 ? "PLAYER 1 CONTROLLER SETUP" : "PLAYER 2 CONTROLLER SETUP", 64);
+        sz[0] = 0; str_cat(sz, "PLAYER ", 64);
+        { int k = str_len(sz); sz[k] = (char)('0' + wiz_player); sz[k + 1] = 0; }
+        str_cat(sz, " MAPPING WIZARD", 64);
         draw_ptext(sz, -1, 30, 2, MC(31, 24, 0));
         plat_pad_name(wiz_player - 1, val, 45);
         draw_ptext(val, -1, 70, 1, MC(20, 20, 20));
-        int k = wiz_step < wiz_steps() ? wiz_step : wiz_steps() - 1;
-        draw_ptext("PRESS", -1, 130, 3, MC(24, 24, 24));
-        draw_ptext(wiz_step_name(k), -1, 168, 5, MC(31, 31, 0));
-        draw_ptext(wiz_step_hint(k), -1, 226, 1, MC(24, 28, 31));
-        for (int j = 0; j < wiz_step && j < wiz_steps(); j++) {
+        {   // (where it is: "STEP 6 OF 18")
+            char st[24];
+            st[0] = 0; str_cat(st, "STEP ", 24);
+            int k = str_len(st), v = (wiz_step < wiz_steps() ? wiz_step : wiz_steps() - 1) + 1;
+            if (v >= 10) st[k++] = (char)('0' + v / 10);
+            st[k++] = (char)('0' + v % 10); st[k] = 0;
+            str_cat(st, " OF ", 24);
+            k = str_len(st); v = wiz_steps();
+            if (v >= 10) st[k++] = (char)('0' + v / 10);
+            st[k++] = (char)('0' + v % 10); st[k] = 0;
+            draw_ptext(st, -1, 96, 1, MC(24, 28, 31));
+        }
+        if (wiz_step >= wiz_steps()) draw_ptext("ALL DONE: LET GO TO FINISH", -1, 168, 3, MC(31, 31, 0));
+        else {
+            const char* nm = wiz_step_name(wiz_step);
+            const char* hint = wiz_step_hint(wiz_step);
+            int at = wiz_slot(wiz_step), stick = at == WIZ_MOVE || (at == WIZ_STICK && (wiz_sub == 0 || wiz_sub == WIZ_STICK_AXES));
+            if (at == WIZ_STICK && wiz_sub >= 1 && wiz_sub <= 3) { nm = wiz_name[WIZ_STICK + wiz_sub]; hint = wiz_hint[WIZ_STICK + wiz_sub]; }
+            if ((at == WIZ_STICK || at == WIZ_MOVE) && wiz_sub == WIZ_STICK_AXES) hint = "KEEP GOING ROUND: UP, DOWN, LEFT AND RIGHT";
+            draw_ptext(stick ? "MOVE" : "PRESS", -1, 130, 3, MC(24, 24, 24));
+            draw_ptext(nm, -1, 168, 5, MC(31, 31, 0));
+            draw_ptext(hint, -1, 226, 1, MC(24, 28, 31));
+        }
+        for (int j = 0; j < wiz_step && j < wiz_steps(); j++) {   // (what's set so far: three columns of six)
             int at = wiz_slot(j);
-            sz[0] = 0; str_cat(sz, wiz_step_name(j), 64); str_cat(sz, ": ", 64); str_cat(sz, wiz[at][0] ? wiz[at] : "-", 64);
-            draw_ptext(sz, 40 + (j / 8) * 290, 270 + (j % 8) * 20, 1, MC(20, 28, 20));
+            sz[0] = 0; str_cat(sz, wiz_step_name(j), 64); str_cat(sz, ":", 64);
+            if (at == WIZ_STICK || at == WIZ_MOVE) {   // (a stick: its two axes, or its four buttons)
+                int any = 0;
+                for (int q = at; q < at + (at == WIZ_MOVE ? 2 : 4); q++)
+                    if (wiz[q][0]) { str_cat(sz, " ", 64); str_cat(sz, wiz[q][0] == '*' ? wiz[q] + 1 : wiz[q], 64); any = 1; }
+                if (!any) str_cat(sz, " -", 64);
+            } else { str_cat(sz, " ", 64); str_cat(sz, wiz[at][0] ? wiz[at] : "-", 64); }
+            draw_ptext(sz, 40 + (j / 6) * 195, 270 + (j % 6) * 20, 1, MC(20, 28, 20));
         }
         draw_ptext("SPACE: SKIP THIS ONE   ESC: CANCEL", -1, 440, 2, MC(24, 24, 24));
         return;
@@ -5054,15 +5686,19 @@ static void menu_draw(void) {
             draw_ptext("SAME WRESTLER FROM EACH GAME IN ONE BOX: THE TYPE ARROWS STEP TO HIS VARIANTS", -1, 436, 1, MC(20, 20, 20));
     }
     if (menu_page == PG_CONTROLS) {
-        draw_ptext("KNOWN CONTROLLERS WORK AS THEY ARE (GAMECONTROLLERDB.TXT).", -1, 396, 1, MC(16, 16, 16));
-        draw_ptext("ANY OTHER: CONTROLLER SETUP, THEN PRESS EACH CONTROL AS ASKED.", -1, 410, 1, MC(16, 16, 16));
+        // (below the page's 16 rows -- the last ends at 404 since P3 / P4 MAPPING WIZARD came -- each within the menu's 64
+        //  letters; the page's note goes under them, at 446)
+        draw_ptext("MAPPING WIZARD: PRESS EACH CONTROL AS ASKED.", -1, 406, 1, MC(16, 16, 16));
+        draw_ptext("MANUAL MAPPING: SEE OR CHANGE ANY ONE BY HAND.", -1, 416, 1, MC(16, 16, 16));
+        draw_ptext("DEFAULT MAPPING: EVERY PLAYER'S BASE. P1-P4: THEIR OWN CHANGES.", -1, 426, 1, MC(16, 16, 16));
+        draw_ptext("KNOWN CONTROLLERS WORK AS THEY ARE (GAMECONTROLLERDB.TXT).", -1, 436, 1, MC(16, 16, 16));
     }
     if (bind_page(menu_page)) {
         draw_ptext(menu_page == PG_KEYS ? "PLAYER 1'S KEYS. SAVED AS SOON AS SET (CONTROLS_N64.JSON)."
-                   : menu_page == PG_PADKEYS ? "THE DEFAULT FOR EVERY PLAYER'S PAD. SAVED AS SOON AS SET."
-                   : "HIS OWN PAD. YELLOW: HIS OWN ROWS, GREY: THE DEFAULT'S (ALL).", -1, 380, 1, MC(16, 16, 16));
+                   : menu_page == PG_PADKEYS ? "THE BASE FOR EVERY PLAYER'S PAD. SAVED AS SOON AS SET."
+                   : "THIS PLAYER'S PAD. YELLOW: THEIR ROWS, GREY: DEFAULT MAPPING'S.", -1, 380, 1, MC(16, 16, 16));
         draw_ptext("SPECIAL: HELD, THE STICK PUSHED THE D-PAD'S WAY (UP WITH NONE)", -1, 394, 1, MC(16, 16, 16));
-        if (arc_controls) draw_ptext("6-BUTTON: THE STICK MOVES HIM; CABINET SPECIAL = C-RIGHT", -1, 408, 1, MC(16, 16, 16));
+        if (arc_controls) draw_ptext("6-BUTTON: THE STICK MOVES YOU; CABINET SPECIAL = C-RIGHT", -1, 408, 1, MC(16, 16, 16));
         if (menu_note_frames > 0 && menu_note) draw_ptext(menu_note, -1, 434, 1, MC(31, 31, 10));
         int whole = menu_sel < n && a[menu_sel].type == MI_BIND && a[menu_sel].arg == BIND_STICK;
         draw_ptext(whole && bind_page_dev() >= 1 ? "LEFT/RIGHT: LEFT OR RIGHT STICK  ENTER: MOVE ONE  ESC: BACK"
@@ -5070,7 +5706,7 @@ static void menu_draw(void) {
                    : "UP/DOWN: SELECT  ENTER: SET  DELETE: CLEAR  ESC: BACK", -1, 456, 1, MC(24, 24, 24));
         return;
     }
-    if (menu_note_frames > 0 && menu_note) draw_ptext(menu_note, -1, 434, 1, MC(31, 31, 10));
+    if (menu_note_frames > 0 && menu_note) draw_ptext(menu_note, -1, menu_page == PG_CONTROLS ? 446 : 434, 1, MC(31, 31, 10));
     draw_ptext("UP/DOWN: SELECT  LEFT/RIGHT: CHANGE  ESC: BACK", -1, 456, 1, MC(24, 24, 24));
 }
 
@@ -5083,8 +5719,34 @@ static void menu_draw(void) {
 // step went to the scene the last one loaded (the one before the match) and back round to the results, for ever: a story
 // of ours waits for the count (A, as a player's), then goes on as from any card. (Seen in a story of ours, QA
 // 2026-10-28.) Called each frame the card is up; card_confirmed is cleared by the caller off the card.
+// (champloss, 2026-11-28: the game's own stories too -- a player lost the WWF title story's first two matches and
+// "it just kept repeating the cutscene Chapter 2: Rebellion". A loss on a node with retries left puts the card up at phase
+// 6, out of retries at phase 10 (func_800EECE0); the game goes on from there by the player's press (func_800EEFE0: 6 the
+// match again -- phase 4, the RULES page --, 10 the game over, front_end_sequence 0x2A). Skipped, the Continue and step 41
+// sent the sequencer to the scene the last one loaded instead, with nothing changed, and back to the card at phase 5:
+// that scene round and round, the retry and the game over never reached. Those phases wait for the press now, as phase 7
+// does for a story of ours; the other phases -- the Continue before a node -- are skipped as before.)
+// (storyloop, 2026-11-28, on champloss's finding: phase 6 is the game's Retry? -- Yes / No on the card, UP / DOWN flipping
+// text_box_state 0x801066D8, run_story_page_frame -- a decision, the player's: nothing is pressed or confirmed for him
+// there, the card is his as in the stock game (Yes: the retry's match; No: front_end_sequence 0x2A, the game over).
+// Phases 7 (the money counted) and 10 (the game over) are screens to get past: A, as for a story of ours at 7. And phase
+// 11, the end of a won story (finish_story 0x800EEBAC: the card again, the story's money banked; story_result_screen
+// on A starts sequence 0x6D, the game's ending): A too -- skipped like a node's Continue, Continue does nothing at 11 and
+// step 41 played the scene loaded last and back to the card, round and round, the ending never reached.)
+#define CARD_SKIP    0   // the card's Continue taken, the sequencer on to the scene (the Continue before a node)
+#define CARD_PRESS_A 1   // A every 20 frames, as a player's: the game's own press handling goes on
+#define CARD_PLAYER  2   // nothing: the player's own answer
+static int story_card_waits(void) {
+    u16 ph = RD16(0x80097ED6u);
+    if (story_active()) return ph == 7 ? CARD_PRESS_A : CARD_SKIP;
+    if (ph == 6) return CARD_PLAYER;
+    return (ph == 7 || ph == 10 || ph == 11) ? CARD_PRESS_A : CARD_SKIP;
+}
 static void story_card_skip(s16 scr, s32 step) {
-    if (!card_confirmed && scr_stable >= 4 && RD16(0x80097ED6u) == 7 && story_active()) {
+    int w = story_card_waits();
+    if (!card_confirmed && scr_stable >= 4 && w == CARD_PLAYER) {
+        return;
+    } else if (!card_confirmed && scr_stable >= 4 && w == CARD_PRESS_A) {
         if (inject_frames == 0 && ++card_tally % 20 == 0) inject_press(BTN_A);
     } else if (!card_confirmed && scr_stable >= 4) {
         dbg_card_next = menu_confirm(scr, 0);
@@ -5123,6 +5785,8 @@ static int match_on(void) {
 void arcade_match_step(void) {
     if (match_on()) { extern void movex_chain_step(void); movex_chain_step(); }   // (after every step, the extra ones too)
     { extern int ms_live; extern void match_slots_step(void); if (ms_live) match_slots_step(); }   // (any32: slots.c)
+    { extern void apron_audit_step(void); apron_audit_step(); }   // (QA apronaudit: the apron men and the ropes, teams.c)
+    { extern void teams_taunt_measure(void); teams_taunt_measure(); }   // (svfix: the taunts outside the legal pair, the log's "taunts:" lines)
     if (step_extra) return;
     if (!match_on()) { step_acc = 0; return; }
     dbg_match_steps++;
@@ -5311,8 +5975,12 @@ static u16 qa_pick(int k, u16 other) {
 #ifdef LOGIC_HOOKS
 static u32 qa_preset_dst;
 static s32 rules_preset_e;
-RECOMP_HOOK("func_800E2B44") void qa_hook_preset(s32 e, u32 dst) { qa_preset_dst = dst; rules_preset_e = e; }
+RECOMP_HOOK("func_800E2B44") void qa_hook_preset(s32 e, u32 dst) {
+    qa_preset_dst = dst; rules_preset_e = e;
+    { extern void survivor_rules_load_pre(s32 e, u32 dst); survivor_rules_load_pre(e, dst); }   // (svfix: a Survivor Series' own RULES, teams.c)
+}
 RECOMP_HOOK_RETURN("func_800E2B44") void qa_hook_preset_done(void) {
+    { extern void survivor_rules_load_post(void); survivor_rules_load_post(); }
     if (rules_preset_e == RULES_SLOT_RUMBLE && (qa_preset_dst | 0x80000000u) != NM_RULE_ROWS && GAME_PTR(qa_preset_dst)) {
         for (u32 i = 0; i < 12; i++) RD8(qa_preset_dst + i) = rr_rules_default[i];
         dbg_rumble_rules_default++;
@@ -5333,6 +6001,14 @@ RECOMP_HOOK_RETURN("func_800EF478") void qa_hook_demo_flags(void) {
     if (qa_on == 1 && (qa_setup_flags & 0x80u)) {
         u32 f = RD32(NM_MATCH_FLAGS) & 0xFF00000Fu;
         f |= 0x80000u | ((qa_setup_flags & 1u) ? 0x1400u : (qa_setup_flags & 4u) ? 0x8800u : (qa_setup_flags & 8u) ? 0x20840u : 0u);
+        RD32(NM_MATCH_FLAGS) = f;
+    }
+    // (ringfall, 2026-11-28: a Single or Triple Threat Ladder Match -- the kind 0x40 with 1 / 4, as Multi Play's Ladder Match
+    //  gives it -- the same way: set_match_flags_from_kind makes 0x100000 the ladder match, with 0x1000 / 0x8000 by the
+    //  format. The tag and handicap ladders are the demo's own sets, 0 and 4. QA only.)
+    else if (qa_on == 1 && (qa_setup_flags & 0x40u) && (qa_setup_flags & 5u)) {
+        u32 f = RD32(NM_MATCH_FLAGS) & 0xFF00000Fu;
+        f |= 0x100000u | ((qa_setup_flags & 1u) ? 0x1000u : 0x8000u);
         RD32(NM_MATCH_FLAGS) = f;
     }
 }
@@ -5372,6 +6048,23 @@ static void qa_demo_setup(void) {
     // New feature (Ultimate No Mercy) -- lumberjack, 2026-11-21: a QA Lumberjack match (qa_lumberjacks): the one-on-one
     // with its lumberjacks drawn as the menus' would be (lumberjack.c; the records' hook asks again over each build)
     if (qa_lumberjacks > 0) { lumberjack_arm_qa(qa_lumberjacks); lumberjack_on_records(); }
+    // New feature (Ultimate No Mercy) -- survivor, 2026-11-26: a QA N-on-N tag match (qa_survivor a side; qa_sv_elim the Survivor
+    // Series elimination) -- the QA tag match's four, then the core roster's wrestlers in turn for the men past two a side
+    // (team A's, then team B's), as qa_extras draws (teams.c lays them out in slots by side)
+    if (qa_survivor >= 2 && (RD32(NM_MATCH_FLAGS) & 0x2000u)) {
+        u16 ids[NM_SLOTS_CAP]; u8 looks[NM_SLOTS_CAP]; int n = 0, want = 2 * (qa_survivor - 2);
+        // (handblink QA: qa_sv_x1..x4 -- the first men past two by their ids: team A's two, then team B's -- slots 4, 5, 6, 7)
+        { static const char* const xk[4] = { "qa_sv_x1", "qa_sv_x2", "qa_sv_x3", "qa_sv_x4" };
+          for (int i = 0; i < 4 && n < want; i++) { u32 id = plat_config(xk[i], 0); if (id > 0 && id < 0x1000) { ids[n] = (u16)id; looks[n] = 0; n++; } } }
+        for (int k = 0; k < 4 * ROSTER_N && n < want && n < NM_SLOTS_CAP; k++) {
+            u16 id = roster_id[k % ROSTER_N]; int used = 0;
+            for (int j = 0; j < 4; j++) if (k < ROSTER_N && j < qa_set_men[qa_demo_set] && qa_men[j] == id) used = 1;
+            if (used || arcade_not_a_wrestler(id)) continue;
+            ids[n] = id; looks[n] = (u8)(k / ROSTER_N); n++;
+        }
+        extern int teams_arm(int n, int elim, const u16* ids, const u8* looks);
+        if (n == want) teams_arm(qa_survivor, qa_sv_elim, ids, looks);
+    }
 }
 // A wrestler going into a moveset entry (func_800EC698's start, gen/patches.py): a QA scenario's forced move (slot
 // qa_fslot - 1's entries qa_ffrom..qa_fto taken as qa_fas -- the rig's test_ec698, in the real game); otherwise the
@@ -5837,6 +6530,12 @@ static void qa_state(void) {
     // (lumberjack: a Lumberjack match's numbers in rr_put_out / rr_kept_out -- lumberjack_qa_word; the Regular driver's
     //  Lumberjack row: where its presses left the cursor | the row shown << 12 | the match asked for << 13 | the cursor << 16)
     if (lj_live) RD32(QA_STATE + 0x230) = lumberjack_qa_word();
+    else if (qa_sv_menu) RD32(QA_STATE + 0x230) = (dbg_sv_reg & 0xFFFFu) | (dbg_sv_nav & 0xFFFFu) << 16;
+    if (qa_sv_menu) { extern u32 dbg_sv_boxes, dbg_sv_panel_calls, dbg_sv_panel_last;   // (round 6: lj_n -- the select panel's boxes | frames
+        RD32(QA_STATE + 0x278) = (dbg_sv_boxes & 0xFFFFFFu) | (u32)(sv_mp & 3) << 28 | (u32)(sv_mc & 0xF) << 24;   //  drawn so << 8; the page's size
+        RD32(QA_STATE + 0x27C) = (dbg_sv_panel_calls & 0xFFFFu) | (dbg_sv_panel_last & 0xFFFFu) << 16; }          //  << 24, Select teams << 28;
+                                                   //  lj_o: the panel's calls | the last one's kind, count, asked for, size << 16)   // (survivor round 3: rr_put_out the
+                                                   //  flow's bits, sv_regular_frame; rr_kept_out where the drivers' presses left things)
     else if ((qa_reg & 16384) && !nm_arcade())       // (ljround8, Regular: dbg_lj_nav | the flow, lj_regular_frame's -- Multi
         RD32(QA_STATE + 0x230) = (dbg_lj_nav & 0xFFFFu) | ((dbg_lj_reg & 0x7FFFu) | (u32)(lumberjack_armed() & 1) << 15) << 16;   //  Play's row, the page up, count, picked -- | armed)
     else if (qa_reg & 16384)
@@ -5874,7 +6573,9 @@ static void qa_state(void) {
     { extern int ms_live; extern void match_slots_qa(u32 q); if (qa_extras && ms_live) match_slots_qa(QA_STATE + 0x220u); }   // (any32: the extras' numbers, slots.c)
     if (qa_lumberjacks && lj_live) lumberjack_qa(QA_STATE + 0x220u);   // (lumberjack: the lumberjacks' numbers, lumberjack.c)
     if (lj_live || lumberjack_armed()) lumberjack_qa2(QA_STATE + 0x244u);   // (lumberjack2: lj_a .. lj_h, lumberjack.c)
-    else if (qa_camprobe) qa_camera_probe(QA_STATE + 0x244u);             // (guestref: the match camera in lj_a .. lj_e)
+    else if (qa_survivor || qa_sv_menu) { extern int teams_qa_on(void); extern void teams_qa(u32 q); extern void teams_qa_more(u32 q);   // (survivor: lj_a .. lj_j, teams.c)
+        if (teams_qa_on()) { teams_qa(QA_STATE + 0x244u); teams_qa_more(QA_STATE + 0x264u); } }
+    else if (qa_camprobe || qa_st_p1) qa_camera_probe(QA_STATE + 0x244u); // (guestref: the match camera in lj_a .. lj_e; storyloop: player 1's lj_f / lj_g)
     if (qa_ringstage) {   // (QA RAW's ring and stage: bs_tries the area in play, bs_grabs slot 0's lift | slot 1's << 16, bs_step door refused | steers << 16)
         extern void ringstage_qa(u32 q, int mode);
         ringstage_qa(QA_STATE + 0x220u, qa_ringstage);
@@ -6017,7 +6718,7 @@ static void qa_state(void) {
             RD32(QA_STATE + 0x240) = (u32)short_menus | (u32)(story_active() != 0) << 1 | (u32)card_confirmed << 2 | (u32)title_loaded() << 3 |
                                      (u32)RD8(NM_CHAMP_CONTEXT) << 8 | (RD16(0x80097ED6u) & 0xFFu) << 16 | 0xCAu << 24;
         // (Regular, off the title -- W7: rr_next = F2's BIG SHOW | the game's live roster's << 8 | 0xB5 << 24)
-        else if (!(in_menus() && RDS16(NM_SCREEN) == 9)) RD32(QA_STATE + 0x240) = (u32)roster_opt[RO_BIG_SHOW] | (u32)roster_live[RO_BIG_SHOW] << 8 | 0xB5u << 24;
+        else if (!(in_menus() && RDS16(NM_SCREEN) == 9)) RD32(QA_STATE + 0x240) = (u32)arcade_roster_opt(RO_BIG_SHOW) | (u32)bigshow_is_on() << 8 | 0xB5u << 24;   // (folderdata: no switch -- is he in)
     }
     if (qa_ctlmode) {   // (QA ctrlsave: CONTROL MODE kept from one start to the next -- qa\scenarios\ctl_mode_*)
         // bs_tries = CONTROL MODE (0 N64, 1 6-BUTTON) | F2 open << 1 | the settings loaded << 2 | the migration put it back
@@ -6043,6 +6744,49 @@ static void qa_state(void) {
                                  ((u32)menu_page & 0xFFu) << 8 | ((u32)menu_sel & 0xFFu) << 16;
         RD32(QA_STATE + 0x224) = (dbg_ctl_loaded & 0xFFu) | (dbg_ctl_saved & 0xFFu) << 8 | (dbg_ctl_saves & 0xFFFFu) << 16;
         RD32(QA_STATE + 0x228) = (went & 0xFFFFu) | (pressed > 0xFFFFu ? 0xFFFFu : pressed) << 16;
+    }
+    if (qa_ctlmap) {    // (QA ctrlmap, 2026-11-26: a binding's press, CONTROLLER SETUP's stick and SPECIAL -- qa\scenarios\ctl_map_*)
+        // bs_tries = F2 open | its page << 8 | its row << 16 | a capture on << 24 | its press not let go yet << 25 |
+        //            CONTROLLER SETUP's player << 26 (2 bits) | its stick's sub-step << 28 (4 bits)
+        // bs_grabs = captures started (& 0xFF) | captures ended with a binding set << 8 | the last capture's end << 16 (1 set,
+        //            2 cancelled; 4 bits) | setups started << 20 (4 bits) | the last setup's end << 24 (1 set up, 2 not taken,
+        //            3 nothing pressed, 4 cancelled; 3 bits) | its step << 27 (5 bits)
+        // bs_step  = in a match, player 1's N64 controller: the match frames its A was held (12 bits) | its stick pushed past
+        //            40 << 12 (12 bits) | its d-pad held << 24 (8 bits, to 255: round 2 -- it was how far he went, and being
+        //            thrown moves him too)
+        static float x0, z0; static int have0; static u32 went, a_frames, stick_frames, dpad_frames; static u16 mf_last; static u32 a_each[4];
+        u16 mf = RD16(NM_MATCH_FRAMES);
+        s32 md = RDS32(NM_MODE);         // (a match: the game's own, -2, or a QA scenario's, played as the title's demo, -6)
+        if ((md == -2 || md == -6) && mf != 0xFFFF && mf > 60 && mf != mf_last && nm_slots() >= 1) {
+            mf_last = mf;
+            float x = *(volatile float*)(W(0) + 0xF4), z = *(volatile float*)(W(0) + 0xFC);
+            if (x == x && z == z) {
+                if (!have0) { x0 = x; z0 = z; have0 = 1; }
+                float dx = x > x0 ? x - x0 : x0 - x, dz = z > z0 ? z - z0 : z0 - z, d = dx > dz ? dx : dz;
+                if (d < 65535.0f && (u32)d > went) went = (u32)d;
+            }
+            u32 p = NM_PADS + 6u * (u32)port_player[0];
+            s8 sx = RDS8(p + 2u), sy = RDS8(p + 3u);
+            if (RD16(p) & BTN_A) a_frames++;
+            if (sx > 40 || sx < -40 || sy > 40 || sy < -40) stick_frames++;
+            if (RD16(p) & (BTN_DU | BTN_DD | BTN_DL | BTN_DR)) dpad_frames++;
+            // (ctrlfix: each player's N64 A -- rr_next, below -- from the frame's own read of the game's four controllers,
+            //  pad_prev: the arcade layer blanks a player who hasn't joined in NM_PADS itself, and players 3 / 4 can't
+            //  join a QA match)
+            for (int q = 0; q < 4; q++)
+                if (pad_prev[q < 2 ? port_player[q] : q] & BTN_A) a_each[q]++;
+        }
+        RD32(QA_STATE + 0x220) = (u32)op_open | ((u32)wiz_player & 7u) << 1 | ((u32)menu_page & 0xFFu) << 8 | ((u32)menu_sel & 0xFFu) << 16 | (u32)(bind_on & 1) << 24 |
+                                 (u32)(bind_drain & 1) << 25 | ((u32)wiz_player & 3u) << 26 | ((u32)wiz_sub & 0xFu) << 28;
+        RD32(QA_STATE + 0x224) = ((u32)bind_begins & 0xFFu) | ((u32)bind_sets & 0xFFu) << 8 | ((u32)bind_last & 0xFu) << 16 |
+                                 ((u32)wiz_starts & 0xFu) << 20 | ((u32)wiz_result & 7u) << 24 | ((u32)wiz_step & 0x1Fu) << 27;
+        RD32(QA_STATE + 0x228) = (a_frames > 0xFFFu ? 0xFFFu : a_frames) | (stick_frames > 0xFFFu ? 0xFFFu : stick_frames) << 12 |
+                                 (dpad_frames > 0xFFu ? 0xFFu : dpad_frames) << 24;
+        // (ctrlfix 2026-11-28) rr_next = the match frames players 1, 2, 3, 4 held their N64 A (8 bits each, to 255); bs_tries
+        //  bits 1-3 the CONTROLLER SETUP's player (1-4)
+        RD32(QA_STATE + 0x240) = (a_each[0] > 0xFFu ? 0xFFu : a_each[0]) | (a_each[1] > 0xFFu ? 0xFFu : a_each[1]) << 8 |
+                                 (a_each[2] > 0xFFu ? 0xFFu : a_each[2]) << 16 | (a_each[3] > 0xFFu ? 0xFFu : a_each[3]) << 24;
+        (void)went;
     }
     announce_qa(QA_STATE + 0x1C4);                     // JR's, King's: bones, root x y z (+0x1C4.., +0x1D4..)
     {   // the last bad node itself, and the parent it named (a garbage parent: the tree's memory overwritten)
@@ -6087,6 +6831,14 @@ static void qa_state(void) {
     RD32(QA_STATE + 0x2C) = (u32)rr_clock();
     if (!qa_story && RDS16(NM_SCREEN) == 42 && RDS32(NM_ENTRANCE_STEP) >= 1 && RDS32(NM_ENTRANCE_STEP) <= 29) { extern u32 tron_qa(void); RD32(QA_STATE + 0x230) = tron_qa(); }   // (the Titantron in the entrances: state.csv's rr_put_out = the video picked, rr_kept_out = its mode | music << 4 | entrant << 8)
     if (qa_story && rr_mode == RR_OFF) { extern u32 dbg_story_branch; RD32(QA_STATE + 0x2C) = dbg_story_branch; }
+    // (champloss: the game's own story -- "matches" = 20000 + its node * 100 + its phase (0x80097ED6), "clock" = the matches
+    //  qa_st_result ended | the ones lost << 8 | the retries used (0x80097ED3) << 16)
+    if (qa_st_result && !story_active()) {
+        extern u32 dbg_qa_st_lost;
+        RD32(QA_STATE + 0x0C) = 20000u + RD16(0x80097ED4u) * 100u + (RD16(0x80097ED6u) & 0xFFu);
+        RD32(QA_STATE + 0x2C) = (u32)qa_st_matches | (dbg_qa_st_lost & 0xFFu) << 8 | (u32)RD8(0x80097ED3u) << 16 |
+                                (qa_st_end & 0x3Fu) << 24;   // (storyloop: phase 11's card entries | 0x10 0x6D | 0x20 No)
+    }
     int n = nm_slots();
     RD32(QA_STATE + 0x30) = (u32)n;
     // the scene's matrices that went bad (gameplay.c scene_world): how many, whose the last was, its frame
@@ -6110,24 +6862,87 @@ static void qa_state(void) {
         RD32(q + 0x24) = RD32(NM_SLOT_ELIM_TIME + 4u * (u32)s);                 // eliminated at (-1: in)
         RD32(q + 0x28) = RD32(w + 0x104);                                        // facing
     }
+    // (sameperson, QA qa_sameperson = picks + 1): the match's men -- a Royal Rumble's order (its list), else the match slots --
+    // and every pair of them where the later one was drawn (past the picks), one person twice: lj_y = the draws' refusals the
+    // old test let through (sp_caught) | such pairs << 16; lj_z = the men looked at | the picks << 16. Once a second of match.
+    if (qa_tl_state) {   // (round 7: lj_q the lists built | teammates taken off << 16; lj_r strike lists holding the striker's partner)
+        extern u32 dbg_tl_calls, dbg_tl_dropped, dbg_tl_partner;
+        RD32(QA_STATE + 0x284) = (dbg_tl_calls & 0xFFFFu) | (dbg_tl_dropped & 0xFFFFu) << 16;
+        RD32(QA_STATE + 0x288) = dbg_tl_partner;
+    }
+    { extern int qa_apron; extern void apron_audit_qa(u32 q); if (qa_apron) apron_audit_qa(QA_STATE); }   // (QA apronaudit: lj_s .. lj_x, teams.c)
+    if (qa_sameperson > 0) {
+        static u32 sp_pairs, sp_men;
+        u16 mf = RD16(NM_MATCH_FRAMES);
+        if (mf != 0xFFFF && mf % 60u == 30u) {
+            static u16 ids[101];
+            int m = 0, rumble = (RD32(NM_SEL_FLAGS) & 0x200u) || rr_mode != RR_OFF;
+            if (rumble) { for (int i = 0; i < 101; i++) { u16 id = RD16(NM_RR_LIST + 2u * (u32)i) & 0x0FFFu; if (RD16(NM_RR_LIST + 2u * (u32)i) == 0xFFFF) break; if (id) ids[m++] = id; } }
+            else                                       // (each slot's own record, +0xA0 his Superstar: every slot a match has -- a
+                                                       //  Lumberjack match's 14 too; rc5 / rc6 read counts that stop at 2 / 4)
+                for (int s = 0; s < NM_SLOTS_CAP; s++) { s16 id = RDS16(SIXA_80159990 + 0x358u * (u32)s + 0xA0u); if (id > 0 && id < 0x1000) ids[m++] = (u16)id; }
+            u32 pairs = 0;
+            for (int j = qa_sameperson - 1; j < m; j++) for (int i = 0; i < j; i++) if (same_person(ids[i], ids[j])) {
+                pairs++;
+                static int said;
+                if (said < 6) {                    // (the log: which two)
+                    said++; extern void removal_s(const char* s); extern void removal_who(u32 id); extern void removal_say(void);
+                    removal_s("sameperson QA: one person twice -- "); removal_who(ids[i]); removal_s(" and "); removal_who(ids[j]); removal_say();
+                }
+            }
+            sp_pairs = pairs; sp_men = (u32)m;
+        }
+        RD32(QA_STATE + 0x2A4) = (sp_caught & 0xFFFFu) | (sp_pairs & 0xFFFFu) << 16;
+        RD32(QA_STATE + 0x2A8) = (sp_men & 0xFFFFu) | (u32)(qa_sameperson - 1) << 16;
+    }
+}
+// (rumbleout, QA: qa_out_p1 / qa_out_p2) That many seconds into a Royal Rumble, the man controller 1 / 2 drives -- in it, free
+// -- is put outside the ring on the floor, as qa_rr_out puts a CPU man out (z +-330, height 0, marked outside): under the
+// Rumble's COUNT OUT Lose he is out, the game's own elimination of a player. Once a player a match.
+static void qa_players_out_step(void) {
+    static int done[2];
+    static u16 last_fr;
+    if (!(qa_out_p[0] || qa_out_p[1]) || !match_running() || !rr_live()) return;
+    u16 fr = RD16(NM_MATCH_FRAMES);
+    if (fr == 0xFFFFu) return;
+    if (fr < last_fr) done[0] = done[1] = 0;              // (a new match)
+    last_fr = fr;
+    for (int p = 0; p < 2; p++) {
+        if (!qa_out_p[p] || done[p] || fr < (u32)qa_out_p[p] * 60u) continue;
+        for (int v = 0; v < nm_slots(); v++) {
+            u32 vw = W(v);
+            if (RDS32(NM_SLOT_PAD + 4u * (u32)v) != p + 1 || rr_absent(v) || RDS32(NM_SLOT_ELIM_TIME + 4u * (u32)v) != -1 ||
+                !qa_bs_free(vw, 0)) continue;
+            float z = QA_F32(vw + 0xFC) < 0.0f ? -330.0f : 330.0f;
+            QA_F32(vw + 0xFC) = z; QA_F32(vw + 0x120) = z;
+            QA_F32(vw + 0xF8) = 0.0f; QA_F32(vw + 0x11C) = 0.0f;
+            for (u32 k = 0x124; k <= 0x154; k += 12) { QA_F32(vw + k + 8) = z; QA_F32(vw + k + 4) = 0.0f; }
+            RD16(vw + 0x7A) = 4;
+            done[p] = 1;
+            break;
+        }
+    }
 }
 // qa_mode 2: the single-player Royal Rumble, the arcade's own way (the championship list's Royal Rumble row,
 // the Superstar picked on its select: qa_w1), free play. qa_ctl1 0: once the bell has gone the CPU fights for
 // the player's Superstar (his slot's controller off and its CPU bit on, as an entrant's). The arcade's own
 // logic runs it all; this only makes the choices a player would.
 static void qa_rumble(void) {
-    free_play = 1;
+    free_play = qa_rr_credits ? 0 : 1;               // (rumbleout, qa_rr_credits: the Rumble on credits, its CONTINUE? with Start)
 #ifdef NM_SIX
     if (qa_ring()) RD8(SIX_RUMBLE_RING) = (u8)qa_ring();   // (before the set-up reads it)
 #endif
     if (phase == ATTRACT && booted && on_title()) {
         active[0] = 1; active[1] = 0; port_player[0] = 0; port_player[1] = 1;
+        if (qa_rr_credits) credits = qa_rr_credits;
         game_mode = GM_STORY; match_armed = 0;
         set_goal(G_STORY, 0);
         set_phase(PLAY);
         return;
     }
     if (phase != PLAY) return;
+    // (rumbleout, qa_rr_credits: the player's CONTINUE? answered with Start every 2 s, as a player's -- a credit)
+    { static int t; if (qa_rr_credits && cont_player == 0 && ++t % 120 == 0) qa_pad(BTN_START); }
     s16 scr = in_menus() ? RDS16(NM_SCREEN) : -1;
     if (scr == SCR_CHAMPIONSHIP && goal == G_NONE && !menus_loading() && scr_stable > 30 && rr_mode == RR_OFF && !rr_open_pending) {
         if (qa_last_frames > 0) {                                 // a Rumble over: back on the list
@@ -6145,6 +6960,7 @@ static void qa_rumble(void) {
         u16 fr = RD16(NM_MATCH_FRAMES);
         if (fr != 0xFFFF) qa_last_frames = fr;
         qa_stage = QA_MATCH;
+        qa_players_out_step();                                    // (rumbleout: qa_out_p1 / qa_out_p2)
         // (rumblecrash, 2026-11-22: with player 1 at his controller -- qa_ctl1 1, a played Rumble -- his man stays his, and
         //  qa_rr_out still puts the CPU's men out so the Rumble reaches its decision in a test's time: the put-out below
         //  passes over every controller's slot. With qa_ctl1 0 all of this is as it was.)
@@ -6192,9 +7008,60 @@ static void qa_rumble(void) {
 // story of ours, the CPU plays the player's Superstar from the bell (his slot's controller off, its CPU bit on),
 // so its matches end by themselves (and A for the replay after). state.csv: "matches" = 10000 + the node * 100 + the engine's phase while a
 // story of ours runs; "clock" = the branch it took last (story.c), -1 none yet.
+// qa_st_result (champloss, 2026-11-28): in the game's own story (Story Mode, no story of ours), each match ended for the
+// player 15 s in, the way a story script's "end" does it (story.c story_match_frame, proved in the rig): the loser's record
+// +0x00 = the winner's slot, his +0x94 |= 0x08 (pinned) -- the game's own replay, results and branch follow. Bit 0 on; bit
+// 1 + k set: the k-th match (from 0) lost by the player (slot 0), clear: won. The other side: slot 2 in a match of four
+// (the tag team's: partners are slots 0 / 1), else slot 1.
+// (storyloop: the player's slot is the one controller 1 drives as the match begins -- slot 2 in a handicap match whose
+//  parts put him last; 0 when none is seen -- and the other side the first slot not his partner's: in a match of four
+//  0 / 1 and 2 / 3 are the teams)
+u32 dbg_qa_st_lost;                    // (QA: the matches lost so far, a bit each)
+static void qa_st_force_frame(void) {
+    static int live, done, ps;
+    if (!qa_st_result || story_active() || RD8(NM_CHAMP_CONTEXT) != CONTEXT_CHAMPIONSHIP) { live = 0; return; }
+    // (a match: the game's mode -2, or -9 -- node 4's "No Tag Format" tag match runs in -9, seen in the first run)
+    s32 md = RDS32(NM_MODE);
+    if ((md != -2 && md != -9) || RD16(NM_MATCH_FRAMES) == 0xFFFF) { live = 0; return; }
+    if (!live) { live = 1; done = 0; ps = -1; }
+    if (ps < 0 && RD16(NM_MATCH_FRAMES) <= 30)       // (before qa_story 1 hands his slot to the CPU, at frame 30)
+        for (int s = 0; s < nm_slots() && s < 4; s++) if (RDS32(NM_SLOT_PAD + 4u * (u32)s) == 1) { ps = s; break; }
+    static int over;                 // (its replay, which waits for a player's A: A every 2 s, as qa_story's for mode -2)
+    if (RDS32(NM_MATCH_STATE) == 4) { if (++over >= 120 && over % 60 == 0 && inject_frames == 0) inject_press(BTN_A); } else over = 0;
+    if (done || RD16(NM_MATCH_FRAMES) < 15u * 60u || RDS32(NM_MATCH_STATE) != 2) return;
+    int lose = (qa_st_result >> (1 + (qa_st_matches & 15))) & 1;
+    int me = ps < 0 ? 0 : ps, opp = -1;
+    for (int s = 0; s < nm_slots() && s < 4 && opp < 0; s++)
+        if (s != me && !(nm_slots() >= 4 && (s >> 1) == (me >> 1))) opp = s;
+    if (opp < 0) opp = me == 0 ? 1 : 0;
+    int ls = lose ? me : opp, ws = lose ? opp : me;
+    u32 tb = W(ls) - 8u;
+    RDS32(tb + 0x00u) = ws;
+    RD16(tb + 0x94u) |= 0x0008u;
+    if (lose) dbg_qa_st_lost |= 1u << (qa_st_matches & 31);
+    qa_st_matches++;
+    done = 1;
+}
+// (storyloop: the game's own story's card, each frame with qa_st_result -- qa_st_no answers its Retry? (phase 6) No: DOWN 2 s
+//  on, as a player's, which flips the choice (text_box_state 0x801066D8 off 0), the driver's A after that; and the end of a
+//  won story counted -- the card's entries at phase 11 (qa_st_end & 15: one, never round again) and sequence 0x6D, the
+//  game's ending (0x10). state.csv's clock bits 24..29.)
+static void qa_st_card_frame(void) {
+    static int t, on11;
+    if (!qa_st_result || story_active()) { t = 0; on11 = 0; return; }
+    int card = in_menus() && RDS16(NM_SCREEN) == SCR_STORY_CARD;
+    u16 ph = RD16(0x80097ED6u);
+    if (card && ph == 11) { if (!on11 && (qa_st_end & 15u) < 15u) qa_st_end++; on11 = 1; } else if (!card) on11 = 0;
+    if (ph == 11 && RDS32(NM_SCENE_STEP) == 0x6D) qa_st_end |= 0x10u;
+    if (!qa_st_no || !card || ph != 6) { t = 0; return; }
+    if (RD32(0x801066D8u) != 0) { qa_st_end |= 0x20u; return; }      // (No chosen: the driver's A takes it)
+    if (++t >= 120 && t % 30 == 0 && qa_pad_frames[0] == 0) qa_pad(BTN_DD);
+}
 static void qa_op_frame(void);
 static void qa_story_frame(void) {
     static int opened, left, wait, over, page_a, again;
+    qa_st_force_frame();                             // (Arcade's: the game's own story's results forced -- champloss)
+    qa_st_card_frame();                              // (and its card: Retry? No, the end counted -- storyloop)
     if (!qa_story) return;
     // (qa_p2_after_op: after the operator action's reset, a second game started the same way -- nothing more driven
     // in it but player 2's Start)
@@ -6214,14 +7081,14 @@ static void qa_story_frame(void) {
     if ((qa_story & 2) && scr == SCR_CHAMPIONSHIP && goal == G_NONE && !menus_loading() && !custom_launch && !story_active()) {
         if (opened) { if (left && scr_stable > 120 && !qa_quit_in && !qa_p2_after_op) qa_quit_in = 120; }
         else if (scr_stable > 90 && ((qa_story & 4) || custom_row_on())) {
-            RD8(menu_record(SCR_CHAMPIONSHIP) + 5) = (qa_story & 4) ? 0 : CHAMP_CUSTOM_ROW;   // (4: World Heavyweight)
+            RD8(menu_record(SCR_CHAMPIONSHIP) + 5) = (qa_story & 4) ? (u8)qa_st_row : CHAMP_CUSTOM_ROW;   // (4: World Heavyweight, or qa_st_row's)
             if (++wait > 120) { opened = 1; if (qa_story & 4) inject_press(BTN_A); else custom_open_pending = 1; }
         }
     }
     { static int lw; if ((qa_story & 2) && scr == SCR_CHAMPIONSHIP && list_on && !menus_loading()) { if (++lw == 150 && !(qa_story & 8)) list_pick_pending = list_top; } else lw = 0; }   // (8: left on it)
     if ((qa_story & 2) && is_select(scr) && (story_active() || (qa_story & 4)) && qa_w[0] > 0 && qa_w[0] < 0x1000) auto_pick((u16)qa_w[0]);
     int ours = story_active() || (qa_story & 4);
-    if ((qa_story & 1) && ours && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 30)
+    if ((qa_story & 1) && !qa_st_p1 && ours && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 30)   // (qa_st_p1: player 1 keeps his controller)
         for (int sl = 0; sl < 4; sl++) {
             s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)sl);
             if (pad == 1 || pad == 2) { RDS32(NM_SLOT_PAD + 4u * (u32)sl) = 0; RD8(W(sl) + 0xE1) |= 0x08; }
@@ -6284,6 +7151,17 @@ static void qa_versus_frame(void) {
     case QV_MATCH:
         // (qa_reg 16384, lumberjack2: Arcade's Lumberjack Match row -- the cursor on Ladder Match, DOWN (the page's own link),
         //  where it landed kept (dbg_lj_nav bits 8-11), then A on it)
+        // (survivor round 3, qa_sv_menu 2: Arcade's Survivor Series row -- the cursor on Lumberjack Match, DOWN (where it landed:
+        //  dbg_sv_nav bits 12-15), a moment on it (its shot), then A)
+        if (qa_sv_menu == 2 && scr == SCR_EXHIBITION && still && exh_rows_in() && scr_stable > 180 && sv_row_shown) {
+            static int ak;
+            u32 rec = menu_record(SCR_EXHIBITION);
+            if (ak == 0) { RD8(rec + 5) = (u8)EXH_LJ_ROW; ak = 1; qv_wait = 60; }
+            else if (ak == 1) { qa_pad(BTN_DD); ak = 2; qv_wait = 40; }
+            else if (ak == 2) { dbg_sv_nav = (dbg_sv_nav & ~0xF000u) | (u32)(RD8(rec + 5) & 0xF) << 12; ak = 3; qv_wait = 150; }
+            else { RD8(rec + 5) = (u8)EXH_SV_ROW; qa_pad(BTN_A); ak = 0; qv_step = QV_ARENA; qv_wait = 60; }
+            break;
+        }
         if ((qa_reg & 16384) && scr == SCR_EXHIBITION && still && exh_rows_in() && scr_stable > 180 && lj_row_shown) {
             static int lk;
             u32 rec = menu_record(SCR_EXHIBITION);
@@ -6312,14 +7190,17 @@ static void qa_versus_frame(void) {
             if (r1_pl < 2 && auto_pick_c((u16)qa_w[r1_pl], qa_c[r1_pl], r1_pl) == 1) r1_pl++;
         }
         else if (is_select(scr) && still && qv_round == 1) { static int t; if (++t % 2) qa_pad(BTN_A); else qa_pad2(BTN_A); qv_wait = 45; }   // (the challenge: each picks)
-        else if (is_select(scr) && still) auto_pick_c((u16)qa_w[1], qa_variant ? qa_c[1] : -1, -1);
+        else if (is_select(scr) && still) {   // (survivor: a tag match's four -- the next of the scenario's men by the picks placed)
+            int made = RDS32(0x800BD948u), k = survivor_armed() && made >= 1 && made <= 3 ? made : 1;
+            auto_pick_c((u16)qa_w[k], qa_variant ? qa_c[k & 1] : -1, -1);
+        }
         else if (scr == SCR_VS && still && scr_stable > 180) inject_press(BTN_A);
         else if (match_running()) { qv_step = QV_FIGHT; over = 0; }
         break;
     case QV_FIGHT:
         // (qa_versus_p2: player 2's Start 10 s into single player's match -- the challenger)
         if (qa_versus_p2 && qv_round == 0 && !active[1] && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 600) qv_p2_start = 1;
-        if (match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > (u32)qa_versus * 60u && !(qa_versus_p2 && qv_round == 0))
+        if (!qa_sv_p1 && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > (u32)qa_versus * 60u && !(qa_versus_p2 && qv_round == 0))   // (survivor: not a player-1 run)
             for (int sl = 0; sl < 4; sl++) {
                 s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)sl);
                 if (pad == 1 || pad == 2) { RDS32(NM_SLOT_PAD + 4u * (u32)sl) = 0; RD8(W(sl) + 0xE1) |= 0x08; }
@@ -6391,7 +7272,7 @@ static int qr_pick_more(void) {
     if (made < 0 || made > 50) made = sel_picked();
     if (made != had) { had = made; tries = 0; pick_steps = 0; }   // (a new pick: auto_pick's own count of presses from 0)
     int e = made - 2, want = 0;                  // (the extra pick's place: 0 the first after the two)
-    int comp_extra = lumberjack_armed() ? lumberjack_competitors() - 2 : 0;
+    int comp_extra = lumberjack_armed() ? lumberjack_competitors() - 2 : survivor_armed() ? 2 : 0;   // (survivor: the tag match's four)
     if (e < 0) e = 0;
     if (e < comp_extra) want = qa_w[2 + e];
     else if (e - comp_extra < 4) want = qa_lj_w[e - comp_extra];
@@ -6434,6 +7315,19 @@ static void qa_regular_frame(void) {
         // (16384, ljround8: the Lumberjack Match row on Multi Play as a player gets to it -- the cursor on Ironman Match (a
         //  moment: its shot, the row below it not lit), DOWN (the page's own link; where it landed: dbg_lj_nav bits 0-3), a
         //  moment on it (its shot), then A)
+        // (survivor round 3, qa_sv_menu 1: the Survivor Series row as a player gets to it -- the cursor on Lumberjack Match (its
+        //  shot), DOWN (the page's own link: where it landed, dbg_sv_nav bits 0-3), a moment on it (its shot), then A)
+        if (qa_sv_menu == 1 && scr == SCR_MULTIPLAY && still && scr_stable > 60 && mp_sv_row >= 0) {
+            static int sk;
+            u32 rec = menu_record(SCR_MULTIPLAY);
+            switch (sk) {
+            case 0: RD8(rec + 5) = (u8)mp_lj_row; sk = 1; qr_wait = 150; break;
+            case 1: qa_pad(BTN_DD); sk = 2; qr_wait = 60; break;
+            case 2: dbg_sv_nav = (dbg_sv_nav & ~0xFu) | (RD8(rec + 5) & 0xFu); sk = 3; qr_wait = 150; break;
+            default: sk = 0; RD8(rec + 5) = (u8)mp_sv_row; qa_pad(BTN_A); qr_step = QR_MATCHPAGE; qr_wait = 60; break;
+            }
+            break;
+        }
         if ((qa_reg & 16384) && scr == SCR_MULTIPLAY && still && scr_stable > 60 && mp_lj_row >= 0) {
             static int mk;
             u32 rec = menu_record(SCR_MULTIPLAY);
@@ -6473,6 +7367,29 @@ static void qa_regular_frame(void) {
         // (16384, ljround8: the Lumberjack MATCH page -- the cursor on LUMBERJACKS, RIGHT (13: dbg_lj_nav bits 4-9), LEFT (12:
         //  bits 10-15); on PICKED, RIGHT (Select; its shot) and A (Random again: A changes a setting, the game never sees it);
         //  then A on the type qa_lj_menu names: 0 Single Match, 1 Tag Match, 2 Triple Threat Match)
+        // (survivor round 3: the Survivor Series MATCH page -- on Teams, RIGHT (5: dbg_sv_nav bits 4-7), LEFT (4 again: 8-11);
+        //  on Picked, RIGHT (Select, its shot) and A (Random again); then A on Tag Match)
+        if (qa_sv_menu == 1 && scr == SCR_EXHIBITION && still && scr_stable > 120 && sv_menu) {
+            static int pk;
+            u32 rec = menu_record(SCR_EXHIBITION);
+            switch (pk) {
+            case 0: RD8(rec + 5) = 1; pk = 1; qr_wait = 90; break;
+            case 1: qa_pad(BTN_DR); pk = 2; qr_wait = 60; break;
+            case 2: dbg_sv_nav = (dbg_sv_nav & ~0xF0u) | (u32)(sv_mc & 0xF) << 4; pk = 3; qr_wait = 60; break;
+            case 3: qa_pad(BTN_DL); pk = 4; qr_wait = 60; break;
+            case 4: dbg_sv_nav = (dbg_sv_nav & ~0xF00u) | (u32)(sv_mc & 0xF) << 8; RD8(rec + 5) = 2; pk = 5; qr_wait = 60; break;
+            case 5: qa_pad(BTN_DR); pk = 6; qr_wait = 150; break;
+            case 6: qa_pad(BTN_A); pk = 7; qr_wait = 90; break;
+            // (round 6: then the size and each team's Select / Random the scenario asks for -- RIGHT on a row until it is so)
+            case 7: RD8(rec + 5) = 1; pk = 8; qr_wait = 60; break;
+            case 8: if (qa_sv_size >= 2 && sv_mc != qa_sv_size) { qa_pad(BTN_DR); qr_wait = 40; } else { RD8(rec + 5) = 2; pk = 9; qr_wait = 60; } break;
+            case 9: if ((qa_sv_mask & 4) && (sv_mp & 1) != (qa_sv_mask & 1)) { qa_pad(BTN_DR); qr_wait = 60; } else { RD8(rec + 5) = 3; pk = 10; qr_wait = 60; } break;
+            case 10: if ((qa_sv_mask & 4) && ((sv_mp >> 1) & 1) != ((qa_sv_mask >> 1) & 1)) { qa_pad(BTN_DR); qr_wait = 60; } else { pk = 11; qr_wait = 150; } break;
+            case 11: RD8(rec + 5) = 0; pk = 12; qr_wait = 120; break;
+            default: qa_pad(BTN_A); pk = 0; qr_step = QR_PLAYERS; qr_wait = 60; break;
+            }
+            break;
+        }
         if ((qa_reg & 16384) && scr == SCR_EXHIBITION && still && scr_stable > 120 && lj_menu) {
             static int lk;
             u32 rec = menu_record(SCR_EXHIBITION);
@@ -6502,6 +7419,10 @@ static void qa_regular_frame(void) {
             // (guestref, 32768: the Guest Referee single's rows are other options -- the row whose option gives controller 1
             //  to slot 0 and the computer to slot 1 and to the referee, slot 2: the option's six bytes at 0x8014FA0C + 6 x
             //  option, bytes +3 / +4 / +2 for slots 0 / 1 / 2 in a 0x81 match -- set_slot_controllers_from_player_option, func_801353F8, read)
+            // (survivor: the tag match's PLAYER page -- 1P & 2P vs 3P & 4P, 1P & 2P vs 3P & CPU, 1P & 2P vs CPU & CPU, CPU & CPU vs
+            //  1P & 2P, 1P & CPU vs 2P & CPU, 1P & CPU vs CPU & CPU, CPU & CPU vs 1P & CPU, Watch: b12's shot -- row 5, player 1
+            //  and the computer his partner against the computer's two)
+            if (survivor_armed() && GAME_PTR(items) && !RD8(items + 5u * ROW_SIZE + 0x4B)) RD8(rec + 5) = 5;
             if (qa_reg & 32768)
                 for (int i = 0; i < PLAYER_ROWS && GAME_PTR(items); i++) {
                     if (RD8(items + (u32)i * ROW_SIZE + 0x4B)) continue;
@@ -6522,6 +7443,25 @@ static void qa_regular_frame(void) {
         break;
     }
     case QR_RULES:     // (Start: on past the BELT tab to the select, the remaining choices as they are)
+        // (svfix, qa_sv_rules_co: COUNT OUT set as a player sets it -- the cursor on each row in turn, RIGHT once: the row whose
+        //  RIGHT changes the page's COUNT OUT choice (0x80091CA8 + 2) is COUNT OUT's; then RIGHT on it until the choice is the
+        //  one asked for. dbg_sv_rules_qa: rows tried | its row << 8 | presses << 16 | done << 24)
+        if (qa_sv_rules_co > 0 && scr == SCR_RULES && still && scr_stable > 120) {
+            static int row = -1, tried, was = -1, presses;
+            extern u32 dbg_sv_rules_qa;
+            u32 rec = menu_record(SCR_RULES);
+            int want = qa_sv_rules_co - 1, now = RD8(0x80091CA8u + 2u);
+            if (row < 0) {
+                if (was >= 0 && now != was) { row = tried - 1; was = -1; qr_wait = 60; }
+                else if (tried < 12) { RD8(rec + 5) = (u8)tried; tried++; was = now; qa_pad(BTN_DR); qr_wait = 60; }
+                else { row = 99; }
+                dbg_sv_rules_qa = (u32)tried | (u32)(row & 0xFF) << 8 | (u32)presses << 16;
+                if (row != 99) break;
+            }
+            if (row != 99 && now != want && presses < 12) { RD8(rec + 5) = (u8)row; qa_pad(BTN_DR); presses++; qr_wait = 60;
+                dbg_sv_rules_qa = (u32)tried | (u32)(row & 0xFF) << 8 | (u32)presses << 16; break; }
+            dbg_sv_rules_qa = (u32)tried | (u32)(row & 0xFF) << 8 | (u32)presses << 16 | (u32)(now == want) << 24;
+        }
         if ((scr == SCR_RULES || scr == 12) && still && scr_stable > 120) { inject_press(BTN_START); qr_wait = 90; }
         else if (is_select(scr)) qr_step = QR_PICK1;
         break;
@@ -6530,7 +7470,8 @@ static void qa_regular_frame(void) {
         //  roster must keep him until the menus are back between games)
         static int roster_done;
         if ((qa_reg & 4096) && !roster_done && is_select(scr) && still && scr_stable > 60) {
-            roster_done = 1; menu_open(); roster_opt[RO_BIG_SHOW] = 0; menu_action(ACT_SAVE_EXIT); qr_wait = 120; break;
+            // (folderdata 2026-11-26: there is no BIG SHOW switch any more -- F2 opened and SAVE AND EXIT; Big Show stays in)
+            roster_done = 1; menu_open(); menu_action(ACT_SAVE_EXIT); qr_wait = 120; break;
         }
         if (is_select(scr) && still && scr_stable > 60 && auto_pick((u16)qa_w[0]) == 1) { qr_step = QR_PICK2; qr_wait = 60; }
         break;
@@ -6545,7 +7486,7 @@ static void qa_regular_frame(void) {
         if ((qa_reg & 32) && !quit_asked && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 20u * 60u) {
             quit_asked = 1; menu_open(); menu_action(ACT_QUIT_MATCH);     // (W8: F2's QUIT MATCH, as the operator would)
         }
-        if (!(qa_reg & 32) && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 20u * 60u)
+        if (!(qa_reg & 32) && !qa_sv_p1 && match_running() && RD16(NM_MATCH_FRAMES) != 0xFFFF && RD16(NM_MATCH_FRAMES) > 20u * 60u)
             for (int sl = 0; sl < 4; sl++) {
                 s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)sl);
                 if (pad == 1 || pad == 2) { RDS32(NM_SLOT_PAD + 4u * (u32)sl) = 0; RD8(W(sl) + 0xE1) |= 0x08; }
@@ -6586,6 +7527,8 @@ static void qa_regular_frame(void) {
         break;
     case QR_SP_LIST:   // (the championship list: UP from World Heavyweight, the Custom Story row's own link)
         if (scr == SCR_CHAMPIONSHIP && still && scr_stable > 120) {
+            // (qa_st_own, champloss: World Heavyweight itself -- the game's own story -- A on it, on to its select)
+            if (qa_st_own) { RD8(menu_record(SCR_CHAMPIONSHIP) + 5) = 0; qa_pad(BTN_A); qr_step = QR_SP_SELECT; qr_wait = 90; break; }
             RD8(menu_record(SCR_CHAMPIONSHIP) + 5) = 0; qa_pad(BTN_DU); qr_step = QR_SP_OPEN; qr_wait = 90;
         }
         break;
@@ -6608,10 +7551,14 @@ static void qa_regular_frame(void) {
         if (is_select(scr) && still && scr_stable > 60 && auto_pick((u16)qa_w[0]) == 1) { qr_step = QR_SP_PAGES; qr_wait = 60; }
         break;
     case QR_SP_PAGES:  // (the story's own pages wait for A: one every 5 s; its RULES Start)
-        if (qa_reg & 512) {            // (W12: the story played to its end -- the matches its script ends; A through
+        if ((qa_reg & 512) || qa_st_own) {   // (W12: the story played to its end -- the matches its script ends; A through
             static int t2;             //  everything else, every 5 s; done on the title, the story over)
             if (on_title() && !story_active()) { qr_step = QR_DONE; break; }
+            // (qa_st_own: the game's own story over -- back on the title or a main menu page after a match)
+            if (qa_st_own && qa_st_matches > 0 && in_menus() && still && scr_stable > 120 &&
+                (is_main_page(scr) || scr == SCR_CHAMPIONSHIP)) { qr_step = QR_DONE; break; }
             if (match_running() && RDS32(NM_MATCH_STATE) == 4) { if (++t2 % 60 == 0) inject_press(BTN_A); break; }
+            if (qa_st_own && RDS32(NM_MODE) == -9 && RD16(NM_MATCH_FRAMES) != 0xFFFF) break;   // (a match in mode -9: qa_st_force_frame)
             if (!match_running() && !is_select(scr) && scr != SCR_CHAMPIONSHIP && ++t2 % 300 == 0) inject_press((t2 / 300) & 1 ? BTN_A : BTN_START);
             break;
         }
@@ -6692,6 +7639,26 @@ static void qa_regular_rumble(void) {
             break;
         }
         if (is_select(scr)) { rs = 5; break; }
+        // (qa_reg_player: on the PLAYER page (screen 6), the row whose option gives the picks the controllers asked for --
+        //  the option table's 6-byte entries 0x8014FA0C + (label & 0xFF) x 6, bytes +2..+5 the picks' controllers, 0 the
+        //  computer: 1 every pick the computer's, as a player who only wants to watch; 2 picks 0 and 1 controllers 1 and
+        //  2, the others the computer's; 3 pick 0 controller 1, the others the computer's (a fresh install's PLAYER page
+        //  opens on every pick a controller's: the select then waits for players 2-4) -- with A; then Start on, as before)
+        if (qa_reg_player && scr == 6 && still && scr_stable > 120) {
+            static int chosen;
+            if (!chosen) {
+                u32 rec = menu_record(6), items = RD32(rec + 0x14);
+                for (int i = 0; i < 8 && GAME_PTR(items); i++) {
+                    u16 lab = RD16(items + (u32)i * 0x88u + 0x60);
+                    if (lab == 0xFFFF || (RD16(items + (u32)i * 0x88u + 0x4A) & 8)) continue;
+                    u32 opt = 0x8014FA0Cu + 6u * (u32)(lab & 0xFF);
+                    const u32 want = qa_reg_player == 2 ? 0x00000201u : qa_reg_player == 3 ? 0x00000001u : 0u;   // (picks 0..3: bytes +2..+5)
+                    if (((u32)RD8(opt + 2) | (u32)RD8(opt + 3) << 8 | (u32)RD8(opt + 4) << 16 | (u32)RD8(opt + 5) << 24) != want) continue;
+                    RD8(rec + 5) = (u8)i; chosen = 1; break;
+                }
+                if (chosen) { inject_press(BTN_A); qr_wait = 90; break; }
+            }
+        }
         if (in_menus() && still && scr_stable > 120 && scr != 9) { inject_press(BTN_START); qr_wait = 90; }
         break;
     case 5:   // the select (then the match card: A after 3 s, as a player's)
@@ -6699,9 +7666,16 @@ static void qa_regular_rumble(void) {
         if (!is_select(scr)) { if (match_running() || (!in_menus() && RDS32(NM_MODE) == 0)) rs = 6; break; }
         if (!still || scr_stable < 60) break;
         if (!picked) { if (auto_pick((u16)qa_w[0]) == 1) picked = 1; qr_wait = 30; }
-        else { static int k; if (++k & 1) qa_pad(BTN_DR); else inject_press(BTN_A); qr_wait = 60; }   // (another box each pick)
+        else { static int k; if (++k & 1) { qa_pad(BTN_DR); if (qa_reg_player == 2) qa_pad2(BTN_DR); } else { inject_press(BTN_A); if (qa_reg_player == 2) qa_pad2(BTN_A); } qr_wait = 60; }   // (another box each pick; player 2's pick his own controller's)
         break;
     case 6:   // the match: the CPU plays the player from 10 s
+        // (rumbleout, qa_out_p1 / qa_out_p2: the players keep their controllers -- the test puts them out itself; with 8192
+        //  too, his Start every 2 s while he's out, as below)
+        if (qa_out_p[0] || qa_out_p[1]) {
+            qa_players_out_step();
+            if (qa_reg & 8192) { static int t2; if (rr_player_out && match_running() && ++t2 % 120 == 0) qa_pad(BTN_START); }
+            break;
+        }
         // (8192, phase 3: the player kept on his controller -- the CPU throws him out sooner or later -- and on his
         //  CONTINUE? (RUMBLE CONTINUE on) Start, 2 s into it, as a player's)
         if (qa_reg & 8192) {
@@ -6736,12 +7710,13 @@ static void qa_op_frame(void) {
         u16 mf = RD16(NM_MATCH_FRAMES);
         if (mf != 0xFFFF && mf > (u32)qa_op_at * 60u) {
             if (qa_op == 20) { menu_open(); menu_page = PG_PICTURE; menu_sel = 1; qa_pic_walk = 1; }     // (QA: the PICTURE page: see qa_pic_step)
-            else if (qa_op == 21) { menu_open(); menu_page = PG_CONTROLS; menu_sel = 7; }   // (QA: the CONTROLS page, for a picture)
+            else if (qa_op == 21) { menu_open(); menu_page = PG_CONTROLS; menu_sel = 9; }   // (QA: the CONTROLS page, for a picture)
             else if (qa_op >= 22 && qa_op <= 27) {     // (QA: a buttons page -- 22 CONTROLLER BUTTONS (ALL), 23 KEYBOARD, 24..27
                                                        //  P1..P4 CONTROLLER BUTTONS; qa_bind_row: a capture of that row)
                 menu_open(); menu_page = qa_op == 22 ? PG_PADKEYS : qa_op == 23 ? PG_KEYS : PG_P1KEYS + qa_op - 24; menu_sel = 0;
                 if (qa_bind_row > 0 && qa_bind_row <= BIND_ROWS + 1) { menu_sel = bind_pos(qa_bind_row - 1); bind_begin(bind_page_dev(), qa_bind_row - 1); }
             }
+            else if (qa_op == 28) { menu_open(); menu_page = PG_SURVIVOR; menu_sel = 0; }   // (QA: the SURVIVOR SERIES page, for a picture)
             else { menu_open(); menu_action(qa_op - 1); }
             qa_op = 0;
         }
@@ -6931,7 +7906,7 @@ static void regular_route(int dt) {
 // slot counts as in: arcade_elim_check), CONTINUE? and the countdown (CONTINUE TIMER) over the match; his Start (no
 // credits in Regular) puts him back in where he is at full power (rr_back_in, the arcade's); the countdown run out, he's
 // out and the Rumble goes on to its end. (One player: the first slot a controller drives.)
-static int reg_cont[NM_SLOTS_CAP];      // (frames each human slot's CONTINUE? has run; 0: none)
+// (reg_cont, the frames each human slot's CONTINUE? has run, is declared with the Rumble's state above: rr_cont_held reads it)
 // (the Rumble set up -- RR_START -- is on its way to the match through the match card and the loading screens: only a
 //  page of the menus' own past those lets it go; the first run let it go on the match card, 2026-11-07)
 static int rr_on_way(s16 scr) { return scr == SCR_MATCH || scr == SCR_VS || scr == SCR_TRANS_A || scr == SCR_TRANS_B || is_select(scr); }
@@ -6948,7 +7923,8 @@ static void regular_rumble(void) {
     for (int c = 0; c < 4; c++) st_now[c] = RD16(NM_PADS + 6u * (u32)c);
     for (int s = 0, slots = nm_slots(); s < slots && s < NM_SLOTS_CAP; s++) {
         s32 pad = RDS32(NM_SLOT_PAD + 4u * (u32)s);
-        if (rr_absent(s) || pad < 1 || pad > 4) { reg_cont[s] = 0; continue; }
+        if (pad < 1 || pad > 4) { reg_cont[s] = 0; continue; }
+        if (rr_absent(s)) continue;                          // (rumbleout: he left the match -- his countdown's end kept: out for good)
         if (!reg_cont[s]) {
             if (RDS32(NM_SLOT_ELIM_TIME + 4u * (u32)s) >= 0 && !(RD8(W(s) + 0xE1) & 0x10)) reg_cont[s] = 1;   // (out, not back yet)
             else continue;
@@ -6988,7 +7964,7 @@ static void regular_frame(u32 task, int dt) {
     // the Custom Story row and the stories' list on the championship list (W5): the same list and launch as Arcade's
     champ_custom_defs();
     custom_label_lend();
-    exh_lumberjack_slot();                                     // (lumberjack: the Exhibition MATCH page's row)
+    exh_lumberjack_slot(); exh_survivor_slot();                                     // (lumberjack: the Exhibition MATCH page's row)
     if (custom_open_pending) {
         custom_open_pending = 0;
         if (in_menus() && RDS16(NM_SCREEN) == SCR_CHAMPIONSHIP && !menus_loading()) list_open();
@@ -6999,6 +7975,7 @@ static void regular_frame(u32 task, int dt) {
     regular_rumble();                                          // (W10: the game-menu Rumble's state; W9: its continue)
     if (qa_on == 1) { qa_frame(); draw_flush(task); return; }   // (a QA singles match: the bench works in both modes)
     if (qa_reg) qa_regular_frame();                            // (QA: Regular's own menus, driven)
+    if (qa_st_result) { qa_st_force_frame(); qa_st_card_frame(); }   // (QA: the game's own story's results forced -- champloss; its card -- storyloop)
     if (operator_menu_frame(task)) return;
     draw_flush(task);
 }
@@ -7077,7 +8054,7 @@ void arcade_frame(u32 task) {
     champ_custom_defs();
     versus_links();                       // (champ_versus_defs only as the overlay loads: its rows' number is the build's)
     exh_ladder_slot();
-    exh_lumberjack_slot();                                     // (lumberjack2: Arcade's MATCH page's row, under Ladder Match)
+    exh_lumberjack_slot(); exh_survivor_slot();                                     // (lumberjack2: Arcade's MATCH page's row, under Ladder Match)
     if (custom_open_pending) {
         custom_open_pending = 0;
         if (in_menus() && RDS16(NM_SCREEN) == SCR_CHAMPIONSHIP && !menus_loading()) list_open();

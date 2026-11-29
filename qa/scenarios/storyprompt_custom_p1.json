@@ -1,0 +1,21 @@
+{
+  "about": "storyprompt (2026-11-27): a story as the AI prompt's sample would write it, naming a player's own folder wrestler by his string ID (qa\\stories_test\\000_storyprompt_custom.json: rival storyprompt_man, his voice tokens {rival.nickname} / {rival.catchphrase} / {rival.finisher}), compiles in the game and plays its first match with PLAYER 1 AT HIS CONTROLLER: free play, one player, the Custom Story row chosen and the first story taken (qa_story 2: the CPU does NOT play the player's man), Steve Austin picked. The install must have wrestlers\\Custom\\storyprompt_man (game number 0x06F7, pinned). Checks: the story ran (matches = 10000 + node * 100 + phase); a match with slot 0 on controller 1 (s0_pad 1, Steve Austin) against storyprompt_man (s1_id 0x06F7). The prompt itself is checked after the run on the copy (qa\\storyprompt_check.py).",
+  "match": "arcade",
+  "wrestlers": ["STEVE AUSTIN", null],
+  "matches": 0,
+  "seconds": 420,
+  "shots": 5.0,
+  "options": {
+    "free_play": true,
+    "attract_demos": false,
+    "custom_story": 1,
+    "qa_story": 2
+  },
+  "expect": [
+    { "name": "the custom story ran", "when": "any", "check": "matches >= 10000" },
+    { "name": "its first match: player 1 (slot 0, Steve Austin) at controller 1 against the folder wrestler storyprompt_man (0x06F7)",
+      "when": "any", "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 120 and s0_id == 0x0002 and s0_pad == 1 and s1_id == 0x06F7" }
+  ],
+  "shot_when": "$c.screen -eq 23 -or $c.screen -eq 22 -or $c.screen -eq 25",
+  "stories": ["000_storyprompt_custom.json"]
+}

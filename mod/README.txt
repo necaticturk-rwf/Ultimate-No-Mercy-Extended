@@ -1,5 +1,5 @@
 ULTIMATE NO MERCY
-A mod for WWF No Mercy: Recompiled (the native PC port), as a program of its own.  Version 0.86.0
+A mod for WWF No Mercy: Recompiled (the native PC port), as a program of its own.  Version 0.87.0
 
 New in 0.38.2
 -------------
@@ -61,7 +61,11 @@ New in 0.38.0
 
 What it does
 ------------
-Runs WWF No Mercy like a coin-op, with the game's own menus.
+Ultimate No Mercy is the whole game: WWF No Mercy with every mode it has (Exhibition, Royal Rumble,
+Ladder, Story Mode's championships, Create-a-Wrestler, the SmackDown Mall ...), on the PC, with the
+Superstars, arenas and more of the other games you give it. ARCADE MODE is an optional feature on top
+(settings menu: GAME MODE): it runs the game like a coin-op, with the game's own menus. Most of what
+follows is Arcade Mode's; where a setting is named, it is on the settings menu (F2).
 
   * Power on: the company logos (THQ, JAKKS, Asmik Ace, AKI, WWF) and the full intro movie --
     no legal page. Then the attract loop: intro movie, title, CPU demo match (random
@@ -73,13 +77,13 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
     game's display list, before the frame is finished), so they hold as steady as the game's
     own graphics. Start skips the movie once there's a credit.
   * A coin makes a sound: one of the game's own (a scatter of metallic pings, like coins
-    dropping), in the attract loop, the menus and matches alike. Operator menu: COIN / CREDIT
+    dropping), in the attract loop, the menus and matches alike. Settings menu: COIN / CREDIT
     SETTINGS > COIN SOUND, OFF or 1-4 (each plays as you pick it).
   * Everything unlocked from the start: the hidden Superstars (the HIDDEN 1 and HIDDEN 2 pages:
     Vince, Shane, Shawn Michaels, Cactus Jack, ...), every SmackDown Mall item (attire, moves,
     props) and what the championships unlock. These are the game's own unlock flags, set as a
     game with everything bought has them, so the save stays the game's own (and keeps them).
-    Operator menu: GAME SETTINGS > UNLOCK EVERYTHING.
+    Settings menu: GAME SETTINGS > UNLOCK EVERYTHING.
   * Coin + Start, alone: Story Mode's championship list. Pick the title to go for (World
     Heavyweight, Intercontinental, Hardcore, Women's, Tag Team, European, Light Heavyweight),
     then your Superstar (B goes back to the list).
@@ -89,12 +93,12 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
   * ROYAL RUMBLE is on the same list, in the spot under Light Heavyweight: a one-player Royal
     Rumble, last one in the ring wins, in the Royal Rumble arena. No Rumble menu: pick the row,
     pick your Superstar (one box, yours), and the match starts -- no options pages, no CPU picks
-    and no match card, so nobody knows who's coming. It's you against the CPU, with the operator's
+    and no match card, so nobody knows who's coming. It's you against the CPU, with the settings menu's
     number of Superstars (you included; 15 to start with) and time between entrants (30 seconds
     to start with). Who's in it and the order they come out in are drawn fresh every time from
     everyone the game itself lets into a random Royal Rumble field, so anyone can be next. The
-    women (Chyna excepted), Jim Ross and Earl Hebner are left out of it (operator menu: WRESTLER
-    OPTIONS > NO WOMEN / ANNOUNCERS IN RUMBLE; off lets them in). (The game's own random order goes
+    women (Chyna excepted), Jim Ross and Earl Hebner are left out of it (settings menu: ROYAL
+    RUMBLE > NO WOMEN / ANNOUNCERS; off lets them in). (The game's own random order goes
     through the select's pages in turn -- a man from page 1, then page 2, ... -- the arcade
     shuffles the whole field instead.)
     As in the real Royal Rumble, the first two make their entrances before the bell: you, then
@@ -115,7 +119,7 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
     out -- at the ropes the CPU runs at him and hits him, on the apron it ties up with him through
     the ropes and throws him off. Only what the CPU wants changes: how anyone goes over the top is
     the game's own, as it always was. A hold is let go of after a moment (with submissions off it
-    wins nothing). Operator menu: ROYAL RUMBLE > CPU GOES FOR ELIMINATIONS (off: the game's
+    wins nothing). Settings menu: ROYAL RUMBLE > CPU GOES FOR ELIMINATIONS (off: the game's
     own CPU). An eliminated Superstar is gone from the arena (his panel and his place in
     the camera go with him). A ring spot that's empty, or whose entrant is still on the stage,
     has no panel on screen, so no name gives the next entrant away. The top counter is how many
@@ -167,17 +171,17 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
   * Lose a match: CONTINUE? 10..0 appears over the game. Coin + Start and you carry on right
     where you left off. If nobody continues: GAME OVER, the match fades out and it's back to
     the title.
-  * Entrances: the wrestler walks out on the stage to their music (operator setting: Titantron
+  * Entrances: the wrestler walks out on the stage to their music (a setting: Titantron
     videos on opens each with the full-screen video, as in the original game). The stage walk is
     filmed by a low camera looking up at the wrestler.
   * Fast get up: a wrestler knocked down always gets up the game's quick way, never the long,
     slow hurt get-ups -- unless someone with SPECIAL up has him as their target: then he's slow
-    to get up, as in the game, and it's the moment for the finisher (operator setting).
+    to get up, as in the game, and it's the moment for the finisher (a setting).
   * Power up: Start (or 1 / 2) during your match, with a credit, spends it and puts you at full
     power, as on an arcade machine: the meter full (SPECIAL), stamina and every body part as
     fresh. (Free play: Start does nothing in a match.)
   * No pause: Start never opens the game's pause menu in arcade mode.
-  * Arcade speed: matches run 15% faster than the original game (operator setting: off, or
+  * Arcade speed: matches run 15% faster than the original game (a setting: off, or
     +5% to +30%). The game runs a match in steps, one per frame it draws (30 a second), and
     everything in a match is timed in them -- moves, reversal windows, the AI, the match clock,
     the Royal Rumble's countdown. With Arcade speed the match takes an extra step now and then
@@ -209,10 +213,13 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
     Story Mode: Big Show plays every part the story gives Steven Richards, and Ken Shamrock
     plays Benoit's (including standing in when you're one of a story Royal Rumble's entrants).
     Your save file is never changed: whenever the game saves, it saves Benoit as he was.
-  * Chris Benoit (operator menu: WRESTLER OPTIONS, off to start with): with Big Show on he's
-    on SUPERSTARS 6 with the new Superstars (Big Show keeps his box) and plays his own Story
-    Mode parts; with Big Show off he's in his own box. Both off: neither is on the roster (Ken
-    Shamrock plays Benoit's Story Mode parts).
+  * Chris Benoit: with Big Show in (No Mercy Plus V3 in the roms folder) he's on SUPERSTARS 6
+    with the new Superstars (Big Show keeps his box) and plays his own Story Mode parts; without
+    Big Show he's in his own box.
+  * Who is in: every Superstar whose game is there (No Mercy's own always; No Mercy Plus's, Big
+    Show's, Revenge's and WrestleMania 2000's with their ROMs in the roms folder). There are no
+    switches for them: to leave one out, hide him in a families.json, or delete his folder
+    (wrestlers\README.txt).
   * Four more Superstars, from No Mercy Plus V3: FUNAKI, GANGREL, MOSH and THRASHER. The
     roster itself is bigger: they're Superstars of their own (Benoit, or Big Show, and everyone
     else stay where they are), on a new page of the Superstar Select, SUPERSTARS 6 (after
@@ -231,7 +238,6 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         in a music slot the game left empty) and Titantron videos; off, the game's own (Funaki
         with Taka Michinoku's, Kaientai's; Gangrel and the Headbangers with the music slots
         the game still has for them).
-    Operator menu: WRESTLER OPTIONS, each of them on or off.
   * JEFF JARRETT, from WWF WrestleMania 2000, on SUPERSTARS 6 with the new Superstars, in every
     mode they are:
       - His looks: WrestleMania 2000's model of him, whole -- its body, head, face, hair, hands and
@@ -252,9 +258,8 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         his WrestleMania 2000 Titantron video ("Don't P--- Me Off", Debra, his ring footage),
         its frames and timing as that game plays it.
       - His photo: a stand-in made from his WrestleMania 2000 Titantron footage.
-    Operator menu: WRESTLER OPTIONS, JEFF JARRETT on or off. Like the others, nothing of him goes
-    into your save.
-  * DROZ and MIDEON, as No Mercy Plus V3 has them (on to start with), on SUPERSTARS 6:
+    Like the others, nothing of him goes into your save.
+  * DROZ and MIDEON, as No Mercy Plus V3 has them, on SUPERSTARS 6:
       - Their looks: No Mercy Plus's models of them as they are -- Droz's long hair, beard,
         tattoos and plaid shorts, Mideon's -- four costumes each; their photos.
       - Their movesets and abilities, No Mercy Plus's (Droz 121 moves exactly his, Mideon 118).
@@ -271,10 +276,9 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         animations, 22 by name, the rest the nearest or Rikishi's).
       - His entrance: WrestleMania 2000's theme and Titantron video for him.
       - His photo: a stand-in made from WrestleMania 2000's Superstar Select.
-    Operator menu: WRESTLER OPTIONS, DROZ / MIDEON / THE BLUE MEANIE each on or off. Nothing of
-    them goes into your save.
+    Nothing of them goes into your save.
   * THE MEAN STREET POSSE (PETE GAS, RODNEY, JOEY ABS), THE 1999 UNDERTAKER, RAVEN, WILLIAM REGAL
-    and TIGER ALI SINGH, as No Mercy Plus V3 has them (on to start with), on SUPERSTARS 6 and 7 -- the
+    and TIGER ALI SINGH, as No Mercy Plus V3 has them, on SUPERSTARS 6 and 7 -- the
     1999 Undertaker in the Undertaker's box: on the Superstar Select the Type arrows go on past the
     Undertaker's Type 4 to the 1999 Undertaker's four (Type 1 to 4 again: his name, photo and model
     show it's him) and round; he's still his own Superstar after the select:
@@ -288,8 +292,8 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         entrance effects): the Posse's theme (one for the three of them, as they had), the 1999
         Undertaker's, Raven's, Regal's and Tiger Ali Singh's (No Mercy Plus gives him the Lo Down
         theme he walked out to in 2000).
-    Operator menu: WRESTLER OPTIONS, each on or off. Nothing of them goes into your save.
-  * BRET HART and JIM NEIDHART, from WCW/nWo Revenge (on to start with), on SUPERSTARS 7, in the
+    Nothing of them goes into your save.
+  * BRET HART and JIM NEIDHART, from WCW/nWo Revenge, on SUPERSTARS 7, in the
     British Bulldog's group (the three of them each other's allies):
       - Their looks: Revenge's models of them, whole -- the same parts, meshes and pictures, its
         colours on them as it has them in a match; Bret in his pink and black, with and without his
@@ -310,8 +314,7 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         video: Revenge has none, and a Superstar brought in without a real one of his own gets none
         rather than a stand-in.
       - Their photos: from Revenge's Costume Change screen (its models of them).
-    Operator menu: WRESTLER OPTIONS, BRET HART / JIM NEIDHART each on or off. Nothing of them goes
-    into your save.
+    Nothing of them goes into your save.
   * JIM ROSS and JERRY "THE KING" LAWLER at the announce table, in every match (the Royal Rumble
     too): No Mercy's own 3D models of them -- JR in his black hat, King in his jacket -- seated on
     chairs behind the table on the hard-camera side of the ring. No Superstar's place is taken:
@@ -343,7 +346,7 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
         them they're drawn in front of everything there -- the ring, the table and the Superstars
         (a Superstar behind them at the table no longer shows through them) -- seated, flinching or
         standing; and standing, seen from the ring side, the table is in front of their legs.
-    Operator menu: COMMENTARY -> JR & KING AT THE TABLE, on or off.
+    Settings menu: COMMENTARY -> JR & KING AT THE TABLE, on or off.
   * (0.33.1) Jeff Jarrett, the Blue Meanie, Bret Hart and Jim Neidhart (the WrestleMania 2000 and
     Revenge models) stay inside the ring and the barricade as everyone else does. Their skeletons
     lacked No Mercy's split-chest bones, and the match reads every body bone's place (the ropes'
@@ -424,7 +427,7 @@ Runs WWF No Mercy like a coin-op, with the game's own menus.
     mod\stories, built into the mod) through the game's own Story Mode: narration pages that name your
     Superstar and the story's cast, the match card with its requirement, the match, and where the story
     goes after it, win or lose. One story comes with it, "The Grudge". The game's own seven stories, and
-    the story in progress in your save, are as they were. Operator menu: GAME SETTINGS > CUSTOM STORY
+    the story in progress in your save, are as they were. Settings menu: GAME SETTINGS > CUSTOM STORY
     (OFF: no row, and the Belt box is back).
   * (0.36.4) Bret Hart's struggling slam is gone, checked move by move. A strong grapple plays its move's
     variants (the counter, the block, ...), and the Scoop Slam put in his strong grapple slot in 0.36.2
@@ -476,7 +479,7 @@ Music files (the source's mod\music)
   * No Mercy Plus V3's themes and Titantron videos for everyone: every Superstar enters to its
     version of their theme (it re-did them all -- longer, better recordings), and every
     Titantron video is its 72 frames of real footage. Played by the game's own music engine and
-    video player; the data (about 28 MB) is inside the mod. Operator menu: "No Mercy Plus
+    video player; the data (about 28 MB) is inside the mod. Settings menu: "No Mercy Plus
     videos" (off: the original game's).
   * Commentary: Jim Ross and Jerry Lawler call every match, from WWE '13's Attitude Era
     commentary (thousands of their lines). They follow the match as it happens -- the bell, the
@@ -508,14 +511,14 @@ Music files (the source's mod\music)
     still there -- and only the live calls (the count, kick-outs, the finish) cut one off. In a
     Royal Rumble an elimination nobody's named for gets a line that fits anyone ("That's it, he's
     out!", or a line about him going over the top rope to the floor). Off: none of the spliced calls.
-    Operator menu: COMMENTARY.
-  * F2: operator menu.
+    Settings menu: COMMENTARY.
+  * F2: the settings menu.
 
 Starting the game
 -----------------
   Ultimate No Mercy.exe  the game, and nothing else: no launcher, no port menus, no "are you
-                         sure you want to quit?" (closing the window quits, as switching a
-                         cabinet off does), no mouse cursor. Esc does nothing.
+                         sure you want to quit?" (closing the window quits), no mouse cursor.
+                         Esc does nothing.
                          (It used to be called "NoMercy Arcade.exe".)
   It finds the ROM itself: the copy it keeps (wwf.nomercy.us.z64), or any WWF No Mercy (USA)
   (Rev 1) .z64 / .n64 / .v64 put in the game's "roms" folder or the game's folder itself (it's
@@ -531,27 +534,31 @@ copied or zipped and run anywhere. The mod lives in assets\mods and is copied in
 each time the game starts. The port's own settings (window, graphics, controls, sound) are the .json files in the
 folder (graphics.json, controls.json, ...), kept from the menus you set them in before.
 
-Cabinet keys
-------------
-  5 / 6        insert coin (player 1 / player 2)
-  1 / 2        start (or Start on controller 1 / controller 2)
-  F2           operator menu (arrow keys + Enter + Esc, or a controller's d-pad and A)
+Keys
+----
+  F2           the settings menu (arrow keys + Enter + Esc, or a controller's d-pad and A)
+  Arcade Mode: 5 / 6 insert coin (player 1 / player 2), 1 / 2 start (or Start on controller 1 / 2)
 
 Controllers
 -----------
   Xbox / PlayStation / other gamepads and arcade encoders work (plug in any time). The first
-  controller is player 1, the second player 2 (operator menu: CONTROLS > SWAP CONTROLLERS 1/2).
+  controller is player 1, the second player 2 (settings menu: CONTROLS > SWAP CONTROLLERS 1/2).
   Pad: move on the d-pad or left stick, A = A, X = B, left stick click = Z, LT / RT = L / R,
   Y / B = C-up / C-down, LB / RB = C-left / C-right, START = start, BACK / SELECT = coin.
-  About 2,000 known controllers are recognised by themselves (gamecontrollerdb.txt). Anything
-  else (arcade encoders, odd pads, directions mixed up): operator menu > CONTROLS > P1 / P2
-  CONTROLLER SETUP, then press each control as asked (UP, DOWN, LEFT, RIGHT, A, B, Z, L, R,
-  C-UP, C-DOWN, C-LEFT, C-RIGHT, START, COIN; SPACE skips one, ESC cancels). It's remembered in
-  controller_map.txt. INPUT TEST shows every control as it's pressed.
+  About 2,000 known controllers are recognised by themselves (gamecontrollerdb.txt).
+  MAPPING WIZARD (settings menu > CONTROLS > P1 .. P4 MAPPING WIZARD): press each control as
+  asked -- UP, DOWN, LEFT, RIGHT, the LEFT STICK (moves you too: move it round), the ANALOG
+  STICK (the N64 stick: taunts and specials -- move it round, or a stick of buttons pushed up,
+  down, left, right), A, B, Z, L, R, C-UP, C-DOWN, C-LEFT, C-RIGHT, SPECIAL, START; SPACE skips
+  one, ESC cancels. What you press becomes that player's own buttons: their P1 .. P4 MANUAL
+  MAPPING page shows them, and they're kept from one start to the next (controls_n64.json) and over an
+  update. A controller the game doesn't know (an arcade encoder, an odd pad) gets its layout
+  from the wizard as well, remembered in controller_map.txt, and the wizard asks for COIN too.
+  INPUT TEST shows every control as it's pressed.
 
-Buttons and the analog stick: every N64 input bindable (operator menu: CONTROLS > KEYBOARD (P1):
-BUTTONS & STICK, ALL CONTROLLERS: BUTTONS & STICK, P1 .. P4 CONTROLLER: BUTTONS & STICK)
-------------------------------------------------------------------------------------
+Manual mapping: every N64 input bindable (settings menu: CONTROLS > KEYBOARD MANUAL MAPPING,
+DEFAULT MAPPING (ALL PLAYERS), P1 .. P4 MANUAL MAPPING)
+---------------------------------------------------------------------------------------------
   Each of the N64 pad's inputs can be put on a key (player 1's keyboard) or on a controller's
   button, stick or trigger: A, B, Z, L, R, START, C-UP, C-DOWN, C-LEFT, C-RIGHT, UP / DOWN /
   LEFT / RIGHT (the d-pad: moving), ANALOG STICK UP / DOWN / LEFT / RIGHT (the N64 analog stick:
@@ -566,22 +573,23 @@ BUTTONS & STICK, ALL CONTROLLERS: BUTTONS & STICK, P1 .. P4 CONTROLLER: BUTTONS 
   moving the man with the d-pad; putting it on the left stick takes the left stick off the d-pad.
   A key pushes the stick all the way (no walk key, as in the other N64 ports). A page longer than
   the screen says MORE BELOW / MORE ABOVE.
-  Controllers: ALL CONTROLLERS is the default for every player; P1 .. P4 CONTROLLER are each
-  player's own, row by row: a row he hasn't set is the default's (grey on his
-  page), one he has is his (yellow). His buttons follow him whatever controller is his (plugged
-  in, SWAP CONTROLLERS, plugged in again), and setting a button on his page takes it from his own
-  controller only. USE THE DEFAULT (ALL ROWS) gives him the default's back.
+  Controllers: DEFAULT MAPPING (ALL PLAYERS) is the base every player starts from; P1 .. P4 MANUAL MAPPING are each
+  player's own, row by row: a row the player hasn't set is the default's (grey on their
+  page), one they have set is their own (yellow). A player's buttons follow them to whatever
+  controller is theirs (plugged in, SWAP CONTROLLERS, plugged in again), and setting a button on
+  their page takes it from their own controller only. USE THE DEFAULT (ALL ROWS) gives them the
+  default's back.
   Pick a row and press ENTER (or A), then the key, button or stick (ESC cancels); DELETE clears a
   row; RESET TO DEFAULTS puts the keyboard's or the default's factory buttons back. Taking a key
   for one row takes it off the others (a key does one thing). Saved as soon as it's set, in
   controls_n64.json beside the game (the keyboard's and the default's rows you changed, and each
   player's own; delete it for the factory buttons). A controller with no layout goes through
-  CONTROLLER SETUP first. In 6-BUTTON mode the analog stick moves your man and SPECIAL is the
+  its MAPPING WIZARD first. In 6-BUTTON mode the analog stick moves your man and SPECIAL is the
   cabinet's (C-RIGHT with the joystick); the buttons set here still feed it.
 
-Arcade controls (operator menu: CONTROLS > CONTROL MODE: ARCADE)
+Arcade controls (settings menu: CONTROLS > CONTROL MODE: ARCADE)
 ---------------------------------------------------------------
-  For a cabinet: an 8-way joystick and six buttons. CONTROLLER SETUP then asks for UP, DOWN,
+  For a cabinet: an 8-way joystick and six buttons. MAPPING WIZARD then asks for UP, DOWN,
   LEFT, RIGHT, STRIKE, GRAPPLE, RUN, DEFEND, ACTION, SPECIAL, START and COIN. (On a gamepad
   they're already there: X = STRIKE, A = GRAPPLE, B = RUN, RT = DEFEND, LB = ACTION, RB = SPECIAL.)
   Suggested panel:   top row     STRIKE   GRAPPLE   RUN
@@ -609,9 +617,9 @@ Arcade controls (operator menu: CONTROLS > CONTROL MODE: ARCADE)
   SPECIAL lit: steal his finisher).
   Menus work as always (STRIKE = B, GRAPPLE = A). CONTROL MODE: REGULAR is No Mercy's own controls.
 
-Operator menu (F2)
-------------------
-A page of its own, as the other arcade ports have it (the game waits behind it). UP / DOWN
+The settings menu (F2)
+----------------------
+A page of its own (the game waits behind it). UP / DOWN
 choose, LEFT / RIGHT (or Enter) change, Esc goes back. SAVE AND EXIT (or F2 again) keeps the
 settings; EXIT WITHOUT SAVING puts them back as they were.
   GAME SETTINGS
@@ -641,21 +649,17 @@ settings; EXIT WITHOUT SAVING puts them back as they were.
     Superstars in it     2-40, you included (15 to start with)
     Time between entrants   10-120 seconds (30 to start with)
     CPU goes for eliminations   on to start with
-    No women / announcers   (as in WRESTLER OPTIONS)
-  WRESTLER OPTIONS
-    Big Show, Chris Benoit (off to start with), Funaki, Gangrel, Mosh, Thrasher, Jeff Jarrett,
-    Droz, Mideon, The Blue Meanie, Pete Gas, Rodney, Joey Abs, Undertaker 1999, Raven,
-    William Regal, Tiger Ali Singh --
-    each on or off
-    No women / announcers in Rumble   on to start with
-  CONTROLS               CONTROL MODE (REGULAR / ARCADE), the players' controllers, CONTROLLER
-                         SETUP, SWAP CONTROLLERS 1/2, KEYBOARD (P1) / ALL CONTROLLERS / P1-P4
-                         CONTROLLER: BUTTONS & STICK (every N64 input on a key, button or
-                         stick, per player; the analog stick first; SPECIAL; controls_n64.json)
+    No women / announcers   on to start with
+  (There are no switches for wrestlers: who is in is whose game is there and whose folder is in
+   wrestlers\ -- see wrestlers\README.txt.)
+  CONTROLS               CONTROL MODE (REGULAR / ARCADE), the players' controllers, P1-P4
+                         MAPPING WIZARD, SWAP CONTROLLERS 1/2, KEYBOARD MANUAL MAPPING,
+                         DEFAULT MAPPING (ALL PLAYERS), P1-P4 MANUAL MAPPING (every N64 input
+                         on a key, button or stick; the default for everyone, each player's
+                         own changes to it; the analog stick first; SPECIAL; controls_n64.json)
   INPUT TEST             every control of both players (Esc, or both START buttons: back)
   RESTORE FACTORY SETTINGS, SAVE AND EXIT, EXIT WITHOUT SAVING, QUIT GAME
-The settings are kept (mod_config\nomercy_arcade.json). The roster settings change between
-games: a game in progress keeps its roster, and the next one has the new.
+The settings are kept (mod_config\nomercy_arcade.json).
 
 Known limits
 ------------
@@ -663,19 +667,15 @@ Known limits
     drive yet.
   * The arena's big screen behind the stage shows the arena's own picture during the walk
     (as in the original game); the video plays full screen before it.
-  * Built and tested on an emulated N64 running the same code; the controller setup itself
+  * Built and tested on an emulated N64 running the same code; the mapping wizard itself
     (the exe's part) can only be tried on the PC.
 
 ADDING YOUR OWN CONTENT
-  Wrestlers: make a folder inside the "wrestlers" folder, with a wrestler.json in it. Copy wrestlers\_example to start
-    (folders starting with an underscore are skipped). He starts as a copy of "based_on", and you change what you like:
-    name, short name, nickname, height, weight, music slot, Titantron video. He appears on a MORE page of the Superstar
-    Select, or wherever select_pages.json puts him, and stories can name him. If a file has a mistake, he's skipped and
-    the reason is in the log.
-    Up to 112 can be added. A photo (photo.bin) and a full-detail model (hd.bin, hd.json, pictures.pak) can go in the
-    folder too: tools\wrestler_folder.py in the source makes them.
-    His own entrance theme can too (theme.bin, theme.meta): tools\wrestler_theme.py makes them from a music file. So can
-    his Titantron video (video.bin): tools\wrestler_video.py makes it from a video file.
+  Wrestlers: every wrestler is a folder in the "wrestlers" folder, the built-in Superstars too (the first start writes
+    them: wrestlers\No Mercy, Revenge, WrestleMania 2000, Other\...). Edit his wrestler.json (name, height, music slot,
+    looks, moveset ...), put a moves.json, photo.bin, theme.mp3 or titantron.mp4 in his folder, or make a new one (copy
+    wrestlers\_example: he starts as a copy of "based_on"). wrestlers\README.txt says it all. If a file has a mistake,
+    that part is left out and the reason is in the log.
   Arenas: make a folder inside the "arenas" folder, with an arena.json in it. Copy arenas\_example to start. It starts as a
     copy of the arena it's "based_on" (tools\arena_folder.py --list shows the numbers) and comes after the rest on the
     ARENA page. tools\arena_folder.py exports the base arena's stage to edit, as files named by game file ID, which

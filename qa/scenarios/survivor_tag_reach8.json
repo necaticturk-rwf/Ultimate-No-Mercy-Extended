@@ -1,0 +1,72 @@
+{
+ "about": "svfix 2026-11-28 (the user: 'it seems very hard to tag in a teammate ... I get out of the ring instead of tagging, even if I'm in front of a partner ... It should work based on who you're closest to'): 8-on-8 Survivor Series, player 1 on team A (slot 0) tagging by reach (qa_tag_reach 2): his legal man walks in front of each waiting teammate on the apron in turn and presses C-up with the stick toward him; every third try C-up at the far side's ropes (no man of his there): the way out; svfix 11-28: the apron places 180 / 120 / 90 / 60 keep the line in the tag zone",
+ "match": "tag",
+ "rules": "normal",
+ "wrestlers": [
+  "STEVE AUSTIN",
+  "THE ROCK",
+  "TRIPLE H",
+  "UNDERTAKER"
+ ],
+ "costumes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "arena": "RAW IS WAR",
+ "control": [
+  "pad1",
+  "cpu",
+  "cpu",
+  "cpu"
+ ],
+ "matches": 1,
+ "seconds": 900,
+ "speed": 8,
+ "shots": 15,
+ "options": {
+  "qa_survivor": 8,
+  "qa_sv_elim": 1,
+  "qa_sv_p1": 8,
+  "qa_tag_reach": 2
+ },
+ "shot_when": "$c.lj_w -gt 0",
+ "expect": [
+  {
+   "name": "the match started",
+   "when": "any",
+   "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+  },
+  {
+   "name": "no position ever went bad",
+   "when": "always",
+   "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+  },
+  {
+   "name": "player 1 tried the tag beside a teammate 6 times or more",
+   "when": "any",
+   "check": "(lj_a >> 24) == 8 and (lj_z & 0xFF) >= 6"
+  },
+  {
+   "name": "each try tagged in THAT teammate: 4 or more tags of the man he stood in front of",
+   "when": "any",
+   "check": "(lj_a >> 24) == 8 and ((lj_z >> 8) & 0xFF) >= 4"
+  },
+  {
+   "name": "NEVER out through the ropes beside a teammate (the driver's count at the run's end; a row of tron.c's words mid-match is not the driver's)",
+   "when": "end",
+   "check": "(lj_a >> 24) == 8 and ((lj_z >> 16) & 0xF) == 0"
+  },
+  {
+   "name": "the way out still works away from his men: out through the ropes there at least once",
+   "when": "any",
+   "check": "(lj_a >> 24) == 8 and ((lj_z >> 20) & 0x3F) >= 1 and ((lj_z >> 26) & 0x3F) >= 1"
+  },
+  {
+   "name": "two or more of team A's other men were tagged in (slots 1, 4, 5, 8, 9, 12, 13 -- the tagged-in bits)",
+   "when": "any",
+   "check": "(lj_a >> 24) == 8 and ((((lj_f >> 17) & 1) + ((lj_f >> 20) & 1) + ((lj_f >> 21) & 1) + ((lj_f >> 24) & 1) + ((lj_f >> 25) & 1) + ((lj_f >> 28) & 1) + ((lj_f >> 29) & 1)) >= 3)"
+  }
+ ]
+}

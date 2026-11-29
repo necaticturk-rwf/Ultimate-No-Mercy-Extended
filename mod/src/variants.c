@@ -24,7 +24,7 @@
 //    random (variant_random_pick, then variant_select_frame once the cursor is there).
 // Which variants are in play is decided as the game goes, never stored: a wrestler off the roster (an option off, no folder),
 // removed (his stock folder deleted) or HIDDEN (families.json "hidden") is left out -- the exe has already left out each
-// hidden variant; big_show (0x0201) counts only while the Big Show option is on (with it off 0x0201 is Chris Benoit's box).
+// hidden variant; big_show (0x0201) counts only while Big Show is in (No Mercy Plus V3 there; without it 0x0201 is Chris Benoit's box).
 // A family keeps its PLACE on the select -- its first listed wrestler's box, the "slot" -- when that wrestler is removed or
 // hidden: the next one in play heads it there (the user, 2026-11-14: a removed head's family members in folders of their
 // own are NOT removed with him -- only folders nested inside his go, being inside it; hiding is the way to take one off
@@ -174,6 +174,20 @@ int variant_hidden(u16 id) {
     if (f < 0 || !member_on(id)) return 0;
     const u16 s = fam_listed_head(f);
     return s && s != id && !member_on(s) && slot_kept(f) && fam_head(f) == id;
+}
+// New feature (Ultimate No Mercy) -- sameperson, 2026-11-27 (the user: every random draw "should skip other versions or
+// variants, same for rumble and lumberjack (and lumberjacks also can't be another version of a fighter)"): the one test
+// every draw takes -- two Superstars who are one person: the same number, two of one family in play (variant_same_man),
+// or one person by the exe's reading (person_of_id: whom MERGE SAME WRESTLERS would merge -- another game's version such as
+// the_rock_wm2000, a second look such as bret_hart_b -- and whom any family lists together, whether the option is on or off).
+extern int plat_person_of(u32 id);
+int variant_same_man(u16 a, u16 b);
+int same_person(u16 a, u16 b) {
+    a &= 0x0FFFu; b &= 0x0FFFu;
+    if (!a || !b) return 0;
+    if (a == b || variant_same_man(a, b)) return 1;
+    const int pa = plat_person_of(a);
+    return pa >= 0 && pa == plat_person_of(b);
 }
 // two of one family (the Royal Rumble's one of each, a story's same man)
 int variant_same_man(u16 a, u16 b) {

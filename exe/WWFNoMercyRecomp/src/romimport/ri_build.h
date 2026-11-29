@@ -8,7 +8,8 @@
 //    fresh ID, said in content\import_report.txt); never made again, never written over; a folder the player removed stays
 //    removed. content\reimport.txt makes them again (it is removed by the mod builder once everything is made).
 //  * THE GAME'S OWN PACKS -- content\content.bin, wmport.bin, movelib_*.bin, modextra.bin (the mod's extras tables) -- made
-//    from the SET of source ROMs there; made again (whole: a temporary file, then renamed) only when that set changes.
+//    from the SET of source ROMs there; made again (whole: a temporary file, then renamed) only when that set changes, or
+//    (packstamp 2026-11-27) when a new release's importer makes a pack differently (its format stamp: ri_build.cpp).
 // What was done is recorded in content\firstrun.json under "romimport" (and "redux_themes"), so a start with nothing new
 // does nothing and writes nothing.
 #pragma once
@@ -48,6 +49,11 @@ struct BuildResult {
 // rec: content\firstrun.json as the first-start builder holds it (its "romimport" / "redux_themes" keys read and updated
 // here); save: writes it out (called after each finished part, so a stop half way keeps what was done).
 BuildResult romimport_build(const BuildPaths& P, nlohmann::json& rec, const std::function<void()>& save);
+
+// (packstamp 2026-11-27) The packs in content\ the importer made (its record: rec["romimport"]) whose format stamp isn't this
+// release's (ri_build.cpp, PackMaker): romimport_build makes them again. A pack made before the stamps existed counts once.
+// firstrun: the game's firstrun\ folder; why: a line per pack, for the log.
+std::vector<std::string> packs_stale(const nlohmann::json& ri, const fs::path& firstrun, std::vector<std::string>* why = nullptr);
 
 // The 11 headers' text (file name, CR LF text as the Python writes them) of the wmport.bin this start made (empty if it
 // made none): wmport_files.h, rev_move_anims.h and the nine arena_*_files.h -- the mod's extras (ri_hdrfill) read them.

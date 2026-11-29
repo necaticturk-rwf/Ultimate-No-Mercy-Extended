@@ -1,0 +1,76 @@
+{
+  "about": "svfix (the user's play test of 7a574258: the select ran in pairs): Regular through the menus, Teams 4 on 4, both teams Select (qa_sv_mask 7), PLAYER 1P & CPU vs CPU & CPU -- player 1 picks his WHOLE team first (4 picks on team 1's screen), then the select slides ONCE to team 2's and he picks the computer's whole team (4); the match has team 1 = the first four picks, team 2 = the next four",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "matches": 0,
+  "seconds": 480,
+  "speed": 6,
+  "shots": 8.0,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "qa_sv_menu": 1,
+    "qa_sv_p1": 1,
+    "qa_sv_size": 4,
+    "qa_sv_mask": 7,
+    "qa_lj_w1": 4,
+    "qa_lj_w2": 5,
+    "qa_lj_w3": 6,
+    "qa_lj_w4": 7
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 2,7,25,26,27) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "the Survivor Series MATCH page set to 4 a side, team 1 Select, team 2 Select",
+      "when": "any",
+      "check": "mode == 0 and screen == 7 and ((lj_n >> 24) & 0xF) == 4 and ((lj_n >> 28) & 3) == 3"
+    },
+    {
+      "name": "the Superstar Select's panel showed a box for every man of both teams: 8, drawn a second at least",
+      "when": "any",
+      "check": "mode == 0 and (lj_n & 0xFF) == 8 and ((lj_n >> 8) & 0xFFFF) >= 60"
+    },
+    {
+      "name": "the select took 8 picks in team order (both Select), put in the game's order once, nobody drawn",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and ((lj_u >> 8) & 0xFF) == 8 and ((lj_u >> 6) & 3) == 3 and (lj_u & 0xF) >= 1 and ((lj_u >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "the select's first screen change came after team 1's 4th pick (no slide inside team 1: the team-2 screen only once team 1 was full; later changes are the pages turned for team 2's men); pick 0 player 1's",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and (lj_v & 0xFF) >= 1 and ((lj_v >> 8) & 0xFF) == 4 and ((lj_v >> 16) & 0xF) == 1"
+    },
+    {
+      "name": "in the match, team 1 is the first four picks and team 2 the next four",
+      "when": "any",
+      "check": "mode == -2 and (lj_w >> 24) == 1 and (lj_w & 0xFF) == 4 and ((lj_w >> 8) & 0xFF) == 4 and ((lj_w >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams set up: 4 a side, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

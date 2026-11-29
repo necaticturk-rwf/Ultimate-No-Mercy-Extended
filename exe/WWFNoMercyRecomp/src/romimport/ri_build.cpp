@@ -15,8 +15,10 @@
 #include "ri_photos.h"
 #include "ri_hdrfill.h"
 #include "ri_images.h"
+#include "ri_builtins.h"
 #include <map>
 #include <memory>
+#include <set>
 #include <optional>
 #include <algorithm>
 #include <chrono>
@@ -206,16 +208,37 @@ Bytes modextra_made(Roms& R, const BuildPaths& P, std::map<std::string, std::str
 }
 void made_reset() { g_made.ports.reset(); g_made.headers.clear(); g_made.rev_anims.reset(); g_made.content.reset(); g_made.wmport.reset(); g_shape.reset(); }
 
+// (packstamp 2026-11-27) Each pack's FORMAT -- what its bytes depend on besides the player's ROMs -- is stamped when it is
+// made, so a release whose importer makes a pack differently makes that pack again on its first start (an update unzipped
+// over an install keeps content\ as it is, and the mod of the new release must not run on packs made for an older one).
+// The stamp (pack_stamp below) is the SHA-256 of:
+//   - the maker's own version, `format` here: BUMP IT when a change to the importer's code makes this pack's bytes differ
+//     for the same ROMs and data (a fix, a new field, another order). Nothing else of the code counts;
+//   - every file of firstrun\ the maker read while making it (ri_core.h ReadLog: the importer's data; firstrun\hdrfill.bin
+//     where it writes rows in the build's layouts) with its SHA-256, and every data folder it listed, with its file names --
+//     so a release that ships other data for it makes it again, and one whose data for it is the same doesn't;
+//   - for modextra.bin, the mod's link words it holds (`links`: ri_hdrfill.h hdr_link_digest) in place of
+//     firstrun\mod_binary.holes and plan.bin, which differ in every release while the words it copies from them may not.
+// The packs made from the shared steps (Made: content.bin, wmport.bin, modextra.bin -- `shared`) are made one after another
+// in a start, and a step one of them made is not made (nor its files read) again by the next: such a pack is stamped with
+// what it read and what the shared packs made before it in that start read (content.bin, the first, with its own reads
+// only -- not firstrun\hdrfill.bin, which modextra.bin reads, unless it writes rows in the build's layouts). A pack the record
+// has no stamp for (an install made by 0.86.0 or earlier) is made again once.
 struct PackMaker {
     const char* file;
     uint32_t needs;          // made only when all of these are there
     std::function<Bytes(Roms&, const BuildPaths&)> make;
     bool (*wanted)(Roms&) = nullptr;   // (romsets: and, when given, only when this says so -- one of several sources there)
+    int format = 1;          // (packstamp) the maker's own version: see above
+    bool shared = false;     // (packstamp) made from the shared steps
+    bool links = false;      // (packstamp) holds the mod's link words
 };
 static std::vector<PackMaker> pack_makers() {
     return {
         { "movelib_revenge.bin", SRC_REVENGE, [](Roms& R, const BuildPaths& P) {
-              return movelib_revenge(R, P.data / "handlers" / "revenge" / "library_index.json"); } },
+              return movelib_revenge(R, P.data / "handlers" / "revenge" / "library_index.json"); }, nullptr, 2 },
+        // (ringfall, 2026-11-28: format 2 -- a twin's record is the one that ends where the source's own does, ri_movelib.cpp
+        //  xref / ri_wmmoves.cpp get: revenge:126e_1272's and wm2000:4360's man no longer end at the climb's level 7)
         { "movelib_wm2000.bin", SRC_WM2000, [](Roms& R, const BuildPaths& P) {
               // (wmlib.py lib: ri_wmmoves -- its two JSON beside it are the developer build's, not needed here)
               WmMoveLib L(R, P.data, P.data / "handlers" / "wm2000" / "wrestlers");
@@ -224,7 +247,7 @@ static std::vector<PackMaker> pack_makers() {
               L.write_lib(tmp);
               Bytes b = read_file(tmp / "movelib_wm2000.bin");
               fs::remove_all(tmp, ec);
-              return b; } },
+              return b; }, nullptr, 2 },
         // (nmplus 2026-11-19) No Mercy Plus V3 is a source game of its own: the mod's extras (modextra.bin) are made from
         //  Revenge and WrestleMania 2000 with it or without it (its parts zero, in the build's layout: firstrun\hdrfill.bin).
         //  (c2hands 2026-11-19) wmport.bin and the extras' tables are made from Revenge with WrestleMania 2000 or without it:
@@ -237,13 +260,81 @@ static std::vector<PackMaker> pack_makers() {
         //  they needed Revenge, so No Mercy Plus alone gave the player nothing of it. wmport.bin is Revenge's (its ports'
         //  models, and WrestleMania 2000's with it): without Revenge the game's own arenas' stage sets come from
         //  content\wmport_base.bin (arcade_firstrun.cpp), as with No Mercy alone.
-        { "content.bin", 0, [](Roms& R, const BuildPaths& P) { return content_made(R, P).bin; }, content_wanted },
+        { "content.bin", 0, [](Roms& R, const BuildPaths& P) { return content_made(R, P).bin; }, content_wanted, 1, true },
         // (arenasplit 2026-11-24) wmport.bin with Revenge OR WrestleMania 2000 (wmport_wanted): each game's own part, the
         //  other's arenas' rows zero; content.bin and modextra.bin with WrestleMania 2000 too (Jarrett's and the Meanie's
         //  themes, its arenas' tables).
-        { "wmport.bin", 0, [](Roms& R, const BuildPaths& P) { return wmport_made(R, P).pack; }, wmport_wanted },
-        { "modextra.bin", 0, [](Roms& R, const BuildPaths& P) { return modextra_made(R, P, nullptr); }, extras_wanted },
+        { "wmport.bin", 0, [](Roms& R, const BuildPaths& P) { return wmport_made(R, P).pack; }, wmport_wanted, 1, true },
+        { "modextra.bin", 0, [](Roms& R, const BuildPaths& P) { return modextra_made(R, P, nullptr); }, extras_wanted, 1, true, true },
     };
+}
+
+// (packstamp 2026-11-27) A pack's format stamp (above), from what its record says it read -- those files and folders as they
+// are now. reads / listings: paths relative to firstrun\ ('/' between folders); links: the mod's link words' digest.
+static fs::path u8path_of(const std::string& s) { return fs::path(std::u8string(s.begin(), s.end())); }
+static std::string text_of(const fs::path& p) { const std::u8string u = p.generic_u8string(); return std::string(u.begin(), u.end()); }
+static std::string pack_stamp(const fs::path& firstrun, const PackMaker& m, const json& reads, const json& listings, const std::string& links) {
+    std::string t = std::string("unm pack format stamp 1\n") + m.file + "\nmaker " + std::to_string(m.format) + "\n";
+    std::vector<std::string> rs, ls;
+    if (reads.is_array()) for (const auto& r : reads) if (r.is_string()) rs.push_back(r.get<std::string>());
+    if (listings.is_array()) for (const auto& l : listings) if (l.is_string()) ls.push_back(l.get<std::string>());
+    std::sort(rs.begin(), rs.end()); std::sort(ls.begin(), ls.end());
+    for (const std::string& r : rs) {
+        Bytes b;
+        t += r + " " + (read_file_if(firstrun / u8path_of(r), b) ? sha256_hex(b) : std::string("-")) + "\n";
+    }
+    for (const std::string& l : ls) {
+        std::vector<std::string> names;
+        std::error_code ec;
+        for (auto it = fs::directory_iterator(firstrun / u8path_of(l), ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+            names.push_back(text_of(it->path().filename()));
+        std::sort(names.begin(), names.end());
+        t += "list " + l + ":";
+        for (const std::string& n : names) t += " " + n;
+        t += "\n";
+    }
+    if (m.links) t += "links " + links + "\n";
+    return sha256_hex(reinterpret_cast<const uint8_t*>(t.data()), t.size());
+}
+// the mod's link words modextra.bin holds (firstrun\hdrfill.bin with mod_binary.holes and plan.bin beside it); "" if they can't
+// be read (the stamp then differs, and the maker, which reads them too, says why)
+static std::string link_words(const fs::path& firstrun) {
+    try { return hdr_link_digest(load_hdrfill(firstrun / "hdrfill.bin")); }
+    catch (const std::exception&) { return std::string(); }
+}
+// the paths a maker read (ReadLog), relative to firstrun\: only firstrun\'s; mod_binary.holes and plan.bin left out (the link
+// words stand for them)
+static json firstrun_paths(const fs::path& firstrun, const std::vector<std::string>& seen) {
+    std::set<std::string> out;
+    const fs::path top = firstrun.lexically_normal();
+    for (const std::string& s : seen) {
+        const fs::path rel = u8path_of(s).lexically_normal().lexically_relative(top);
+        if (rel.empty() || *rel.begin() == "..") continue;
+        const std::string r = text_of(rel);
+        if (r == "." || r == "mod_binary.holes" || r == "plan.bin") continue;
+        out.insert(r);
+    }
+    return json(std::vector<std::string>(out.begin(), out.end()));
+}
+
+std::vector<std::string> packs_stale(const json& ri, const fs::path& firstrun, std::vector<std::string>* why) {
+    std::vector<std::string> out;
+    if (!ri.is_object() || !ri.contains("packs") || !ri["packs"].is_object()) return out;
+    const json* stamps = ri.contains("pack_stamps") && ri["pack_stamps"].is_object() ? &ri["pack_stamps"] : nullptr;
+    std::optional<std::string> links;
+    for (const auto& m : pack_makers()) {
+        if (!ri["packs"].contains(m.file)) continue;                        // (not one the importer made here)
+        const json* st = stamps && stamps->contains(m.file) && (*stamps)[m.file].is_object() ? &(*stamps)[m.file] : nullptr;
+        if (!st) { out.push_back(m.file); if (why) why->push_back(std::string(m.file) + ": made before the packs had a format stamp"); continue; }
+        if (m.links && !links) links = link_words(firstrun);
+        const std::string now = pack_stamp(firstrun, m, st->value("reads", json::array()), st->value("listings", json::array()),
+                                           m.links ? *links : std::string());
+        if (now == st->value("stamp", std::string())) continue;
+        out.push_back(m.file);
+        if (why) why->push_back(std::string(m.file) + (st->value("maker", 0) != m.format ? ": this release's importer makes it differently"
+                                                       : ": made from other data or for another mod layout than this release's"));
+    }
+    return out;
 }
 
 // ---- the player's content: wrestler folders, per source ROM ---------------------------------------------------------
@@ -284,8 +375,11 @@ static std::vector<FolderMaker> folder_makers() {
               // (arenasplit 2026-11-24: no longer -- Badd Blood is a game of WrestleMania 2000's engine, and without that ROM his
               //  moves are read through Badd Blood's own files and code (ri_wmmoves init_base bb_alone): the same folder, byte for
               //  byte, as with WrestleMania 2000)
-              vader_folder(R, RiData{ P.data }, tmp / "Imported");
-              return std::vector<std::pair<std::string, std::string>>{ { "Imported", "vader" } }; } },
+              // (allfolders 2026-11-26, the user's layout of 2026-11-25: only the base AKI games get a first-level folder in
+              //  wrestlers\; a mod's or another game's wrestlers go under Other\<its name>\. An install that has him in
+              //  Imported\ already keeps him there: a folder is made once.)
+              vader_folder(R, RiData{ P.data }, tmp / "Other" / "Badd Blood");
+              return std::vector<std::pair<std::string, std::string>>{ { "Other/Badd Blood", "vader" } }; } },
         // (nmplus 2026-11-19: Goldust is no longer made -- the user's rule, "no item may need two source games": he is No
         //  Mercy Plus V3's Create-a-Wrestler parts with Badd Blood's record, moveset, theme and Titantron, and his photo is a
         //  stand-in (his face paint), not a photo. A folder made by an earlier start stays, as every folder of the player's.
@@ -335,35 +429,67 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
     for (auto& m : pack_makers())
         if (can_make(m) && !fs::is_regular_file(P.content / m.file, ec)) missing = true;
     // (relprep 2026-11-23) content\modextra.bin holds the mod's extras tables in the hole layout of the release that made it
-    // (firstrun\hdrfill.bin). A newer release whose layout differs (a hole more or fewer, or one moved) can't use the file
-    // that is there: the mod builder left the extras out ("doesn't fit this mod's holes"), so every update had to move the
-    // file out by hand. Now the layout it was made in is recorded ("modextra_layout": hdrfill.bin's SHA-256). When the
-    // release's layout differs, modextra.bin alone is made again; the other packs don't depend on it. An install from
-    // before this record has no "modextra_layout", so its modextra.bin is made again once.
+    // (firstrun\hdrfill.bin): a release whose layout differs made it again ("modextra_layout": hdrfill.bin's SHA-256, still
+    // written). (packstamp 2026-11-27) Now every pack has its format stamp (PackMaker, above) -- modextra.bin's covers that
+    // layout and the mod's link words it holds -- and a pack whose stamp isn't this release's is made again alone, from the
+    // same ROMs; the others stay as they are.
     Bytes layout_bytes;
     const std::string layout = read_file_if(P.data.parent_path() / "hdrfill.bin", layout_bytes) ? sha256_hex(layout_bytes) : std::string();
+    const fs::path firstrun = P.data.parent_path();
+    if (!ri.contains("pack_stamps") || !ri["pack_stamps"].is_object()) ri["pack_stamps"] = json::object();
+    // (packstamp) what the packs made this start read: each pack's own, a shared steps' pack's with the shared packs' before it
+    struct Read { json files, listings; };
+    std::map<std::string, Read> reads;
+    std::set<std::string> shared_files, shared_listings;     // (the shared packs' so far this start, made or not)
     // one pack made and written; its SHA-256 recorded in `files`
     auto make_pack = [&](const PackMaker& m, json& files, const char* why) {
         say(Say::Making, pack_title(m.file));
         auto t0 = std::chrono::steady_clock::now();
         Bytes b;
+        ReadLog seen;                                   // (packstamp: what it reads, for its stamp)
         // (a pack that can't be made is left out -- said in the log -- and the rest go on: e.g. modextra.bin when the mod's
         //  hole layouts, firstrun\hdrfill.bin, were made from other headers than the ones made here)
+        bool made = true;
         try { b = m.make(R, P); }
         catch (const std::exception& e) {
             res.log.push_back(strf("content\\%s not made: %s", m.file, e.what()));
-            say(Say::Note, std::string(pack_title(m.file)) + ": not made (" + e.what() + ")"); say(Say::Step, "");
-            return;
+            say(Say::Note, std::string(pack_title(m.file)) + ": not made (" + e.what() + ")");
+            made = false;
+        }
+        // (packstamp) its reads -- a shared pack's with the shared packs' before it, whose steps it may have used as they were
+        // made; one that stopped half way counts too (the steps it finished stay made for the next)
+        Read own{ firstrun_paths(firstrun, seen.files), firstrun_paths(firstrun, seen.listings) };
+        if (m.shared) {
+            for (const auto& f : own.files) shared_files.insert(f.get<std::string>());
+            for (const auto& f : own.listings) shared_listings.insert(f.get<std::string>());
+            own = { json(std::vector<std::string>(shared_files.begin(), shared_files.end())),
+                    json(std::vector<std::string>(shared_listings.begin(), shared_listings.end())) };
         }
         say(Say::Step, "");
-        if (b.empty()) return;
+        if (!made || b.empty()) return;
         write_file(P.content / m.file, b);
         files[m.file] = sha256_hex(b);
+        reads[m.file] = own;
         res.changed = true;
         res.log.push_back(strf("made content\\%s (%zu bytes, %.1f s)%s", m.file, b.size(),
                                std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), why));
         say(Say::Added, std::string(pack_title(m.file)) + " (content\\" + m.file + ")");
     };
+    // (packstamp) the stamps of the packs made this start, once they are all made
+    auto stamp_made = [&]() {
+        std::optional<std::string> links;
+        for (const auto& m : pack_makers()) {
+            auto it = reads.find(m.file);
+            if (it == reads.end()) continue;
+            const json& files = it->second.files;
+            const json& listings = it->second.listings;
+            if (m.links && !links) links = link_words(firstrun);
+            ri["pack_stamps"][m.file] = { { "stamp", pack_stamp(firstrun, m, files, listings, m.links ? *links : std::string()) },
+                                          { "maker", m.format }, { "reads", files }, { "listings", listings } };
+        }
+    };
+    std::vector<std::string> stale_why;
+    std::vector<std::string> stale = (had != res.sources || missing || reimport) ? std::vector<std::string>() : packs_stale(ri, firstrun, &stale_why);
     if (had != res.sources || missing || reimport) {
         json files = json::object();
         int n_make = 0;
@@ -383,17 +509,23 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
         }
         ri["packs"] = files;
         ri["packs_sources"] = res.sources;
+        ri["pack_stamps"] = json::object();
+        stamp_made();
         if (!layout.empty()) ri["modextra_layout"] = layout;
         save();
-    } else if (!layout.empty() && ri.value("modextra_layout", std::string()) != layout) {
-        // (relprep) the same set of sources, a new release's extras layout: modextra.bin made again in it
-        if (!ri.contains("packs") || !ri["packs"].is_object()) ri["packs"] = json::object();
+    } else if (!stale.empty()) {
+        // (packstamp) the same set of sources; packs made for another release's format: those made again, from the same ROMs
+        for (const std::string& w : stale_why) res.log.push_back("content\\" + w + ": made again");
+        int n_make = 0;
+        for (auto& m : pack_makers())
+            if (can_make(m) && std::find(stale.begin(), stale.end(), m.file) != stale.end()) n_make++;
+        say(Say::Plan, std::to_string(n_make));
         for (auto& m : pack_makers()) {
-            if (std::string(m.file) != "modextra.bin" || !can_make(m)) continue;
-            say(Say::Plan, "1");
-            make_pack(m, ri["packs"], ": this release's extras layout (firstrun\\hdrfill.bin) is not the one it was made in");
+            if (!can_make(m) || std::find(stale.begin(), stale.end(), m.file) == stale.end()) continue;
+            make_pack(m, ri["packs"], ": made for another release's format (its stamp)");
         }
-        ri["modextra_layout"] = layout;
+        stamp_made();
+        if (!layout.empty()) ri["modextra_layout"] = layout;
         save();
     }
     res.packs_built_for = ri.value("packs_sources", 0u);
@@ -401,10 +533,12 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
 
     // 2. the folders: once per source ROM
     if (!ri.contains("folders") || !ri["folders"].is_object()) ri["folders"] = json::object();
+    std::vector<std::pair<std::string, std::string>> refreshed;   // (folderdata: (game, path) written this start: their digests, at the end)
     Taken taken;
     taken.scan(P.wrestlers);
     {
         int n_import = 1;                                       // (and the Redux step below)
+        if (reimport || builtin_folders_pending(ri, res.sources)) n_import++;   // (allfolders: the built-ins' folders, below)
         for (auto& f : folder_makers()) {
             if (!R.rom(f.game) || !f.make || (res.sources & f.needs) != f.needs || (f.also && !R.rom(f.also))) continue;
             const json& fr = ri["folders"].contains(f.game) ? ri["folders"][f.game] : json();
@@ -420,7 +554,10 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
         const std::string sha = sha1_hex(*rom);
         json& fr = ri["folders"][f.game];
         if (!reimport && fr.is_object() && fr.value("sha1", std::string()) == sha && fr.value("state", std::string()) == "done") continue;
+        const json was = fr.is_object() ? fr : json::object();      // (folderdata: what it wrote before -- its own folders)
         fr = { { "sha1", sha }, { "state", "failed" }, { "when", now_text() } };
+        if (was.contains("own")) fr["own"] = was["own"];          // (kept until this run says otherwise: a stop half way loses nothing)
+        if (was.contains("folders")) fr["folders"] = was["folders"];
         save();
         const fs::path tmp = P.content / "_import_tmp" / f.game;
         fs::remove_all(tmp, ec);
@@ -428,15 +565,103 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
         say(Say::Making, std::string("the wrestlers from ") + game_title(f.game));
         auto made = f.make(R, P, tmp);
         json list = json::array();
+        // Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26 (the user: reimport.txt "must not duplicate"):
+        // each wrestler this importer made who has a folder of its own from before (ri_place.h "an importer's own folders") is
+        // put in THAT folder -- refreshed in place while it is exactly as the game wrote it, left as it is once the player has
+        // changed it -- and only the others (new, or deleted by the player) go in as new folders. Before, every one went in
+        // again under a new name (<name>_revenge ...), and his old folder stayed: two of him.
+        json own = json::object();
+        std::vector<std::pair<std::string, std::string>> fresh;      // (those placed as new folders)
+        {
+            std::map<std::string, std::vector<fs::path>> by_id;    // (every wrestler folder by its ID: a moved folder is found)
+            bool scanned_ids = false;
+            const auto find_by_id = [&](const std::string& id) -> std::vector<fs::path> {
+                if (!scanned_ids) {
+                    scanned_ids = true;
+                    std::error_code e1;
+                    for (auto it = fs::recursive_directory_iterator(P.wrestlers, fs::directory_options::skip_permission_denied, e1);
+                         !e1 && it != fs::recursive_directory_iterator(); it.increment(e1)) {
+                        std::error_code e2;
+                        if (!it->is_directory(e2)) continue;
+                        const std::string leaf = it->path().filename().string();
+                        if (leaf.empty() || leaf[0] == '_' || leaf[0] == '.') { it.disable_recursion_pending(); continue; }
+                        if (!fs::is_regular_file(it->path() / "wrestler.json", e2)) continue;
+                        by_id[folder_id(it->path())].push_back(it->path());
+                    }
+                }
+                const auto b = by_id.find(id);
+                return b == by_id.end() ? std::vector<fs::path>() : b->second;
+            };
+            const json own_was = was.contains("own") && was["own"].is_object() ? was["own"] : json::object();
+            for (const auto& m : made) {
+                const std::string key = m.first + "/" + m.second;
+                const fs::path built = tmp / m.first / m.second;
+                const std::string new_id = folder_id(built);
+                // his folder from before: the record's entry for what the importer made, at its path, else (moved) by its ID;
+                // an install from before the record: one of the importer's listed folders with his ID
+                fs::path dir; std::string rec_id, rec_sha, rel_was;
+                for (auto it = own_was.begin(); it != own_was.end(); ++it)
+                    if (it.value().is_object() && it.value().value("made", std::string()) == key) {
+                        rel_was = it.key(); rec_id = it.value().value("id", std::string()); rec_sha = it.value().value("sha1", std::string());
+                        break;
+                    }
+                if (!rel_was.empty()) {
+                    const fs::path at = P.wrestlers / fs::path(rel_was);
+                    if (!rec_id.empty() && folder_id(at) == id_key(rec_id)) dir = at;
+                    else if (!rec_id.empty()) {
+                        const std::vector<fs::path> all = find_by_id(id_key(rec_id));
+                        for (const fs::path& d : all) if (folder_digest(d) == rec_sha) { dir = d; break; }
+                        if (dir.empty() && !all.empty()) dir = all.front();
+                    }
+                } else if (was.contains("folders") && was["folders"].is_array() && !new_id.empty()) {
+                    // (this importer ran here before the record was kept: his folder is the one with his ID, wherever it is
+                    //  now -- one the same as what it makes now first)
+                    const std::vector<fs::path> all = find_by_id(new_id);
+                    const std::string bd = all.empty() ? std::string() : folder_digest(built);
+                    for (const fs::path& d : all) if (folder_digest(d) == bd) { dir = d; break; }
+                    if (dir.empty() && !all.empty()) dir = all.front();
+                    if (!dir.empty()) rec_id = folder_id_text(dir);
+                }
+                if (dir.empty()) {            // (new, or the player deleted his folder: made again, as a new folder)
+                    if (!rel_was.empty()) res.log.push_back(key + ": his folder isn't there (deleted): made again");
+                    fresh.push_back(m);
+                    continue;
+                }
+                const std::string rel = fs::relative(dir, P.wrestlers).generic_string();
+                const std::string now = folder_digest(dir);
+                const bool unchanged = !rec_sha.empty() ? now == rec_sha : now == folder_digest(built);   // (no record: the same as now made)
+                if (!unchanged) {
+                    // the player's now: never written over -- and no second one of him
+                    report.push_back(rel + (rec_sha.empty() ? ": not the same as an import now (made by an older version, or changed) -- left exactly as it is (not imported again)"
+                                                            : ": changed since the game wrote it -- left exactly as it is (not imported again)"));
+                    own[rel] = { { "made", key }, { "id", rec_id }, { "sha1", rec_sha } };
+                    list.push_back(rel);
+                    std::error_code e3; fs::remove_all(built, e3);
+                    continue;
+                }
+                std::string wrong;
+                if (rec_sha.empty()) { std::error_code e3; fs::remove_all(built, e3); }   // (an older install's folder, the same as made now: kept)
+                else if (!refresh_folder(built, dir, rec_id, wrong)) report.push_back(rel + ": not refreshed -- " + wrong);
+                own[rel] = { { "made", key }, { "id", rec_id }, { "sha1", "" } };     // (its digest: at the end of the start)
+                list.push_back(rel);
+                refreshed.push_back({ f.game, rel });
+            }
+        }
         // (startup 2026-11-19: the whole batch at once -- its own IDs reserved first, only a clashing man renumbered: ri_place.h)
         const size_t report_was = report.size();
-        const std::vector<PlaceResult> placed = place_batch(tmp, made, P.wrestlers, f.game, taken, report);
+        const std::vector<PlaceResult> placed = place_batch(tmp, fresh, P.wrestlers, f.game, taken, report);
         for (size_t k = report_was; k < report.size(); k++) say(Say::Note, report[k]);   // (startup: a rename or a new ID, in the list too)
-        for (size_t i = 0; i < made.size(); i++) {
+        for (size_t i = 0; i < fresh.size(); i++) {
             const PlaceResult& pr = placed[i];
-            if (pr.placed) list.push_back(fs::relative(pr.where, P.wrestlers).generic_string());
-            else report.push_back(made[i].first + "\\" + made[i].second + ": not imported -- " + pr.note);
+            if (pr.placed) {
+                const std::string rel = fs::relative(pr.where, P.wrestlers).generic_string();
+                list.push_back(rel);
+                own[rel] = { { "made", fresh[i].first + "/" + fresh[i].second }, { "id", folder_id_text(pr.where) }, { "sha1", "" } };
+                refreshed.push_back({ f.game, rel });
+            }
+            else report.push_back(fresh[i].first + "\\" + fresh[i].second + ": not imported -- " + pr.note);
         }
+        fr["own"] = own;
         fs::remove_all(tmp, ec);
         // (rostertags, 2026-11-21) the game's rivals into its collection (aki_import.py / wm2k_import.py: the handler's
         // rivals.json as it is -- Revenge's men's real feuds, WrestleMania 2000's own Rival 1-3), never over one there
@@ -458,15 +683,55 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
         save();
     }
 
+    // 2b. (allfolders 2026-11-26) a folder for every built-in Superstar of the games there -- No Mercy's 64, the Revenge ports,
+    //  WrestleMania 2000's and No Mercy Plus's built-ins (ri_builtins.h) -- after the imports, so theirs are placed as always.
+    //  Once per source game; a man with a folder anywhere already is left as he is.
+    {
+        const bool pending = reimport || builtin_folders_pending(ri, res.sources);
+        if (pending) say(Say::Making, "the built-in Superstars' folders");
+        const BuiltinFoldersResult b = builtin_folders(P, R, ri, reimport, save, res.log, report);
+        if (b.ran) res.changed = true;
+        if (b.written) say(Say::Added, strf("folders for %d built-in Superstar%s (wrestlers\\)", b.written, b.written == 1 ? "" : "s"));
+        if (pending) say(Say::Step, "");
+    }
+
     // 3. Revenge Redux's themes into the folders already there (a patch added later; reduxthemes.py)
     {
         nlohmann::ordered_json sec = rec.contains("redux_themes") ? nlohmann::ordered_json::parse(rec["redux_themes"].dump()) : nlohmann::ordered_json::object();
         auto save_sec = [&]() { rec["redux_themes"] = json::parse(sec.dump()); save(); };
+        // (folderdata 2026-11-26) a re-import puts the importer's own theme back into the folders it refreshes: Redux's goes in
+        //  again (its own rule: only over the importer's theme or its own). And a folder Redux writes into that was still
+        //  exactly as the game wrote it is the game's still (its digest made again below); one the player changed stays his.
+        if (reimport && sec.is_object() && sec.contains("state")) sec["state"] = "again (reimport.txt)";
+        std::set<std::string> clean;                                  // (the importers' folders unchanged before Redux's step)
+        if (R.rom("revenge_redux"))
+            for (auto gi = ri["folders"].begin(); gi != ri["folders"].end(); ++gi)
+                if (gi.value().is_object() && gi.value().contains("own") && gi.value()["own"].is_object())
+                    for (auto it = gi.value()["own"].begin(); it != gi.value()["own"].end(); ++it) {
+                        const std::string want = it.value().value("sha1", std::string());
+                        const std::string rel = it.key();
+                        const bool fresh_now = std::any_of(refreshed.begin(), refreshed.end(), [&](const auto& x) { return x.second == rel; });
+                        if (fresh_now || (!want.empty() && folder_digest(P.wrestlers / fs::path(rel)) == want)) clean.insert(rel);
+                    }
         if (R.rom("revenge_redux")) say(Say::Making, "the Revenge Redux themes");
         ReduxResult rr = redux_themes_apply(P.wrestlers, R, sec, save_sec);
         if (rr.ran) { res.changed = true; for (auto& l : rr.log) report.push_back(l); }
+        for (const std::string& rel : rr.wrote)
+            if (clean.count(rel))
+                for (auto gi = ri["folders"].begin(); gi != ri["folders"].end(); ++gi)
+                    if (gi.value().is_object() && gi.value().contains("own") && gi.value()["own"].is_object() && gi.value()["own"].contains(rel)) refreshed.push_back({ gi.key(), rel });
         if (rr.done) say(Say::Added, strf("Revenge Redux themes for %d wrestler%s", rr.done, rr.done == 1 ? "" : "s"));
         say(Say::Step, "");
+    }
+
+    // 3b. (folderdata 2026-11-26) the digest of every folder the game wrote into this start (imported, refreshed, Redux's theme):
+    //  what a later re-import compares with -- the same, the game's still; anything else, the player's (ri_place.h)
+    if (!refreshed.empty()) {
+        for (const auto& [g, rel] : refreshed) {
+            json& fr = ri["folders"][g];
+            if (fr.is_object() && fr.contains("own") && fr["own"].is_object() && fr["own"].contains(rel)) fr["own"][rel]["sha1"] = folder_digest(P.wrestlers / fs::path(rel));
+        }
+        save();
     }
 
     // 4. the player's report: every rename, every theme kept (appended: a record of each start that imported)

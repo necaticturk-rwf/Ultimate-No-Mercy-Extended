@@ -1,0 +1,33 @@
+{
+  "about": "2026-11-28 handblink proof: a stock singles match, Kevin Nash vs The Rock (slots 0 / 1): slots 0..3 posed as ever",
+  "match": "singles",
+  "rules": "normal",
+  "wrestlers": [
+    "KEVIN NASH",
+    "THE ROCK"
+  ],
+  "costumes": [
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_hands": 1
+  },
+  "matches": 1,
+  "seconds": 900,
+  "speed": 8,
+  "shots": 30,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    }
+  ],
+  "shot_when": "($c.stage -eq 2 -and $c.match_frames -ne 65535)"
+}

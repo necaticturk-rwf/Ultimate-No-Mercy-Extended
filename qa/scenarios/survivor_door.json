@@ -1,0 +1,71 @@
+{
+  "about": "survivor (2026-11-27, after merging main c26bd63): a 4-on-4 Survivor Series through area changes -- the area change now goes through slots.c ms_area_change, whose job switch calls teams_area_change for MS_JOB_TEAM. The QA tag match (Austin (player 1) and The Rock vs HHH (player 2) and Undertaker, 4 a side, elimination) on RAW IS WAR with the stage door's QA driver (qa_ringstage 519 + 4096, as lumberjack_door but the second man slot 2 -- slot 1 is slot 0's partner, and rc1's whips at him never reached the door): every 15 s of match slots 0 and 2 are put at the back of the stage and pad 1 whips pad 2 into the doorway -- backstage (the hallway, area 20) and, the same whip there, back to the ring's world. Checks: the doors were gone through both ways, the team layer stayed live with no errors after the return, nobody stuck, no bad position.",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu",
+    "pad2",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_ringstage": 4615
+  },
+  "matches": 1,
+  "seconds": 420,
+  "speed": 4,
+  "shots": 12,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams were set up: 4 a side, elimination, the team layer live, no errors",
+      "when": "any",
+      "check": "mode < 0 and match_frames != 0xFFFF and (lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "the whip into the doorway goes backstage (the hallway)",
+      "when": "any",
+      "check": "(rr_put_out & 0xFF) >= 1"
+    },
+    {
+      "name": "the whip back from the hallway: the ring's world again",
+      "when": "any",
+      "check": "rr_put_out >= 256"
+    },
+    {
+      "name": "after the return to the ring's world the team layer is still live, no errors (ms_area_change -> teams_area_change)",
+      "when": "any",
+      "check": "rr_put_out >= 256 and mode < 0 and match_frames != 0xFFFF and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ],
+  "shot_when": "$c.stage -eq 2 -and $c.match_frames -ne 65535"
+}

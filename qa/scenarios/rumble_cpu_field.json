@@ -1,0 +1,41 @@
+{
+  "about": "2026-11-26, rumbleout (the players' report on 0.86.0: watching a computer-only Royal Rumble crashed, one man drawn as the bare template): a Royal Rumble from Regular's Multi Play menu with the PLAYER page's computer-only row (qa_reg_player 1), F2's defaults (15 entrants, 6 in the ring, every 30 s, NO WOMEN / ANNOUNCERS on), fast-forwarded. The game-menu Rumble's field is the mod's draw now (its count read from NUMBER, not the entrant count the select's finish sets only after): qa_tags writes it to the log, each entrant with his class (no 'BAD' line). Expect: no woman, referee or announcer in the match, more men come in, no crash.",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 2400,
+  "speed": 6,
+  "shots": 60.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 257,
+    "qa_reg_player": 1,
+    "qa_tags": 1
+  },
+  "expect": [
+    {
+      "name": "Regular all along",
+      "when": "always",
+      "check": "(bs_tries & 1) == 0"
+    },
+    {
+      "name": "the game-menu Rumble live",
+      "when": "any",
+      "check": "mode == -2 and (bs_step >> 28) == 3"
+    },
+    {
+      "name": "more came in on the clock",
+      "when": "any",
+      "check": "mode == -2 and present >= 6"
+    },
+    {
+      "name": "no woman, referee or announcer in the match (NO WOMEN / ANNOUNCERS on)",
+      "when": "always",
+      "check": "mode != -2 or (not (0x0702 <= s0_id <= 0x08FF or s0_id in (0x0903, 0x0904)) and not (0x0702 <= s1_id <= 0x08FF or s1_id in (0x0903, 0x0904)) and not (0x0702 <= s2_id <= 0x08FF or s2_id in (0x0903, 0x0904)) and not (0x0702 <= s3_id <= 0x08FF or s3_id in (0x0903, 0x0904)) and not (0x0702 <= s4_id <= 0x08FF or s4_id in (0x0903, 0x0904)) and not (0x0702 <= s5_id <= 0x08FF or s5_id in (0x0903, 0x0904)))"
+    }
+  ]
+}

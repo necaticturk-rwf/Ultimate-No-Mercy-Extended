@@ -65,7 +65,7 @@ void refresh_raw() {
 }
 
 SDL_GameController* player_controller(int player) {
-    if (player < 0 || player > 1) return nullptr;
+    if (player < 0 || player > 3) return nullptr;       // (ctrlfix 2026-11-28: players 1-4 -- CONTROLLER SETUP for P3 and P4)
     if (!recompinput::players::get_player_is_assigned(player)) return nullptr;
     return recompinput::players::get_player(player).controller;
 }
@@ -76,7 +76,7 @@ SDL_Joystick* player_joystick(int player) {
     refresh_raw();
     // raw joysticks go to the players without a controller, in order
     int k = 0;
-    for (int p = 0; p < 2; p++) {
+    for (int p = 0; p < 4; p++) {
         if (player_controller(p) != nullptr) continue;
         if (p == player) return k < (int)raw_joys.size() ? raw_joys[k] : nullptr;
         k++;
@@ -106,10 +106,38 @@ std::string get_string(uint8_t* rdram, gpr addr, int max) {
 }
 
 // ---- controller setup ---------------------------------------------------------------------------
-Sint16 rest[2][16];
-int settle[2];
+Sint16 rest[4][16];
+int settle[4];
+bool learning[4];       // (a player's CONTROLLER SETUP on: pad_learn_start .. pad_learn_apply -- arcade_pads_capture_hold)
+// (ctrlfix 2026-11-28 -- the user: "I went through the mapping wizard and my control selections didn't stick ... Ensure it
+//  sticks and is reflected in the manual controller mapping". The setup used to write an SDL layout for the controller --
+//  controller_map.txt, one line per controller MODEL (its GUID) -- while the BUTTONS & STICK pages show and change the
+//  N64 rows (controls_n64.json, by player). So nothing the setup chose ever showed on the pages; every pad of that model,
+//  any player's, got it (a second player's setup on the same model of pad undid the first's); and a pad reported under
+//  another GUID the next start had none of it. Now a controller the game has a layout for (any it knows, or one set up
+//  before) is set up as the pages do it: what each step reads is the controller's own button / stick / trigger, and the
+//  setup's end binds the PLAYER'S rows to them (his P1..P4 CONTROLLER: BUTTONS & STICK page, saved in controls_n64.json)
+//  -- no layout written. Only a controller without a layout (a raw joystick, an arcade encoder) still gets one, since the
+//  game can't read it without; its rows are then the layout's.)
+bool learn_logical[4];  // (this setup reads the controller's own controls: learn_read / learn_apply)
+recompinput::InputField held_on(SDL_GameController* c, bool sticks_only);
+bool learn_bind(int player, const std::vector<std::string>& el);
 
 std::string learn_read(int player) {
+    if (learn_logical[player]) {                    // (a controller with a layout: its own controls, as the pages read them)
+        SDL_GameController* c = player_controller(player);
+        if (c == nullptr) return "";
+        const recompinput::InputField f = held_on(c, false);
+        if (f.is_empty()) return "";
+        char sz[16];
+        if (f.input_type == recompinput::InputType::ControllerDigital) snprintf(sz, sizeof sz, "b%d", f.input_id);
+        else {
+            const int axis = abs(f.input_id) - 1;
+            if (axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT || axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT) snprintf(sz, sizeof sz, "t%d", axis);
+            else snprintf(sz, sizeof sz, "%ca%d", f.input_id > 0 ? '+' : '-', axis);   // (a stick's half: "+a2")
+        }
+        return sz;
+    }
     SDL_Joystick* j = player_joystick(player);
     if (j == nullptr) return "";
     if (settle[player] > 0) {                       // (the axes' resting values, the first few reads)
@@ -142,35 +170,67 @@ std::string learn_read(int player) {
 // buttons the game's default bindings put the N64's controls on (main.cpp's defaults: move on the
 // d-pad / left stick, A south, B west, Z left stick click, L / R the triggers, C up / down north /
 // east, C left / right the shoulders), START, and BACK for the coin.
+// (2026-11-26, ctrlmap -- the user: "input mapping wizard doesn't include analog stick or special button") Then the N64
+// analog stick and SPECIAL, as the BUTTONS & STICK pages have them (controls_n64.json's STICK_UP .. STICK_RIGHT and
+// SPECIAL; factory: the right stick and R3): slots 15-18 the stick's up, down, left, right -- a stick moved comes as its two
+// whole axes ("*a3" in 15 for up / down, "*a2" in 17 for left / right, 16 and 18 empty), a stick of buttons as four
+// elements; slot 19 SPECIAL. They go on the stick and the button the player's own rows read (wizard_targets).
+// (round 2, the same day -- a player, GitHub issue #3: "Input setup doesn't recognize either joystick ... I like to keep
+//  movement mapped to both the D-Pad and the left stick ... the left stick isn't recognized". A layout from the setup
+//  never had leftx / lefty, and the d-pad rows read the left stick there (factory "D-PAD UP / LEFT STICK UP"): a pad
+//  the game doesn't know had no left stick after it. Slots 20 and 21: the LEFT STICK step's two whole axes ("*a0" left /
+//  right, "*a1" up / down) -- the layout's leftx / lefty, the player's d-pad rows made to read it too.)
 const char* const targets[] = { "dpup", "dpdown", "dpleft", "dpright", "a", "x", "leftstick", "lefttrigger",
-    "righttrigger", "y", "b", "leftshoulder", "rightshoulder", "start", "back" };
+    "righttrigger", "y", "b", "leftshoulder", "rightshoulder", "start", "back",
+    "-righty", "+righty", "-rightx", "+rightx", "rightstick", "-leftx", "-lefty" };
 constexpr int n_targets = sizeof(targets) / sizeof(targets[0]);
+constexpr int n_button_targets = 15, slot_stick = 15, slot_special = 19, slot_move = 20;
+
+// (with the bindings, below) the layout's names for the wizard's stick and SPECIAL, from the player's rows as in play; and
+// his rows made to read them where they don't
+struct WizardTargets { bool left_stick = false; std::string special = "rightstick"; bool bind_stick = false, bind_special = false; };
+WizardTargets wizard_targets(int player, bool move);
+void wizard_rows(int player, const WizardTargets& t, bool stick, bool special, bool move);
 
 bool learn_apply(int player, const std::vector<std::string>& el) {
-    SDL_Joystick* j = player_joystick(player);
-    if (j == nullptr) return false;
     bool any = false;
     for (const std::string& e : el) if (!e.empty()) any = true;
     if (!any) return false;                         // (all skipped: the layout stays as it was)
+    if (learn_logical[player]) return learn_bind(player, el);   // (his rows, not a layout: above)
+    SDL_Joystick* j = player_joystick(player);
+    if (j == nullptr) return false;
     char guid[40];
     SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(j), guid, sizeof guid);
     std::string name = SDL_JoystickName(j) ? SDL_JoystickName(j) : "";
     for (char& c : name) if (c == ',') c = ' ';
     if (name.empty()) name = "Arcade controller";
     std::string map = std::string(guid) + "," + name + ",";
+    bool stick = false, special = (int)el.size() > slot_special && !el[slot_special].empty();
+    for (int k = slot_stick; k < slot_stick + 4 && k < (int)el.size(); k++) stick |= !el[k].empty();
+    const bool move = (int)el.size() > slot_move + 1 && !el[slot_move].empty() && !el[slot_move + 1].empty();
+    const WizardTargets wt = wizard_targets(player, move);
     for (int k = 0; k < n_targets && k < (int)el.size(); k++) {
         if (el[k].empty()) continue;
+        std::string t = targets[k];
+        if (k >= slot_stick && k < slot_stick + 4 && wt.left_stick) t.replace(t.find("right"), 5, "left");
+        if (k == slot_special) t = wt.special;
+        std::string e = el[k];
+        if (e[0] == '*') {                          // (a stick moved: its whole axis, "righty:a3")
+            if (k == slot_stick || k == slot_stick + 2 || k >= slot_move) map += t.substr(1) + ":" + e.substr(1) + ",";
+            continue;
+        }
         // (2026-11-09) A button on a whole axis (`a4`) counts as pressed from the middle of the axis up, so one that reads 0 at rest is
         // held for good: a Switch Pro Controller's ZL / ZR before their first press showed C-right stuck on. A button gets the half of
-        // the axis it moves into. The triggers are axes in the layout and keep the whole range.
-        std::string e = el[k];
-        bool trigger = strcmp(targets[k], "lefttrigger") == 0 || strcmp(targets[k], "righttrigger") == 0;
+        // the axis it moves into. The triggers are axes in the layout and keep the whole range. (A stick of buttons: each one on
+        // its half of the stick's axis, "-righty:b4".)
+        bool trigger = t == "lefttrigger" || t == "righttrigger";
         if (!trigger && e[0] == 'a') e = e.back() == '~' ? "-" + e.substr(0, e.size() - 1) : "+" + e;
-        map += std::string(targets[k]) + ":" + e + ",";
+        map += t + ":" + e + ",";
     }
     map += "platform:Windows,";
     int r = SDL_GameControllerAddMapping(map.c_str());
-    fprintf(stderr, "[arcade] controller setup (player %d): %s -> %d %s\n", player + 1, map.c_str() + std::string(guid).size() + 1 + name.size() + 1, r, r < 0 ? SDL_GetError() : "");   // (privacy 2026-11-13: the layout without the controller's ID and name)
+    fprintf(stderr, "[arcade] mapping wizard (player %d): %s -> %d %s\n", player + 1, map.c_str() + std::string(guid).size() + 1 + name.size() + 1, r, r < 0 ? SDL_GetError() : "");   // (privacy 2026-11-13: the layout without the controller's ID and name)
+    if (r >= 0) wizard_rows(player, wt, stick, special, move);
     // controller_map.txt: this GUID's line replaced
     std::filesystem::path file = program_folder() / "controller_map.txt";
     std::vector<std::string> lines;
@@ -228,17 +288,22 @@ void pad_buttons(uint8_t* rdram, recomp_context* ctx) {
     _return(ctx, bits);
 }
 
-// recomp_arcade_pad_learn_start(player): the controls at rest (the axes' resting values)
+int arg_player(uint8_t* rdram, recomp_context* ctx) { int p = _arg<0, int>(rdram, ctx); return p < 0 ? 0 : p > 3 ? 3 : p; }
+
+// recomp_arcade_pad_learn_start(player) -> 2 a controller with a layout (its own controls are read; the setup binds the
+// player's rows, no COIN step), 1 one without (its raw controls: a layout is made), 0 none. The controls at rest first.
 void pad_learn_start(uint8_t* rdram, recomp_context* ctx) {
-    int player = _arg<0, int>(rdram, ctx) & 1;
+    int player = arg_player(rdram, ctx);
     memset(rest[player], 0, sizeof rest[player]);
     settle[player] = 15;
-    _return(ctx, player_joystick(player) != nullptr ? 1 : 0);
+    learning[player] = true;
+    learn_logical[player] = player_controller(player) != nullptr;
+    _return(ctx, learn_logical[player] ? 2 : player_joystick(player) != nullptr ? 1 : 0);
 }
 
 // recomp_arcade_pad_learn_read(player, buf, len) -> 1 while a control is held (its SDL layout element in buf)
 void pad_learn_read(uint8_t* rdram, recomp_context* ctx) {
-    int player = _arg<0, int>(rdram, ctx) & 1;
+    int player = arg_player(rdram, ctx);
     gpr buf = ctx->r5;
     int len = _arg<2, int>(rdram, ctx);
     std::string e = learn_read(player);
@@ -246,10 +311,10 @@ void pad_learn_read(uint8_t* rdram, recomp_context* ctx) {
     _return(ctx, e.empty() ? 0 : 1);
 }
 
-// recomp_arcade_pad_learn_apply(player, elements): elements = 15 x 16 bytes (strings, "" = skipped),
+// recomp_arcade_pad_learn_apply(player, elements): elements = 22 x 16 bytes (strings, "" = skipped),
 // in the order of `targets` -> 1 done
 void pad_learn_apply(uint8_t* rdram, recomp_context* ctx) {
-    int player = _arg<0, int>(rdram, ctx) & 1;
+    int player = arg_player(rdram, ctx);
     gpr buf = ctx->r5;
     std::vector<std::string> el;
     for (int k = 0; k < n_targets; k++) {
@@ -257,6 +322,7 @@ void pad_learn_apply(uint8_t* rdram, recomp_context* ctx) {
         for (char& c : s) if (c >= 'A' && c <= 'Z') c = (char)(c + 32);   // (the mod's buffer may be upper case)
         el.push_back(s);
     }
+    learning[player] = false;      // (the setup over -- all skipped or cancelled too: the mod applies nothing then)
     _return(ctx, learn_apply(player, el) ? 1 : 0);
 }
 
@@ -531,7 +597,11 @@ void bind_set_rows(int set, const int* rows, const InputField* fields, int count
             changed[r] = true;
         }
         Binding b = effective(set, row);
-        b[0] = f;
+        // (round 2, GitHub issue #3 -- movement on the d-pad and the left stick both: a row's second binding set again
+        //  comes first and the first stays, second -- UP bound to the left stick up keeps D-PAD UP; it used to overwrite
+        //  the first and drop the copy, the d-pad gone)
+        if (b[1] == f) std::swap(b[0], b[1]);
+        else b[0] = f;
         compact(b);
         rowref(row) = b;
         if (set >= 2) bind_own[set - 2][row] = true;
@@ -564,6 +634,115 @@ int stick_of(int set) {
     }
     for (int k = 0; k < 4; k++) if (!effective(set, row_stick_up + k)[0].is_empty()) return -2;
     return -1;
+}
+
+// CONTROLLER SETUP on a controller with a layout (ctrlfix 2026-11-28; learn_apply): the player's rows from the steps, as his
+// CONTROLLER: BUTTONS & STICK page would set them. The mod's slots (the order of `targets`): 0-3 the d-pad rows, 4-13 A B Z
+// L R C-UP C-DOWN C-LEFT C-RIGHT START, 14 COIN (not asked: the controller's BACK is the coin), 15-18 the analog stick (a
+// stick moved: "*a<y>" in 15, "*a<x>" in 17 -- the controller's own axis numbers, the left stick 0 / 1, the right 2 / 3;
+// else four elements), 19 SPECIAL, 20 / 21 the left stick that moves him ("*a<x>", "*a<y>"). An element: "b<n>" the
+// controller's button n, "+a<n>" / "-a<n>" a stick's half, "t<n>" a trigger.
+InputField learn_field(const std::string& e) {
+    if (e.size() < 2) return {};
+    if (e[0] == 'b') return InputField::controller_digital((SDL_GameControllerButton)atoi(e.c_str() + 1));
+    if (e[0] == 't') return InputField::controller_analog((SDL_GameControllerAxis)atoi(e.c_str() + 1), true);
+    if ((e[0] == '+' || e[0] == '-') && e[1] == 'a') return InputField::controller_analog((SDL_GameControllerAxis)atoi(e.c_str() + 2), e[0] == '+');
+    return {};
+}
+bool learn_bind(int player, const std::vector<std::string>& el) {
+    const int set = 2 + player;
+    static const int slot_row[14] = { 10, 11, 12, 13, 0, 1, 2, 3, 4, 6, 7, 8, 9, 5 };   // (bind_rows' order)
+    auto at = [&](int k) -> const std::string& { static const std::string none; return k < (int)el.size() ? el[k] : none; };
+    std::vector<int> rows;
+    std::vector<InputField> fields;
+    auto add = [&](int row, const InputField& f) { if (!f.is_empty()) { rows.push_back(row); fields.push_back(f); } };
+    for (int k = 0; k < 14; k++) add(slot_row[k], learn_field(at(k)));
+    int stick = -1;                                  // (a stick moved for the N64 stick: 0 the left, 1 the right)
+    if (!at(slot_stick).empty() && at(slot_stick)[0] == '*') stick = atoi(at(slot_stick).c_str() + 2) >= 2 ? 1 : 0;
+    else for (int k = 0; k < 4; k++) add(row_stick_up + k, learn_field(at(slot_stick + k)));
+    add(row_special, learn_field(at(slot_special)));
+    int move = -1;                                   // (the stick that moves him, beside the d-pad)
+    if (!at(slot_move).empty() && at(slot_move)[0] == '*') move = atoi(at(slot_move).c_str() + 2) >= 2 ? 1 : 0;
+    fprintf(stderr, "[pads] mapping wizard (player %d): the controller's own controls -- the player's rows set from the setup (%zu, the"
+                    " analog stick %s, the stick that moves the wrestler %s); no layout written\n", player + 1, rows.size(),
+        stick < 0 ? "as its rows" : stick ? "the right stick" : "the left stick", move < 0 ? "none" : move ? "the right stick" : "the left stick");
+    if (!rows.empty()) bind_set_rows(set, rows.data(), fields.data(), (int)rows.size());
+    if (move >= 0) {                                 // (his d-pad rows read that stick too: its halves their second bindings)
+        const int prow = set - 2;
+        bool added = false;
+        for (int k = 0; k < 4; k++) {
+            const int row = 10 + k;
+            const InputField half = stick_half(move, k);
+            Binding b = effective(set, row);
+            if (std::find(b.begin(), b.end(), half) != b.end()) continue;
+            if (b[0].is_empty()) b[0] = half; else b[1] = half;
+            compact(b);
+            bind_pl[prow][row] = b;
+            bind_own[prow][row] = true;
+            apply_row(set, row);
+            added = true;
+        }
+        if (added) { const bool saved = bind_save(); for (int k = 0; k < 4; k++) bind_log(set, 10 + k, saved); }
+    }
+    if (stick >= 0) bind_stick_set(set, stick);
+    log_in_use(set);
+    return true;
+}
+
+// CONTROLLER SETUP's stick and SPECIAL (learn_apply, 2026-11-26): the layout puts them where the player's rows as in play
+// read them -- the N64 stick on the pad's left stick when his four STICK rows are there, else on the right (the factory's);
+// SPECIAL on the button of his SPECIAL row when it's a button the setup gives nothing else, else on R3 (the factory's).
+// Where his rows don't read them, they're made his own rows, as his CONTROLLER: BUTTONS & STICK page sets them (saved).
+// (with the LEFT STICK step's stick, the left stick moves him: the N64 stick is then the right one, the factory's)
+WizardTargets wizard_targets(int player, bool move) {
+    WizardTargets t;
+    const int set = 2 + player, w = stick_of(set);
+    t.left_stick = w == 0 && !move;
+    t.bind_stick = move ? w != 1 : w != 0 && w != 1;
+    t.bind_special = true;
+    for (const InputField& f : effective(set, row_special)) {
+        if (f.input_type != InputType::ControllerDigital) continue;
+        const std::string n = field_name(f);
+        bool taken = n.empty();
+        for (int k = 0; k < n_button_targets; k++) taken |= n == targets[k];
+        if (taken) continue;
+        t.special = n;
+        t.bind_special = false;
+        break;
+    }
+    return t;
+}
+void wizard_rows(int player, const WizardTargets& t, bool stick, bool special, bool move) {
+    const int set = 2 + player;
+    if (stick && t.bind_stick) bind_stick_set(set, 1);
+    if (special && t.bind_special) bind_set(set, row_special, InputField::controller_digital(SDL_CONTROLLER_BUTTON_RIGHTSTICK));
+    // the left stick given: his d-pad rows read it too, each its half of the stick beside what the row has (UP: D-PAD UP /
+    // LEFT STICK UP, the factory's) -- the row's first binding kept, the half its second where it hasn't one already
+    int added = 0;
+    if (move) {
+        const int prow = set - 2;
+        for (int k = 0; k < 4; k++) {
+            const int row = 10 + k;                                  // (bind_rows: UP DOWN LEFT RIGHT)
+            const InputField half = k < 2 ? InputField::controller_analog(SDL_CONTROLLER_AXIS_LEFTY, k == 1)
+                                          : InputField::controller_analog(SDL_CONTROLLER_AXIS_LEFTX, k == 3);
+            Binding b = effective(set, row);
+            if (std::find(b.begin(), b.end(), half) != b.end()) continue;
+            if (b[0].is_empty()) b[0] = half; else b[1] = half;
+            compact(b);
+            bind_pl[prow][row] = b;
+            bind_own[prow][row] = true;
+            apply_row(set, row);
+            added++;
+        }
+        if (added) {
+            const bool saved = bind_save();
+            for (int k = 0; k < 4; k++) bind_log(set, 10 + k, saved);
+        }
+    }
+    fprintf(stderr, "[pads] mapping wizard (player %d): the analog stick %s, SPECIAL %s, the left stick %s\n", player + 1,
+        !stick ? "skipped" : t.left_stick ? "on the left stick" : t.bind_stick ? "on the right stick (the player's STICK rows set to it)" : "on the right stick",
+        !special ? "skipped" : (t.special + (t.bind_special ? " (the player's SPECIAL row set to it)" : "")).c_str(),
+        !move ? "skipped" : added ? "moves the wrestler (the player's d-pad rows set to read it too)" : "moves the wrestler");
 }
 
 // what's held now: a key (not ESC -- cancel --, F2 -- the menu -- or F11 -- full screen), or a controller's button or a
@@ -613,7 +792,8 @@ InputField held_pad(int player, bool sticks_only = false) {
     return {};
 }
 
-struct { int set = -1, row = 0; bool released = false; } capture;
+// (done: the binding set and saved, the press that set it not let go yet -- bind_poll)
+struct { int set = -1, row = 0; bool released = false, done = false; } capture;
 
 int arg_set(uint8_t* rdram, recomp_context* ctx) { int s = _arg<0, int>(rdram, ctx); return s < 0 || s >= n_bind_sets ? 1 : s; }
 
@@ -649,10 +829,11 @@ void bind_name(uint8_t* rdram, recomp_context* ctx) {
 
 // recomp_arcade_bind_start(set, row) -> 1 the capture started (bind_poll each frame); 0 no controller (the default's page:
 // none at all; a player's: none for him); 2 only a controller without a layout (CONTROLLER SETUP first). Row 19 (the whole
-// stick, a controllers' set only): the stick moved picks it.
+// stick, a controllers' set only): the stick moved picks it. Row -1: a capture left unfinished ends (the menu closed).
 void bind_start(uint8_t* rdram, recomp_context* ctx) {
     int set = arg_set(rdram, ctx), row = _arg<1, int>(rdram, ctx);
-    if (row < 0 || row > n_bind_rows || (row == row_stick_all && set == 0)) { _return(ctx, 0); return; }
+    if (row < 0) { capture.set = -1; capture.done = false; _return(ctx, 0); return; }   // (row -1: a capture left, ended)
+    if (row > n_bind_rows || (row == row_stick_all && set == 0)) { _return(ctx, 0); return; }
     if (set == 1 && controllers_with_layout() == 0) {
         refresh_raw();
         _return(ctx, raw_joys.empty() ? 0 : 2);
@@ -660,18 +841,38 @@ void bind_start(uint8_t* rdram, recomp_context* ctx) {
     }
     if (set >= 2 && player_pad(set - 2) == nullptr) {
         int p = set - 2;
-        _return(ctx, p < 2 && player_joystick(p) != nullptr ? 2 : 0);   // (a raw joystick: players 1 and 2's, player_joystick)
+        _return(ctx, p < 4 && player_joystick(p) != nullptr ? 2 : 0);   // (a raw joystick: players 1-4's, player_joystick)
         return;
     }
-    capture.set = set; capture.row = row; capture.released = false;
+    capture.set = set; capture.row = row; capture.released = false; capture.done = false;
     _return(ctx, 1);
 }
 
-// recomp_arcade_bind_poll() -> 0 waiting, 1 bound and saved, 2 cancelled (ESC, or no capture on). First nothing may be
-// held (the Enter / A that started it), then the first key (keyboard) or button / stick / trigger (the default's page: any
-// controller's; a player's: his own only). The whole stick's: the first stick moved (its half past 60%), that stick's four ways.
+// recomp_arcade_bind_poll() -> 0 waiting, 1 bound and saved, 2 cancelled (ESC, or no capture on), 3 bound and saved, the
+// press still held. First nothing may be held (the Enter / A that started it), then the first key (keyboard) or button /
+// stick / trigger (the default's page: any controller's; a player's: his own only). The whole stick's: the first stick moved
+// (its half past 60%), that stick's four ways. Then 3 until that press is let go, and only then 1 -- the capture ends on the
+// release, not the press.
+// (2026-11-26, ctrlmap -- the user: "if I map "A" to something, the menu also receives "A" and I am mapping again". The
+//  capture used to end on the frame the key or button was pressed, the binding in play at once. The mod's menu reads the
+//  N64 pad the game reads, which had it from the game's next controller read -- after the menu had taken its "what's held
+//  now doesn't count" (logic.c menu_tick): the press came in as a new A / START, the capture of the same row again. Ended
+//  on the release, the press is the capture's alone: what the menu reads afterwards are new presses.)
+// (round 2, the same day -- the user, on that build: pressing A to bind "started mapping again". Ending on the release
+//  wasn't enough: the menu reads the game's N64 pad, which runs behind the controller -- a quick tap that binds is let go
+//  (here) before the game's own reads have shown it, so the menu's "what's held now doesn't count" came too early and the
+//  tap then arrived as a new A. Now the game's N64 pads read nothing while a capture is on, from its start to that release
+//  (arcade_pads_capture_hold): no read the menu sees ever has the capture's presses; the reads after it are after the
+//  release. And the release waited for is every key's and controller's.)
 void bind_poll(uint8_t* rdram, recomp_context* ctx) {
     if (capture.set < 0) { _return(ctx, 2); return; }
+    if (capture.done) {                 // (set and saved: the press that set it let go first)
+        const bool held = !held_key().is_empty() || !held_pad(-1).is_empty();   // (every key and controller let go)
+        if (held) { _return(ctx, 3); return; }
+        capture.set = -1; capture.done = false;
+        _return(ctx, 1);
+        return;
+    }
     int n = 0;
     const Uint8* k = SDL_GetKeyboardState(&n);
     if (k != nullptr && k[SDL_SCANCODE_ESCAPE]) {
@@ -691,13 +892,13 @@ void bind_poll(uint8_t* rdram, recomp_context* ctx) {
     if (whole_stick) pad = held_pad(capture.set >= 2 ? capture.set - 2 : -1, true);
     InputField f = capture.set == 0 ? key : pad;
     if (f.is_empty()) { _return(ctx, 0); return; }
-    int set = capture.set;
-    capture.set = -1;
+    const int set = capture.set;
+    capture.done = true;                // (the press is the capture's until it's let go)
     if (whole_stick) {
         const int axis = abs(f.input_id) - 1;
         bind_stick_set(set, axis == SDL_CONTROLLER_AXIS_RIGHTX || axis == SDL_CONTROLLER_AXIS_RIGHTY ? 1 : 0);
     } else bind_set(set, capture.row, f);
-    _return(ctx, 1);
+    _return(ctx, 3);
 }
 
 // recomp_arcade_bind_clear(set, row): the row unbound (a player's: his own row, empty) (saved); row 19: the stick's four rows
@@ -853,6 +1054,25 @@ void arcade_pads_special(int player, uint16_t buttons, float* x, float* y) {
         logged[player] = true;
         fprintf(stderr, "[pads] player %d: SPECIAL held -- the stick pushed to x %.1f, y %.1f (logged once)\n", player + 1, *x, *y);
     }
+}
+
+// The game's N64 pads while a control is being set in the operator menu (round 2 of ctrlmap, 2026-11-26): a binding's
+// capture on (bind_start .. the release of the press that set it, bind_poll) or a CONTROLLER SETUP (pad_learn_start ..
+// pad_learn_apply): nothing pressed, the stick at rest, every player. Those presses are the capture's -- the controller
+// read the menu goes by runs behind, so a press that reached it then would come in after the capture as a press of its own
+// (the binding asked for again). The game itself is held by the menu meanwhile.
+void arcade_pads_capture_hold(int player, uint16_t* buttons, float* x, float* y) {
+    // (ctrlfix 2026-11-28: the first N64 A of each player's controller this start, in the log -- his rows at work, whichever
+    //  of them the game then lets play: "[pads] player 3: N64 A from their controller (first this start)")
+    static bool a_seen[4];
+    if (player >= 0 && player < 4 && !a_seen[player] && (*buttons & 0x8000)) {
+        a_seen[player] = true;
+        fprintf(stderr, "[pads] player %d: N64 A from their controller (first this start)\n", player + 1);
+    }
+    if (capture.set < 0 && !learning[0] && !learning[1] && !learning[2] && !learning[3]) return;
+    *buttons = 0;
+    *x = 0.0f;
+    *y = 0.0f;
 }
 
 // ---- a stick's spring-back (2026-11-23) --------------------------------------------------------------------------------

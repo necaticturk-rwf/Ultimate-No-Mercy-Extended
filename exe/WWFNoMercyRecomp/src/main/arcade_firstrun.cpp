@@ -42,6 +42,7 @@
 #include "arcade_firstrun_ports.h"
 #include "arcade_startup_status.h"
 #include "../romimport/ri_build.h"
+#include "../romimport/ri_builtins.h"
 
 std::span<const uint32_t[2]> arcade_six_rom_patch();     // (main.cpp: the six-man engine's words)
 
@@ -484,6 +485,36 @@ void write_record(const fs::path& note, const nlohmann::json& rec) {
 }
 }  // namespace
 
+// (packstamp 2026-11-27) Whether a built-in extras' pack the game is about to load (content\content.bin or wmport.bin, or the
+// file of that name in the folder WCW_CONTENT_DIR names) is the one the mod was made with. The mod holds the extras' tables
+// (content\modextra.bin's), whose rows are offsets and sizes in those packs: on another pack they point at the wrong bytes,
+// and the game crashed on them (a stage set's model parts from a wmport.bin of another build: a null part pointer written
+// through). The record (content\firstrun.json) has each pack the mod was made with -- its size, date and SHA-256 -- when it
+// was made with the extras: the same size and date is the same file, as the builder itself tells them; otherwise its
+// SHA-256 decides. False, with why, for another pack; true for a developer's install (no firstrun\), a mod made without
+// the extras, or a pack the record doesn't have.
+bool arcade_firstrun_pack_fits(const fs::path& file, std::string& why) {
+    std::error_code ec;
+    const fs::path top = arcade::program_folder();
+    if (!fs::is_regular_file(top / "firstrun" / "plan.bin", ec)) return true;
+    nlohmann::json rec;
+    {
+        const Bytes b = read_all(top / "content" / "firstrun.json");
+        try { rec = nlohmann::json::parse(std::string(b.begin(), b.end())); } catch (const nlohmann::json::exception&) { return true; }
+    }
+    if (!rec.is_object() || rec.value("state", std::string()) != "done" || !rec.value("extras_in", false)) return true;
+    const std::string rel = arcade::shown(top / "content" / file.filename());
+    if (!rec.contains("inputs") || !rec["inputs"].is_object() || !rec["inputs"].contains(rel)) return true;
+    const nlohmann::json& in = rec["inputs"][rel];
+    const std::string want = in.value("sha256", std::string());
+    if (want.empty()) return true;
+    if (uint64_t(fs::file_size(file, ec)) == in.value("size", uint64_t(0)) && file_time(file) == in.value("time", 0ll)) return true;
+    if (hex(sha256(read_all(file))) == want) return true;
+    why = arcade::shown(file) + " isn't the pack the game's mod was made with (content\\firstrun.json): the mod's tables for it would "
+          "read the wrong data. Start the game again from its own folder, with its own content folder, and it makes the mod again.";
+    return false;
+}
+
 void arcade_firstrun_build() {
     const char* off = getenv("NM_FIRSTRUN");
     if (off && strcmp(off, "0") == 0) return;
@@ -535,15 +566,26 @@ void arcade_firstrun_build() {
     // has none, so it counts as different once.
     // (relprep) And a pack the importer made that isn't in content\ any more: the move libraries (movelib_*.bin) are not
     // inputs above, so one taken out stayed out -- the importer makes it again (ri_build.cpp: a missing pack).
+    // (packstamp 2026-11-27) That layout check is now part of a wider one: every pack the importer made has a format stamp
+    // (ri_build.cpp, PackMaker) -- the importer's own version of it, the data it was made from, for modextra.bin the mod's
+    // layout and link words -- and a pack whose stamp isn't this release's is made again from the same ROMs, so a new release
+    // never runs its mod on packs an older importer made. An install from before the stamps (0.86.0) has none: once.
     bool layout_new = false, pack_gone = false;
     if (rec.contains("romimport") && rec["romimport"].is_object()) {
-        const Bytes layout = read_all(dir / "hdrfill.bin");
-        layout_new = !layout.empty() && rec["romimport"].value("modextra_layout", std::string()) != hex(sha256(layout));
+        std::vector<std::string> why;
+        layout_new = !ri::packs_stale(rec["romimport"], dir, &why).empty();
+        for (const std::string& w : why) log("content\\" + w + ": made again");
         if (rec["romimport"].contains("packs") && rec["romimport"]["packs"].is_object())
             for (const auto& item : rec["romimport"]["packs"].items())
                 if (!fs::is_regular_file(content / item.key(), ec)) { pack_gone = true; log("content\\" + item.key() + " isn't there: made again"); }
     }
-    if (fs::is_directory(dir / "romimport", ec) && (changed || reimport || layout_new || pack_gone || rec.value("romimport_state", std::string()) != "done")) {
+    // (allfolders 2026-11-26) And the built-in Superstars' own folders (ri_builtins.h): an install made before that step has
+    // none recorded, so its first start with this release writes the missing ones (the source games it had: its record's
+    // "packs_sources"); an install that has them recorded does nothing.
+    const bool builtins_new = rec.contains("romimport") && rec["romimport"].is_object() &&
+                              ri::builtin_folders_pending(rec["romimport"], rec["romimport"].value("packs_sources", 0u));
+    if (builtins_new) log("the built-in Superstars' folders aren't made yet: the importer writes them");
+    if (fs::is_directory(dir / "romimport", ec) && (changed || reimport || layout_new || pack_gone || builtins_new || rec.value("romimport_state", std::string()) != "done")) {
         rec["romimport_state"] = "failed";
         write_record(note, rec);
         ri::BuildPaths P{ top, top / "roms", content, top / "wrestlers", dir / "romimport" };
@@ -604,8 +646,14 @@ void arcade_firstrun_build() {
     // and without it the rest of the extras are in, No Mercy Plus's left out (the mod's EXTRAS_NMPLUS bit off)
     bool content_in = true;
     std::string w;
+    // (packstamp 2026-11-27) ... and only when its format stamp is this release's: one the importer couldn't make again above
+    // (it stopped) is still an older release's pack, which this mod must not run on -- the extras are left out until it is
+    std::vector<std::string> still_stale;
+    if (rec.contains("romimport") && rec["romimport"].is_object()) still_stale = ri::packs_stale(rec["romimport"], dir);
+    auto stale_now = [&](const std::string& name) { return std::find(still_stale.begin(), still_stale.end(), name) != still_stale.end(); };
     auto importer_made = [&](const std::string& name, const std::string& sha) {
-        return rec.contains("romimport") && rec["romimport"].contains("packs") && rec["romimport"]["packs"].value(name, std::string()) == sha;
+        return rec.contains("romimport") && rec["romimport"].contains("packs") && rec["romimport"]["packs"].value(name, std::string()) == sha &&
+               !stale_now(name);
     };
     for (const Pack& k : plan.packs) {
         if (k.name == "hd.bin" || k.name == "hd_rock.bin") continue;   // (no2k15: an older plan's 2K15 packs -- gone, not needed)
@@ -631,6 +679,9 @@ void arcade_firstrun_build() {
         }
     }
     if (extras && !fs::is_regular_file(content / "modextra.bin", ec)) { extras = false; w = "content\modextra.bin isn't there"; }
+    if (extras && stale_now("modextra.bin")) { extras = false; w = "content\\modextra.bin was made for another release's mod (its format stamp)"; }
+    for (const char* k : { "content.bin", "wmport.bin" })
+        if (extras && stale_now(k)) { extras = false; w = std::string("content\\") + k + " was made by another release's importer (its format stamp)"; }
     // the sources the extras are made from: one bit each (mod src arcade.h EXTRAS_*); the developer's packs: all of them
     uint32_t extras_bits = 0;
     if (extras) {
@@ -639,7 +690,19 @@ void arcade_firstrun_build() {
                           ? rec["romimport"].value("packs_sources", 0u) : ALL_ROMS;
         if (!content_in) extras_bits &= ~(4u | 8u);           // (No Mercy Plus's and Redux's themes are the content pack's)
     }
-    const bool need_mod = !built || reimport || rec.value("extras_in", false) != extras || rec.value("extras_bits", 0u) != extras_bits;
+    // (packstamp 2026-11-27) and when a pack the extras are filled from is another file than the one the mod was made with (the
+    // importer made it again above): the mod holds modextra.bin's tables, which index content.bin and wmport.bin -- the mod
+    // must be made again from them, or it would run on packs it wasn't made for. (Before, this start only took the new
+    // packs into the record: "nothing to make from the new inputs".)
+    bool packs_changed = false;
+    for (const char* k : { "content.bin", "wmport.bin", "modextra.bin" }) {
+        const std::string rel = arcade::shown(content / k);
+        const auto f = std::find_if(now.begin(), now.end(), [&](const Input& i) { return i.rel == rel; });
+        const std::string was = rec["inputs"].contains(rel) ? rec["inputs"][rel].value("sha256", std::string()) : std::string();
+        if ((f == now.end()) != was.empty() || (f != now.end() && f->sha != was)) packs_changed = true;
+    }
+    const bool need_mod = !built || reimport || rec.value("extras_in", false) != extras || rec.value("extras_bits", 0u) != extras_bits ||
+                          (extras && packs_changed);
     if (!need_mod) {
         log("nothing to make from the new inputs in this version (their games' importers will)");
         rec["inputs"] = inputs_json();

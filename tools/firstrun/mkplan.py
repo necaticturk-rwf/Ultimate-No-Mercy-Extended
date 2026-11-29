@@ -57,7 +57,7 @@ BASE = [
     (r'xtable_block', (0, 10 * 0x100)),                                                  # (their per-venue entries)
     (r'xstage\d?_(mesh|pal)', None), (r'xstage_n', None), (r'xstage\d_close_(mesh|pal)', None),   # (their stage sets: file numbers)
     (r'xraw_(set_mesh|set_pal|fist_tex|fist_pal)', None),                                # (RAW IS WAR's)
-    (r'label_custom_story', None), (r'label_versus', None), (r'label_lumberjack', None), (r'label_lj_count', None), (r'label_lj_pick', None), (r'hdr_exhibition', None), (r'hdr_versus', None),   # (menu lettering)
+    (r'label_custom_story', None), (r'label_versus', None), (r'label_lumberjack', None), (r'label_lj_count', None), (r'label_lj_pick', None), (r'label_survivor', None), (r'label_sv_size', None), (r'label_sv_pick', None), (r'hdr_exhibition', None), (r'hdr_versus', None),   # (menu lettering)
     (r'media_songs', None),                                                              # (the song table: the game's, longer)
     (r'wmp_files', (0x1075 * 8, 0x1198 * 8)),   # (the pack's file table's rows of the stage sets' files 0x6075-0x6197: where they are in wmport.bin / wmport_base.bin;
                                                 # stagescale 2026-11-20: 5 rows on, the WM2000 close scenes' pieces before them now 5 more -- was 0x1070-0x1193)
@@ -92,7 +92,7 @@ PORTS = [
     (r'xw\d_rec', 'walls'),               # (gen/arenas_walls.py: the game's ten arenas' collision records)
     (r'xrs\d_cells', 'ringstage'),        # (gen/arenas_collide.py + arenas_walls.py write_ringstage: their ring-and-stage maps)
     (r'xrs_arenas', 'ringstage'),
-    (r'label_custom_story|label_versus|label_lumberjack|label_lj_count|label_lj_pick', 'labels'),     # (gen/labeltex.py: menu labels in the game's lettering)
+    (r'label_custom_story|label_versus|label_lumberjack|label_lj_count|label_lj_pick|label_survivor|label_sv_size|label_sv_pick', 'labels'),     # (gen/labeltex.py: menu labels in the game's lettering)
     (r'hdr_versus', 'labels'),
 ]
 PORT_RE = [(re.compile('^(%s)$' % p), name) for p, name in PORTS]

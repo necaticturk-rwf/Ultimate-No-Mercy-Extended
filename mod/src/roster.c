@@ -372,7 +372,7 @@ static int ext_ord(s32 o) { return o >= EXT_ORD0 && o < EXT_ORD0 + ext_total(); 
 extern int plat_removed_count(void);
 extern int plat_removed_get(int i);
 extern void plat_removal_text(const char* text);
-#define RM_MAX 0x54
+#define RM_MAX 0x100            // (folderdata 2026-11-26: every built-in can be removed -- a whole collection's folder deleted; was 0x54)
 static u16 rm_id[RM_MAX];
 static int rm_n = -1;               // how many (-1: not asked yet)
 static int rm_qa = -1;              // qa_removal: 1 the QA set-up (save.c), 2 the QA dump of pages, titles, roles, slots
@@ -492,13 +492,17 @@ static u32 match_entry(u32 id, s32 c) {
     for (u32 k = 0; k < 0x65u; k++) if (RD16(0x800BD4D0u + 2u * k) == (u16)id) return k;
     return i;       // (not in the list at all: the game's own answer, entry 0, as it always was)
 }
+// (bigshow 2026-11-26: each answer through media_song_for_folder -- a song that never reaches func_800037EC, for a man whose
+//  folder has a theme or a video with sound, is media.c's MEDIA_SONG, so that his own files play. The match records keep a
+//  song in a byte (s8): MEDIA_SONG comes back from them as another number below 0, and is made MEDIA_SONG again here.)
+s32 media_song_for_folder(u32 id, s32 s);
 s32 roster_entrance_song(u32 id, s32 c) {
     s32 us = media_user_song(id);                // (a music file for him: its theme; his slot's effects)
     if (us >= 0) return us;
-    if (!RD32(ROSTER_RECS)) return (s8)RD8(0x80097FE0u + 0x114u * match_entry(id, c));
+    if (!RD32(ROSTER_RECS)) return media_song_for_folder(id, (s8)RD8(0x80097FE0u + 0x114u * match_entry(id, c)));
     u32 slot = RD8(roster_record(roster_id_to_ord(id), c) + 0x4Bu);
     s32 s = media_slot_song(slot);
-    return s >= 0 ? s : (s16)RD16(0x800F50D0u + 12u * slot);
+    return media_song_for_folder(id, s >= 0 ? s : (s16)RD16(0x800F50D0u + 12u * slot));
 }
 // Changed for new features (Ultimate No Mercy): the stagescale agent, 2026-11-20. Bits 8-15 of the effects are the colour of
 // the light his close shots are lit with -- the whole close scene and him (0: white; Hogan's purple, Jarrett's green: the rig,
@@ -543,6 +547,8 @@ static void put_str(u32 dst, const char* s, int size) {
     for (; s[i] && i < size - 1; i++) RD8(dst + (u32)i) = (u8)s[i];
     for (; i < size; i++) RD8(dst + (u32)i) = 0;
 }
+static void stock_ext_apply(int k, int c, u32 rec);   // (folderdata: "stock folders" below)
+static const u8* ext_moveset_now(int k);
 static void ext_build(int k, int c, u32 rec) {
     const ExtWrestler* w = ext_w(k);
     put_str(rec + 0x00, w->name, 0x15);
@@ -554,6 +560,7 @@ static void ext_build(int k, int c, u32 rec) {
     RD8(rec + 0x4A) = w->height;
     RD8(rec + 0x4B) = w->music[ext_media ? 1 : 0];
     RD8(rec + 0x4C) = w->video[ext_media ? 1 : 0];
+    stock_ext_apply(k, c, rec);   // (folderdata 2026-11-26: his own folder's fields over the built-in's, if it gives any)
 }
 // Benoit among the new ones: his records and moves as the game has them (bigshow.c keeps them when
 // Big Show takes his box)
@@ -639,7 +646,7 @@ static void ext_build_all(void) {
     for (int k = 0; k < EXT_ALL; k++) {
         if (k == EXT_BENOIT) continue;
         for (int c = 0; c < 4; c++) ext_build(k, c, (u32)ext_rec[k][c]);
-        for (int i = 0; i < MOVES_SIZE; i++) ext_moves[k][i] = ext_moveset(k)[i];
+        for (int i = 0; i < MOVES_SIZE; i++) ext_moves[k][i] = ext_moveset_now(k)[i];   // (folderdata: his folder's, if it gives one)
     }
     for (int k = EXT_ALL, n = ext_total(); k < n; k++) if (ext_wanted(k)) folder_finish(k);   // (an empty seat: no one to build)
     folder_lists();
@@ -677,20 +684,38 @@ static void ext_build_all(void) {
 #define STK_C_LOOKS  (STK_C_VIDEO + 1)
 #define STK_MOVES    (STK_COSTUME + 4 * STK_C_SIZE)
 #define STK_BYTES    (STK_MOVES + MOVES_SIZE)
-// One per ordinal the game builds from its own tables (0-83): the stock roster's own size, not a limit on wrestlers (a new
-// one is a folder wrestler above).
-#define STOCK_MAX    0x54
+// Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26. The user: "FULL edits now" -- every built-in
+// Superstar's folder, not only No Mercy's own 64. A stock folder is now one of three kinds, by his number (stock_target):
+//   - one of the game's own ordinals 1-83 (No Mercy's men; Chris Benoit, 0x205, at the ROM's ordinal 14): as above;
+//   - one of the built-in extras (ext 0..EXT_ALL-1 but Benoit: No Mercy Plus's men, the Revenge ports, WrestleMania 2000's
+//     Jarrett and Meanie): his folder's fields over the record ext_build makes from the mod's tables, his moveset over
+//     the mod's packed one (ext_moveset_now), his looks as numbers (their parts are past the packing's widths: a marker in
+//     the record, as a folder wrestler's -- roster_builtin_looks);
+//   - Big Show (0x201 while No Mercy Plus is in: Benoit's ROM box, bigshow.c): over the record bigshow.c builds.
+// And for all of them his moves.json (a slot list, as a folder wrestler's: list_of) and his photos (by the photo number
+// his record has: stock_photo_no). A folder without data is never read here, so nothing changes for it.
+// One row per stock folder with data (an s8 index): the game's 83 ordinals, the 41 built-in extras and Big Show fit.
+#define STOCK_ORDS   0x54           // the ordinals the game builds from its own tables (0-83)
+#define STOCK_MAX    0x7F
+#define STOCK_T_EXT  0x100          // stock_target: ext k is STOCK_T_EXT + k
+#define STOCK_T_BIG  0x200          // ... Big Show
 static u8 stock_w[STOCK_MAX][STK_BYTES] __attribute__((aligned(8)));
-static s8 stock_of_ord[STOCK_MAX];  // ordinal -> his stock folder, -1: none
+static s8 stock_of_ord[STOCK_ORDS]; // ordinal -> his stock folder, -1: none
+static s8 stock_of_ext[EXT_ALL];    // built-in extra -> his stock folder, -1: none (folderdata)
+static s8 stock_big = -1;           // Big Show's stock folder, -1: none (folderdata)
 static u8 stock_exe_i[STOCK_MAX];   // his stock folder -> the exe's number for it (for the notes)
 static int stock_n = -1;            // how many (-1: not read yet)
 static int stock_twin = -1;         // qa_stock_twin
 static u8 stock_said[STOCK_MAX];    // (what the log has been told once: bit c costume c's record, 0x10 the moveset)
 static u8 stock_looks_said[STOCK_MAX];   // (bit c: costume c's looks that the packing cut)
+static u8 stock_list[STOCK_MAX];    // (folderdata) 1: his folder has a moves.json the exe read (plat_stock_slots)
+static u8 stock_photo_no[STOCK_MAX][4];   // (folderdata) each costume's photo number as his record has it (0xFF: not built yet)
+static u8 stock_built_moves[STOCK_MAX][MOVES_SIZE] __attribute__((aligned(8)));   // (folderdata) a list's man's moveset as built
 extern int plat_stock_count(void);
 extern void plat_stock_get(int i, u32 dst);
 extern int plat_stock_photo(int i, int c, u32 dst);
 extern void plat_stock_note(int i, int what, int c, int a, u32 b);
+extern int plat_stock_slots(int i, u32 dst);   // (folderdata) his moves.json's slot list into dst (0: only asked) -> 1, 0 none
 GAMEFN(void, func_80018A3C, 0x80018A3Cu, (u32 looks, u32 model));
 int stock_looks_offset(int i);       // a costume's model from its looks (patched: parts.c)
 void parts_unpack(u32 src, u32 dst);
@@ -703,29 +728,42 @@ static const u8 stock_app_of_field[38] = {
 
 // The ordinal the game builds a stock man at, from his number: the game's own table (ordinals 1-83). Benoit is 0x205 in
 // this game (Big Show has the ROM's 0x201 box: bigshow.c), and his record is still built at the ROM's ordinal 14.
-static s32 stock_ord_of(u32 id) {
+// (folderdata 2026-11-26: and where every other built-in is -- stock_target)
+// Changed for new features (Ultimate No Mercy) -- folderdata: 0x201 is Big Show's frozen number, and the ROM's ordinal 14 is
+// his only while No Mercy Plus is in (bigshow.c); before, his folder was taken for ordinal 14 too, which is Benoit's
+// (0x205's) -- with both folders, the second was refused. Now 0x201 is Big Show's own target.
+static s32 stock_target(u32 id) {
+    if (id == ID_BENOIT) return STOCK_T_BIG;
     if (id == ID_BENOIT_NEW) return ORD_BENOIT;
-    for (s32 o = 1; o < STOCK_MAX; o++) if (RD16(table_struct(o, 0)) == id) return o;
+    for (s32 o = 1; o < STOCK_ORDS; o++) { const u32 t = table_struct(o, 0); if (GAME_PTR(t) && RD16(t) == id) return o; }
+    for (int k = 0; k < EXT_ALL; k++) if (k != EXT_BENOIT && ext_w(k)->id == id) return STOCK_T_EXT + k;
     return 0;
 }
 static void stock_read(void) {
     if (stock_n >= 0) return;
     stock_n = 0;
-    for (int o = 0; o < STOCK_MAX; o++) stock_of_ord[o] = -1;
+    for (int o = 0; o < STOCK_ORDS; o++) stock_of_ord[o] = -1;
+    for (int k = 0; k < EXT_ALL; k++) stock_of_ext[k] = -1;
+    stock_big = -1;
     const int n = plat_stock_count();
     for (int i = 0; i < n && stock_n < STOCK_MAX; i++) {
         u8* w = stock_w[stock_n];
         plat_stock_get(i, (u32)w);
         const u32 id = (u32)w[STK_ID] << 8 | w[STK_ID + 1];
-        const s32 o = stock_ord_of(id);
-        if (o <= 0 || stock_of_ord[o] >= 0) { plat_stock_note(i, 6, 0, 0, id); continue; }
-        stock_of_ord[o] = (s8)stock_n;
+        const s32 t = stock_target(id);
+        s8* at = t >= STOCK_T_BIG ? &stock_big : t >= STOCK_T_EXT ? &stock_of_ext[t - STOCK_T_EXT] : t > 0 ? &stock_of_ord[t] : 0;
+        if (!at || *at >= 0) { plat_stock_note(i, 6, 0, 0, id); continue; }
+        *at = (s8)stock_n;
         stock_exe_i[stock_n] = (u8)i;
+        stock_list[stock_n] = (u8)(plat_stock_slots(i, 0) ? 1 : 0);
+        for (int c = 0; c < 4; c++) stock_photo_no[stock_n][c] = 0xFF;
         stock_n++;
     }
     stock_twin = (int)plat_config("qa_stock_twin", 0);
 }
-static int stock_index(s32 ord) { stock_read(); return (ord > 0 && ord < STOCK_MAX) ? stock_of_ord[ord] : -1; }
+static int stock_index(s32 ord) { stock_read(); return (ord > 0 && ord < STOCK_ORDS) ? stock_of_ord[ord] : -1; }
+static int stock_ext_row(int k) { if (k < 0 || k >= EXT_ALL || k == EXT_BENOIT) return -1; stock_read(); return stock_of_ext[k]; }
+static int stock_big_row(void) { stock_read(); return stock_big; }
 static int stock_exe(int k) { return stock_exe_i[k]; }
 static int stock_has_moves(int k) { return stock_w[k][STK_FLAGS + 1] & 1u; }
 static u32 stock_c_flags(int k, int c) { const u8* s = stock_w[k] + STK_COSTUME + c * STK_C_SIZE; return (u32)s[0] << 8 | s[1]; }
@@ -733,13 +771,21 @@ static u32 stock_c_flags(int k, int c) { const u8* s = stock_w[k] + STK_COSTUME 
 // His folder's fields over the record the game just built at rec, costume c: each the way the game's builder writes it --
 // the names zeroed and copied (func_8000B780), the looks packed by the game's own func_8000B60C from an appearance entry made
 // of his 38 fields, the size, music and video bytes. Byte 0x4D, which the game's builder never writes, stays.
-static void stock_apply(int k, int c, u32 rec) {
+// (folderdata 2026-11-26) numbers: a built-in extra's -- his looks kept as numbers (the marker below, roster_builtin_looks),
+// not packed: his parts are the mod's, past the packing's widths (parts.c). Then each costume's photo number as the record
+// now has it (stock_photo_no: which photo files are his folder's, roster_stock_photo_file / roster_stock_photo_pic).
+#define BUILTIN_KEY_ROW 0x80u      // (a looks marker's third byte: 0x80 | his stock row; a folder wrestler's seat is below 0x80)
+static void stock_apply_how(int k, int c, u32 rec, int numbers) {
     const u8* s = stock_w[k] + STK_COSTUME + c * STK_C_SIZE;
     const u32 f = stock_c_flags(k, c);
     if (f & 1u) put_str(rec + 0x00, (const char*)s + STK_C_NAME, 0x15);
     if (f & 2u) put_str(rec + 0x15, (const char*)s + STK_C_SHORT, 0x0B);
     if (f & 4u) put_str(rec + 0x20, (const char*)s + STK_C_NICK, 0x11);
-    if (f & 0x80u) {
+    if ((f & 0x80u) && numbers) {
+        for (u32 i = 0; i < 0x17; i++) RD8(rec + 0x31 + i) = 0;
+        RD8(rec + 0x31 + 0) = FOLDER_KEY_MARK0; RD8(rec + 0x31 + 1) = FOLDER_KEY_MARK1;
+        RD8(rec + 0x31 + 2) = (u8)(BUILTIN_KEY_ROW | (u32)k); RD8(rec + 0x31 + 3) = (u8)c; RD8(rec + 0x31 + 0x16) = FOLDER_KEY_LAST;
+    } else if (f & 0x80u) {
         static u8 app[0x28] __attribute__((aligned(8)));
         for (int i = 0; i < 38; i++) app[stock_app_of_field[i]] = s[STK_C_LOOKS + i];
         func_8000B60C(rec, (u32)app);
@@ -755,10 +801,67 @@ static void stock_apply(int k, int c, u32 rec) {
     if (f & 0x10u) RD16(rec + 0x48) = (u16)((u32)s[STK_C_WEIGHT] << 8 | s[STK_C_WEIGHT + 1]);
     if (f & 0x20u) RD8(rec + 0x4B) = s[STK_C_MUSIC];
     if (f & 0x40u) RD8(rec + 0x4C) = s[STK_C_VIDEO];
+    {
+        static u8 pn[0x40] __attribute__((aligned(8)));
+        parts_unpack(rec + 0x31, (u32)pn);
+        stock_photo_no[k][c] = pn[0x3C];
+    }
+}
+static void stock_apply(int k, int c, u32 rec) { stock_apply_how(k, c, rec, 0); }
+// (folderdata) A built-in extra's looks marker -> his folder's 38 looks fields for that costume into the looks struct at dst,
+// and 1; otherwise 0 (parts.c parts_unpack, func_8001AC44's).
+void parts_fields_put(const u8* values, u32 dst);
+int roster_builtin_looks(u32 src, u32 dst) {
+    if (RD8(src) != FOLDER_KEY_MARK0 || RD8(src + 1u) != FOLDER_KEY_MARK1 || RD8(src + 0x16u) != FOLDER_KEY_LAST) return 0;
+    const u32 b = RD8(src + 2u);
+    if (!(b & BUILTIN_KEY_ROW)) return 0;
+    const int k = (int)(b & 0x7Fu), c = RD8(src + 3u) & 3;
+    if (k >= stock_n || !(stock_c_flags(k, c) & 0x80u)) return 0;
+    parts_fields_put(stock_w[k] + STK_COSTUME + c * STK_C_SIZE + STK_C_LOOKS, dst);
+    return 1;
+}
+static void stock_twin_record(int k, int c, u32 rec);
+static u8 stock_rom_rec[REC_SIZE] __attribute__((aligned(8)));
+// (folderdata 2026-11-26) A built-in extra's folder (No Mercy Plus's men, the Revenge ports, WrestleMania 2000's two): his
+// fields over the record ext_build just made from the mod's tables, as a No Mercy man's over the ROM's (his looks as numbers).
+static void stock_ext_apply(int k, int c, u32 rec) {
+    const int sk = stock_ext_row(k);
+    if (sk < 0) return;
+    if (stock_twin) for (int i = 0; i < REC_SIZE; i++) stock_rom_rec[i] = RD8(rec + (u32)i);
+    stock_apply_how(sk, c & 3, rec, 1);
+    if (stock_twin) stock_twin_record(sk, c & 3, rec);
+}
+// ... and his moveset: his folder's packed one ("moveset") if it gives one, else the mod's own (roster_ext.h).
+static const u8* ext_moveset_now(int k) {
+    const int sk = stock_ext_row(k);
+    if (sk >= 0 && stock_has_moves(sk)) {
+        if (stock_twin && !(stock_said[sk] & 0x10u)) {
+            int n = 0;
+            for (int i = 0; i < MOVES_SIZE; i++) n += stock_w[sk][STK_MOVES + i] != ext_moveset(k)[i];
+            stock_said[sk] |= 0x10u;
+            plat_stock_note(stock_exe(sk), 2, 0, n, 0);
+        }
+        return stock_w[sk] + STK_MOVES;
+    }
+    return ext_moveset(k);
+}
+// (folderdata) Big Show (bigshow.c, while No Mercy Plus is in: the ROM's ordinal 14, 0x201): his folder's fields over the
+// record bigshow.c just built, as a No Mercy man's (his looks are the game's own parts: packed), his name as it is then (the
+// name bigshow.c knows his record by), his moveset.
+void roster_bigshow_apply(int c, u32 rec) {
+    const int sk = stock_big_row();
+    if (sk < 0) return;
+    if (stock_twin) for (int i = 0; i < REC_SIZE; i++) stock_rom_rec[i] = RD8(rec + (u32)i);
+    stock_apply(sk, c & 3, rec);
+    if (stock_twin) stock_twin_record(sk, c & 3, rec);
+}
+const char* roster_bigshow_name(int c) {
+    const int sk = stock_big_row();
+    if (sk < 0 || !(stock_c_flags(sk, c & 3) & 1u)) return 0;
+    return (const char*)stock_w[sk] + STK_COSTUME + (c & 3) * STK_C_SIZE + STK_C_NAME;
 }
 // QA: the record his folder made against the one the game built from its tables (rom), the models the game builds from
 // each one's looks, the music slot. Once per costume.
-static u8 stock_rom_rec[REC_SIZE] __attribute__((aligned(8)));
 static u8 stock_model_a[0x270] __attribute__((aligned(8))), stock_model_b[0x270] __attribute__((aligned(8)));
 static u8 stock_un_a[0x40] __attribute__((aligned(8))), stock_un_b[0x40] __attribute__((aligned(8)));
 static void stock_twin_record(int k, int c, u32 rec) {
@@ -780,6 +883,12 @@ static void stock_twin_record(int k, int c, u32 rec) {
     plat_stock_note(stock_exe(k), 3, c, n, 0);
 }
 
+// (folderdata 2026-11-26) A costume's photo number: his folder's looks' if it gives them, else the one his record has as the
+// game built it (stock_photo_no: every built-in's, not only one whose folder gives "looks"), -1 not known yet.
+static int stock_photo_of(int k, int c) {
+    if (stock_c_flags(k, c) & 0x80u) return stock_w[k][STK_COSTUME + c * STK_C_SIZE + STK_C_LOOKS + PHOTO_FIELD];
+    return stock_photo_no[k][c] == 0xFF ? -1 : stock_photo_no[k][c];
+}
 // A stock man's photo: if a stock folder gives photo p (the photo number in a costume's looks), the photo's three files --
 // its TEX (0x45B3 + p), palette (0x4AAD + 2p) and picture (0x4AAE + 2p) -- are his folder's, laid out as the game's (the
 // same headers as files.c's folder photos). The game's own file is read first (the fallback; and for the QA twin). Returns
@@ -787,6 +896,7 @@ static void stock_twin_record(int k, int c, u32 rec) {
 static const u8 stock_tex_header[16] = { 'T', 'E', 'X', 0, 0x00, 0x40, 0x00, 0x40, 0x04, 0x02, 0x00, 0x10, 0, 0, 0, 0 };
 static const u8 stock_ci4_header[8] = { 0x3F, 0x3F, 0x00, 0x20, 0x00, 0x00, 0x06, 0x06 };
 static u8 stock_photo_buf[32 + 2048] __attribute__((aligned(8)));
+static int stock_pic_p = -1;        // (folderdata: the photo stock_photo_buf holds for roster_stock_photo_pic, -1 none)
 static u8 stock_photo_said[128];
 int roster_stock_photo_file(u32 file, u32 dest) {
     stock_read();
@@ -797,8 +907,9 @@ int roster_stock_photo_file(u32 file, u32 dest) {
     else return 0;
     for (int k = 0; k < stock_n; k++)
         for (int c = 0; c < 4; c++) {
-            if (!(stock_c_flags(k, c) & 0x80u) || stock_w[k][STK_COSTUME + c * STK_C_SIZE + STK_C_LOOKS + PHOTO_FIELD] != p) continue;
-            if (!plat_stock_photo(stock_exe(k), c, (u32)stock_photo_buf)) return 0;
+            if (stock_photo_of(k, c) != p) continue;
+            stock_pic_p = -1;                                        // (folderdata: the buffer is this photo's now)
+            if (!plat_stock_photo(stock_exe(k), c, (u32)stock_photo_buf)) continue;   // (folderdata: another of his may have it)
             const u8* head = part == 0 ? stock_tex_header : part == 2 ? stock_ci4_header : 0;
             const u32 nh = part == 0 ? 16u : part == 2 ? 8u : 0u;
             const u32 from = part == 2 ? 32u : 0u, len = part == 0 ? 2080u : part == 1 ? 32u : 2048u;
@@ -811,6 +922,17 @@ int roster_stock_photo_file(u32 file, u32 dest) {
             }
             return 1;
         }
+    return 0;
+}
+// (folderdata 2026-11-26) Photos 100-255 are the mod's own files (files.c: No Mercy Plus's men, the Revenge ports,
+// WrestleMania 2000's two): a built-in's folder photo for photo p -- its palette (32 bytes), then its picture (2048) -- or 0.
+// files.c asks this before its own pictures, as it asks roster_folder_photo for a folder wrestler's.
+const u8* roster_stock_photo_pic(int p) {
+    if (p < 100 || p > 255 || stock_n < 0) return 0;   // (not read before the roster is built -- roster_build_record reads them)
+    if (p == stock_pic_p) return stock_photo_buf;
+    for (int k = 0; k < stock_n; k++)
+        for (int c = 0; c < 4; c++)
+            if (stock_photo_of(k, c) == p && plat_stock_photo(stock_exe(k), c, (u32)stock_photo_buf)) { stock_pic_p = p; return stock_photo_buf; }
     return 0;
 }
 // QA: every photo a stock folder gives, read once through the game's own file reader (func_80003C94, as the select screen
@@ -985,7 +1107,7 @@ void roster_load_moves(u32 id, u32 buf) {
     if (!id) return;
     s32 ord = roster_id_to_ord(id);
     int k = ext_index(ord);
-    if (k >= 0) { for (int i = 0; i < MOVES_SIZE; i++) RD8(buf + (u32)i) = (k == EXT_BENOIT || ext_is_folder(k)) ? ext_moves[k][i] : ext_moveset(k)[i]; return; }
+    if (k >= 0) { for (int i = 0; i < MOVES_SIZE; i++) RD8(buf + (u32)i) = (k == EXT_BENOIT || ext_is_folder(k)) ? ext_moves[k][i] : ext_moveset_now(k)[i]; return; }
     u32 s = table_struct(ord, 0);
     func_80003C94((u32)info[0], RD16(s + 0xA), buf);
     func_80003C94((u32)info[1], RD16(s + 0xC), buf + 0xB8);
@@ -998,6 +1120,9 @@ void roster_load_moves(u32 id, u32 buf) {
         if (stock_twin && !(stock_said[sk] & 0x10u)) { stock_said[sk] |= 0x10u; plat_stock_note(stock_exe(sk), 2, 0, n, 0); }
     }
     if (roster_removed_n() > 0) rm_relations(id, buf);   // (2026-11-13, removal: no run-ins or partners from a removed man)
+    // (folderdata 2026-11-26) a man whose folder has a moves.json: his moveset as built, so his list is put in only while his
+    //  moveset is still this one (list_of) -- a Create-a-Wrestler edit of his moves, kept in the save, plays as edited
+    if (sk >= 0 && stock_list[sk]) for (int i = 0; i < MOVES_SIZE; i++) stock_built_moves[sk][i] = RD8(buf + (u32)i);
 }
 // func_8000B9B0: the whole roster from the ROM
 void roster_build_all(void) {
@@ -1038,11 +1163,20 @@ void roster_build_all(void) {
 extern u32 plat_wrestler_class(u32 id);
 extern int plat_rivals(u32 a, u32 b);
 u32 variant_base_of(u16 id);
+// Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26: the number the exe knows a man's FOLDER by. The ROM's
+// 0x201 is Chris Benoit's box, and Big Show's while No Mercy Plus is in (bigshow.c); Benoit's own frozen number is 0x205 (his
+// folder, No Mercy\chris_benoit), Big Show's 0x201 (Other\No Mercy Plus\big_show). So with Big Show not in, the man the game
+// calls 0x201 is asked for as 0x205: his theme.mp3, titantron.mp4, "class" and rivals are Benoit's folder's, never Big
+// Show's. Every other number is his own. (Before, the exe took Benoit's folder for 0x201 when no folder had 0x201 -- and
+// Big Show's folder's files played for Benoit when that folder was there without No Mercy Plus.) The costume bits stay.
+u32 roster_folder_number(u32 id) {
+    return ((id & 0x0FFFu) == ID_BENOIT && !bigshow_is_on()) ? (id & ~0x0FFFu) | ID_BENOIT_NEW : id;
+}
 // what he is (CLASS_*): his folder's "class", else his number's
 int roster_class(u16 id) {
     id &= 0x0FFFu;
     if (!id) return 0;
-    const u32 c = plat_wrestler_class(id);
+    const u32 c = plat_wrestler_class(roster_folder_number(id));
     if (c >= CLASS_WRESTLER && c <= CLASS_AUTHORITY) return (int)c;
     const u16 g = id >> 8;
     if (g == 7) return id == 0x701 ? CLASS_WRESTLER : CLASS_WOMAN;
@@ -1083,7 +1217,7 @@ static void rivals_fill(void) {
     rv_n = 0;
     const u32 moves = RD32(ROSTER_MOVES);
     if (moves) for (s32 o = 1; o < 0x54; o++) rv_add((u16)roster_ord_to_id(o), moves + (u32)(o * MOVES_SIZE));
-    for (int k = 0; k < EXT_ALL; k++) rv_add(ext_id(k), (u32)(k == EXT_BENOIT ? ext_moves[k] : ext_moveset(k)));
+    for (int k = 0; k < EXT_ALL; k++) rv_add(ext_id(k), (u32)(k == EXT_BENOIT ? ext_moves[k] : ext_moveset_now(k)));
 }
 static u16 rv_man(u16 id) { const u16 b = (u16)variant_base_of(id); return b ? b : id; }
 static int rv_names(u16 a, u16 b) {        // (a's own Rival 1-3 name b, as a man)
@@ -1102,7 +1236,7 @@ int roster_rivals(u16 a, u16 b) {
     for (int i = 0; i < 2; i++)
         for (int j = 0; j < 2; j++) {
             if ((i && xa[1] == xa[0]) || (j && xb[1] == xb[0])) continue;
-            const int r = plat_rivals(xa[i], xb[j]);
+            const int r = plat_rivals(roster_folder_number(xa[i]), roster_folder_number(xb[j]));   // (folderdata: Benoit's folder for 0x201 without Big Show)
             if (r > 0) return 1;
             if (r < 0) not_them = 1;
         }
@@ -1885,6 +2019,9 @@ u32 dbg_whose[2];   // tests: the last moveset unpacked -- how it was told (1 wh
 static int ext_whose(int k) {
     if (k == EXT_BENOIT) return WHOSE_GAME;
     if (ext_is_folder(k)) return folder_whose[k - EXT_ALL];
+    // (folderdata 2026-11-26) a built-in whose folder gives his packed moveset: whose it is can't be told -- by its bytes,
+    //  as a folder wrestler's own (cells_on)
+    { const int sk = stock_ext_row(k); if (sk >= 0 && stock_has_moves(sk)) return WHOSE_UNKNOWN; }
     if (k >= EXT_LATE0) return WHOSE_ROW0 + ext_late_moveset[k - EXT_LATE0];
     return WHOSE_ROW0 + k;
 }
@@ -1897,7 +2034,10 @@ static int moves_whose(u32 moves) {
     off = moves - base;
     if (off >= 0x54u * MOVES_SIZE || off % MOVES_SIZE) return WHOSE_UNKNOWN;
     s32 ord = (s32)(off / MOVES_SIZE);
-    if (ord == ORD_BENOIT && bigshow_is_on()) return WHOSE_ROW0 + MOVESET_BIG_SHOW;
+    if (ord == ORD_BENOIT && bigshow_is_on()) {
+        const int sk = stock_big_row();   // (folderdata: his folder's packed moveset -- whose can't be told, as above)
+        return sk >= 0 && stock_has_moves(sk) ? WHOSE_UNKNOWN : WHOSE_ROW0 + MOVESET_BIG_SHOW;
+    }
     return (ord >= 1 && ord <= 64) ? WHOSE_GAME : WHOSE_UNKNOWN;   // (65 on: Create-a-Wrestler's, the special slot)
 }
 // The match's: the wrestler in the slot (the game's own table of them, as logic.c slot_wrestler_of reads it). The moveset
@@ -1981,8 +2121,17 @@ static u32 match_id(u32 moves, s32 slot) {
 // The folder wrestler whose slot list this moveset is (his folder number), or -1. Known by whose it is, never by its
 // bytes: by where it lives (his place in ext_moves), and in the match by the wrestler in the slot when it's a copy of his
 // moveset in the roster (the match's list holds copies). Into list_buf when there is one.
+// Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26: a built-in Superstar's folder's moves.json too (No
+// Mercy's men, Benoit, Big Show, the built-in extras: stock_list), while his moveset is the one built for him (a Create-a-
+// Wrestler edit of a No Mercy man's moves plays as edited). His list comes back as STOCK_LIST0 + his stock row.
+#define STOCK_LIST0 0x10000
+static int stock_row_of_moves(u32 moves, s32 slot);
 static int list_of(u32 moves, s32 slot) {
     if (!ram_ptr(moves)) return -1;
+    {
+        const int sk = stock_row_of_moves(moves, slot);
+        if (sk >= 0) return plat_stock_slots(stock_exe(sk), (u32)list_buf) ? STOCK_LIST0 + sk : -1;
+    }
     int k = -1;
     const u32 off = moves - (u32)ext_moves;
     if (off < (u32)sizeof ext_moves) {
@@ -1998,6 +2147,33 @@ static int list_of(u32 moves, s32 slot) {
     if (k < 0 || k >= ext_total() || !ext_is_folder(k) || !folder_list[k - EXT_ALL]) return -1;
     const int f = folder_list[k - EXT_ALL] - 1;
     return plat_wrestler_slots(f, (u32)list_buf) ? f : -1;
+}
+// (folderdata) The stock row whose moves.json this moveset is, or -1: by where it lives (the roster's movesets: an ordinal,
+// Big Show's while he has ordinal 14; ext_moves: a built-in extra, Benoit's among them), else in a match by whose copy it is
+// (the entrant's or the slot's wrestler, the same bytes as his) -- and only while it is the moveset built for him.
+static int stock_row_of_moves(u32 moves, s32 slot) {
+    stock_read();
+    if (stock_n <= 0) return -1;
+    s32 ord = -1;
+    int k = -1;
+    const u32 off = moves - (u32)ext_moves, base = RD32(ROSTER_MOVES);
+    if (off < (u32)sizeof ext_moves) { if (off % MOVES_SIZE == 0) k = (int)(off / MOVES_SIZE); }
+    else if (ram_ptr(base) && moves - base < (u32)(STOCK_ORDS * MOVES_SIZE)) { if ((moves - base) % MOVES_SIZE == 0) ord = (s32)((moves - base) / MOVES_SIZE); }
+    else if (slot >= 0 && slot < NM_SLOTS_CAP) {
+        const u32 id = match_id(moves, slot);
+        const s32 o = (id && id < 0x1000u) ? roster_id_to_ord(id) : 0;
+        const int j = ext_index(o);
+        if (j >= 0) k = j;
+        else if (o > 0 && o < STOCK_ORDS) ord = o;
+    }
+    int sk = -1;
+    const u8* built = 0;
+    if (k == EXT_BENOIT) { sk = stock_index(ORD_BENOIT); built = sk >= 0 ? stock_built_moves[sk] : 0; }   // (his moveset: ordinal 14's, as built)
+    else if (k >= 0 && k < EXT_ALL) { sk = stock_ext_row(k); built = ext_moves[k]; }
+    else if (ord == ORD_BENOIT && bigshow_is_on()) { sk = stock_big_row(); built = roster_bigshow_moveset(); }
+    else if (ord > 0) { sk = stock_index(ord); built = sk >= 0 ? stock_built_moves[sk] : 0; }
+    if (sk < 0 || !stock_list[sk] || !built || !same(moves, built, MOVES_SIZE)) return -1;
+    return sk;
 }
 u32 dbg_moves_list[4];   // tests: lists put in by the menus, lists put in by the match, the last folder, its slot
 // QA (option qa_moves_twin): every moveset the match unpacks the game's way is also made from a list -- the game's own
@@ -2121,6 +2297,7 @@ static void moves_sweep(void) {
         const int k = i - 0x54;
         const u32 moves = k < 0 ? roster_moves(i) : (u32)ext_moves[k];
         if (k >= 0 && (!ext_wanted(k) || (ext_is_folder(k) && folder_list[k - EXT_ALL]))) continue;   // (a list's own: nothing to twin)
+        if (stock_row_of_moves(moves, -1) >= 0) continue;                       // (folderdata: a built-in's list, the same)
         if (!ram_ptr(moves)) continue;
         for (s32 kind = 0; kind < 2; kind++) {
             for (int j = 0; j < 2; j++) { for (u32 b = 0; b < 0x40u; b++) sweep_bits[j][b] = 0; sweep_bits[j][0x37] = (u8)(kind ? 2 : 0); }
@@ -2161,9 +2338,10 @@ void roster_match_moves_post(void) {
         RD32(match_bits + 0x38u) = match_b38; RD16(match_bits + 0x3Cu) = match_b3c;
         mu_match_build(match_slot, list_buf, match_bits);
         dbg_moves_list[1]++; dbg_moves_list[2] = (u32)match_list; dbg_moves_list[3] = (u32)match_slot;
-        if (twin_on > 0) plat_moves_note(2, match_id(match_moves, match_slot), (u32)match_slot << 16 | (u32)match_list, changed);
+        if (twin_on > 0) plat_moves_note(2, match_id(match_moves, match_slot), (u32)match_slot << 16 |
+                                         (match_list >= STOCK_LIST0 ? 0xF000u | (u32)(match_list - STOCK_LIST0) : (u32)match_list), changed);   // (folderdata: 0xF000 | a built-in's stock row)
         {   extern s32 movex_list_folder;      // (2026-11-13, movelib2: whose list -- movex.c puts in his moves.json's edits)
-            movex_list_folder = match_list; }
+            movex_list_folder = match_list >= STOCK_LIST0 ? -1 : match_list; }   // (folderdata: a built-in's list has no edits)
     } else if (twin_ready) moves_twin();
     match_list = -1; twin_ready = 0;
 #endif
@@ -2182,7 +2360,11 @@ void roster_match_moves_post(void) {
 }
 // Big Show's moveset, packed as the roster keeps it: No Mercy Plus's (roster_ext.h). (content2 2026-11-19: Big Show is there
 // only with No Mercy Plus -- extras.c -- so there is no stand-in moveset any more.)
-const u8* roster_bigshow_moveset(void) { return moveset_key[MOVESET_BIG_SHOW]; }
+// (folderdata 2026-11-26) Or his folder's ("moveset" in his wrestler.json, Other\No Mercy Plus\big_show), if it gives one.
+const u8* roster_bigshow_moveset(void) {
+    const int sk = stock_big_row();
+    return sk >= 0 && stock_has_moves(sk) ? stock_w[sk] + STK_MOVES : moveset_key[MOVESET_BIG_SHOW];
+}
 
 // ---- each frame -------------------------------------------------------------------------------------
 // (2026-11-13, removal) The match's men, each time a slot takes someone (a Royal Rumble's entrants too): a removed man in a

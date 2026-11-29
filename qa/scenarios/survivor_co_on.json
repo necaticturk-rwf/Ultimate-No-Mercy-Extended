@@ -1,0 +1,110 @@
+{
+  "about": "2026-11-27 svfix (the user's play test: 'Leaving the ring or getting thrown out of the ring results in an instant count-out loss'): a 4-on-4 Survivor Series with the count-out ON (the tag rules 'normal': the 20 count), player 1 at his controller on team A (slot 0, qa_sv_p1 4) walking out of the ring and staying on the floor with every man he has -- each of his men must get the referee's full count and be counted out only at its end (the count's 20 numbers shown), never the step he lands outside; and the HUD (four power bars) and the score (each team's eliminations, the game's own numbers beside the top panels)",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_sv_p1": 4
+  },
+  "matches": 1,
+  "seconds": 2400,
+  "speed": 8,
+  "shots": 8,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams were set up: 4 a side, elimination, the team layer live, no errors",
+      "when": "match",
+      "check": "(lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "player 1 drives team A's first man (slot 0) at the bell -- the human path",
+      "when": "match",
+      "check": "((lj_i >> 24) & 0xFF) == 0 and ((lj_i >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "the game's count-out runs in this match (0x80162A80 bit 0; count-out kind 2, the 20 count)",
+      "when": "match",
+      "check": "(lj_a >> 24) == 4 and ((lj_s >> 16) & 1) == 1 and ((lj_s >> 20) & 0xF) == 2"
+    },
+    {
+      "name": "a legal man was COUNTED OUT, at the count's real end: all 20 numbers shown",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and (lj_s & 0xFF) >= 1 and ((lj_s >> 8) & 0xFF) == 20"
+    },
+    {
+      "name": "no instant count-out: every counted-out man had been on the floor 10 s or more first",
+      "when": "end",
+      "check": "(lj_a >> 24) == 4 and ((lj_s & 0xFF) == 0 or ((lj_s >> 24) & 0xFF) >= 10)"
+    },
+    {
+      "name": "his man counted out, he took over his team's next man (a team A slot, not slot 0)",
+      "when": "any",
+      "check": "(lj_i & 0xFF) >= 1 and ((lj_i >> 8) & 0xFF) != 0 and (((lj_i >> 8) & 0xFF) & 2) == 0"
+    },
+    {
+      "name": "men were eliminated and the match went on (a next legal man came in)",
+      "when": "any",
+      "check": "((lj_e >> 16) & 0xFF) >= 1"
+    },
+    {
+      "name": "the HUD: never more than four power bars, and every man to show had a panel",
+      "when": "always",
+      "check": "(lj_a >> 24) != 4 or (((lj_x >> 4) & 0xF) <= 4 and ((lj_x >> 16) & 0xFF) == 0)"
+    },
+    {
+      "name": "the HUD: four power bars at once (each side's legal man and his next in line)",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and ((lj_x >> 4) & 0xF) == 4"
+    },
+    {
+      "name": "the score on screen: each team's eliminations beside its top panel (both numbers shown), team 2's at least 1 after a count-out",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and ((lj_y >> 16) & 3) == 3 and ((lj_y >> 8) & 0xFF) >= 1"
+    },
+    {
+      "name": "the score after the first elimination: 0 - 1, shown",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and ((lj_a >> 16) & 0xFF) == 1 and (lj_y & 0xFFFFFF) == 0x030100"
+    },
+    {
+      "name": "the score is the eliminations: 0 - 1 after the first (a count-out of team 1's man), 0 - 4 when team 1 is all out",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and ((lj_a >> 16) & 0xFF) == 4 and (lj_y & 0xFF) == 0 and ((lj_y >> 8) & 0xFF) == 4 and ((lj_y >> 16) & 3) == 3"
+    },
+    {
+      "name": "no man held 60 s in one state (stuck)",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

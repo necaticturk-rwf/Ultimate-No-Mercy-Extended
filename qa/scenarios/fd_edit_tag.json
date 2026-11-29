@@ -1,0 +1,53 @@
+{
+ "about": "folderdata (2026-11-26): every built-in's folder data, in a match. af_twin_tag's tag match (The Rock, Bret Hart, Jeff Jarrett, Big Show, CPU against CPU, straight from the title) on an install whose folders scratch\folderdata\fd_edit.py edited: Bret Hart's (a Revenge port) name, short name, height and looks (his own four looks as numbers), a photo.bin; Big Show's (No Mercy Plus's) music slot 11 and a moves.json; The Rock's (No Mercy's own) a moves.json. qa_stock_twin: each built-in's record and model from his folder against the built-in's, in the log; qa_moves_twin: each list put in at the match. qa\folderdata_check.py edited --run <run> reads them. The shots: the match's bars (HITMAN).",
+ "match": "tag",
+ "wrestlers": [
+  "0x0001",
+  "0x060D",
+  "0x030B",
+  "0x0201"
+ ],
+ "control": [
+  "cpu",
+  "cpu",
+  "cpu",
+  "cpu"
+ ],
+ "seconds": 300,
+ "arena": "RAW IS WAR",
+ "matches": 1,
+ "speed": 6,
+ "shots": 10,
+ "set_aside": [
+  "saves\\wwf.nomercy.us.bin",
+  "saves\\wwf.nomercy.us.bin.bak",
+  "saves\\wwf.nomercy.us.pak.bin",
+  "saves\\wwf.nomercy.us.pak.bin.bak"
+ ],
+ "expect": [
+  {
+   "name": "the match started",
+   "when": "any",
+   "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+  },
+  {
+   "name": "The Rock, Bret Hart, Jeff Jarrett and Big Show in the match",
+   "when": "match",
+   "check": "s0_id == 0x0001 and s1_id == 0x060D and s2_id == 0x030B and s3_id == 0x0201"
+  },
+  {
+   "name": "no model's matrices ever went bad",
+   "when": "always",
+   "check": "bad_mtx == 0"
+  },
+  {
+   "name": "no wrestler's position ever went bad",
+   "when": "always",
+   "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+  }
+ ],
+ "options": {
+  "qa_stock_twin": 1,
+  "qa_moves_twin": 1
+ }
+}

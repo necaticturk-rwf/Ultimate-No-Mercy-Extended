@@ -1,0 +1,75 @@
+{
+  "about": "ctrlfix 2026-11-28, the coordinator: players aren't all 'he' -- the P1..P4 page line is THIS PLAYER'S PAD. YELLOW: THEIR ROWS, GREY: DEFAULT MAPPING'S. and the wizard's prompts say MOVES YOU. Pictures: Regular, F2 (the key); pad 1 goes down to CONTROLS, down to P1 MANUAL MAPPING (row 10) and opens it (page 12), ESC back, up to P1 MAPPING WIZARD and opens it (its first prompt: THE D-PAD (OR THE JOYSTICK THAT MOVES YOU) UP), ESC cancels it, F2 closes. A shot every 2 s. bs_* = qa_ctlmap's.",
+  "match": "arcade",
+  "matches": 0,
+  "seconds": 70,
+  "shots": 2.0,
+  "env": {
+    "WCW_VPADS": "4"
+  },
+  "options": {
+    "game_mode": "Regular",
+    "controls": "Regular",
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "25.0 key F2 200",
+    "27.0 1 dpdown 120",
+    "27.6 1 dpdown 120",
+    "28.2 1 dpdown 120",
+    "28.8 1 dpdown 120",
+    "29.4 1 dpdown 120",
+    "30.0 1 dpdown 120",
+    "30.6 1 dpdown 120",
+    "31.5 1 start 120",
+    "34.0 1 dpdown 120",
+    "34.6 1 dpdown 120",
+    "35.2 1 dpdown 120",
+    "35.8 1 dpdown 120",
+    "36.4 1 dpdown 120",
+    "37.0 1 dpdown 120",
+    "37.6 1 dpdown 120",
+    "38.2 1 dpdown 120",
+    "38.8 1 dpdown 120",
+    "39.4 1 dpdown 120",
+    "41.0 1 start 120",
+    "47.0 key Escape 150",
+    "48.0 1 dpup 120",
+    "48.6 1 dpup 120",
+    "49.2 1 dpup 120",
+    "49.8 1 dpup 120",
+    "50.4 1 dpup 120",
+    "51.0 1 dpup 120",
+    "51.6 1 dpup 120",
+    "53.0 1 start 120",
+    "57.0 key Escape 150",
+    "59.0 key F2 200"
+  ],
+  "expect": [
+    {
+      "name": "the CONTROLS page (5) open",
+      "when": "any",
+      "check": "(bs_tries & 1) == 1 and ((bs_tries >> 8) & 0xFF) == 5"
+    },
+    {
+      "name": "on it, P1 MANUAL MAPPING (row 10) chosen",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 5 and ((bs_tries >> 16) & 0xFF) == 10"
+    },
+    {
+      "name": "P1 MANUAL MAPPING (page 12) open",
+      "when": "any",
+      "check": "(bs_tries & 1) == 1 and ((bs_tries >> 8) & 0xFF) == 12"
+    },
+    {
+      "name": "P1 MAPPING WIZARD open (player 1's)",
+      "when": "any",
+      "check": "((bs_tries >> 1) & 7) == 1"
+    },
+    {
+      "name": "F2 closed at the end, no setup on",
+      "when": "end",
+      "check": "(bs_tries & 1) == 0 and ((bs_tries >> 1) & 7) == 0"
+    }
+  ]
+}

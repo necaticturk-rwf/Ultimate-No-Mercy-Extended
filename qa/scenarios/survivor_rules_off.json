@@ -1,0 +1,78 @@
+{
+  "about": "svfix launch: Regular through the menus, the player sets COUNT OUT to its last choice (none) on the RULES page by the pad (qa_sv_rules_co 4) -- his own choice is kept: the match has no count-out and nobody is counted out though player 1 (qa_sv_p1 4) stays out on the floor; the tag match's slot left as it was",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "matches": 0,
+  "seconds": 900,
+  "speed": 6,
+  "shots": 6.0,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "qa_sv_menu": 1,
+    "qa_sv_p1": 4,
+    "qa_sv_size": 4,
+    "qa_sv_mask": 5,
+    "qa_sv_rules_co": 4
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 2,7,25,26,27) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "the Survivor Series MATCH page set to 4 a side, team 1 Select, team 2 Random",
+      "when": "any",
+      "check": "mode == 0 and screen == 7 and ((lj_n >> 24) & 0xF) == 4 and ((lj_n >> 28) & 3) == 1"
+    },
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams set up: 4 a side, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "the RULES page driver set COUNT OUT to none as a player does; the rules were stored in the Survivor Series' own word",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and ((lj_r >> 24) & 1) == 1 and ((lj_r >> 8) & 0xF) >= 1 and ((lj_r >> 20) & 0xF) == 3"
+    },
+    {
+      "name": "the tag match's own slot as it was, its COUNT OUT still the game's default (none: row 3)",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and ((lj_r >> 12) & 1) == 1 and ((lj_r >> 16) & 0xF) == 3"
+    },
+    {
+      "name": "no count-out in the match (0x80162A80 bit 0 clear, kind 0), as the player chose",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and ((lj_s >> 16) & 1) == 0 and ((lj_s >> 20) & 0xF) == 0"
+    },
+    {
+      "name": "player 1's legal man stayed out on the floor 30 s or more",
+      "when": "any",
+      "check": "mode == -2 and (lj_a >> 24) == 4 and (lj_t & 0xFFFF) >= 30"
+    },
+    {
+      "name": "NOBODY counted out (the team layer's count-outs, lj_h)",
+      "when": "always",
+      "check": "mode != -2 or (lj_a >> 24) != 4 or ((lj_h >> 12) & 0xF) == 0"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

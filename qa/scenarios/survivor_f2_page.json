@@ -1,0 +1,33 @@
+{
+  "about": "survivor (2026-11-27): F2 > SURVIVOR SERIES opened in the arcade's QA Royal Rumble (qa_op 28, as ctl_keys_page's qa_op 23), for a picture of the page: MEN A SIDE and PICKED as the settings are.",
+  "match": "rumble",
+  "wrestlers": [
+    "STEVE AUSTIN"
+  ],
+  "control": [
+    "cpu"
+  ],
+  "matches": 0,
+  "seconds": 90,
+  "shots": 6,
+  "options": {
+    "rumble_entrants": 4,
+    "rumble_interval": 30,
+    "qa_op": 28,
+    "qa_op_at": 8,
+    "qa_modes": 1
+  },
+  "expect": [
+    {
+      "name": "the Rumble started",
+      "when": "any",
+      "check": "stage == 2 and mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the SURVIVOR SERIES page open (PG_SURVIVOR 17)",
+      "when": "any",
+      "check": "((bs_tries >> 24) & 1) == 1 and ((bs_grabs >> 8) & 0xFF) == 17"
+    }
+  ],
+  "shot_when": "(($c.bs_grabs -shr 8) -band 0xFF) -eq 17"
+}

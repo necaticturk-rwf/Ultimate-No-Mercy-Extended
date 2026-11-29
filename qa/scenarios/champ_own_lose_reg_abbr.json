@@ -1,0 +1,20 @@
+{
+  "about": "storyloop 2026-11-28: champ_own_lose_reg with Regular's ABBREVIATED MENUS ON (short_menus_regular) -- the chapter card skipped by story_card_skip in Regular too (regular_short_menus). The game's own World Heavyweight story through the game's menus (qa_reg 25 + qa_st_own), every match lost 15 s in (qa_st_result 15): node 1 lost -> Rebellion; lost -> the Retry? card left to the player (the driver's A / Start every 5 s as his: Yes) -> the retry's match; lost -> phase 10, its A -> the game over. Three matches, never a fourth, never Rebellion's scene round and round. rr_next on screen 23 (qa_modes): short_menus | ... | 0xCA << 24.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 1100,
+  "shots": 4.0,
+  "options": { "game_mode": "Regular", "qa_modes": 1, "qa_reg": 25, "qa_st_own": 1, "qa_st_result": 15, "short_menus_regular": true },
+  "expect": [
+    { "name": "Regular all along", "when": "always", "check": "(bs_tries & 1) == 0" },
+    { "name": "ABBREVIATED MENUS on (on the card)", "when": "any", "check": "screen == 23 and ((rr_next >> 24) & 255) == 0xCA and (rr_next & 1) == 1" },
+    { "name": "node 1's match (Royal Rumble Qualifying)", "when": "any", "check": "matches == 20105 and mode == -2 and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "node 4's match (Rebellion)", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "node 4's retry: its match again, one retry used", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 16) & 255) == 1" },
+    { "name": "never a fourth match", "when": "always", "check": "(clock & 255) <= 3" },
+    { "name": "the story over: three matches, all lost, out of the story (the driver done)", "when": "end", "check": "(clock & 255) == 3 and ((clock >> 8) & 255) == 7 and (bs_grabs & 255) == 13" }
+  ],
+  "shot_when": "$c.screen -eq 23"
+}

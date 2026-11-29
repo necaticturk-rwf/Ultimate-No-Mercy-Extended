@@ -1,0 +1,47 @@
+{
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK"
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu"
+  ],
+  "matches": 0,
+  "seconds": 90,
+  "shots": 5.0,
+  "options": {
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "10.0 1 -leftx 1500",
+    "12.0 1 +leftx 1500",
+    "14.0 1 a 300",
+    "14.6 1 -righty 500",
+    "10.0 repeat 6"
+  ],
+  "about": "ctrlmap round 2 (2026-11-26), GitHub issue #3 reproduced: the same match as ctl_map_match on the layout ctl_map_wizard_old left (the setup as it was: d-pad and buttons, no sticks; UNM_GAME = its copy, its controller_map.txt put back). The same presses -- the left stick left / right, A, the right stick up -- and the sticks do nothing: no N64 d-pad from the left stick, no N64 stick from the right one (no taunts, so no specials), while A still is A. This passes when the sticks are dead: it shows the test sees the issue.",
+  "expect": [
+    {
+      "name": "the match started, slot 0 on a controller",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30 and s0_pad != 0"
+    },
+    {
+      "name": "A is player 1's N64 A: 20 match frames or more (the buttons work)",
+      "when": "any",
+      "check": "(bs_step & 0xFFF) >= 20"
+    },
+    {
+      "name": "the right stick is no N64 stick: never pushed",
+      "when": "always",
+      "check": "((bs_step >> 12) & 0xFFF) == 0"
+    },
+    {
+      "name": "the left stick doesn't move him: his N64 d-pad never held",
+      "when": "always",
+      "check": "((bs_step >> 24) & 0xFF) == 0"
+    }
+  ]
+}

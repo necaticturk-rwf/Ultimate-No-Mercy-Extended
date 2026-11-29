@@ -1,0 +1,20 @@
+{
+  "about": "storyloop 2026-11-28: the game's own Retry? answered No (Arcade, its ABBREVIATED MENUS on, as champ_own_lose_arc): qa_st_result 7 -- match 0 (node 1 'Royal Rumble Qualifying') lost -> node 4 'Rebellion'; match 1 lost -> the card at phase 6, Retry? Yes / No: nothing pressed for the player there now; the driver (qa_st_no) DOWN as a player's -- No -- then its A: the game's own game over (front_end_sequence 0x2A), back to the championship list. Two matches, no retry used, never phase 10, never Rebellion's scene round and round. state.csv: matches = 20000 + node * 100 + phase; clock = matches ended | lost << 8 | retries used << 16 | phase 11's card entries << 24 | 0x10 << 24 sequence 0x6D | 0x20 << 24 No chosen.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 900,
+  "shots": 4.0,
+  "options": { "free_play": true, "attract_demos": false, "custom_story": 1, "qa_story": 7, "qa_st_result": 7, "qa_st_no": 1 },
+  "expect": [
+    { "name": "node 1's match (Royal Rumble Qualifying)", "when": "any", "check": "matches == 20105 and mode == -2 and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "node 4's match (Rebellion)", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "the Retry? card after node 4's loss (phase 6), left to the player", "when": "any", "check": "matches == 20406 and screen == 23 and (clock & 255) == 2" },
+    { "name": "No chosen on it (the driver's DOWN)", "when": "any", "check": "matches == 20406 and ((clock >> 24) & 0x20) != 0" },
+    { "name": "never a retry used, never a third match", "when": "always", "check": "((clock >> 16) & 255) == 0 and (clock & 255) <= 2" },
+    { "name": "never phase 10 (No is the game over itself)", "when": "always", "check": "matches != 20410" },
+    { "name": "the story over: two matches, both lost, back on the championship list", "when": "any", "check": "(clock & 255) == 2 and ((clock >> 8) & 255) == 3 and ((clock >> 24) & 0x20) != 0 and screen == 22 and mode == 0" }
+  ],
+  "shot_when": "$c.screen -eq 23"
+}

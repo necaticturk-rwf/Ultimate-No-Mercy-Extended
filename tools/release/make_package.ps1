@@ -145,14 +145,27 @@ add "$S\mod\gen\roster_base.json" 'firstrun\romimport\roster_base.json'
 Copy-Item "$plan\modextra.bin" "$S\mod\build\modextra.bin" -Force
 foreach ($f in Get-ChildItem "$port\assets\mods\aki_*.nrm") { add $f.FullName "mods\$($f.Name)" }
 # the project's own content: stories, the Superstar Select's pages, the folder templates and READMEs
-foreach ($f in Get-ChildItem "$S\mod\build\stories" -File) { add $f.FullName "stories\$($f.Name)" }
-add "$S\mod\select_pages.json" 'select_pages.json'
+# (packstamp 2026-11-27, the user: "Can we get it so the next release will be able to be unzipped without affecting their
+#  customizations, settings, etc") The files a player may edit are never in the package -- an unzip over the folder writes
+#  over every file it has. Their defaults go in defaults\, at the same paths under it; the game makes the editable copies
+#  from them (exe src\main\arcade_defaults.cpp: a missing one; one a release shipped unchanged; an edited one is kept and the
+#  new default put beside it as <name>.new). firstrun\released_defaults.json: 0.86.0's, which its zip had at those paths.
+foreach ($f in Get-ChildItem "$S\mod\build\stories" -File) { add $f.FullName "defaults\stories\$($f.Name)" }
+# (storyprompt 2026-11-27) Story mode with an AI: stories\README.md, how to (a doc: an update writes over it, as the other
+#  folders' READMEs -- tools\release\player_files.py lists it as the game's own), and the prompt's TEMPLATE in the game's own
+#  firstrun\ -- never the prompt itself: the exe writes the player's stories\AI_STORY_PROMPT.md from it with his own roster
+#  (arcade_storyprompt.cpp), so it is his file, not the zip's
+if (-not (Test-Path "$S\mod\build\story_prompt\AI_STORY_PROMPT.template.md")) { throw "not built: mod\build\story_prompt\AI_STORY_PROMPT.template.md (.\build_mod.ps1)" }
+add "$S\mod\build\story_prompt\AI_STORY_PROMPT.template.md" 'firstrun\stories\AI_STORY_PROMPT.template.md'
+add "$S\mod\stories\README.md" 'stories\README.md'
+add "$S\mod\select_pages.json" 'defaults\select_pages.json'
 # (automerge, 2026-11-23) F2's MERGE SAME WRESTLERS: the roster editor's rule data, one source -- the editor's own data folder
 #  (the private folder's editor\data): the known-identity list and the built-in Superstars in roster order (ours, as text)
 foreach ($d in 'aliases.json', 'builtin_roster.json') {
     if (-not (Test-Path "$priv\editor\data\$d")) { throw "the roster editor's $d isn't in $priv\editor\data (MERGE SAME WRESTLERS reads it)" }
-    add "$priv\editor\data\$d" "data\$d"
+    add "$priv\editor\data\$d" "defaults\data\$d"
 }
+add "$S\release\released_defaults.json" 'firstrun\released_defaults.json'
 add "$S\mod\wrestlers\README.txt" 'wrestlers\README.txt'
 add "$S\mod\wrestlers\_example\wrestler.json" 'wrestlers\_example\wrestler.json'
 add "$S\mod\arenas\README.txt" 'arenas\README.txt'
@@ -169,6 +182,9 @@ foreach ($p in $files) {
     Copy-Item -LiteralPath $p[0] $to -Force
 }
 New-Item -ItemType File "$Out\portable.txt" -Force | Out-Null   # (saves, settings and the log beside the program)
+# (packstamp 2026-11-27) no file at a player's path (tools\release\player_files.py): every package, with or without the audit
+python "$S\tools\release\player_files.py" $Out | Out-Host
+if ($LASTEXITCODE) { throw "the package has a player's file (above): an unzip over a player's folder would write over it -- ship its default in defaults\ instead" }
 $n = @(Get-ChildItem $Out -Recurse -File).Count
 $mb = [math]::Round((Get-ChildItem $Out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
 "package: $Out -- $n files, $mb MB (version $ver)"
@@ -192,8 +208,27 @@ if (-not $NoAudit) {
 if (-not $NoZip) {
     $zip = "$Out.zip"
     if (Test-Path $zip) { Remove-Item $zip -Force }
-    Compress-Archive -Path "$Out\*" -DestinationPath $zip
-    "zip: $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
+    # (rel 2026-11-28) the zip written with '/' between folders, as the zip format says: Windows PowerShell 5.1's
+    #  Compress-Archive names its entries with '\' (0.86.0's zip has "arenas\README.txt"), which Info-ZIP's unzip only takes
+    #  with a warning ("appears to use backslashes as path separators") and other unzip tools on Linux / Steam Deck turn into
+    #  files with '\' in their names. Every file, in name order; an empty folder as its own "name/" entry.
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $root = (Resolve-Path -LiteralPath $Out).Path.TrimEnd('\')
+    $fs = [IO.File]::Open($zip, [IO.FileMode]::CreateNew)
+    $za = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File | Sort-Object FullName)) {
+            $name = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $f.FullName, $name, [IO.Compression.CompressionLevel]::Optimal)
+        }
+        foreach ($d in @(Get-ChildItem -LiteralPath $root -Recurse -Directory | Where-Object { -not (Get-ChildItem -LiteralPath $_.FullName -Force) })) {
+            [void]$za.CreateEntry($d.FullName.Substring($root.Length + 1).Replace('\', '/') + '/')
+        }
+    } finally { $za.Dispose(); $fs.Dispose() }
+    $zr = [IO.Compression.ZipFile]::OpenRead($zip)
+    try { $bad = @($zr.Entries | Where-Object { $_.FullName.Contains('\') }).Count; $nz = $zr.Entries.Count } finally { $zr.Dispose() }
+    if ($bad) { throw "the zip has $bad entry names with '\'" }
+    "zip: $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB, $nz entries, '/' between folders)"
 }
 
 } finally { Remove-Item $lock -Force -ErrorAction SilentlyContinue }

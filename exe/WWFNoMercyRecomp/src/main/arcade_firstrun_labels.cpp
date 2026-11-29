@@ -10,6 +10,8 @@
 //                                      30" and "Picked: Random" / "Picked: Select" -- make_squeezed again, with more letters
 //                                      cut from the labels and the NUMBER page's figures (file 0x4588) set at the labels'
 //                                      capital height (labeltex.py figure), on Single Match's palette (file 0x44A1).
+//   label_survivor, label_sv_size      the Survivor Series row and its MATCH page's "Teams: N on N" (survivor, 2026-11-27):
+//                                      make_squeezed again ("Surviv" whole from "Survival", T from "Tag Match", n from "Single").
 //   hdr_versus                         the Multi Play sub-header "exhibition" re-cut to read "versus" (logic.c header_versus):
 //                                      v from "pay per view", e r from "per", s u s from "guest referee" (files 0x4498, 0x449A),
 //                                      each colour to the nearest of the "exhibition" palette's (file 0x4496); where two
@@ -122,7 +124,10 @@ const Piece PIECES[] = { { "L", 0x448C, 7, 15 }, { "a", 0x448C, 15, 25 }, { "r",
                          { "u", 0x4488, 68, 78 }, { "m", 0x4488, 78, 94 }, { "b", 0x4488, 94, 104 }, { "e", 0x4488, 110, 120 },
                          { "c", 0x448F, 34, 43 }, { "k", 0x448F, 43, 52 },
                          { "s", 0x448B, 37, 46 }, { "P", 0x4489, 9, 19 }, { "i", 0x4487, 34, 39 }, { "d", 0x448C, 25, 35 },
-                         { ":", 0x44A6, 62, 69 }, { "Random", 0x44B1, 15, 82 }, { "Select", 0x44B2, 21, 73 } };
+                         { ":", 0x44A6, 62, 69 }, { "Random", 0x44B1, 15, 82 }, { "Select", 0x44B2, 21, 73 },
+                         // (survivor, 2026-11-27: "Survivor Series" and "Teams: N on N" -- labeltex.py's PIECES the same)
+                         { "Surviv", 0x448D, 14, 66 }, { "o", 0x448E, 68, 76 }, { "S", 0x448D, 14, 24 }, { "T", 0x44A2, 8, 16 },
+                         { "n", 0x44A1, 28, 38 } };
 using Col = std::array<uint8_t, LH>;
 // a piece: its columns, its pixels 2..15 mapped to the target palette's nearest (first nearest, 2..15), 0 and 1 cleared
 bool piece_cols(const Rom& rom, uint32_t file, int x0, int x1, const std::array<int, 16>& target, std::vector<Col>& out) {
@@ -294,6 +299,33 @@ bool make_lj_pick(const Rom& rom, std::vector<uint8_t>& out, std::string& why) {
     }
     return true;
 }
+// (survivor, 2026-11-27) labeltex.py's label_survivor ("Survivor Series", as Lumberjack Match's but not moved up) and
+// label_sv_size ("Teams: N on N", N 2..8, one after another on Single Match's palette)
+bool make_survivor(const Rom& rom, std::vector<uint8_t>& out, std::string& why) {
+    return make_squeezed(rom, { "Surviv", "o", "r", " ", "S", "e", "r", "i", "e", "s" }, 0x4617, 0, out, why);
+}
+constexpr int SV_SIZE_MIN = 2, SV_SIZE_MAX = 8;
+// (survivor round 6) labeltex.py's label_sv_pick: "Team T: Random" / "Team T: Select", T 1..2, one after another
+bool make_sv_pick(const Rom& rom, std::vector<uint8_t>& out, std::string& why) {
+    out.clear();
+    for (const char* t : { "1", "2" })
+        for (const char* w : { "Random", "Select" }) {
+            std::vector<uint8_t> b;
+            if (!make_squeezed(rom, { "T", "e", "a", "m", " ", t, ":", w }, 0x44A1, 0, b, why)) return false;
+            out.insert(out.end(), b.begin(), b.end());
+        }
+    return true;
+}
+bool make_sv_size(const Rom& rom, std::vector<uint8_t>& out, std::string& why) {
+    out.clear();
+    for (int n = SV_SIZE_MIN; n <= SV_SIZE_MAX; n++) {
+        const std::string d = std::to_string(n);
+        std::vector<uint8_t> b;
+        if (!make_squeezed(rom, { "T", "e", "a", "m", "s", ":", d, " ", "o", "n", " ", d }, 0x44A1, 0, b, why)) return false;
+        out.insert(out.end(), b.begin(), b.end());
+    }
+    return true;
+}
 
 // ---- hdr_versus: 96 x 16, the pixels only (the "exhibition" texture's, file 0x4496, are written over in the menus' heap)
 struct Block { uint32_t file; int shift, d0, d1; };          // destination columns d0 .. d1 - 1 from the file's columns x + shift
@@ -352,6 +384,9 @@ bool port_labels(const Rom& rom, const std::vector<Table>& mine, std::vector<uin
         else if (t.name == "label_lumberjack") ok = make_lumberjack(rom, b, why);   // (ljround8: the Lumberjack Match row)
         else if (t.name == "label_lj_count") ok = make_lj_count(rom, b, why);       // (ljmenu10: the Lumberjack MATCH page's settings rows)
         else if (t.name == "label_lj_pick") ok = make_lj_pick(rom, b, why);
+        else if (t.name == "label_survivor") ok = make_survivor(rom, b, why);       // (survivor: the Survivor Series row)
+        else if (t.name == "label_sv_size") ok = make_sv_size(rom, b, why);         // (survivor: its MATCH page's "Teams: N on N")
+        else if (t.name == "label_sv_pick") ok = make_sv_pick(rom, b, why);         // (survivor round 6: "Team T: Random / Select")
         else if (t.name == "hdr_versus") ok = make_versus(rom, b, why);
         else { why = "no table " + t.name + " in this port"; return false; }
         if (!ok) return false;

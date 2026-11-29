@@ -282,7 +282,7 @@ static uint64_t tron_switches_;
 static const UINT TQ_MAX = 512;
 static ID3D12QueryHeap* tq_heap; static ID3D12Resource* tq_read; static bool tq_on_; static UINT tq_base_, tq_n_;
 struct TraceRow { bool on = false; uint64_t pic = 0, serial = 0, vi = 0, vi_prev = 0, vi_hand = 0; double t = 0, t_begin = 0, t_begin_prev = 0, t_hand = 0, t_take = 0, t_present = 0, upd_ms = 0; float k = 0;
-                  int got = 0, snap = 0, interp = 0, vsync = 0, moving = 0, tron = 0, swaps = 0; uint64_t fresh_n = 0, fresh_px = 0; double t_up = 0, t_rec = 0; uint32_t ld[5] = {}; uint64_t w_direct = 0, w_blended = 0, scr_tris = 0, cam_tris = 0, sh_tris = 0, sh_k[3] = { 0, 0, 0 }; UINT qbase = 0, qn = 0; };
+                  int got = 0, snap = 0, interp = 0, vsync = 0, moving = 0, tron = 0, swaps = 0; uint64_t fresh_n = 0, fresh_px = 0; double t_up = 0, t_rec = 0; uint32_t ld[5] = {}; uint64_t w_direct = 0, w_blended = 0, scr_tris = 0, cam_tris = 0, sh_tris = 0, sh_k[3] = { 0, 0, 0 }; UINT qbase = 0, qn = 0; double lag = 0, shown = 0; uint32_t scene = 0; };
 static TraceRow trace_rows_[3];
 // (WCW_VIEW_TRACE_SHADOWSHOTS=n: every picture copied back, and kept as a BMP when its shadows' samples fell under a fifth of the
 //  recent pictures' -- n of them -- and the first picture after each that had them back: the dropout and the shadow's return)
@@ -329,9 +329,9 @@ static void trace_flush(TraceRow& r) {
             void* mp = nullptr; if (SUCCEEDED(sh_rb_[sl]->Map(0, nullptr, &mp))) { write_bmp(pth, mp, sh_fp_[sl]); sh_rb_[sl]->Unmap(0, nullptr); }
         }
     }
-    fprintf(trace_out(), "P,%llu,%.3f,%d,%llu,%llu,%llu,%llu,%.3f,%.3f,%.3f,%.3f,%.4f,%d,%d,%d,%.3f,%d,%llu,%llu,%d,%llu,%llu,%llu,%llu,%lld,%.3f,%llu,%llu,%d,%llu,%llu,%.3f,%.3f,%u,%u,%u,%u,%u\n",
+    fprintf(trace_out(), "P,%llu,%.3f,%d,%llu,%llu,%llu,%llu,%.3f,%.3f,%.3f,%.3f,%.4f,%d,%d,%d,%.3f,%d,%llu,%llu,%d,%llu,%llu,%llu,%llu,%lld,%.3f,%llu,%llu,%d,%llu,%llu,%.3f,%.3f,%u,%u,%u,%u,%u,%.3f,%08X,%.3f\n",
         (unsigned long long)r.pic, r.t, r.got, (unsigned long long)r.serial, (unsigned long long)r.vi, (unsigned long long)r.vi_prev, (unsigned long long)r.vi_hand, r.t_begin, r.t_begin_prev, r.t_hand, r.t_take, r.k,
-        r.snap, r.interp, r.vsync, r.upd_ms, r.moving, (unsigned long long)r.scr_tris, (unsigned long long)r.cam_tris, r.tron, (unsigned long long)r.sh_tris, (unsigned long long)r.sh_k[0], (unsigned long long)r.sh_k[1], (unsigned long long)r.sh_k[2], samples, r.t_present, (unsigned long long)r.w_direct, (unsigned long long)r.w_blended, r.swaps, (unsigned long long)r.fresh_n, (unsigned long long)(r.fresh_px / 1000u), r.t_up, r.t_rec, r.ld[0], r.ld[1], r.ld[2], r.ld[3], r.ld[4]);
+        r.snap, r.interp, r.vsync, r.upd_ms, r.moving, (unsigned long long)r.scr_tris, (unsigned long long)r.cam_tris, r.tron, (unsigned long long)r.sh_tris, (unsigned long long)r.sh_k[0], (unsigned long long)r.sh_k[1], (unsigned long long)r.sh_k[2], samples, r.t_present, (unsigned long long)r.w_direct, (unsigned long long)r.w_blended, r.swaps, (unsigned long long)r.fresh_n, (unsigned long long)(r.fresh_px / 1000u), r.t_up, r.t_rec, r.ld[0], r.ld[1], r.ld[2], r.ld[3], r.ld[4], r.lag, r.scene, r.shown);
 }
 static double jitter_sum_; static uint64_t jitter_n_, late_updates_, held_pictures_, pictures_seen_;   // (Smooth Motion's timing: the [view] line)     // (the Titantron between its live picture and the video in memory: how often, the [view] line)
 static void draw_all(const Frame& f, int target, float ox, float oy, float tw, float th) {
@@ -743,7 +743,7 @@ static void run() {
             trow->t_begin = trace_ms(f.t_begin); trow->t_begin_prev = trace_ms(f.t_begin_prev); trow->t_hand = trace_ms(f.t_hand); trow->t_take = trace_ms(uint64_t(tp.QuadPart));
             trow->ld[0] = f.loads_keyed; trow->ld[1] = f.loads_matched; trow->ld[2] = f.verts_unmatched; trow->ld[3] = f.loads_plain; trow->ld[4] = f.verts_plain;
             trow->swaps = f.swaps; trow->fresh_n = fresh_n; trow->fresh_px = fresh_px; trow->t_up = trace_ms(uint64_t(t_up_q.QuadPart));
-            trow->k = k; trow->snap = f.snap; trow->interp = interp; trow->vsync = vsync; trow->upd_ms = update_time * 1000.0; trow->moving = f.cam[0].moving; trow->tron = tron_code;
+            trow->k = k; trow->snap = f.snap; trow->interp = interp; trow->vsync = vsync; trow->upd_ms = update_time * 1000.0; trow->moving = f.cam[0].moving; trow->tron = tron_code; trow->lag = pace.lag; trow->scene = f.scene; trow->shown = pace.shown;
             for (const Draw& d : f.draws) {
                 if (!d.count) continue;
                 if (d.target == 1) { trow->cam_tris += d.count / 3; continue; }

@@ -1,0 +1,79 @@
+{
+  "about": "2026-11-27 survivor round 3: Arcade's Survivor Series row on the Versus MATCH page, under Lumberjack Match (qa_versus 20, qa_sv_menu 2): the championship list's Versus row, its MATCH page: the cursor on Lumberjack Match, DOWN to the Survivor Series row, A -- the game's Tag Match with the Survivor Series asked for (F2's 4 a side, random), the select, the card, the match; player 1 at his controller (qa_sv_p1) takes over after his man is out",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "matches": 0,
+  "seconds": 5400,
+  "speed": 6,
+  "shots": 4.0,
+  "options": {
+    "game_mode": "Arcade",
+    "free_play": true,
+    "attract_demos": false,
+    "qa_versus": 20,
+    "qa_sv_menu": 2,
+    "qa_sv_p1": 1
+  },
+  "env": {
+    "SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": "0x0000/0x0000"
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 7,25) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "DOWN from Lumberjack Match landed on the Survivor Series row (row 7)",
+      "when": "any",
+      "check": "((rr_kept_out >> 12) & 0xF) == 7"
+    },
+    {
+      "name": "the Survivor Series was set up from the menus: 4 a side, elimination, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "player 1 drives team A's first man (slot 0) at the bell",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and ((lj_i >> 24) & 0xFF) == 0 and ((lj_i >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "his man was eliminated and he TOOK OVER his team's next man still in",
+      "when": "any",
+      "check": "(lj_i & 0xFF) >= 1 and ((lj_i >> 8) & 0xFF) != 0 and (((lj_i >> 8) & 0xFF) & 2) == 0"
+    },
+    {
+      "name": "he played on with the man he took over: at least 5 attacks begun by his buttons",
+      "when": "any",
+      "check": "(lj_j & 0xFFFF) >= 5"
+    },
+    {
+      "name": "the match went to a winner",
+      "when": "any",
+      "check": "(lj_d & 3) != 0 and ((lj_d >> 2) & 1) == 1"
+    },
+    {
+      "name": "the match ended the game's way: its end check stopped it (match state 4, the results after) -- b15: the last man counted out left the match going",
+      "when": "any",
+      "check": "mode == -2 and match_state == 4"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

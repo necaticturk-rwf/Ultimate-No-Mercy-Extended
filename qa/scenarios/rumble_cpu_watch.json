@@ -1,0 +1,16 @@
+{
+  "about": "2026-11-26, rumbleout (players' report on 0.86.0: watching a computer-only Royal Rumble crashes the game, one man shown as the bald template): a Royal Rumble from Regular's own Multi Play menu (qa_reg 257 = 1 + 256) with the PLAYER page's computer-only row (qa_reg_player 1) -- nobody playing, as a player who only wants to watch -- at F2's defaults (15 entrants, 6 in the ring, every 30 s). Expect: the Rumble live with no controller in it, more men come in, and it runs to its decision (the Multi Play results table) without a crash.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "seconds": 3600,
+  "speed": 6,
+  "shots": 60.0,
+  "options": { "game_mode": "Regular", "qa_modes": 1, "qa_reg": 257, "qa_reg_player": 1 },
+  "expect": [
+    { "name": "Regular all along", "when": "always", "check": "(bs_tries & 1) == 0" },
+    { "name": "the game-menu Rumble live", "when": "any", "check": "mode == -2 and (bs_step >> 28) == 3" },
+    { "name": "more came in on the clock", "when": "any", "check": "mode == -2 and present >= 4" },
+    { "name": "the Rumble decided: the Multi Play results table", "when": "any", "check": "mode == 0 and screen == 28" }
+  ]
+}

@@ -91,6 +91,7 @@ u32 variant_base_of(u16 id);
 #define ST_SLIDE_IN     155      // under the bottom rope, in (file 0x2E4D) -- the game's own, from a run: a man in it is on
                                  //  his way in by himself (never set here since lumberjack4)
 #define ST_WALK_IN      126      // wrestler_state_126_walk_to_ring_to_climb (likewise only recognised, never set)
+#define ST_DOOR_WALK    190      // (areaslots) through a door to another area: the man shoved and his partner (rw_800EDCF4)
 
 // the buttons (the computer player's, as a controller's; the D-pad is a world direction: up +z, right +x -- gameplay.c)
 #define B_A             0x8000u
@@ -334,6 +335,11 @@ static u8 lj_float_run[4];
 static s16 lj_p1_opp_sta;
 static u32 lj_rand;
 static int lj_intro, lj_intro_t, lj_hold_on, lj_brawl_t, lj_rule10 = -1;
+// (areaslots, 2026-11-27) the match away from the ring's world -- backstage: the lumberjacks wait out of sight at ringside
+// (lumberjack_area_change); QA lj_area: the area changes, the returns to the ring's world, and from the first return the
+// lumberjacks' steps at their posts and the roll-ins started
+static int lj_away;
+static u32 q_area_n, q_ring_back, q_post0, q_sends0;
 
 static u32 rec(int s) { return LJ_RECORD(s); }
 float ringstage_ground_at(float x, float z);   // (arena_ringstage.c: the floor's height at a place, by the arena's map)
@@ -875,6 +881,7 @@ void lumberjack_setup(void) {
     for (int s = 0; s < NM_SLOTS_CAP; s++) lj_health[s].ok = 0;
     for (int s = 0; s < NM_SLOTS_CAP; s++) { lj[s].home = 0; lj[s].last_st = 0; lj[s].last_df = 0; lj[s].last_f = 0; lj[s].last_x = lj[s].last_z = 0.0f; }
     lj_rand = 0x6C1E5EEDu; lj_brawl_t = 0;
+    lj_away = 0; q_area_n = q_ring_back = 0; q_post0 = q_sends0 = 0xFFFFFFFFu;   // (areaslots: in the ring's world, no area change yet)
     for (int s = c; s < n; s++) if (match_slots_is_extra(s) && present(s)) q_present++;
     for (int a = c; a < n; a++) for (int b = a + 1; b < n; b++)
         if (match_slots_is_extra(a) && match_slots_is_extra(b) && present(a) && present(b) && rivals(a, b)) q_rival_pairs++;
@@ -945,7 +952,80 @@ void lumberjack_after(void) {
             removal_s("; the game's passive choices made attacks "); removal_num((s32)q_passive_vetoed); removal_say();
         }
     }
-    lj_live = 0; lj_intro = 0; lumberjack_cam[0] = 0.0f;
+    if (lj_live && q_area_n) {                       // (areaslots: the match's area changes)
+        removal_s("lumberjack: the match over: area changes "); removal_num((s32)q_area_n); removal_s(", back to the ring's world "); removal_num((s32)q_ring_back);
+        removal_s(", since the first: lumberjack-seconds at the posts "); removal_num(q_post0 != 0xFFFFFFFFu ? (s32)((q_post_steps - q_post0) / 30u) : -1);
+        removal_s(", roll-ins started "); removal_num(q_sends0 != 0xFFFFFFFFu ? (s32)(q_sends - q_sends0) : -1); removal_say();
+    }
+    lj_live = 0; lj_intro = 0; lj_away = 0; lumberjack_cam[0] = 0.0f;
+}
+
+// ---- an area change (areaslots, 2026-11-27) -------------------------------------------------------------------------
+// The fight has gone through a door (slots.c ms_area_change: the game's area change keeps the match's slots). The game
+// takes every man present to the new area's arrival spot -- the lumberjacks too, all standing there in a heap -- and
+// stops whatever each was doing. A lumberjack's job is the ring's (his post round it, the man out of it, the throw back
+// in), and only a ring's world has a ring:
+//   - away from it (backstage): the lumberjacks stay at ringside -- each waits out of sight, as before his turn in the
+//     intro (park: hidden, his computer player's wait), and none is in the brawl back there. A computer-played competitor
+//     whose man is a lumberjack gets his opponent back (as in the ring: lumberjack_step), every step while away.
+//   - back in a ring's world: each is at his post again at once, off camera (as the intro's end puts them: shown, facing
+//     the ring, home, watching the man across), and the job goes on -- the men come back on the stage by the door, out of
+//     the ring, and the lumberjacks go for them as for any man out there.
+// Either way what the competitors were going through out there is over (the roll-in, the beating, the escape): each
+// begins afresh. Nothing of a controller's man is written. A lumberjack the game has on the door's walk (190: he went
+// through, or was the one shoved with him) is stood up first.
+static int opponent_of(int k, int c); static void health_keep(int s);
+void lumberjack_area_change(int ring) {
+    if (!lj_live) return;
+    int n = match_slots_count(), c = match_slots_competitors();
+    lj_intro = 0; lumberjack_cam[0] = 0.0f;
+    q_area_n++;
+    for (int k = 0; k < 4; k++) {
+        Competitor* m = &lc[k];
+        m->out = m->beat = m->rt = m->rest = m->walk = m->tries_t = 0; m->roller2 = 0xFF;
+        m->was_out = m->roll = m->roller = m->coming = m->esc = m->probe = m->threw = m->said = m->hits = m->ready = m->behind = 0; m->probe_t = 0;
+        m->sside = m->smid = m->tdec = 0;
+        m->stamina = k < c ? RDS16(rec(k) + LJ_STAMINA) : 0;
+    }
+    for (int s = c; s < n; s++) {
+        if (!match_slots_is_extra(s) || !present(s)) continue;
+        Lumberjack* L = &lj[s];
+        if (state_of(s) == ST_DOOR_WALK) { plat_game_call(GF_SET_STATE, rec(s), ST_STANDING, 0); L->wr |= LJW_STATE; }
+        L->prey = 0; L->t = 0; L->met = 0; L->grip = 0; L->leg_on = 0; L->bwait = 0; L->seen = 0xFFFF; L->given = -1;
+        L->direct = L->corner = L->blocks = 0; lj_engaged[s] = 0;
+        if (ring) {
+            place(s, L->px, L->pz, facing_to(-L->px, -L->pz));
+            plat_game_call(GF_PLAYER_SHOW, (u32)s, 1, 0);
+            L->mode = LJ_POST; L->home = 1; L->faced = 1;
+        } else {
+            L->mode = LJ_PARKED; L->home = 0; L->faced = 0;
+            park(s);
+        }
+    }
+    if (ring) {                                      // (each one facing the man he watches, his target that man: intro_end's)
+        for (int s = c; s < n; s++) {
+            if (!match_slots_is_extra(s) || !present(s) || lj[s].mode != LJ_POST) continue;
+            int a = lj[s].across;
+            if (a == s || a >= n || !match_slots_is_extra(a) || !present(a)) continue;
+            RDS32(rec(s) + LJ_TARGET) = a;
+            RDS32(rec(s) + LJ_FACING) = facing_to(lj[a].px - lj[s].px, lj[a].pz - lj[s].pz);
+        }
+        q_ring_back++;
+        if (q_post0 == 0xFFFFFFFFu) { q_post0 = q_post_steps; q_sends0 = q_sends; }
+    }
+    lj_away = !ring;
+    removal_s("lumberjack: the area changed -- "); removal_s(ring ? "back in a ring's world: the lumberjacks at their posts again" : "away from the ring: the lumberjacks wait at ringside, out of sight");
+    removal_s(" (area changes "); removal_num((s32)q_area_n); removal_s(")"); removal_say();
+}
+// every step while the match is away from the ring's world: the lumberjacks wait (their computer players' wait, lumberjack_role);
+// a computer-played competitor's man a lumberjack -- the game makes whoever hit him his man -- is his opponent again
+static void away_step(int c, int n) {
+    for (int k = 0; k < c && k < 4; k++) {
+        if (!present(k) || human(k) || !free_state(state_of(k))) continue;
+        s32 tg = RDS32(rec(k) + LJ_TARGET);
+        if (match_slots_is_extra(tg)) { RDS32(rec(k) + LJ_TARGET) = opponent_of(k, c); lj[k].wr |= LJW_COMP_TGT; }
+    }
+    for (int s = c; s < n; s++) if (match_slots_is_extra(s) && present(s)) health_keep(s);
 }
 
 // ---- no damage among lumberjacks (lumberjack3, the user 2026-11-21) --------------------------------------------------
@@ -1368,6 +1448,7 @@ void lumberjack_step(void) {
         for (int s = c; s < n; s++) if (match_slots_is_extra(s) && present(s)) { s32 v = RDS16(rec(s) + LJ_SPIRIT); if ((u32)v < q_spirit_bell) q_spirit_bell = (u32)(v < 0 ? 0 : v); }
     }
     if (c > 4) c = 4;
+    if (lj_away) { away_step(c, n); return; }       // (areaslots: backstage -- the lumberjacks wait at ringside: lumberjack_area_change)
     qa_watch(c);
     // the competitors: out of the ring (on the floor), how long, whether the swarm has had him, rolled back in, escaping
     for (int k = 0; k < c; k++) {
@@ -2476,7 +2557,7 @@ static void lumberjack_cpu_job(s32 s, u32 ai) {
     int c = match_slots_competitors();
     if (s >= c) return;
     // a competitor the computer plays (this hook runs for no man a controller drives)
-    if (lj_intro || human(s)) return;
+    if (lj_intro || lj_away || human(s)) return;                 // (areaslots: backstage, the game's own -- no ring to send him to)
     if (s < 4 && lc[s].roll == 3) { send_in(s, ai); return; }     // (sent back in: his way in -- the last resort, 13 s out)
     if (qa_lj_out > 0 && s == c - 1) lj_probe(s, ai);              // (QA: the walk-out probe)
 }
@@ -2677,4 +2758,12 @@ void lumberjack_qa2(u32 q) {
     //         all << 8 | roll-in whips on the ramp / stage << 16 | lumberjacks put on a man for being in reach << 24
     RD32(q + 0x64) = b8(q_idle_spells) | b8(q_idle_steps / 30u) << 8 | b8(q_raised_whips) << 16 | b8(q_engage_reach) << 24;
     RD32(q + 0x60) = b8(q_run_hits[0]) | b8(q_run_eng[0] / 120u) << 8 | b8(q_run_hits[1]) << 16 | b8(q_run_eng[1] / 120u) << 24;
+    // (areaslots)
+    //   lj_area  the area changes the job saw (to 255) | back to a ring's world (to 255) << 8 | lumberjack-seconds at the
+    //         posts since the first return (to 255) << 16 | the extra slots live (slots.c ms_live) << 24 | the job away from
+    //         the ring now << 25 | roll-ins started since the first return (to 15) << 26 | a Lumberjack match set up << 30
+    {   u32 post = q_post0 != 0xFFFFFFFFu ? (q_post_steps - q_post0) / 30u : 0u, sends = q_sends0 != 0xFFFFFFFFu ? q_sends - q_sends0 : 0u;
+        RD32(q + 0x68) = b8(q_area_n) | b8(q_ring_back) << 8 | b8(post) << 16 | (match_slots_count() > 0 ? 1u : 0u) << 24 |
+                         (u32)(lj_away & 1) << 25 | (sends > 15u ? 15u : sends) << 26 | (u32)(lj_live & 1) << 30;
+    }
 }

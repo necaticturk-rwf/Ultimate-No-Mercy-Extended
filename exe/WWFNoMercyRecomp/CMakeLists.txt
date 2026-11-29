@@ -164,6 +164,7 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/main/main.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_pads.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_stories.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/arcade_storyprompt.cpp      # (storyprompt 2026-11-27) the AI story prompt with the player's own roster
     ${CMAKE_SOURCE_DIR}/src/main/arcade_pages.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_hd.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_scene.cpp
@@ -179,6 +180,7 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/game/lift_canary.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_packs.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_firstrun.cpp         # (firstrun 2026-11-17) the first start: the mod made from the player's ROM
+    ${CMAKE_SOURCE_DIR}/src/main/arcade_defaults.cpp         #   (packstamp 2026-11-27) the player's editable files from the defaults folder
     ${CMAKE_SOURCE_DIR}/src/main/arcade_startup_status.cpp   #   (startup 2026-11-19) the window that says what a start is making
     ${CMAKE_SOURCE_DIR}/src/main/arcade_firstrun_ports.cpp   #   (its tables computed from the game's data, made again in C++)
     ${CMAKE_SOURCE_DIR}/src/main/arcade_firstrun_labels.cpp  #   (the menu lettering cut from the game's labels)
@@ -204,6 +206,7 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/romimport/revplay.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_redux.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_build.cpp
+    ${CMAKE_SOURCE_DIR}/src/romimport/ri_builtins.cpp     # (allfolders) a folder for every built-in Superstar
     ${CMAKE_SOURCE_DIR}/src/romimport/rr_core.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_hdrfill.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_content.cpp

@@ -1,0 +1,62 @@
+{
+  "about": "2026-11-26, rumbleout: as rumble_out_reg with RUMBLE CONTINUE on in Regular: player 1 out 40 s into the match is held while his CONTINUE? countdown runs (CONTINUE TIMER 10 s, nobody presses Start); the countdown run out, no continue is to come: the match ends for him the game's own way (its decision, forced -- the clock never more than 25 s past his elimination; the Multi Play results table).",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 600,
+  "shots": 6.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 257,
+    "qa_reg_player": 3,
+    "qa_out_p1": 40,
+    "rumble_continue_regular": true
+  },
+  "expect": [
+    {
+      "name": "Regular all along",
+      "when": "always",
+      "check": "(bs_tries & 1) == 0"
+    },
+    {
+      "name": "player 1 on controller 1 in slot 0 in the match",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 600 and s0_pad == 1 and s0_elim < 0"
+    },
+    {
+      "name": "player 1 eliminated",
+      "when": "any",
+      "check": "mode == -2 and s0_elim >= 0"
+    },
+    {
+      "name": "held for his CONTINUE? while its countdown runs",
+      "when": "any",
+      "check": "mode == -2 and (rr_next >> 24) == 0xC0 and ((rr_next >> 8) & 1) == 1 and s0_id != 0xFFFF"
+    },
+    {
+      "name": "never put back (nobody pressed Start)",
+      "when": "always",
+      "check": "mode != -2 or (rr_next >> 24) != 0xC0 or (rr_next & 255) == 0"
+    },
+    {
+      "name": "the match ended for him: the clock never more than 25 s past his elimination",
+      "when": "always",
+      "check": "mode != -2 or s0_elim < 0 or clock - s0_elim <= 25"
+    },
+    {
+      "name": "the Rumble decided",
+      "when": "any",
+      "check": "match_state == 4"
+    },
+    {
+      "name": "the Multi Play results table",
+      "when": "any",
+      "check": "mode == 0 and screen == 28"
+    }
+  ],
+  "shot_when": "$c.mode -eq -2 -and $c.s0_elim -ge 0"
+}

@@ -1,0 +1,45 @@
+{
+ "about": "svfix 2026-11-28 (the user: 'the wrestlers on the apron taunt way too much ... with more teammates'): the taunts of the men outside the legal pair (states 27 / 28 begun), a count a team in the game's log ('taunts:' each minute and at the end), 8-on-8, a team's taunts about one man's",
+ "match": "tag",
+ "rules": "normal",
+ "wrestlers": [
+  "STEVE AUSTIN",
+  "THE ROCK",
+  "TRIPLE H",
+  "UNDERTAKER"
+ ],
+ "costumes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "arena": "RAW IS WAR",
+ "control": [
+  "cpu",
+  "cpu",
+  "cpu",
+  "cpu"
+ ],
+ "matches": 1,
+ "seconds": 1200,
+ "speed": 8,
+ "shots": 15,
+ "options": {
+  "qa_survivor": 8,
+  "qa_sv_elim": 1
+ },
+ "shot_when": "$c.lj_w -gt 0",
+ "expect": [
+  {
+   "name": "the match started",
+   "when": "any",
+   "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+  },
+  {
+   "name": "no position ever went bad",
+   "when": "always",
+   "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+  }
+ ]
+}

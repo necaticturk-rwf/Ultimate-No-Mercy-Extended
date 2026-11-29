@@ -25,7 +25,7 @@ struct Xf { Dec a, b; float direct[16]; u8 target; u8 kind; uint64_t key = 0; u8
 struct Cam { bool valid = false, moving = false; Dec va{}, vb{}; float pa[16] = {}, pb[16] = {}, vp[16] = {}; };
 struct Frame { std::vector<Xf> xf; Cam cam[2]; bool snap = false; std::vector<V> v; std::vector<u32> idx; std::vector<Draw> draws; std::vector<NewTex> fresh; std::vector<int> dead; bool in_match = false; bool uses_screen = false; std::vector<u32> video; int swaps = -1;
                uint64_t serial = 0, vi = 0, vi_prev = 0, vi_hand = 0, t_begin = 0, t_begin_prev = 0, t_hand = 0; double w_vi = 0, w_vi_prev = 0;
-               uint32_t loads_keyed = 0, loads_matched = 0, verts_unmatched = 0, loads_plain = 0, verts_plain = 0; };     // ([visual 2026-11-19] the trace: points loaded with an owner, how many found last update's to blend from; and without one)   // (video: the Titantron's picture as it is in memory, when no camera pass draws it)
+               uint32_t loads_keyed = 0, loads_matched = 0, verts_unmatched = 0, loads_plain = 0, verts_plain = 0; uint32_t scene = 0; };     // ([visual 2026-11-19] the trace: points loaded with an owner, how many found last update's to blend from; and without one)   // (video: the Titantron's picture as it is in memory, when no camera pass draws it)
 // ([visual 2026-11-19] serial: the updates handed over, counted. vi: the game's retraces when this update was begun, vi_prev the last
 //  one's, vi_hand when it was handed over; t_begin, t_begin_prev, t_hand: the same moments on arcade::platform::ticks(). w_vi, w_vi_prev:
 //  when the retraces vi and vi_prev came, on clock_ms's clock -- the game's own even beat, 1/60 s each, whatever its thread was doing)

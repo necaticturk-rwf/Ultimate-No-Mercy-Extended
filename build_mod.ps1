@@ -57,12 +57,23 @@ try {
     # both compilers (gen/storyc.py, the exe's arcade_stories.cpp built alone) on every story: the same bytes
     python gen/storycmp.py
     if ($LASTEXITCODE) { throw "gen/storycmp.py: the two story compilers made different packs" }
+    # (storyprompt 2026-11-27) the AI prompt: the template the release ships (firstrun\stories\: the exe fills its ROSTER and
+    #  GROUPS with the player's own roster into stories\AI_STORY_PROMPT.md, arcade_storyprompt.cpp), and mod\stories' stock
+    #  copy, which must be what gen\storyprompt.py makes from today's compiler, roster, voices and samples
+    python gen/storyprompt.py --template build/story_prompt/AI_STORY_PROMPT.template.md | Out-Null
+    if ($LASTEXITCODE) { throw "gen/storyprompt.py --template failed" }
+    python gen/storyprompt.py build/story_prompt/AI_STORY_PROMPT.md | Out-Null
+    if ($LASTEXITCODE) { throw "gen/storyprompt.py failed" }
+    if ((Get-FileHash build\story_prompt\AI_STORY_PROMPT.md).Hash -ne (Get-FileHash stories\AI_STORY_PROMPT.md).Hash) {
+        throw "mod\stories\AI_STORY_PROMPT.md isn't what gen\storyprompt.py makes now: python mod\gen\storyprompt.py mod\stories\AI_STORY_PROMPT.md"
+    }
     $sources = 'src/draw.c', 'src/logic.c', 'src/gameplay.c', 'src/bigshow.c', 'src/media.c', 'src/commentary.c',
         'src/roster.c', 'src/variants.c', 'src/files.c', 'src/parts.c', 'src/skel.c', 'src/hd.c', 'src/hands.c', 'src/movex.c', 'src/announce.c',
         'src/arcctl.c', 'src/story.c', 'src/save.c', 'src/util.c', 'src/tron.c', 'src/arena.c', 'src/arena_ringstage.c', 'src/arena_entrance.c', 'src/arena_ring.c', 'recomp/hooks_recomp.c',
         'src/slots.c',   # (any32, 2026-11-18: last, so the existing code keeps its places)
         'src/lumberjack.c',   # (lumberjack, 2026-11-21: after slots.c, the same reason)
         'src/guestref.c',   # (guestref, 2026-11-22: after lumberjack.c, the same reason)
+        'src/teams.c',   # (survivor, 2026-11-26: after guestref.c, the same reason)
         'src/extras.c'   # (firstrun 2026-11-17: the built-in extras' flag, after them all: its word is a hole the first start fills)
     $objs = @(foreach ($f in $sources) {
         $o = "$out\$([IO.Path]::GetFileNameWithoutExtension($f)).o"

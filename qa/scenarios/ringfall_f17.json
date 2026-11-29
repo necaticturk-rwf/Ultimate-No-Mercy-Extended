@@ -1,0 +1,60 @@
+{
+  "wrestlers": [
+    "0x0378",
+    "STEVE AUSTIN"
+  ],
+  "costumes": [
+    0,
+    0
+  ],
+  "control": [
+    "cpu",
+    "cpu"
+  ],
+  "arena": "MONDAY NITRO",
+  "setup_flags": 65,
+  "rules": 43,
+  "matches": 2,
+  "seconds": 700,
+  "speed": 6,
+  "shots": 2,
+  "options": {
+    "qa_area_trace": 7
+  },
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the arena is MONDAY NITRO",
+      "when": "any",
+      "check": "venue == 10 and stage == 2"
+    },
+    {
+      "name": "no wrestler's position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    },
+    {
+      "name": "nobody under the ring (at the floor's height inside the ropes)",
+      "when": "always",
+      "check": "stage != 2 or match_frames == 0xFFFF or not ((s0_y < 45 and abs(s0_x) < 230 and abs(s0_z) < 230) or (s1_y < 45 and abs(s1_x) < 230 and abs(s1_z) < 230))"
+    },
+    {
+      "name": "slot 0's grapple moves were forced (3 or more)",
+      "when": "end",
+      "check": "forced >= 3"
+    }
+  ],
+  "about": "ringfall (2026-11-28, a player's report on 0.86.0: Steve Austin under the ring in a Ladder Match in MONDAY NITRO after Alex Wright's move): the move -- Alex Wright (Revenge import 0x0378, slot 0) has every grapple (entries 0-69) done as his entry 17, revenge:126e_1272 on No Mercy's 16584 (its man's file ends at level 7, the climb into the ring's), on Steve Austin, a Single Ladder Match in MONDAY NITRO, CPU vs CPU, places traced (areatr). The after: run on an install whose importer took the twin whose record ends where Revenge's own does (ri_movelib.cpp xref; the man's record ends by place, as No Mercy's 16584's) -- nobody under the ring",
+  "force": {
+    "slot": 0,
+    "entries": [
+      0,
+      69
+    ],
+    "as": 17
+  }
+}

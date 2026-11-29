@@ -1,0 +1,82 @@
+{
+  "about": "ctrlmap 2026-11-26, the user: 'when setting the mappings manually, the game accepts the input for the menu controls when mapping ... if I map \"A\" to something, the menu also receives \"A\" and I am mapping again'. Regular, F2 (the key); player 1's controller goes down to CONTROLS, then KEYBOARD (P1): BUTTONS & STICK, row A: ENTER asks for its key, X (held 0.6 s) is it -- then the controller's DOWN moves to row B; ESC back, down to ALL CONTROLLERS: BUTTONS & STICK, row A: the pad's A asks for it, its Y (held 0.6 s) is it, DOWN to row B; F2 saves and closes. Before the fix the capture ended on the press, the binding in play at once, and the game's next read of the N64 pad had the press as a new A: the same row's capture again (captures started 2 on the keyboard's page). bs_* = qa_ctlmap's (logic.c qa_state). The log has '[pads] keyboard: A = X' and '[pads] controllers (the default): A = Y'; the copy's controls_n64.json both.",
+  "match": "arcade",
+  "matches": 0,
+  "seconds": 75,
+  "shots": 5.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "25.0 key F2 200",
+    "27.0 1 dpdown 120",
+    "27.6 1 dpdown 120",
+    "28.2 1 dpdown 120",
+    "28.8 1 dpdown 120",
+    "29.4 1 dpdown 120",
+    "30.0 1 dpdown 120",
+    "31.0 1 a 120",
+    "33.0 1 dpdown 120",
+    "33.6 1 dpdown 120",
+    "34.2 1 dpdown 120",
+    "34.8 1 dpdown 120",
+    "35.4 1 dpdown 120",
+    "36.0 1 dpdown 120",
+    "37.0 1 a 120",
+    "39.0 1 dpdown 120",
+    "39.6 1 dpdown 120",
+    "40.2 1 dpdown 120",
+    "40.8 1 dpdown 120",
+    "41.4 1 dpdown 120",
+    "42.0 1 dpdown 120",
+    "43.0 key Return 150",
+    "45.0 key X 600",
+    "47.0 1 dpdown 120",
+    "49.0 key Escape 150",
+    "51.0 1 dpdown 120",
+    "52.0 1 a 120",
+    "54.0 1 dpdown 120",
+    "54.6 1 dpdown 120",
+    "55.2 1 dpdown 120",
+    "55.8 1 dpdown 120",
+    "56.4 1 dpdown 120",
+    "57.0 1 dpdown 120",
+    "58.0 1 a 150",
+    "60.0 1 y 600",
+    "62.0 1 dpdown 120",
+    "64.0 key F2 200"
+  ],
+  "expect": [
+    {
+      "name": "F2 open on KEYBOARD (P1): BUTTONS & STICK (page 10), on row A (6)",
+      "when": "any",
+      "check": "(bs_tries & 1) == 1 and ((bs_tries >> 8) & 0xFF) == 10 and ((bs_tries >> 16) & 0xFF) == 6"
+    },
+    {
+      "name": "the keyboard's A set (one capture, one binding), the capture over, and the next press moved the menu to row B (7)",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 10 and ((bs_tries >> 16) & 0xFF) == 7 and ((bs_tries >> 24) & 1) == 0 and (bs_grabs & 0xFF) == 1 and ((bs_grabs >> 8) & 0xFF) == 1"
+    },
+    {
+      "name": "the controllers' A set on ALL CONTROLLERS (page 11): two captures, two bindings, none on, the next press on row B (7)",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 11 and ((bs_tries >> 16) & 0xFF) == 7 and ((bs_tries >> 24) & 1) == 0 and (bs_grabs & 0xFF) == 2 and ((bs_grabs >> 8) & 0xFF) == 2"
+    },
+    {
+      "name": "never a capture asked for but the two ENTER / A did",
+      "when": "always",
+      "check": "(bs_grabs & 0xFF) <= 2"
+    },
+    {
+      "name": "never cancelled",
+      "when": "always",
+      "check": "((bs_grabs >> 16) & 0xF) != 2"
+    },
+    {
+      "name": "F2 closed at the end, the last capture set",
+      "when": "end",
+      "check": "(bs_tries & 1) == 0 and ((bs_grabs >> 16) & 0xF) == 1 and (bs_grabs & 0xFF) == 2"
+    }
+  ]
+}

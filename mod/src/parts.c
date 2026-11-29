@@ -49,8 +49,10 @@ int stock_looks_offset(int i) { return fields[i][0]; }
 const u8* roster_folder_key(u32 src, int* photo);
 int roster_folder_looks(u32 src, u32 dst);
 int roster_folder_hd_of_photo(int photo);
+int roster_builtin_looks(u32 src, u32 dst);
 void parts_unpack(u32 src, u32 dst) {
     if (roster_folder_looks(src, dst)) return;   // (2026-11-13, handlers1: a folder wrestler's looks as numbers, as they are)
+    if (roster_builtin_looks(src, dst)) return;  // (folderdata 2026-11-26: a built-in extra's folder's looks, as numbers)
     {   // A folder wrestler with his own photo: his real looks, with his photo in place of theirs.
         int photo = 0;
         const u8* real = roster_folder_key(src, &photo);

@@ -100,7 +100,15 @@ KIND_SEEN = {15: 30}     # (Revenge's kind 15 is in no file both games have: 0x1
 def xref(NM, RV):
     """{Revenge animation file: its No Mercy twin} -- the file with the same bytes but the first (that byte is the header's
     end pose and turn, which the games number differently); of several, the one whose record agrees with Revenge's own in
-    the most bytes, the lowest number among equals. From the ROMs, at every first start; never shipped."""
+    the most bytes, the lowest number among equals. From the ROMs, at every first start; never shipped.
+    (ringfall, 2026-11-28) Of several, first those whose record ends where Revenge's own does (byte 0's low half, the end
+    level: the games number it alike -- 3,041 of the 3,108 twins agree), then the most bytes, the lowest number. No Mercy
+    plays one motion in several files with records of their own for each use, and the end level is the use's: Revenge's
+    0x1272 (the man's side of a Suplex's variant, revenge:126e_1272: 25 Revenge imports' entry 17) has four, 0x3317 / 0x331B
+    / 0x33C6 / 0x422B, and the most bytes alone took 0x3317 (a tie with 0x331B, the lower number) -- whose record ends at 7,
+    the climb into the ring's (set_place_from_end_level: place bit 0x20, the ring's bit cleared). A player's report on 0.86.0:
+    the man that move was done to lay in the ring with neither the ring's bit nor the floor's, and ended up under the ring.
+    Revenge's own record ends by place (0), as No Mercy's own move there (16584: 0x33B7 / 0x33B8) does; 0x33C6 is that."""
     T = {}
     for g in range(NM_REC0, NM_REC0 + NM_RECN):
         d = NM(g)
@@ -113,7 +121,8 @@ def xref(NM, RV):
         rr = RT[36 * (f - REV_REC0):36 * (f - REV_REC0) + 36]
         best = None
         for g in T[d[1:]]:
-            s = sum(a == b for a, b in zip(NT[36 * (g - NM_REC0):36 * (g - NM_REC0) + 36], rr))
+            nr = NT[36 * (g - NM_REC0):36 * (g - NM_REC0) + 36]
+            s = ((nr[0] & 15) == (rr[0] & 15), sum(a == b for a, b in zip(nr, rr)))
             if best is None or s > best[0]: best = (s, g)
         X[f] = best[1]
     return X

@@ -86,14 +86,17 @@ static const ExtPhoto ext_photos[] = {
 };
 // (A folder wrestler's photo: its palette, then its picture. roster.c)
 const u8* roster_folder_photo(int photo);
+const u8* roster_stock_photo_pic(int photo);   // (folderdata 2026-11-26: a built-in's own folder's photo -- roster.c)
 static const u8* photo_tlut(int p) {
     { const u8* mine = roster_folder_photo(p); if (mine) return mine; }
+    { const u8* his = roster_stock_photo_pic(p); if (his) return his; }
     for (u32 i = 0; i < sizeof ext_photos / sizeof ext_photos[0]; i++) if (ext_photos[i].photo == p) return ext_photos[i].tlut;
     for (int i = 0; i < NM_PHOTOS_N; i++) if (nm_photos[i].photo == p) return nm_photos[i].tlut;
     return 0;
 }
 static const u8* photo_ci4(int p) {
     { const u8* mine = roster_folder_photo(p); if (mine) return mine + 32; }
+    { const u8* his = roster_stock_photo_pic(p); if (his) return his + 32; }
     for (u32 i = 0; i < sizeof ext_photos / sizeof ext_photos[0]; i++) if (ext_photos[i].photo == p) return ext_photos[i].ci4;
     for (int i = 0; i < NM_PHOTOS_N; i++) if (nm_photos[i].photo == p) return nm_photos[i].ci4;
     return 0;

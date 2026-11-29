@@ -1,0 +1,26 @@
+{
+  "about": "2026-11-26, rumbleout, exploration (not a check of the fix): a Royal Rumble from Regular's Multi Play menu, computer only, F2's defaults, qa_tags: the game-menu Rumble's set-up bits, entrant count and the field drawn, each entrant with his class, in the log ([removal] tags: lines); its first minutes only.",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 400,
+  "speed": 6,
+  "shots": 40.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 257,
+    "qa_reg_player": 1,
+    "qa_tags": 1
+  },
+  "expect": [
+    {
+      "name": "the game-menu Rumble live",
+      "when": "any",
+      "check": "mode == -2 and (bs_step >> 28) == 3"
+    }
+  ]
+}

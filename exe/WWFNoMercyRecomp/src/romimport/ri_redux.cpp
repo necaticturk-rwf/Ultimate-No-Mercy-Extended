@@ -29,7 +29,12 @@ void walk(const fs::path& d, std::vector<Folder>& out) {
                     auto& s = w["source"];
                     if (s.value("game", std::string()) == "WCW/nWo Revenge" && s.contains("code") && s["code"].is_string()) code = s["code"].get<std::string>();
                 }
-                if (!fid.empty()) out.push_back({ d, fid, code });
+                // (allfolders 2026-11-26) a built-in Superstar's own folder ("builtin": the first start writes one for each
+                //  Revenge port) is not a Revenge import: it has no theme of the importer's for Redux's to replace -- his
+                //  theme is the game's own, Redux's song already in it with the patch (the content pack, ri_content) -- so it
+                //  is left out, as before these folders existed (else every port was reported as "kept the player's")
+                const bool builtin_own = w.contains("builtin") && !w.contains("based_on");
+                if (!fid.empty() && !builtin_own) out.push_back({ d, fid, code });
             } catch (...) {}
         }
     }
@@ -89,6 +94,7 @@ ReduxResult redux_themes_apply(const fs::path& wrestlers, Roms& R, ojson& rec, c
         write_file(f.dir / "theme.bin", nw.bin); write_file(f.dir / "theme.meta", nw.meta);
         Bytes both = nw.bin; both.insert(both.end(), nw.meta.begin(), nw.meta.end());
         wrote[rel] = sha256_hex(both);
+        res.wrote.push_back(rel);
         res.log.push_back("  " + rel + strf(": Revenge Redux's song 0x%02X", *song));
         res.done++;
     }

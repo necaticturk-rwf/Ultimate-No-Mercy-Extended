@@ -74,6 +74,16 @@ The three engine steps any32 added (slots.c), for every match type:
    slots 2 and 3 the type's own -- the menus see the type's own slots again.
 5. `match_slots_hud()` -- the HUD stays the type's: an extra slot's panel is hidden (a tag match's panel count is the
    engine's count; a singles match's is 2 anyway).
+6. An area change (areaslots, 2026-11-27) -- a brawl through a door, backstage and back: the game moves every man
+   present to the new area's arrival spot and runs `func_80115000` again, its first branch (match_start_flags
+   0x8016B598 & 2), which only moves the men (place bits, the door's walk 190 / standing 1, the count stopped) and
+   leaves their roles, sides, targets and records as they were. `match_slots_setup` takes that second call for what it
+   is: with the match live (`ms_live`) the model is kept -- slots, roles (asserted: the computer's, not a side), rule,
+   job, steps -- and the job is told (`ms_area_change`: a free extra fights where the game put him; the lumberjacks'
+   `lumberjack_area_change(ring)` -- backstage they wait out of sight at ringside, back in a ring's world each is at his
+   post again). Before this it cleared `ms_live` there (no request pending), and the extras' logic was off for the rest
+   of the match, their slots not emptied at its end. A match with no extras is as before: the call clears the model.
+   (The Survivor Series team match's own case, `teams_area_change`, is the same kind of job hook.) QA lumberjack_door.
 
 Pins on extras, as found: in every QA run (up to 30 extras, minutes of fighting) no computer player ever covered an
 extra -- the game's AI covers only a man who is a side of the match (+0xE9 0x10), which an extra is not. So under the
@@ -580,7 +590,48 @@ the walk-out after the competitors' entrances, before the bell, stays (no rework
 and a shared rivals API, with a class for every import (woman, valet, manager, announcer, referee, official) that every
 random pool keeps out -- roster-tags' work, in use here since lumberjack3 (`roster_rivals`, `roster_not_drawn`); no damage between lumberjacks (their moves still play); full spirit at the start.
 
-### Survivor Series elimination / 3-on-3 .. 8-on-8 tag (design only)
+### Survivor Series elimination / 3-on-3 .. 8-on-8 tag (survivor branch, 2026-11-27: TEAM and ELIMINATION layers built -- `mod/src/teams.c`)
+Built so far (QA survivor_tag3 / survivor_elim4 / survivor_p1 / survivor_menu_reg / survivor_menu_arcade; entrances still to come):
+- The game's own tag match (0x2000, not tornado) with the men past two a side in extra slots made COMPETITORS (slots.c job
+  MS_JOB_TEAM). The side is the slot's bit 1 (the game's own reading of a tag side: tag_man_must_return's apron zones, the
+  corner by slot & 2): team A 0,1,4,5,8,9,12,13, team B 2,3,6,7,10,11,14,15; an odd number a side leaves one slot empty
+  (3 a side: slot 5). The corner bit +0xE9 0x20 is team B's (slots 2 / 3 carry it from the match flags; its corner is + +).
+- Waiting men all on their team's apron, a line from the corner along its two sides (at_own_tag_corner's quarter): the game's
+  own "in place", so its out-of-place count never sends one back. (The floor line sketched below was not used: the game
+  counts a tag man on the floor out of place and walks him back.)
+- ONE PARTNER a side: the legal man and the man he tags next (the one who waited longest) are each other's +0x0C -- the
+  game's own two-man tag pair; the other waiting men have none (their own slot) and wait. With every waiting man the legal
+  man's partner all of them broke up each pin and brawled on the floor and backstage: 2 eliminations in 80 minutes.
+- Four-slot rules of the game's hand-over put right at the root: hand_over_legal_man aims the other side by slot ^ 2 / ^ 1
+  (a target past the slots -> the other side's legal man, at run_cpu_step's start and each step; a man in a move whose
+  pair's man the hand-over overwrote gets him back -- a man held across the ropes stayed in state 20 for good).
+- Elimination: every fall reaches func_8011723C (logic.c arcade_elim_check -> teams_on_elim): men left -> 0, the game
+  records him out and the match goes on; the next legal man is the one who waited longest. The count-out (which decides a
+  tag match outright, decide_match_result(0x80000)) is taken one step before: every legal man on the floor out, recorded
+  with end_match_with_result(.., 0x80000), the count reset. The last side with men wins (the game's end of the match).
+  The eliminated man: the game's state 150 out of the ring, then his computer player's walk (plan 60 legs) round the ring
+  and up the aisle; out of sight he is hidden and put away (the tag rule's back-to-your-corner count kept at nothing for
+  him). The Royal Rumble has no exit walk of its own to reuse: it refills an eliminated man's slot.
+- The last man of a side counted out ends the match through the game's own end check: his result's count-out bit
+  (+0x94 0x10, as a story's scripted count-out) -> match_end_check -> eliminate_slot (teams_on_elim) -> the count-out
+  decision (story.c story_co_call -> teams_co_call: end_match_with_result with the side left). Ending it from the team
+  step recorded the result but left the match going (b15): only the end check's answer stops the match step.
+- Human take-over (round 2): a player's man eliminated, his controller goes to his team's next man still in (the CPU
+  bit and the slot's controller, 0x80189D10 and the menus' copy) -- never his state, target or buttons.
+- Menus (round 3): Regular > Multi Play has a Survivor Series row under Lumberjack Match (its own MATCH page: Tag Match,
+  Teams: N on N (2..8, default 4), Picked: Random / Select -- labels in the game's lettering, made from the ROM at first
+  start); Arcade Versus' MATCH page has it under Lumberjack Match (A: the game's Tag Match row, asked for as a Survivor
+  Series). F2 > SURVIVOR SERIES: MEN A SIDE, PICKED. Random fill excludes women and announcers unless picked
+  (arcade_draw_lumberjacks, as the Lumberjack's).
+- Card and results: the tag card's caption (text 0xF0F1) reads "Survivor Series"; the results' middle box (text_for_code)
+  reads "Survivor Series" over the game's finish words, or "Sole Survivor" over his name when one man of the winning
+  side is left.
+- HUD: each side's legal man at its top corner and the man he tags next under him; the other panels hidden. A change
+  moves the panel the game's way (corner byte, panel place, place_hud_quad_points for the panel, plate and icon) and
+  reloads its picture by side and controller (load_picture_and_palette 0x340 + the game's table): the player's letter
+  follows the take-over.
+
+The design as first written:
 How it fits the Lumberjack's model: the same slots and per-slot fields; the partners are COMPETITORS (a side each,
 `ms.side`), not extras -- one LEGAL a team, the rest WAITING in their corner (a corner place, as a lumberjack's post is a
 place round the ring: `ms_place`); ELIMINATED men walk to the back (as a lumberjack is kept out of the ring, an

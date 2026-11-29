@@ -325,6 +325,7 @@ template <typename... Ts>
 // are installed. (portable's 2026-11-15 hook ran a bundled Python's firstrun\firstrun.py when firstrun\plan.json was there;
 // that builder was never brought into the project, and no player needs Python.)
 void arcade_firstrun_build();
+void arcade_defaults_sync();      // (packstamp 2026-11-27: arcade_defaults.cpp)
 bool arcade_commentary_will_build();   // (startup 2026-11-19: commentary/arcade_commentary_build.cpp)
 // The six-man engine's words (six_rompatch.h), for the first start's builder: the mod's patched copies are of the six-man ROM.
 std::span<const uint32_t[2]> arcade_six_rom_patch() { return six_rom_patch; }
@@ -1082,6 +1083,7 @@ static void mod_set_movement_rotation(uint8_t* rdram, recomp_context* ctx) {
 void arcade_pads_special(int player, uint16_t buttons, float* x, float* y);   // (arcade_pads.cpp: the bindable SPECIAL)
 void arcade_pads_player_profile(int player);                                    // (arcade_pads.cpp: a player's bindings on his pad)
 void arcade_pads_snapback(int player, uint16_t* buttons);                       // (arcade_pads.cpp: a stick's spring-back)
+void arcade_pads_capture_hold(int player, uint16_t* buttons, float* x, float* y);  // (arcade_pads.cpp: a control being set)
 static bool get_n64_input_for_mods(int controller_num, uint16_t* buttons, float* x, float* y) {
     arcade_pads_player_profile(controller_num);   // [arcade 2026-11-19] the player's own bindings, whatever pad is his
     const bool ok = recompinput::profiles::get_n64_input(controller_num, buttons, x, y);
@@ -1090,6 +1092,9 @@ static bool get_n64_input_for_mods(int controller_num, uint16_t* buttons, float*
     // [arcade 2026-11-19] SPECIAL (the operator menu's CONTROLS pages): while its key / button is held, the analog stick
     // pushed the way the d-pad is held -- before the movement's rotation below, from the d-pad as the player holds it
     if (ok) arcade_pads_special(controller_num, *buttons, x, y);
+    // [arcade 2026-11-26] while F2 sets a control (a binding's capture, CONTROLLER SETUP), the presses are its own: the
+    // game's pads read nothing (arcade_pads.cpp -- the menu's own reads of them come after, never with those presses)
+    if (ok) arcade_pads_capture_hold(controller_num, buttons, x, y);
     const float rotation = mod_movement_rotation.load();
     if (!ok || rotation == 0.0f) {
         return ok;
@@ -1364,7 +1369,10 @@ int main(int argc, char** argv) {
     // nomercy_arcade.nrm, which install_bundled_mods copies into mods\ as ever. A developer's install (no firstrun\) is left alone.
     // (startup 2026-11-19) run under the start-up status window: it opens only when something is made (the first start, a ROM
     // added or taken away, content\reimport.txt, a changed input, a commentary disc), and says what (arcade_startup_status.h)
+    // (packstamp 2026-11-27) first the files a player may edit, from the release's defaults\ where they aren't there (or are a
+    // release's unchanged copy); an edited one is kept and the new default put beside it as <name>.new (arcade_defaults.cpp)
     startup_status::run([] {
+        arcade_defaults_sync();
         arcade_firstrun_build();
         if (arcade_commentary_will_build())
             startup_status::say(startup_status::Kind::Making, "the commentary pack from the disc image in roms\\ -- in the background, while you play");

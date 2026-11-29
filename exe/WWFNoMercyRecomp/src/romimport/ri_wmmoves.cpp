@@ -217,6 +217,7 @@ struct WmMoveLib::Impl {
     // ---- Anims (wmlib.py): WrestleMania 2000's animation files as No Mercy plays them --------------------------------
     std::map<int, int> nm_of;                           // (WM2000 file -> No Mercy file, the very bytes)
     std::map<int, int> tail_of;                         // ((2026-11-20, revmoves2) WM2000 file -> No Mercy file, all bytes but the first)
+    std::map<int, std::vector<int>> same_motion;        // ((ringfall) WM2000 file -> every such No Mercy file, lowest first)
     std::vector<std::map<int, int>> conv;
     std::map<int, int> snd, b0;
     std::map<std::pair<Bytes, Bytes>, int> content_ix; // (bytes, record) -> content number
@@ -627,6 +628,21 @@ struct WmMoveLib::Impl {
                 if (it != nm_tail.end()) tail_of[(int)f] = it->second;
             }
         }
+        // (ringfall, 2026-11-28) every No Mercy file of such a twin's motion, lowest first: No Mercy plays one motion in several
+        // files, each with a record of its own for its use, and get() takes the one whose record ends where WrestleMania
+        // 2000's own does (wmlib.py the same)
+        {
+            std::map<std::string, std::vector<int>> all_by;
+            std::map<Bytes, std::vector<int>> all_tail;
+            for (uint32_t g = NM_ANIM0; g < NM_ANIM0 + NM_ANIM_N; g++) {
+                const Bytes* b = N->get(g);
+                if (!b) continue;
+                all_by[md5_hex(*b)].push_back((int)g);
+                if (b->size() > 8) all_tail[Bytes(b->begin() + 1, b->end())].push_back((int)g);
+            }
+            for (auto& [f, g] : nm_of) same_motion[f] = all_by[md5_hex(wfile((uint32_t)f))];
+            for (auto& [f, g] : tail_of) { const Bytes& b = wfile((uint32_t)f); same_motion[f] = all_tail[Bytes(b.begin() + 1, b.end())]; }
+        }
         // learn: per record byte the most usual No Mercy value, the sounds' numbers, an animation's first byte
         std::vector<std::map<int, OrderedCounter<int>>> m(36);
         std::vector<int> m_order;                       // (unused: dict order doesn't matter for a lookup table)
@@ -658,6 +674,19 @@ struct WmMoveLib::Impl {
         int twin = -1;                                  // (No Mercy's file: the same bytes, or (revmoves2) all but the first)
         if (auto it = nm_of.find(f); it != nm_of.end()) twin = it->second;
         else if (auto t2 = tail_of.find(f); t2 != tail_of.end()) twin = t2->second;
+        // (ringfall, 2026-11-28) of the No Mercy files with that motion, the lowest whose record ends where WrestleMania 2000's
+        // own does (byte 0's low half, the end level), else the lowest: the end level is the use's. wm2000:4360's man (49
+        // WrestleMania 2000 imports, most at entry 17 on No Mercy's 16584) was 0x3317 -- the lowest of four, whose record ends at 7,
+        // the climb into the ring's (place bit 0x20, the ring's bit cleared): the man lay in the ring as if half way in, and
+        // ended up under the ring (a player's report on 0.86.0, the same file through Revenge's 126e_1272: ri_movelib.cpp xref).
+        // Of the library's moves it changes that one and two more, which now end on the mat (1, WrestleMania 2000's own):
+        // wm2000:3608's man (played on No Mercy's 3988, whose own files 0x3CF6 / 0x3CF7 end there too) and wm2000:4240 (no
+        // moveset plays it); the move IDs, the movesets and the rules learned from the twins come out the same
+        if (twin >= 0 && (na_rec(twin)[0] & 15) != (wa_rec(f)[0] & 15)) {
+            auto sm = same_motion.find(f);
+            if (sm != same_motion.end())
+                for (int g : sm->second) if ((na_rec(g)[0] & 15) == (wa_rec(f)[0] & 15)) { twin = g; break; }
+        }
         if (twin >= 0) {
             const uint8_t* nr = na_rec(twin);
             r = intern(&(*N)(twin), Bytes(nr, nr + 36));
@@ -951,6 +980,7 @@ struct WmMoveLib::Impl {
     void init_library(const fs::path& wm_wrestlers) {
         // the 58 men (wmlib.py men: the fixes by roster index)
         std::vector<fs::path> ps;
+        note_listing(wm_wrestlers);     // (packstamp 2026-11-27: a fix added here changes the library -- its pack's format stamp)
         for (auto& de : fs::directory_iterator(wm_wrestlers))
             if (de.path().extension() == ".json" && de.path().filename().string().find(".photo") == std::string::npos) ps.push_back(de.path());
         std::sort(ps.begin(), ps.end());

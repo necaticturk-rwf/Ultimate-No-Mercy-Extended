@@ -10,7 +10,8 @@
 //
 // None of it is saved: the working copies of the roster are changed in memory, and whenever the
 // game packs Benoit's data for the save it is given Benoit's own (bigshow_pack_pre / _post), so the
-// save file never has Big Show in it. Turn the option (or the arcade) off and Benoit is back.
+// save file never has Big Show in it. Without No Mercy Plus V3 Big Show isn't in, and Benoit is in his own box (there is no
+// switch for him: folderdata, 2026-11-26).
 #include "arcade.h"
 
 // ---- the roster's working data (built at boot from the ROM, then from the save) -----------------
@@ -75,7 +76,7 @@ static const u8 bs_look[4][LOOK_SIZE] = {
 // His moves and abilities in the roster: No Mercy Plus V3's, packed (roster_ext.h, gen/mkroster.py);
 // roster.c sees that the game unpacks them right.
 #define bs_moves roster_bigshow_moveset()
-static int bs_on;                       // Big Show is wanted (the option, with the arcade on)
+static int bs_on;                       // Big Show is in (No Mercy Plus V3 there: logic.c arcade_roster_opt)
 #ifdef ARCADE_TEST
 int dbg_bs_rebuild;                     // tests: build his records again (after bs_look changed)
 #endif
@@ -111,8 +112,23 @@ static u32 moves_addr(void) {
     u32 base = RD32(NM_ROSTER_MOVES);
     return ram_ptr(base) ? base + (u32)(ORD_BENOIT * MOVES_SIZE) : 0;
 }
-// The record is Big Show's (by its name; whatever else the game did to it)
-static int is_big_show(u32 rec) { return same_bytes(rec + REC_NAME, (u32)bs_name, (int)sizeof bs_name); }
+// The record is Big Show's (by its name; whatever else the game did to it). Changed for new features (Ultimate No Mercy) --
+// folderdata, 2026-11-26: by the name his costume c has -- his folder's, if it gives one (roster.c roster_bigshow_name: every
+// built-in's folder applies, Big Show's too), else BIG SHOW -- as build_record writes it (put_str: at most 20 letters).
+const char* roster_bigshow_name(int c);
+void roster_bigshow_apply(int c, u32 rec);
+static int is_big_show_c(u32 rec, int c) {
+    const char* n = roster_bigshow_name(c);
+    if (!n) return same_bytes(rec + REC_NAME, (u32)bs_name, (int)sizeof bs_name);
+    int len = 0;
+    while (len < 0x14 && n[len]) len++;
+    for (int i = 0; i < len; i++) if (RD8(rec + REC_NAME + (u32)i) != (u8)n[i]) return 0;
+    return RD8(rec + REC_NAME + (u32)len) == 0;
+}
+static int is_big_show(u32 rec) {      // (the save's packing: any of his four, by which record of ordinal 14's it is)
+    for (int c = 0; c < 4; c++) if (rec == rec_addr(c)) return is_big_show_c(rec, c);
+    return is_big_show_c(rec, 0);
+}
 
 static void build_record(u32 rec, int c) {
     put_str(rec + REC_NAME, bs_name, 0x15);
@@ -123,6 +139,7 @@ static void build_record(u32 rec, int c) {
     RD8(rec + REC_HEIGHT) = BS_HEIGHT;
     RD8(rec + REC_MUSIC) = MUSIC_BIG_SHOW;
     RD8(rec + REC_VIDEO) = VIDEO_BIG_SHOW;
+    roster_bigshow_apply(c, rec);   // (folderdata 2026-11-26: his own folder's fields over these, if it gives any)
 }
 
 // Every frame (the game's thread, the controller read), whatever the arcade is doing: Big Show in
@@ -134,12 +151,12 @@ void bigshow_frame(int on) {
     u32 m = moves_addr();
     if (!rec_addr(0) || !m) return;
 #ifdef ARCADE_TEST
-    { if (dbg_bs_rebuild) { dbg_bs_rebuild = 0; if (on) for (int c = 0; c < 4; c++) if (is_big_show(rec_addr(c))) build_record(rec_addr(c), c); } }
+    { if (dbg_bs_rebuild) { dbg_bs_rebuild = 0; if (on) for (int c = 0; c < 4; c++) if (is_big_show_c(rec_addr(c), c)) build_record(rec_addr(c), c); } }
 #endif
     int rebuilt = 0;
     for (int c = 0; c < 4; c++) {
         u32 r = rec_addr(c);
-        int bs = is_big_show(r);
+        int bs = is_big_show_c(r, c);
         if (on && !bs) {
             copy_bytes((u32)benoit_rec[c], r, REC_SIZE);
             have_rec |= 1 << c;

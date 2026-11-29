@@ -116,7 +116,12 @@ RECOMP_HOOK("func_8010DD38") void arcade_on_scene_request(s32 a0) {
 // The RULES page's preset for the match type (ovl_c func_80134140): a Royal Rumble's without pins,
 // submissions or rope breaks -- in Arcade (logic.c decides: the user, 2026-11-07, a per-mode toggle, off in Regular).
 RECOMP_HOOK_RETURN("func_80134140") void arcade_on_rules_preset(void) {
+    { extern void survivor_rules_apply_post(void); survivor_rules_apply_post(); }   // (svfix: a Survivor Series' own RULES, teams.c)
     arcade_rules_preset_done();
+}
+// (svfix) ... and as it starts: with `apply`, the rules played are about to be stored in the match type's slot
+RECOMP_HOOK("func_80134140") void sv_on_rules_apply(s32 apply) {
+    extern void survivor_rules_apply_pre(s32 apply); survivor_rules_apply_pre(apply);
 }
 
 // The menus' action interpreter (ovl_c func_8010F0A8(action, record, row) -> the next screen): which action ran, for
@@ -141,11 +146,40 @@ RECOMP_HOOK("func_8010CE74") void arcade_on_pages_skip(void) { arcade_number_set
 // The computer player has decided a slot's buttons for the step (ovl_e func_800F03F0, called from
 // func_80118368 for a computer slot): in a Royal Rumble, he goes for eliminations (gameplay.c).
 static s32 cpu_slot = -1;
-RECOMP_HOOK("func_800F03F0") void arcade_on_cpu(s32 slot) { cpu_slot = slot; }
+RECOMP_HOOK("func_800F03F0") void arcade_on_cpu(s32 slot) {
+    cpu_slot = slot;
+    { extern void teams_cpu_pre(s32 s); teams_cpu_pre(slot); }   // (survivor: his target a man of the match first -- teams.c)
+}
 RECOMP_HOOK_RETURN("func_800F03F0") void arcade_on_cpu_done(void) {
     arcade_rumble_ai(cpu_slot);                     // (any Rumble, both modes: its F2 option decides)
     { extern int ms_live; extern void match_slots_cpu(s32 s); if (ms_live) match_slots_cpu(cpu_slot); }   // (any32: extra slots, slots.c)
+    { extern void teams_dodge(s32 s, int from_hook); teams_dodge(cpu_slot, 0); }   // (svfix: the waiting men's dodge, only
+                                                                    //  while the return hook below has never fired -- teams.c)
+    { extern void teams_dodge_watch(s32 s); teams_dodge_watch(cpu_slot); }   // (svfix: ... and as a man runs at him -- teams.c)
+    { extern void teams_taunt_note(s32 s); teams_taunt_note(cpu_slot); }     // (svfix QA: his plan, for the taunts' measure -- teams.c)
+    { extern void apron_audit_cpu(s32 s); apron_audit_cpu(cpu_slot); }   // (QA apronaudit: the plan given, for the log -- teams.c)
 }
+// (svfix item 5) The CPU's plan choice (ai_plan_0_choose, ovl_e func_800FD970 -- converted, but reached through the plan table
+// by run_cpu_step, translated) has chosen: a waiting man's extra dodge (teams.c teams_dodge).
+RECOMP_HOOK_RETURN("func_800FD970") void sv_on_plan0_done(void) {
+    extern void teams_dodge(s32 s, int from_hook); teams_dodge(cpu_slot, 1);
+}
+
+// A man's rope rebound (state 4, func_8010F624) and his dives out over the ropes (113 func_8013BB78, 114 func_8013B0B4):
+// each knocks off every man on the apron within 66 (knock_men_off_apron). More than three a side his own waiting teammates
+// are passed over for the step (teams.c teams_rebound_pre / _post: the game's own +0x80 bit 0). The three are converted
+// (lifted.cpp), but the state machine reaches them through its table (0x80144CF0) by address: the hooked copies run.
+RECOMP_HOOK("func_8010F624") void teams_on_rebound(u32 step) { extern void teams_rebound_pre(u32 step); teams_rebound_pre(step); }
+RECOMP_HOOK_RETURN("func_8010F624") void teams_on_rebound_done(void) { extern void teams_rebound_post(void); teams_rebound_post(); }
+RECOMP_HOOK("func_8013BB78") void teams_on_dive113(u32 step) { extern void teams_rebound_pre(u32 step); teams_rebound_pre(step); }
+RECOMP_HOOK_RETURN("func_8013BB78") void teams_on_dive113_done(void) { extern void teams_rebound_post(void); teams_rebound_post(); }
+RECOMP_HOOK("func_8013B0B4") void teams_on_dive114(u32 step) { extern void teams_rebound_pre(u32 step); teams_rebound_pre(step); }
+RECOMP_HOOK_RETURN("func_8013B0B4") void teams_on_dive114_done(void) { extern void teams_rebound_post(void); teams_rebound_post(); }
+
+// The man tagged in (state 147, func_8013874C, converted, reached through the state table): his hand-over aims other men
+// whatever they are doing -- a man in a hold keeps his pair's man (teams.c teams_handover_pre / _post).
+RECOMP_HOOK("func_8013874C") void teams_on_tagged_in(u32 step) { extern void teams_handover_pre(u32 step); teams_handover_pre(step); }
+RECOMP_HOOK_RETURN("func_8013874C") void teams_on_tagged_in_done(void) { extern void teams_handover_post(void); teams_handover_post(); }
 
 // osContGetReadData (fills the controller array at 0x80063350) returned. Big Show (bigshow.c), the new Superstars
 // and NM+'s media are the roster's options in both modes (until 2026-11-07 the arcade off put Benoit back and
@@ -183,10 +217,12 @@ RECOMP_IMPORT("*", int recomp_arcade_stock_count(void));
 RECOMP_IMPORT("*", void recomp_arcade_stock_get(int i, u32 dst));
 RECOMP_IMPORT("*", int recomp_arcade_stock_photo(int i, int c, u32 dst));
 RECOMP_IMPORT("*", void recomp_arcade_stock_note(int i, int what_costume, int a, u32 b));
+RECOMP_IMPORT("*", int recomp_arcade_stock_slots(int i, u32 dst));   // (folderdata 2026-11-26: his folder's moves.json)
 int plat_stock_count(void) { return recomp_arcade_stock_count(); }
 void plat_stock_get(int i, u32 dst) { recomp_arcade_stock_get(i, dst); }
 int plat_stock_photo(int i, int c, u32 dst) { return recomp_arcade_stock_photo(i, c, dst); }
 void plat_stock_note(int i, int what, int c, int a, u32 b) { recomp_arcade_stock_note(i, what << 8 | (c & 0xFF), a, b); }
+int plat_stock_slots(int i, u32 dst) { return recomp_arcade_stock_slots(i, dst); }
 // (2026-11-13, removal) The stock Superstars whose folders were deleted (exe arcade_wrestlers.cpp), and the mod's lines about
 // what it did with whatever still names one (mod roster.c "removed").
 RECOMP_IMPORT("*", int recomp_arcade_removed_count(void));
@@ -216,6 +252,9 @@ u32 plat_wrestler_class(u32 id) { return recomp_arcade_wrestler_class(id); }
 int plat_rivals(u32 a, u32 b) { return recomp_arcade_rivals(a, b); }
 RECOMP_IMPORT("*", int recomp_arcade_family_rest(u32 id));
 int plat_family_rest(u32 id) { return recomp_arcade_family_rest(id); }
+// (sameperson, 2026-11-27: the person a Superstar is -- equal for two versions of one man: exe arcade_wrestlers.cpp person_of_id)
+RECOMP_IMPORT("*", int recomp_arcade_person_of(u32 id));
+int plat_person_of(u32 id) { return recomp_arcade_person_of(id); }
 // (2026-11-12, handlers: a folder wrestler's own low-detail model -- exe arcade_wrestlers.cpp, mod parts.c / files.c)
 RECOMP_IMPORT("*", u32 recomp_arcade_wrestler_file(u32 file, u32 dest));
 RECOMP_IMPORT("*", int recomp_arcade_wrestler_model(int i, int costume, u32 model));
@@ -563,6 +602,15 @@ RECOMP_PATCH s32 func_801199F0(s32 slot) {
 RECOMP_PATCH s32 func_8013FEF4(u32 w) {
     return arcade_down_anim(w, 1);
 }
+// (survivor round 6) The target switch (ovl_e func_800EC484, the six-man engine's rewrite) and the camera's men in play
+// (func_800EE594 slots_in_play_mask): the game's own steps, a team match's teammates and eliminated men left out (teams.c).
+s32 teams_retarget(u32 self, u32 flags); u32 teams_play_mask(void);
+RECOMP_PATCH s32 func_800EC484(u32 self, s32 flags) { return teams_retarget(self, (u32)flags); }
+RECOMP_PATCH s32 func_800EE594(void) { return (s32)teams_play_mask(); }
+// (survivor round 7) The strikes' and grabs' target list (the six-man engine's rw_tl_call -> build_action_target_list): a team
+// match's own men left off as a stock tag side's are (teams.c teams_target_list).
+void teams_target_list(u32 w, s32 arg1, u32 kind, u32 list);
+RECOMP_PATCH void rw_tl_call(u32 w, s32 arg1, u32 kind, u32 list) { teams_target_list(w, arg1, kind, list); }
 // A slot is eliminated (ovl_e func_8011723C) -> the match is over: the game's function, with the
 // arcade's Rumble holding the player's slot while his continue is to come (logic.c).
 RECOMP_PATCH s32 func_8011723C(s32 slot) {

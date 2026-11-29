@@ -1,0 +1,95 @@
+{
+  "about": "2026-11-27 survivor (the human take-over, teams.c): a 4-on-4 Survivor Series elimination with player 1 at his controller on team A (slot 0, qa_sv_p1) -- he does nothing until his man is eliminated, then the controller goes to his team's next man still in (the computer bit moved, as the game's own tag hand-over passes a player) and he plays that man on: into the ring, strikes and grabs at his man; the rest the computer's",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_sv_p1": 1
+  },
+  "matches": 1,
+  "seconds": 7200,
+  "speed": 8,
+  "shots": 6,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams were set up: 4 a side, elimination, the team layer live, no errors",
+      "when": "match",
+      "check": "(lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "the six waiting men stood on their team's apron at the bell",
+      "when": "match",
+      "check": "((lj_d >> 8) & 0xFF) == 6"
+    },
+    {
+      "name": "player 1 drives team A's first man (slot 0) at the bell -- the human path",
+      "when": "match",
+      "check": "((lj_i >> 24) & 0xFF) == 0 and ((lj_i >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "his man was eliminated and he TOOK OVER his team's next man still in (a team A slot, not slot 0)",
+      "when": "any",
+      "check": "(lj_i & 0xFF) >= 1 and ((lj_i >> 8) & 0xFF) != 0 and (((lj_i >> 8) & 0xFF) & 2) == 0"
+    },
+    {
+      "name": "he played on with the man he took over: at least 5 attacks begun (strikes 34 / grabs 80) by his buttons",
+      "when": "any",
+      "check": "(lj_j & 0xFFFF) >= 5"
+    },
+    {
+      "name": "men were eliminated and the match went on (a next legal man came in)",
+      "when": "any",
+      "check": "((lj_e >> 16) & 0xFF) >= 1"
+    },
+    {
+      "name": "the match went to a winner: one side all eliminated (4 or more eliminations), the other with men left",
+      "when": "any",
+      "check": "(lj_d & 3) != 0 and ((lj_d >> 2) & 1) == 1 and ((lj_a >> 16) & 0xFF) >= 4"
+    },
+    {
+      "name": "eliminated men left the ring",
+      "when": "any",
+      "check": "(lj_e & 0xFF) >= 1"
+    },
+    {
+      "name": "no man held 60 s in one state (stuck), no pair broken for good",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    },
+    {
+      "name": "the match finished and the game quit by itself",
+      "when": "end",
+      "check": "matches >= 1 or stage != 2"
+    }
+  ]
+}

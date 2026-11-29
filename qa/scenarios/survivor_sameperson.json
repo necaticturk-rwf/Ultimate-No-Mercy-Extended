@@ -1,0 +1,58 @@
+{
+  "about": "sameperson (2026-11-27, the user: every random draw 'should skip other versions or variants'): a Survivor Series through Regular's menus, Teams 8 on 8, both teams Random (qa_sv_size 8, qa_sv_mask 4), the four picked being Austin, The Rock, Triple H and the Undertaker -- each has another game's version on an all-ROMs install (WrestleMania 2000's), which the old test (families in play, MERGE SAME WRESTLERS off) let into the draw. The twelve men past two a side are drawn at random (teams.c teams_on_records: arcade_draw_lumberjacks, each team's draw keeping clear of the four and the other team's): never the same person as anyone in the match. qa_sameperson 5 (4 picks). (The first version of this scenario used the QA demo's tag match, whose men past two are the core roster in turn, not a draw: not the user's fill.)",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "matches": 0,
+  "seconds": 600,
+  "speed": 6,
+  "shots": 4.0,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "qa_sv_menu": 1,
+    "qa_sv_p1": 1,
+    "qa_sv_size": 8,
+    "qa_sv_mask": 4,
+    "qa_sameperson": 5
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 2,7,25,26,27) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "the Survivor Series MATCH page set to 8 a side, both teams Random",
+      "when": "any",
+      "check": "mode == 0 and screen == 7 and ((lj_n >> 24) & 0xF) == 8 and ((lj_n >> 28) & 3) == 0"
+    },
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams set up: 8 a side, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 8 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "the new test refused at least one draw the old one let through (another game's version or a second look of a man already in the match: the log's 'sameperson: not drawn' lines name them)",
+      "when": "any",
+      "check": "(lj_y & 0xFFFF) >= 1"
+    },
+    {
+      "name": "the match's men were looked at: 16",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_z & 0xFFFF) >= 16"
+    },
+    {
+      "name": "never one person twice where the later one was drawn (picked or drawn before him)",
+      "when": "always",
+      "check": "(lj_y >> 16) == 0"
+    }
+  ]
+}

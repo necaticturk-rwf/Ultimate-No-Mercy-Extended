@@ -42,7 +42,10 @@ New-Item -ItemType Directory -Force "$run\shots" | Out-Null
 # (not while the user's own game is open, nor in a copy another test is using; another copy's test is fine)
 # (2026-11-15, merge084: any copy under qa\ is a test's copy -- agents' copies are named for them, not game* (agent replay found
 #  that while its runs in the copy qa\replay went on, every other qa.ps1 refused); only a game running from outside qa\ is the user's)
-if (Get-Process -Name 'Ultimate No Mercy', 'NoMercy Arcade' -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike "$qa\*" }) { throw "the game is running: close it first" }
+# (2026-11-28, two test games at once: another helper's game in its own install under the private folder's qa\ or wt\ is a
+#  test's too, not the user's -- only a game running from elsewhere (the user's game folder) stops a run)
+$privRoot = $(if ($env:UNM_PRIVATE) { $env:UNM_PRIVATE } else { Join-Path (Split-Path $PSScriptRoot -Parent) 'private' })
+if (Get-Process -Name 'Ultimate No Mercy', 'NoMercy Arcade' -ErrorAction SilentlyContinue | Where-Object { $_.Path -notlike "$qa\*" -and $_.Path -notlike "$privRoot\qa\*" -and $_.Path -notlike "$privRoot\wt\*" }) { throw "the game is running: close it first" }
 if (Get-Process -Name 'Ultimate No Mercy', 'NoMercy Arcade' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$qa\$Copy\*" }) { throw "a test is running in qa\$Copy" }
 
 # the copy of the game: what the game folder has (not Development, saves kept as they are), then the new build
@@ -261,11 +264,24 @@ function First-Picture([string]$path, [int]$sc) {
 }
 $swapsCol = -1; $pic0 = -1L; $nextPics = 0.0; $closedAt = 0.0; $frameLimit = $false
 $t0 = Get-Date; $next = 0.0; $n = 0; $killed = $false
+$stallSecs = 180; $stallLen = -1L; $hdrLen = 0; $stallAt = 0.0; $nextStall = 0.0; $stalled = 0
 while (-not $p.HasExited) {
     $t = ((Get-Date) - $t0).TotalSeconds
     if ($t -gt $secs * $stretch + 450) { Write-Warning "still running after $([int]$t) s: stopped"; $p.Kill(); $killed = $true; break }
     if ($t -gt 420 -and (Get-Item "$run\state.csv" -ErrorAction SilentlyContinue).Length -lt 2000) {
         Write-Warning "no game state after $([int]$t) s (the mod's frames aren't running): stopped"; $p.Kill(); $killed = $true; break
+    }
+    # a frozen game: state.csv (20 rows a second while the mod's frames run) has stopped growing for $stallSecs. The game's own
+    # clock stops with its logic, so WCW_QUIT_AFTER never comes and only the hard stop above would (2026-11-27: an 8-on-8
+    # entrance loop froze the logic at 18:43 and the run sat an hour drawing pictures). Not in -Record: the player closes it.
+    if (-not $Record -and $t -ge $nextStall) {
+        $nextStall = $t + 5
+        $len = (Get-Item "$run\state.csv" -ErrorAction SilentlyContinue).Length
+        if ($len -ne $stallLen) { $stallLen = $len; $stallAt = $t }
+        elseif ($hdrLen -gt 0 -and $len -gt $hdrLen + 4 -and -not $frameLimit -and $t - $stallAt -gt $stallSecs) {   # (armed once it has rows: not while the start's status window works)
+            Write-Warning "the game's state has not moved for $([int]($t - $stallAt)) s (frozen): stopped"
+            $p.Kill(); $killed = $true; $stalled = [int]($t - $stallAt); break
+        }
     }
     $p.Refresh()
     $h = $p.MainWindowHandle
@@ -276,7 +292,7 @@ while (-not $p.HasExited) {
     # a model's matrices went bad (the scene's safety net, gameplay.c): pictures of that moment, at once
     if ($badCol -lt 0 -and (Test-Path "$run\state.csv")) {
         $hdr = Get-Content "$run\state.csv" -TotalCount 1
-        if ($hdr) { $cols = $hdr.Trim() -split ','; $badCol = [Array]::IndexOf($cols, 'bad_mtx'); $swapsCol = [Array]::IndexOf($cols, 'swaps') }
+        if ($hdr) { $hdrLen = $hdr.Length; $cols = $hdr.Trim() -split ','; $badCol = [Array]::IndexOf($cols, 'bad_mtx'); $swapsCol = [Array]::IndexOf($cols, 'swaps') }
     }
     # the scenario's pictures made: the game closed then, as a player closes it (above, 2026-11-12; 4 looks a second)
     if ($picBudget -and $swapsCol -ge 0 -and -not $frameLimit -and $t -ge $nextPics) {
@@ -324,7 +340,7 @@ if ($DrawShots) { $n += @(Get-ChildItem "$run\shots\*s.bmp" -ErrorAction Silentl
 Write-Host "game exited ($($p.ExitCode)); $n screenshots"
 # (frame_limit: closed by qa.ps1 on the scenario's pictures; nm_aot: NM_AOT as the game had it, for the report's linked check)
 @{ exit_code = $p.ExitCode; seconds = [int]((Get-Date) - $t0).TotalSeconds; limit = [int]($secs * $stretch); killed = $killed; speed = $Speed; menu_speed = $menuSpeed; draw_shots = [bool]$DrawShots; lockstep = [bool]$Lockstep
-   frame_limit = $frameLimit; picture_budget = $picBudget; stretch = $stretch; nm_aot = $gameNmAot } |
+   frame_limit = $frameLimit; stalled = $stalled; picture_budget = $picBudget; stretch = $stretch; nm_aot = $gameNmAot } |
     ConvertTo-Json | Set-Content "$run\run.json"
 if (Get-ChildItem "$copy\crash_reports" -ErrorAction SilentlyContinue) { Copy-Item "$copy\crash_reports" $run -Recurse }
 python "$qa\qa_tool.py" report $scn $run

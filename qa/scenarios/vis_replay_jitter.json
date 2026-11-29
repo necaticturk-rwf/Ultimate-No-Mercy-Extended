@@ -1,0 +1,18 @@
+{
+  "about": "2026-11-26, replayjit (GitHub issue #3, 0.86.0): 'the stutter thing happens after replays, pausing fixes it' -- the wrestlers' motion turns jittery after an in-match instant replay, and the pause menu puts it right. A CPU vs CPU singles match (Shawn Michaels vs Eddie Guerrero, as reported; at WRESTLEMANIA: an install without the built-in extras has no WCW arenas), SPECIAL filled at the bell so finishers (and their replays) come early, at the real pace (no -Speed, -Lockstep or -DrawShots: they change how pictures are timed). (Controller 1 presses Start every 40 s from 90 s on, then A: a QA demo match is not paused by it -- vis_replay_pause is the pause.) The runner sets WCW_VIEW_TRACE: Smooth Motion's picture-by-picture timing, the instant replay's scene word with it. Read with qa/replay_jitter.py <trace> --max-unmatched 2 (before the fix: 21% and 26% of the keyed point loads found nothing to blend from; with it, 0.1% and 0.2%).",
+  "wrestlers": ["SHAWN MICHAELS", "EDDIE GUERRERO"],
+  "costumes": [0, 0],
+  "arena": "WRESTLEMANIA",
+  "control": ["cpu", "cpu"],
+  "special": [true, true],
+  "options": { "titantron_screens": true, "titantron_live": true },
+  "matches": 1,
+  "seconds": 420,
+  "shots": 30,
+  "pads": ["90.0 1 start 150", "93.0 1 a 150", "90.0 repeat 40"],
+  "expect": [
+    { "name": "the match started", "when": "any", "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30" },
+    { "name": "the arena is WRESTLEMANIA", "when": "match", "check": "venue == 7" },
+    { "name": "no position ever went bad", "when": "always", "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "about": "bigshow (2026-11-26, the user: 'look into why Big Show seems to override a titantron'): the entrances of a Royal Rumble's first two (a scenario's singles match has none: the attract demo's set goes straight to the bell) -- first WrestleMania 2000's Big Show (0x03B0, wrestlers\\WrestleMania 2000\big_show_wm2000, based on Andre the Giant 0x0606, whose music slot 57 is song 79, a streamed music file), then a random one; RAW IS WAR, CPU, No Mercy Plus themes and videos at their default (on). Put a titantron.mp4 (with sound) in big_show_wm2000's folder of the install first and take theme.bin out, as the user's folder had it: the game's log must show his folder's video found ('[media] big_show_wm2000: titantron.mp4 is his Titantron video') and played at his entrance ('[media] entrance of 0x03B0: the game's song silent, native video with its own sound'). Before the fix there was no [media] line for him at all",
+  "match": "rumble",
+  "wrestlers": [
+    "0x03B0",
+    "THE ROCK"
+  ],
+  "control": [
+    "cpu"
+  ],
+  "arena": "RAW IS WAR",
+  "options": {
+    "rumble_entrants": 4,
+    "rumble_interval": 60,
+    "titantron_screens": true,
+    "titantron_live": true
+  },
+  "matches": 1,
+  "seconds": 90,
+  "shots": 10,
+  "expect": [
+    {
+      "name": "the entrances ran",
+      "when": "any",
+      "check": "mode == 0 and screen == 42 and entrance_step >= 1 and entrance_step <= 29"
+    },
+    {
+      "name": "the Rumble started",
+      "when": "any",
+      "check": "stage == 2 and mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    }
+  ]
+}

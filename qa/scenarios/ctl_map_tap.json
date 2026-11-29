@@ -1,0 +1,97 @@
+{
+  "about": "ctrlmap round 2 (2026-11-26), the user, after the first fix: pressing A to bind 'started mapping again'. The binding made with a quick tap (60 ms) of the SAME button or key that asked for it: Regular, F2 (the key); player 1's controller goes to CONTROLS, ALL CONTROLLERS: BUTTONS & STICK, row A: A asks, A (a tap) is it, DOWN to row B, ESC; P1 CONTROLLER: BUTTONS & STICK the same; KEYBOARD (P1): BUTTONS & STICK, row A: ENTER asks, ENTER (a tap) is it, DOWN to row B; F2 saves and closes. Run with the user's own kind of controls_n64.json in the game folder (player 1's own rows). Each capture must end with its binding and the next DOWN move the menu: one capture per page (bs_grabs' captures started 1, 2, 3). bs_* = qa_ctlmap's (logic.c qa_state).",
+  "match": "arcade",
+  "matches": 0,
+  "seconds": 82,
+  "shots": 5.0,
+  "options": {
+    "game_mode": "Regular",
+    "controls": "Regular",
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "25.0 key F2 200",
+    "27.0 1 dpdown 120",
+    "27.6 1 dpdown 120",
+    "28.2 1 dpdown 120",
+    "28.8 1 dpdown 120",
+    "29.4 1 dpdown 120",
+    "30.0 1 dpdown 120",
+    "31.0 1 a 120",
+    "33.0 1 dpdown 120",
+    "33.6 1 dpdown 120",
+    "34.2 1 dpdown 120",
+    "34.8 1 dpdown 120",
+    "35.4 1 dpdown 120",
+    "36.0 1 dpdown 120",
+    "36.6 1 dpdown 120",
+    "37.5 1 a 120",
+    "39.0 1 dpdown 120",
+    "39.6 1 dpdown 120",
+    "40.2 1 dpdown 120",
+    "40.8 1 dpdown 120",
+    "41.4 1 dpdown 120",
+    "42.0 1 dpdown 120",
+    "43.0 1 a 60",
+    "44.5 1 a 60",
+    "46.0 1 dpdown 120",
+    "47.5 key Escape 150",
+    "49.0 1 dpdown 120",
+    "50.0 1 a 120",
+    "51.5 1 dpdown 120",
+    "52.1 1 dpdown 120",
+    "52.7 1 dpdown 120",
+    "53.3 1 dpdown 120",
+    "53.9 1 dpdown 120",
+    "54.5 1 dpdown 120",
+    "55.5 1 a 60",
+    "57.0 1 a 60",
+    "58.5 1 dpdown 120",
+    "60.0 key Escape 150",
+    "61.0 1 dpup 120",
+    "61.6 1 dpup 120",
+    "62.5 1 a 120",
+    "64.0 1 dpdown 120",
+    "64.6 1 dpdown 120",
+    "65.2 1 dpdown 120",
+    "65.8 1 dpdown 120",
+    "66.4 1 dpdown 120",
+    "67.0 1 dpdown 120",
+    "68.0 key Return 60",
+    "69.5 key Return 60",
+    "71.0 1 dpdown 120",
+    "73.0 key F2 200"
+  ],
+  "expect": [
+    {
+      "name": "ALL CONTROLLERS (page 11): A tapped for A -- one capture, its binding, none on, the next press on row B (7)",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 11 and ((bs_tries >> 16) & 0xFF) == 7 and ((bs_tries >> 24) & 1) == 0 and (bs_grabs & 0xFF) == 1 and ((bs_grabs >> 8) & 0xFF) == 1"
+    },
+    {
+      "name": "P1 CONTROLLER (page 12): the same -- two captures, two bindings",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 12 and ((bs_tries >> 16) & 0xFF) == 7 and ((bs_tries >> 24) & 1) == 0 and (bs_grabs & 0xFF) == 2 and ((bs_grabs >> 8) & 0xFF) == 2"
+    },
+    {
+      "name": "KEYBOARD (P1) (page 10): ENTER tapped for A -- three captures, three bindings",
+      "when": "any",
+      "check": "((bs_tries >> 8) & 0xFF) == 10 and ((bs_tries >> 16) & 0xFF) == 7 and ((bs_tries >> 24) & 1) == 0 and (bs_grabs & 0xFF) == 3 and ((bs_grabs >> 8) & 0xFF) == 3"
+    },
+    {
+      "name": "never a capture asked for but the three A / ENTER did",
+      "when": "always",
+      "check": "(bs_grabs & 0xFF) <= 3"
+    },
+    {
+      "name": "never cancelled",
+      "when": "always",
+      "check": "((bs_grabs >> 16) & 0xF) != 2"
+    },
+    {
+      "name": "F2 closed at the end, three captures, the last one set",
+      "when": "end",
+      "check": "(bs_tries & 1) == 0 and (bs_grabs & 0xFF) == 3 and ((bs_grabs >> 16) & 0xF) == 1"
+    }
+  ]
+}

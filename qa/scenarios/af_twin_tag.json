@@ -1,0 +1,49 @@
+{
+ "about": "allfolders (2026-11-26): the identical-play proof. A tag match straight from the title (no menus): The Rock (No Mercy's own) and Bret Hart (a built-in Revenge port) against Jeff Jarrett (WrestleMania 2000's built-in) and Big Show (No Mercy Plus's), CPU against CPU, run with -Lockstep and NM_REPLAY_HASH on an install made before every wrestler had a folder and on one made with them: tools\\replay\\replay_diff.py says the per-retrace hashes (the whole memory and the engine's structures) agree. The save set aside: both start from none.",
+ "match": "tag",
+ "wrestlers": [
+  "0x0001",
+  "0x060D",
+  "0x030B",
+  "0x0201"
+ ],
+ "control": [
+  "cpu",
+  "cpu",
+  "cpu",
+  "cpu"
+ ],
+ "seconds": 300,
+ "arena": "RAW IS WAR",
+ "matches": 1,
+ "speed": 6,
+ "shots": 10,
+ "set_aside": [
+  "saves\\wwf.nomercy.us.bin",
+  "saves\\wwf.nomercy.us.bin.bak",
+  "saves\\wwf.nomercy.us.pak.bin",
+  "saves\\wwf.nomercy.us.pak.bin.bak"
+ ],
+ "expect": [
+  {
+   "name": "the match started",
+   "when": "any",
+   "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+  },
+  {
+   "name": "The Rock, Bret Hart, Jeff Jarrett and Big Show in the match",
+   "when": "match",
+   "check": "s0_id == 0x0001 and s1_id == 0x060D and s2_id == 0x030B and s3_id == 0x0201"
+  },
+  {
+   "name": "no model's matrices ever went bad",
+   "when": "always",
+   "check": "bad_mtx == 0"
+  },
+  {
+   "name": "no wrestler's position ever went bad",
+   "when": "always",
+   "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+  }
+ ]
+}

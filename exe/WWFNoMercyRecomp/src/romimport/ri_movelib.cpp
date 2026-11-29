@@ -87,6 +87,16 @@ static const std::map<int, int> KIND_SEEN = { { 15, 30 } };
 
 // {Revenge animation file: its No Mercy twin} -- the file with the same bytes but the first; of several, the one whose record
 // agrees with Revenge's own in the most bytes, the lowest number among equals. From the ROMs at every first start.
+// (ringfall, 2026-11-28) Of several, first those whose record ends where Revenge's own does (byte 0's low half, the end level:
+// the games number it alike -- 3,041 of the 3,108 twins agree), then the most bytes, the lowest number. No Mercy plays one
+// motion in several files, each with a record of its own for its use, and the end level is the use's: Revenge's 0x1272 (the
+// man's side of a Suplex's variant, revenge:126e_1272, 25 Revenge imports' entry 17) has four, 0x3317 / 0x331B / 0x33C6 /
+// 0x422B, and the most bytes alone took 0x3317 (a tie with 0x331B, the lower number) -- whose record ends at 7, the climb into
+// the ring's (set_place_from_end_level: place bit 0x20, the ring's bit cleared). A player's report on 0.86.0: the man that move
+// was done to lay in the ring with neither the ring's bit nor the floor's, and ended up under the ring. Revenge's own record
+// ends by place (0), as No Mercy's own move there (16584: 0x33B7 / 0x33B8) does; 0x33C6 is that. Of the library's animations
+// it changes that one and seven no Superstar's moveset plays (revenge:193d_193e, 1966_1968's man, 1ca5_1ca6 and two copies:
+// 0 -> 1, Revenge's own); the rules learned from the twins come out the same. movelib_rev.py the same.
 static std::map<uint32_t, uint32_t> xref(const RomFiles& NM, const RomFiles& RV) {
     std::map<Bytes, std::vector<uint32_t>> T;
     for (uint32_t g = NM_REC0; g < NM_REC0 + NM_RECN; g++) {
@@ -104,7 +114,8 @@ static std::map<uint32_t, uint32_t> xref(const RomFiles& NM, const RomFiles& RV)
         int best = -1; uint32_t bg = 0;
         for (uint32_t g : it->second) {
             const uint8_t* nr = &NT[36 * (g - NM_REC0)];
-            int s = 0; for (int k = 0; k < 36; k++) s += nr[k] == rr[k];
+            int s = ((nr[0] & 15) == (rr[0] & 15)) ? 100 : 0;   // (the end level first: a record has 36 bytes to agree in)
+            for (int k = 0; k < 36; k++) s += nr[k] == rr[k];
             if (s > best) { best = s; bg = g; }
         }
         X[f] = bg;

@@ -1,0 +1,48 @@
+{
+  "about": "sameperson (2026-11-27): the arcade's Royal Rumble of 40 drawn from every page, The Rock the player's pick (WrestleMania 2000's Rock and the others' versions on an all-ROMs install): the field never holds two of one person -- the pick's versions refused, and no two drawn of one person. qa_sameperson 2 (1 pick: the order's first). ONE OF EACH as it ships (on).",
+  "match": "rumble",
+  "wrestlers": [
+    "THE ROCK"
+  ],
+  "control": [
+    "cpu"
+  ],
+  "options": {
+    "rumble_entrants": 40,
+    "rumble_interval": 8,
+    "rumble_no_women": 1,
+    "announcers": false,
+    "commentary": false,
+    "qa_sameperson": 2
+  },
+  "matches": 1,
+  "seconds": 120,
+  "shots": 3,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the new test refused at least one draw the old one let through (another game's version or a second look of a man already in the match: the log's 'sameperson: not drawn' lines name them)",
+      "when": "any",
+      "check": "(lj_y & 0xFFFF) >= 1"
+    },
+    {
+      "name": "the match's men were looked at: 30 at least",
+      "when": "any",
+      "check": "mode < 0 and match_frames != 0xFFFF and (lj_z & 0xFFFF) >= 30"
+    },
+    {
+      "name": "never one person twice where the later one was drawn (picked or drawn before him)",
+      "when": "always",
+      "check": "(lj_y >> 16) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "about": "storyloop 2026-11-28: the player-1 check (the user's rule) through a loss in the game's own story -- Arcade, ABBREVIATED MENUS on, World Heavyweight, Steve Austin, as champ_own_lose_arc, but player 1 keeps his controller and PLAYS each match (qa_st_p1: guestref.c's competitor at controller 1) until qa_st_result 3 ends it 15 s in, the player pinned: node 1 lost -> Rebellion, played, lost -> the Retry? card, left to him: the driver's A as his, Yes -> the retry's match, played (match 2 won: qa_st_result bit 3 clear) -> node 9. state.csv: s0_pad 1 = controller 1's man; lj_g = the steps player 1's controller was pressed.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 1100,
+  "shots": 4.0,
+  "options": { "free_play": true, "attract_demos": false, "custom_story": 1, "qa_story": 7, "qa_st_result": 7, "qa_st_p1": 1 },
+  "expect": [
+    { "name": "node 1's match, player 1 at controller 1 in it", "when": "any", "check": "matches == 20105 and mode == -2 and match_frames != 0xFFFF and match_frames > 300 and s0_pad == 1" },
+    { "name": "player 1 played: his controller pressed for at least 60 steps", "when": "any", "check": "(lj_g & 0xFFFF) >= 60" },
+    { "name": "the Retry? card after Rebellion's loss (phase 6)", "when": "any", "check": "matches == 20406 and screen == 23" },
+    { "name": "Yes: the retry's match, one retry used, player 1 at controller 1", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 16) & 255) == 1 and (s0_pad == 1 or s1_pad == 1)" },
+    { "name": "the retry won: on to node 9 (Pink Slip Match), its match", "when": "any", "check": "matches == 20905 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 8) & 255) == 3" },
+    { "name": "never node 4's game over", "when": "always", "check": "matches != 20410" }
+  ],
+  "shot_when": "$c.screen -eq 23 -or ($c.mode -eq -2 -and $c.match_frames -lt 1000)"
+}

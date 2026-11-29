@@ -1,0 +1,37 @@
+{
+  "about": "champloss 2026-11-28: the loss path's retry WON, and on (Arcade, as champ_own_lose_arc): qa_st_result 7 -- match 0 (node 1 'Royal Rumble Qualifying') lost -> node 4 'Rebellion'; match 1 lost -> its retry, the match again; match 2 (the retry) won -> node 9 'Pink Slip Match' (node 4's win branch, money cut by the retry), its match played. Proves the retry is a real match whose win carries the story on, and the card after a win (phase 7) still goes on.",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 1100,
+  "shots": 4.0,
+  "options": {
+    "free_play": true,
+    "attract_demos": false,
+    "custom_story": 1,
+    "qa_story": 7,
+    "qa_st_result": 7
+  },
+  "expect": [
+    {
+      "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 16) & 255) == 1",
+      "name": "node 4's retry: its match again, one retry used",
+      "when": "any"
+    },
+    {
+      "check": "matches == 20905 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 8) & 255) == 3",
+      "name": "the retry won: on to node 9 (Pink Slip Match), its match",
+      "when": "any"
+    },
+    {
+      "check": "matches != 20410",
+      "name": "never node 4's game over",
+      "when": "always"
+    }
+  ],
+  "shot_when": "$c.screen -eq 23"
+}

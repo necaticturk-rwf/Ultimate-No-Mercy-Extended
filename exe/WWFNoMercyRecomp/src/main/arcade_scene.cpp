@@ -12,6 +12,8 @@
 #include "librecomp/overlays.hpp"
 #include "six_layout.h"   // (the sorted list moves with the engine's layout: SIX_80061D40)
 
+namespace arcade_view { void note_scene_slot(int32_t slot); }     // [replayjit 2026-11-26] (arcade_view.cpp: the slot the items' matrices are written for, for Smooth Motion's keys)
+
 namespace {
 
 struct Mem {
@@ -72,6 +74,7 @@ void scene_emit(uint8_t* rdram, recomp_context* ctx) {
     const Mem m{ rdram };
     const uint32_t gfx = _arg<0, uint32_t>(rdram, ctx);
     const int32_t slot = _arg<1, int32_t>(rdram, ctx), first = _arg<2, int32_t>(rdram, ctx);
+    arcade_view::note_scene_slot(slot);     // [replayjit 2026-11-26] (the slot these matrices are written for: Smooth Motion's keys)
     uint32_t p = m.u32(gfx);
     const int32_t r = build(m, slot, first, [&](uint32_t a, uint32_t b) { m.w32(p, a); m.w32(p + 4u, b); p += 8u; });
     m.w32(gfx, p);
@@ -84,6 +87,7 @@ void scene_check(uint8_t* rdram, recomp_context* ctx) {
     const Mem m{ rdram };
     const uint32_t start = _arg<0, uint32_t>(rdram, ctx), end = _arg<1, uint32_t>(rdram, ctx);
     const int32_t slot = _arg<2, int32_t>(rdram, ctx), first = _arg<3, int32_t>(rdram, ctx);
+    arcade_view::note_scene_slot(slot);
     static std::vector<uint32_t> mine;
     mine.clear();
     build(m, slot, first, [&](uint32_t a, uint32_t b) { mine.push_back(a); mine.push_back(b); });

@@ -1,0 +1,33 @@
+{
+ "about": "allfolders (2026-11-26): theme.mp3 and titantron.mp4 dropped into a built-in Superstar's folder play at his entrance: Steve Austin (No Mercy's own: wrestlers\\No Mercy\\steve_austin) and Bret Hart (a built-in Revenge port: wrestlers\\Revenge\\bret_hart). A Versus entrance one after the other (as tron_novideo_hart). qa\\allfolders_check.py media --run <run> --folder <his folder> --id <his number> reads the [media] lines.",
+ "wrestlers": [
+  "0x0002",
+  "0x060D"
+ ],
+ "matches": 0,
+ "seconds": 300,
+ "shots": 2.0,
+ "options": {
+  "free_play": true,
+  "attract_demos": false,
+  "qa_versus": 20,
+  "qa_variant": 16,
+  "titantron_screens": true,
+  "titantron_live": true
+ },
+ "shot_when": "$c.mode -eq 0 -and $c.screen -eq 42 -and $c.entrance_step -ge 1 -and $c.entrance_step -le 29",
+ "expect": [
+  {
+   "name": "the entrances ran",
+   "when": "any",
+   "check": "mode == 0 and screen == 42 and entrance_step >= 1 and entrance_step <= 29"
+  },
+  {
+   "name": "the match between them started and ran (no crash after their entrances)",
+   "when": "any",
+   "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 300 and s0_id == 0x0002 and s1_id == 0x060D and bad_mtx == 0"
+  }
+ ],
+ "match": "arcade",
+ "arena": "RAW IS WAR"
+}

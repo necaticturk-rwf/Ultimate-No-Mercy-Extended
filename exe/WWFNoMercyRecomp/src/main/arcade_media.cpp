@@ -392,18 +392,30 @@ void Player::State::run() {
 // =========================================================================================================================
 // The game's side: which file is whose, and the import the mod calls. Left out of the stand-alone test.
 #ifndef ARCADE_MEDIA_STANDALONE
+#include <cstdarg>
 #include <future>
 #include <map>
+#include <set>
 #include "ultramodern/ultramodern.hpp"
 #include "librecomp/helpers.hpp"
 #include "librecomp/overlays.hpp"
 
-std::vector<std::pair<int, std::filesystem::path>> arcade_wrestlers_folders();      // (arcade_wrestlers.cpp: each folder wrestler's ID and folder)
+std::vector<std::pair<int, std::filesystem::path>> arcade_wrestlers_folders();      // (arcade_wrestlers.cpp: each folder wrestler's ID and folder, the built-ins' own folders too)
+extern std::atomic_int wcw_viswaps_total;      // (ultramodern events.cpp: the game's pictures since it started)
 
 namespace {
 using namespace arcade_media;
 
 int env_number(const char* name, int fallback) { const char* e = getenv(name); return e && e[0] ? atoi(e) : fallback; }
+// (vidfreeze 2026-11-28) The log lines of a thread running beside the others, made whole first and written in one go: stderr has no
+// buffer, and a line printed in pieces was split by another thread's -- in QA the looker's lines cut the mod loader's "Loading mod"
+// lines in two, and the report took the mods for not loaded.
+void add(std::string& out, const char* format, ...) {
+    char line[1024];
+    va_list a; va_start(a, format); vsnprintf(line, sizeof line, format, a); va_end(a);
+    out += line;
+}
+void say_all(const std::string& text) { if (!text.empty()) { fputs(text.c_str(), stderr); fflush(stderr); } }
 bool media_on() { static const bool on = env_number("WCW_MEDIA", 1) != 0; return on; }
 
 // The game's clock in seconds: 46,875,000 ticks a second (as main.cpp uses it). It runs faster in the tests'
@@ -416,9 +428,17 @@ Player& player() { static Player p(game_seconds); return p; }
 // every folder at the start. With 300 folders the start-up look took minutes, and the first entrance waited for all of
 // it (the game stood still on the entrance screen: nolimits QA). Now a roster of any size costs nothing until a man
 // enters, and then only his own folder is looked in.
+// Changed for new features (Ultimate No Mercy): [vidfreeze 2026-11-28] The look is never made on the game's thread now. It was
+// made in the very call that asks for his files (entrance_media, at his song's start): it opens each file and decodes a little
+// of it, and the first time FFmpeg is needed it loads FFmpeg's DLLs too. The game's logic stood still while it did: 15 and 12 s
+// in QA (freeze reports 2026-11-27 16:31 and 2026-11-28 01:31: the game's thread in avformat_open_input's file read, then in
+// avformat_find_stream_info, under open_video <- files_of <- entrance_media <- the mod's tron_music <- play_entrance_music),
+// with the disk busy with other reads; on a quiet disk the same file opens in milliseconds. Now a thread of its own (looker,
+// below) makes every look, from the start, for every folder again -- but off the game's thread, at low priority, a folder the
+// game has asked for going first: it lists each folder's media files (names only: quick), then tries them a folder at a time.
+// The game's call only reads what it has found, and never waits for it.
 struct Files { std::filesystem::path theme, video; bool video_sound = false; };
-std::map<int, std::filesystem::path> folder_of;     // (by the wrestler's ID: every folder wrestler's, read at the start)
-std::map<int, Files> files;                         // (by the wrestler's ID: those looked in so far)
+std::map<int, std::filesystem::path> folder_of;     // (by the wrestler's ID: every folder wrestler's and built-in's own folder, read at the start)
 // The sound driver's ticks in a second: the unit of the fade the game gives func_800037BC. 60 is assumed, not measured:
 // each stop logs the ticks it was given, so a test can time a real fade against it.
 constexpr double SOUND_TICKS_PER_SECOND = 60.0;
@@ -442,19 +462,28 @@ std::vector<std::filesystem::path> named(const std::filesystem::path& folder, co
     return out;
 }
 
-// One folder's theme and video: the first of each that really decodes. One that doesn't is named in the log, and the
-// old / stock path is used for it (rule 3: nothing changes for that wrestler).
-Files look_in(const std::filesystem::path& folder) {
-    Files f;
-    const std::string where = folder.filename().string();
+// One folder's media files, in the order they're tried: its themes, then its videos. Names only: nothing is opened.
+struct Candidates { std::vector<std::filesystem::path> themes, videos; };
+Candidates names_in(const std::filesystem::path& folder) {
+    Candidates c;
     // (2026-11-12: after the common formats, the game's own: theme.bin with its theme.meta, and video.bin. They used to go
     //  through the mod's 64-slot banks only; played here they're found by his ID like the rest, with no count to run out of.)
-    std::vector<std::filesystem::path> themes = named(folder, "theme");
-    {
-        std::error_code ec;
-        if (std::filesystem::exists(folder / "theme.bin", ec) && std::filesystem::exists(folder / "theme.meta", ec)) themes.push_back(folder / "theme.bin");
-    }
-    for (const auto& file : themes) {
+    c.themes = named(folder, "theme");
+    std::error_code ec;
+    if (std::filesystem::exists(folder / "theme.bin", ec) && std::filesystem::exists(folder / "theme.meta", ec)) c.themes.push_back(folder / "theme.bin");
+    c.videos = named(folder, "titantron");
+    for (const auto& v : named(folder, "video")) c.videos.push_back(v);
+    if (std::filesystem::exists(folder / "video.bin", ec)) c.videos.push_back(folder / "video.bin");
+    return c;
+}
+
+// One folder's theme and video: the first of each that really decodes. One that doesn't is named in the log, and the
+// old / stock path is used for it (rule 3: nothing changes for that wrestler). (vidfreeze: the looker thread's alone; its log lines
+// go into `log`, for the looker to write in one go.)
+Files look_in(const std::filesystem::path& folder, const Candidates& found, std::string& log) {
+    Files f;
+    const std::string where = folder.filename().string();
+    for (const auto& file : found.themes) {
         std::string why;
         std::unique_ptr<MediaAudio> a = open_theme(file, why);
         int16_t some[2 * 1024];
@@ -462,18 +491,12 @@ Files look_in(const std::filesystem::path& folder) {
             f.theme = file;
             std::error_code ec;
             const bool old_too = file.extension() != ".bin" && std::filesystem::exists(folder / "theme.meta", ec);
-            fprintf(stderr, "[media] %s: %s is his theme (%s, %d Hz)%s\n", where.c_str(), file.filename().string().c_str(), a->decoder(), a->rate(), old_too ? "; theme.bin is there too: the new file is used" : "");
+            add(log, "[media] %s: %s is his theme (%s, %d Hz)%s\n", where.c_str(), file.filename().string().c_str(), a->decoder(), a->rate(), old_too ? "; theme.bin is there too: the new file is used" : "");
             break;
         }
-        fprintf(stderr, "[media] %s: %s %s: not used\n", where.c_str(), file.filename().string().c_str(), a ? "has no sound in it" : why.c_str());
+        add(log, "[media] %s: %s %s: not used\n", where.c_str(), file.filename().string().c_str(), a ? "has no sound in it" : why.c_str());
     }
-    std::vector<std::filesystem::path> videos = named(folder, "titantron");
-    for (const auto& v : named(folder, "video")) videos.push_back(v);
-    {
-        std::error_code ec;
-        if (std::filesystem::exists(folder / "video.bin", ec)) videos.push_back(folder / "video.bin");
-    }
-    for (const auto& file : videos) {
+    for (const auto& file : found.videos) {
         std::string why;
         VideoOptions quick; quick.hardware = false; quick.cpu_threads = 1;      // (only to see that it decodes)
         std::unique_ptr<MediaVideo> v = open_video(file, quick, why);
@@ -486,11 +509,11 @@ Files look_in(const std::filesystem::path& folder) {
             f.video_sound = a && a->read(some, 1024) > 0;
             std::error_code ec;
             const bool old_too = file.extension() != ".bin" && std::filesystem::exists(folder / "video.bin", ec);
-            fprintf(stderr, "[media] %s: %s is his Titantron video (%s %dx%d, %s)%s\n", where.c_str(), file.filename().string().c_str(), v->info().codec.c_str(), v->info().width, v->info().height,
+            add(log, "[media] %s: %s is his Titantron video (%s %dx%d, %s)%s\n", where.c_str(), file.filename().string().c_str(), v->info().codec.c_str(), v->info().width, v->info().height,
                     f.video_sound ? "with sound" : "silent", old_too ? "; video.bin is there too: the new file is used" : "");
             break;
         }
-        fprintf(stderr, "[media] %s: %s %s: not used\n", where.c_str(), file.filename().string().c_str(), v ? v->why().c_str() : why.c_str());
+        add(log, "[media] %s: %s %s: not used\n", where.c_str(), file.filename().string().c_str(), v ? v->why().c_str() : why.c_str());
     }
     return f;
 }
@@ -508,28 +531,141 @@ void say_stats(const char* when) {
 
 std::atomic<bool> playing{ false };
 
-// The files for a wrestler's entrance. variant_name is for the named variants planned (wrestler:variant, any name, any
-// number, each able to have its own theme or video): not used yet. Today a variant is a wrestler of his own, with his
-// own ID and his own folder (mod variants.c), so his ID alone finds his files.
-const Files* files_of(int id, const std::string& variant_name) {
-    (void)variant_name;
-    auto it = files.find(id);
-    if (it == files.end()) {
-        const auto folder = folder_of.find(id);
-        if (folder == folder_of.end()) return nullptr;      // (not a folder wrestler)
-        it = files.emplace(id, look_in(folder->second)).first;
-        fflush(stderr);
+// ---- the looker: every look at a folder's files, off the game's thread (vidfreeze 2026-11-28) ------------------------------
+// What it has found, shared with the game's thread. The lock is held only to read or change these: never while a file is
+// listed, opened or decoded, so the game's thread can't be held up behind one.
+struct Looks {
+    std::mutex lock;
+    std::map<int, Files> tried;          // (by ID: his theme and video, tried -- the first of each that decodes; none: empty)
+    std::map<int, Candidates> listed;    // (by ID: his media files' names, not tried yet. A folder with none is never here)
+    bool all_listed = false;             // (every folder's names are in: an ID in neither map has no media files)
+    std::deque<int> wanted;              // (asked for by the game before they were tried: they're tried next)
+};
+Looks& looks() { static Looks* l = new Looks; return *l; }     // (never freed: the looker may still be at a file as the game closes)
+
+double seconds_since(std::chrono::steady_clock::time_point t0) {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+}
+
+// The looker's thread, made at the start (arcade_media_register_exports). First every folder's media files are listed --
+// names only, quick -- so a man asked for at once still gets them. Then each folder that has any is tried (look_in: the
+// same choice as before), one at a time, in ID order, a man the game has asked for (wanted) going first. When all are
+// tried the thread ends. Low priority: the game's own threads come first. It begins with the game's first picture, not before:
+// the start (the mods loaded, the game's own files read) goes as it did, with no reads of the looker's beside it, and its log
+// lines can't fall among the start's (QA 2026-11-28: they cut the "Loading mod" lines). An entrance is always far later.
+void looker(std::vector<std::pair<int, std::filesystem::path>> folders) {
+    ultramodern::set_native_thread_name("Media looker");
+    ultramodern::set_native_thread_priority(ultramodern::ThreadPriority::Low);
+    while (wcw_viswaps_total.load() <= 0) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    Looks& looks_ = looks();
+    const auto t0 = std::chrono::steady_clock::now();
+    size_t with_files = 0;
+    for (const auto& [id, folder] : folders) {
+        Candidates c = names_in(folder);
+        if (c.themes.empty() && c.videos.empty()) continue;
+        std::lock_guard<std::mutex> hold(looks_.lock);
+        looks_.listed[id] = std::move(c);
+        with_files++;
     }
-    return (it->second.theme.empty() && it->second.video.empty()) ? nullptr : &it->second;
+    { std::lock_guard<std::mutex> hold(looks_.lock); looks_.all_listed = true; }
+    std::string log;
+    add(log, "[media] %zu of %zu wrestler folders have a theme or video file (listed in %.2f s, from the game's first picture); each is tried in turn on the looker's thread, a man the game asks for first\n",
+        with_files, folders.size(), seconds_since(t0));
+    size_t next = 0, tried = 0, first_asked = 0;
+    // (QA only: WCW_MEDIA_TEST_LOOK_DELAY=N makes the looker try each folder holding a file in a common format (not the game's own
+    //  .bin) N ms late -- a disk far slower than any real one -- so a test can prove the game never waits for it, and play the
+    //  files a man is asked for before they're tried. 0: off.)
+    const int test_delay = env_number("WCW_MEDIA_TEST_LOOK_DELAY", 0);
+    if (test_delay > 0) add(log, "[media] (QA) WCW_MEDIA_TEST_LOOK_DELAY: each folder with a common-format file is tried %d ms late\n", test_delay);
+    say_all(log);
+    for (;;) {
+        int id = -1; std::filesystem::path folder; Candidates c;
+        {
+            std::lock_guard<std::mutex> hold(looks_.lock);
+            while (id < 0 && !looks_.wanted.empty()) {
+                const int w = looks_.wanted.front(); looks_.wanted.pop_front();
+                if (looks_.listed.count(w)) { id = w; first_asked++; }
+            }
+            while (id < 0 && next < folders.size()) { const int k = folders[next++].first; if (looks_.listed.count(k)) id = k; }
+            if (id < 0) break;
+            c = looks_.listed[id];
+        }
+        for (const auto& [k, f] : folders) if (k == id) { folder = f; break; }
+        if (test_delay > 0) {
+            bool common = false;
+            for (const auto* list : { &c.themes, &c.videos }) for (const auto& p : *list) if (lower(p.extension().string()) != ".bin") common = true;
+            if (common) std::this_thread::sleep_for(std::chrono::milliseconds(test_delay));
+        }
+        std::string found;
+        Files f = look_in(folder, c, found);
+        say_all(found);
+        std::lock_guard<std::mutex> hold(looks_.lock);
+        looks_.tried[id] = std::move(f);
+        looks_.listed.erase(id);
+        tried++;
+    }
+    std::string done;
+    add(done, "[media] the looker is done: %zu folders' files tried (%zu of them asked for by the game first), %.2f s from the game's first picture\n", tried, first_asked, seconds_since(t0));
+    say_all(done);
+}
+
+// The files for a wrestler's entrance (none: both empty). variant_name is for the named variants planned (wrestler:variant,
+// any name, any number, each able to have its own theme or video): not used yet. Today a variant is a wrestler of his own,
+// with his own ID and his own folder (mod variants.c), so his ID alone finds his files.
+// (vidfreeze 2026-11-28) Only what the looker has found: nothing is opened here, and this never waits for the looker. A man
+// whose files the looker hasn't tried yet (asked for in the first seconds after the start, or with a big roster still being
+// tried) is moved to the front of its queue, and this once the first of his files is taken untried -- what the look picks,
+// unless that file doesn't decode (the player then says so in the log and plays the rest), and a video's sound is taken to
+// be there unless it's the game's own video.bin (which has none). The log says when that happens.
+Files files_of(int id, const std::string& variant_name) {
+    (void)variant_name;
+    if (!folder_of.count(id)) return Files{};          // (not a folder wrestler)
+    Looks& looks_ = looks();
+    Files untried; bool early = false, unlisted = false, say = false;
+    static std::set<int> said;                           // (each said once; under the lock, as the game has more than one thread)
+    {
+        std::lock_guard<std::mutex> hold(looks_.lock);
+        const auto t = looks_.tried.find(id);
+        if (t != looks_.tried.end()) return t->second;
+        const auto c = looks_.listed.find(id);
+        if (c == looks_.listed.end()) {
+            if (looks_.all_listed) return Files{};       // (no media files in his folder)
+            unlisted = true;                             // (the looker hasn't listed his folder yet: none this time)
+        } else {
+            if (std::find(looks_.wanted.begin(), looks_.wanted.end(), id) == looks_.wanted.end()) looks_.wanted.push_back(id);
+            if (!c->second.themes.empty()) untried.theme = c->second.themes.front();
+            if (!c->second.videos.empty()) { untried.video = c->second.videos.front(); untried.video_sound = lower(untried.video.extension().string()) != ".bin"; }
+            early = true;
+        }
+        say = said.insert(id * 2 + (unlisted ? 1 : 0)).second;
+    }
+    if (say) {
+        const std::string where = folder_of.at(id).filename().string();
+        std::string line;
+        if (unlisted) add(line, "[media] %s: asked for before his folder was listed: nothing of his this time\n", where.c_str());
+        else if (early) add(line, "[media] %s: asked for before his files were tried: %s%s%s taken untried, his folder tried next\n", where.c_str(),
+                            untried.theme.filename().string().c_str(), (!untried.theme.empty() && !untried.video.empty()) ? " and " : "", untried.video.filename().string().c_str());
+        say_all(line);
+    }
+    return untried;
 }
 
 // recomp_arcade_entrance_media(id, variant, on) -> bits: 1 a native theme plays, 2 a native video, 4 the video's own sound.
 // on = 1: the entering wrestler's song starts (mod tron.c tron_music(1)); id is his ID; variant: bit 0 his song alone
 // (2026-11-12: a run-in's or the winner's, mod media.c), the other bits kept for the named variants to come (0). on = 0: his song stops or fades (tron_music(0)); then id is the fade's length in
 // the sound driver's ticks, as the game gave it to func_800037BC (0: at once), and variant isn't used.
+// Changed for new features (Ultimate No Mercy): [bigshow 2026-11-26] on = 2: only asked -- the bits his folder's files would
+// play (the same bits), nothing started or stopped. The mod's song lookup asks it for a man whose own song never reaches
+// func_800037EC (none, or one of the game's streamed music files: mod media.c media_song_for_folder).
 void entrance_media(uint8_t* rdram, recomp_context* ctx) {
     const int32_t id = _arg<0, int32_t>(rdram, ctx), variant = _arg<1, int32_t>(rdram, ctx), on = _arg<2, int32_t>(rdram, ctx);
     if (!media_on()) { _return<int32_t>(ctx, 0); return; }
+    if (on == 2) {
+        const Files his = files_of(id & 0xFFFF, std::string());
+        _return<int32_t>(ctx, (his.theme.empty() ? 0 : PLAYS_THEME) | (his.video.empty() ? 0 : PLAYS_VIDEO) |
+                              (his.theme.empty() && !his.video.empty() && his.video_sound ? PLAYS_VIDEO_SOUND : 0));
+        return;
+    }
     if (!on) {
         if (playing.exchange(false)) {
             say_stats("entrance media stopped");
@@ -540,8 +676,7 @@ void entrance_media(uint8_t* rdram, recomp_context* ctx) {
         return;
     }
 
-    Files use;
-    if (const Files* his = files_of(id & 0xFFFF, std::string())) use = *his;
+    Files use = files_of(id & 0xFFFF, std::string());
     // 2026-11-12: variant bit 0 = his song only, no video (the mod: a Rumble run-in's song, the winner's song after the bell,
     // which the game plays in the ring, not on the entrance screen). His theme file, or nothing: a video's own sound
     // isn't taken without its picture.
@@ -584,8 +719,10 @@ void arcade_media_register_exports() {
     // (the folders' list is read here, on the main thread: arcade_wrestlers.cpp reads the folders once, with no lock)
     if (media_on()) {
         for (const auto& [id, folder] : arcade_wrestlers_folders()) folder_of[id] = folder;
-        fprintf(stderr, "[media] %zu wrestler folders: each one's theme and video are looked for when he first enters\n", folder_of.size());
+        fprintf(stderr, "[media] %zu wrestler folders: their themes and videos are looked for on a thread of their own, from the game's first picture\n", folder_of.size());
         fflush(stderr);
+        // (vidfreeze 2026-11-28: the looker, above. folder_of isn't changed after this, so both threads read it with no lock)
+        std::thread(looker, std::vector<std::pair<int, std::filesystem::path>>(folder_of.begin(), folder_of.end())).detach();
     }
     else { fprintf(stderr, "[media] WCW_MEDIA=0: themes and videos in common formats aren't used\n"); fflush(stderr); }
 }

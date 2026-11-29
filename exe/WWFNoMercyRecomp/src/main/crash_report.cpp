@@ -396,7 +396,7 @@ void qa_state_writer(std::string path) {
     // (the 32-slot work: across every slot in play, how many hold a Superstar and how many are in the ring -- logic.c)
     fprintf(f, ",present,in_ring,ann_listed,rr_next");
     // (New feature (Ultimate No Mercy) -- lumberjack2, 2026-11-21: the Lumberjack match's eight words, mod src/lumberjack.c lumberjack_qa2)
-    fprintf(f, ",lj_a,lj_b,lj_c,lj_d,lj_e,lj_f,lj_g,lj_h,lj_i,lj_j,lj_k,lj_l,lj_m,lj_n,lj_o,lj_p,lj_q,lj_r,lj_s,lj_t,lj_u,lj_v,lj_w,lj_x,lj_y,lj_z");   // (lj_i .. lj_m: lumberjack3; lj_n, lj_o: lumberjack4; lj_p .. lj_s: ljtwitch, the jitter measure; lj_t .. lj_w: ljround8, aggression / escape loop / intro stops; lj_x / lj_y: ljround9, the lumberjacks' grapple moves outside, the aggression over the run)
+    fprintf(f, ",lj_a,lj_b,lj_c,lj_d,lj_e,lj_f,lj_g,lj_h,lj_i,lj_j,lj_k,lj_l,lj_m,lj_n,lj_o,lj_p,lj_q,lj_r,lj_s,lj_t,lj_u,lj_v,lj_w,lj_x,lj_y,lj_z,lj_area");   // (lj_area: areaslots, the area changes; lj_i .. lj_m: lumberjack3; lj_n, lj_o: lumberjack4; lj_p .. lj_s: ljtwitch, the jitter measure; lj_t .. lj_w: ljround8, aggression / escape loop / intro stops; lj_x / lj_y: ljround9, the lumberjacks' grapple moves outside, the aggression over the run)
     fprintf(f, "\n"); fflush(f);
     const auto t0 = std::chrono::steady_clock::now();
     uint32_t last = 0xFFFFFFFFu;
@@ -443,7 +443,7 @@ void qa_state_writer(std::string path) {
         }
         fprintf(f, ",%u,%u,%u", rd(Q + 0x238) & 0xFF, (rd(Q + 0x238) >> 8) & 0xFF, rd(Q + 0x23C));
         fprintf(f, ",0x%08X", rd(Q + 0x240));   // (+0x240: the Rumble results table's automatic Next -- what it gave | tries << 16)   // (+0x23C: the announcers' draw-list entries)
-        for (uint32_t a = 0x244; a <= 0x2A8; a += 4) fprintf(f, ",%u", rd(Q + a));   // (lumberjack2: lj_a .. lj_h; lumberjack3: lj_i .. lj_m; lumberjack4: lj_n, lj_o; ljtwitch: lj_p .. lj_s; ljround8: lj_t .. lj_w; ljround9: lj_x, lj_y; ljround10: lj_z)
+        for (uint32_t a = 0x244; a <= 0x2AC; a += 4) fprintf(f, ",%u", rd(Q + a));   // (areaslots: lj_area, +0x2AC; lumberjack2: lj_a .. lj_h; lumberjack3: lj_i .. lj_m; lumberjack4: lj_n, lj_o; ljtwitch: lj_p .. lj_s; ljround8: lj_t .. lj_w; ljround9: lj_x, lj_y; ljround10: lj_z)
         fprintf(f, "\n"); fflush(f);
     }
     fclose(f);

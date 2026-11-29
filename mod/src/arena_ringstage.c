@@ -706,6 +706,9 @@ void ringstage_qa(u32 q, int mode) {
     }
     u16 mf = RD16(NM_MATCH_FRAMES);
     s32 area = RDS32(RS_AREA);
+    // (survivor, 2026-11-27: mode 4096 -- the second man is slot 2, not slot 1: in a tag match slot 1 is slot 0's partner, and
+    //  the whip into the doorway needs a man of the other side; QA survivor_door)
+    u32 two = (mode & 4096) ? 2u : 1u;
     // mode 512, the door at the back of the stage and the way back. state.csv rr_put_out: the times the hallway (20) was reached
     // from the ring's world | the times the ring's world was back from backstage << 8; rr_kept_out: of those, the times both men
     // stood on the walkable map, up on the stage, in the ring's world they left, 90 frames after | the times backstage led to a stage area (10-19: the old
@@ -718,7 +721,8 @@ void ringstage_qa(u32 q, int mode) {
         if (qa_door_wait && mf != 0xFFFFu && --qa_door_wait == 0 && area < 10 && ra) {
             int ok = 1;
             for (u32 s = 0; s < 2; s++) {
-                float x = F32(MAN(s) + 0xFCu), z = F32(MAN(s) + 0x104u);
+                u32 sl = s ? two : 0u;
+                float x = F32(MAN(sl) + 0xFCu), z = F32(MAN(sl) + 0x104u);
                 int i = (int)((x - (float)ra->x0) / (float)XRS_GRID), k = (int)((z - (float)ra->z0) / (float)XRS_GRID);
                 if (cell_at(i, k) == 255 || z < (float)ra->front - 150.0f || area != qa_door_from) ok = 0;
             }
@@ -766,7 +770,7 @@ void ringstage_qa(u32 q, int mode) {
     if (!(mode & 2) || mf % 900u != 300u) return;
     if ((mode & 512) && area == 20) {               // (the hallway: before its far wall, the way back -- the game's record 108, z -960, x +-180)
         qa_put(0, 0.0f, -710.0f, 0u);
-        qa_put(1, 0.0f, -665.0f, 2048u);
+        qa_put(two, 0.0f, -665.0f, 2048u);
         return;
     }
     if (area >= 10) return;
@@ -774,5 +778,5 @@ void ringstage_qa(u32 q, int mode) {
     u32 fs[2] = { 2048u, 0u };
     if ((mode & 128) && ra) { zs[0] = (float)ra->qz - 250.0f; zs[1] = (float)ra->qz - 295.0f; x_at = (float)ra->qx; }   // (a whip at a wall of the models': a whip sends the man past the whipper)
     if ((mode & 512) && ra) { float b = qa_back_mid(); zs[0] = b - 250.0f; zs[1] = b - 295.0f; x_at = 0.0f; }   // (the back of the stage across its middle)
-    for (u32 s = 0; s < 2; s++) qa_put(s, x_at, zs[s], fs[s]);
+    for (u32 s = 0; s < 2; s++) qa_put(s ? two : 0u, x_at, zs[s], fs[s]);
 }

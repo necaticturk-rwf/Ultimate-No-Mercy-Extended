@@ -1,0 +1,74 @@
+{
+  "about": "2026-11-26 survivor (the TEAM layer, teams.c): a 3-on-3 TAG match, every man the computer's -- the game's tag match with one man more a side in extra slots (team A slots 0, 1, 4; team B 2, 3, 6; slot 5 kept empty), the waiting men on their team's apron, tags going round past two a side by the game's own tag; first fall wins (no elimination); one match",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "cpu",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 3,
+    "qa_sv_elim": 0
+  },
+  "matches": 1,
+  "seconds": 2400,
+  "speed": 6,
+  "shots": 6,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams were set up: 3 a side, the team layer live, no errors",
+      "when": "match",
+      "check": "(lj_a >> 24) == 3 and ((lj_d >> 4) & 1) == 1 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "the four waiting men stood on their team's apron at the bell",
+      "when": "match",
+      "check": "((lj_d >> 8) & 0xFF) == 4"
+    },
+    {
+      "name": "tags went round past two a side: team A's third man (slot 4) was tagged in",
+      "when": "any",
+      "check": "((lj_f >> 16) & 0x10) != 0"
+    },
+    {
+      "name": "tags went round past two a side: team B's third man (slot 6) was tagged in",
+      "when": "any",
+      "check": "((lj_f >> 16) & 0x40) != 0"
+    },
+    {
+      "name": "no man held 60 s in one state (stuck), no pair broken for good",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    },
+    {
+      "name": "the match finished (a fall) and the game quit by itself",
+      "when": "end",
+      "check": "matches >= 1 or stage != 2"
+    }
+  ]
+}

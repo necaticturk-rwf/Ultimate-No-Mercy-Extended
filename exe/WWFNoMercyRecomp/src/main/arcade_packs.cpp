@@ -32,6 +32,7 @@ std::vector<std::filesystem::path> arcade_wrestlers_theme_packs();
 std::vector<std::filesystem::path> arcade_wrestlers_video_packs();
 const std::vector<std::filesystem::path>& arcade_arenas_files();     // (arcade_arenas.cpp)
 uint64_t arcade_firstrun_pack_size(const std::string& name);         // (arcade_firstrun.cpp: a built-in pack's size, 0 unknown)
+bool arcade_firstrun_pack_fits(const std::filesystem::path& file, std::string& why);   // (arcade_firstrun.cpp: the mod's own pack?)
 
 // The content pack number of a folder's first theme: they come after the built-in packs (PACK_FILES) and the full-detail models.
 int arcade_packs_first_theme();
@@ -121,10 +122,16 @@ void load_all(uint8_t* rdram) {
         }
         return at;
     };
+    // (packstamp 2026-11-27) A built-in pack that isn't the one the mod was made with (content\firstrun.json: another build's,
+    // an older release's, a test's WCW_CONTENT_DIR of the developer's packs) is refused here, said plainly: the mod's tables of
+    // its files' offsets and sizes would read the wrong bytes of it -- a stage set's model parts from another build's
+    // wmport.bin wrote through a null part pointer (write_part_texture_commands <- load_model_parts <- func_8001D8EC).
     const auto add_optional = [&](const std::filesystem::path& path) {
         std::error_code ec;
         const std::filesystem::path base = path.parent_path() / "wmport_base.bin";
         if (std::filesystem::is_regular_file(path, ec)) {
+            std::string why;
+            if (!arcade_firstrun_pack_fits(path, why)) give_up(why);
             if (path.filename() == "wmport.bin" && std::filesystem::is_regular_file(base, ec)) {
                 const uint64_t size = std::filesystem::file_size(path, ec);
                 if (size <= stage_start(base)) {

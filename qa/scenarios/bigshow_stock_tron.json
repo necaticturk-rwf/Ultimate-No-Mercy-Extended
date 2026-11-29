@@ -1,0 +1,33 @@
+{
+  "about": "bigshow (2026-11-26): the check that the fix for a folder wrestler whose base plays no song (bigshow_folder_tron) leaves the rest as they were -- the Royal Rumble's first two entrances with ANDRE THE GIANT as the first (a built-in with no song and no folder media: still nothing native, no [media] entrance line for 0x0606) and a random second, RAW IS WAR, CPU. Compare the game's log and the sounds played with a run of the build before",
+  "match": "rumble",
+  "wrestlers": [
+    "ANDRE THE GIANT",
+    "THE ROCK"
+  ],
+  "control": [
+    "cpu"
+  ],
+  "arena": "RAW IS WAR",
+  "options": {
+    "rumble_entrants": 4,
+    "rumble_interval": 60,
+    "titantron_screens": true,
+    "titantron_live": true
+  },
+  "matches": 1,
+  "seconds": 90,
+  "shots": 10,
+  "expect": [
+    {
+      "name": "the entrances ran",
+      "when": "any",
+      "check": "mode == 0 and screen == 42 and entrance_step >= 1 and entrance_step <= 29"
+    },
+    {
+      "name": "the Rumble started",
+      "when": "any",
+      "check": "stage == 2 and mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    }
+  ]
+}

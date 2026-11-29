@@ -504,6 +504,34 @@ s32 media_user_song(u32 id) {          // a music file's theme for him (gen_data
 // but for the songs made too.
 #define SONGS_END (SONG_EXT0 + EXT_SLOTS_N + FOLDER_THEMES)
 s32 roster_entrance_song(u32 id, s32 c);
+// Changed for new features (Ultimate No Mercy): [bigshow 2026-11-26] (the user: "look into why Big Show seems to override a
+// titantron": WrestleMania 2000's Big Show entered without the titantron.mp4 in his folder; Bradshaw's played.) His theme
+// and video files are asked for when his song reaches func_800037EC (media_play_sound -> tron_music). Big Show's record is
+// a copy of the one he's based on, Andre the Giant's: music slot 57, song 79, whose sound is 728 -- one of the game's
+// streamed music files (>= 0x2C0: songs 73-79, music slots 51-57: Earl Hebner, Howard Finkel, Paul Bearer, the valets,
+// Michael Cole, Andre), which the game plays another way, never through func_800037EC; and a song of -1, or a sound of
+// -1 (slots 0, 2, 23, 29, 31), plays nothing at all. Either way his folder's files were never asked for. Bradshaw's
+// (slot 38, song 60, sound 37) is a bank sound: his worked. Now (the user's rule: his folder's files always win):
+//  - a man whose song isn't a bank sound, and whose folder has a theme or a video with sound, has the song MEDIA_SONG in
+//    its place: its sound, MEDIA_SOUND, reaches media_play_sound like any song, his files are asked for and play, and
+//    no sound of the game's plays with them (the silent song, else none) -- the streamed file would have played over them;
+//  - a man whose song still isn't a bank sound (no folder files, or a silent video only: the game's own song as before,
+//    rule 1) is asked for at his song's steps by tron.c (tron_songless_entrance) instead.
+// MEDIA_SONG is the song table's last row (a folder theme's only with all FOLDER_THEMES of them: then this isn't done).
+#define MEDIA_SONG   (SONGS_N + FOLDER_THEMES - 1)
+#define MEDIA_SOUND  (FOLDER_SOUND0 + FOLDER_THEMES + 1)     // (past the folder themes' and the silent song's sounds)
+static int song_by_bank(s32 s) {       // song s plays a sound of the music bank (func_800037EC)
+    if (s < 0 || (u32)s >= sizeof media_songs / sizeof media_songs[0]) return 0;
+    const s16 snd = RDS16(NM_SONGS + 2u * (u32)s);
+    return snd >= 0 && snd < 0x2C0;
+}
+s32 media_song_for_folder(u32 id, s32 s) {      // roster_entrance_song's answer for him, s his song otherwise
+    if (song_by_bank(s) || folder_themes_on >= FOLDER_THEMES) return s;
+    if (!(plat_entrance_media(roster_folder_number(id & 0xFFFFu), 0, 2) & (NATIVE_THEME | NATIVE_VIDEO_SOUND))) return s;   // (folderdata: whose folder)
+    RD16(NM_SONGS + 2u * (u32)MEDIA_SONG) = (u16)MEDIA_SOUND;
+    return MEDIA_SONG;
+}
+int media_entrance_song_plays(u32 id, s32 c) { return song_by_bank(roster_entrance_song(id, c)); }
 // 2026-11-12: whose song the game last asked for in the ring -- a Rumble run-in's (below) or the winner's after the bell
 // (media_winner_song) -- so that when it plays (media_play_sound), his own theme file plays natively there too, as it does
 // on the entrance screen (tron.c tron_music). Any theme file of his: theme.mp3 ... or theme.bin, which the exe plays
@@ -570,8 +598,12 @@ s32 media_play_sound(s32 snd) {
         if (!native && asked) native = tron_ring_song((u32)asked_id);
         asked_id = -1;
     }
-    if (native & (NATIVE_THEME | NATIVE_VIDEO_SOUND)) {
-        if (silent_on && inst_bank && bank_ours(bank) && RD32(bank) == BANK_SOUNDS_GAME) { snd = SILENT_SOUND; dbg_silent_songs++; }
+    const int silent_ok = silent_on && inst_bank && bank_ours(bank) && RD32(bank) == BANK_SOUNDS_GAME;
+    if (snd == MEDIA_SOUND) {          // (bigshow: his folder's files in place of a song of the game's that never came here)
+        if (!(native & (NATIVE_THEME | NATIVE_VIDEO_SOUND)) || !silent_ok) return 0;   // (no game sound for him: his own, or nothing)
+        snd = SILENT_SOUND; dbg_silent_songs++;
+    } else if (native & (NATIVE_THEME | NATIVE_VIDEO_SOUND)) {
+        if (silent_ok) { snd = SILENT_SOUND; dbg_silent_songs++; }
         else tron_native_cancel();     // (no silent song to play, the bank isn't set up: his entrance the old way, all of it)
     }
     if (snd >= SOUND_EXT0) {

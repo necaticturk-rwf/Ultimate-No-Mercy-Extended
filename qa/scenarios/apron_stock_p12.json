@@ -1,0 +1,49 @@
+{
+ "about": "apronaudit 2026-11-27 (QA only, teams.c apron_audit_*): the measure of rope runs and Irish whips against the men on the apron -- each rebound and the waiting man nearest it, each waiting man off the apron and why, his way back, the waiting men's own acts and blows, the tags and where, apron overlaps, men stuck; the game's log 'apron:' lines, a summary every 30 s; lj_s .. lj_x. STOCK 2v2 tag match, players 1 and 2 (slots 0 and 2) driven: up to the other legal man, a grab, a whip from it toward the four sides and the two tag corners in turn (8 s each), a rope run between grabs; their partners the computer's.",
+ "match": "tag",
+ "rules": "normal",
+ "wrestlers": [
+  "STEVE AUSTIN",
+  "THE ROCK",
+  "TRIPLE H",
+  "UNDERTAKER"
+ ],
+ "costumes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "arena": "RAW IS WAR",
+ "control": [
+  "pad1",
+  "cpu",
+  "pad2",
+  "cpu"
+ ],
+ "matches": 1,
+ "seconds": 600,
+ "speed": 4,
+ "shots": 10,
+ "options": {
+  "qa_apron": 3
+ },
+ "shot_when": "$c.lj_w -gt 0",
+ "expect": [
+  {
+   "name": "the match started",
+   "when": "any",
+   "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+  },
+  {
+   "name": "the apron measure ran (lj_x: its steps)",
+   "when": "any",
+   "check": "(lj_x & 0xFFFFFF) > 600"
+  },
+  {
+   "name": "no position ever went bad",
+   "when": "always",
+   "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+  }
+ ]
+}

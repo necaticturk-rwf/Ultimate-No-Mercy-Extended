@@ -1,6 +1,35 @@
 # Custom stories: authoring guide
 
-A custom story is a JSON file in the game folder's `stories` folder (`<outside>`). The game
+## Write your own with an AI
+
+The quickest way to a story of your own: an AI chat writes it from a prompt the game makes for you.
+
+1. **Start the game once.** It writes `AI_STORY_PROMPT.md` here in the `stories` folder: the rules of the story format,
+   two samples, a checklist -- and **your own roster**: every wrestler folder in your game (the built-ins as you edited
+   them, the ones imported from your other games, the ones you made; not those a `families.json` hides), each by the
+   string ID a story names him by, with his voice (nickname, finisher, catchphrases ...) so the AI writes his lines in his
+   cadence. The game writes it again at a start where your roster, its groups or the voices changed (and after an
+   update). It is the game's file: if you changed it, your text is kept first beside it as `AI_STORY_PROMPT.edited.md`
+   (`AI_STORY_PROMPT.edited2.md`, `3` ... when that name is taken: never written over), then the prompt is written again.
+2. **Paste the whole prompt into an AI chat**, describe your story under **MY STORY** at its end (who's in it, the feud,
+   the matches, the twists, how it ends), and send it.
+3. **Save the JSON the AI answers with** as a `.json` file here (for example `my_feud.json`) and open Story Mode's
+   Custom Story row: the story is on the list. A story that doesn't compile shows as `ERROR: <file>`: pick it to read
+   why, and give that reason back to the AI to fix.
+
+Your own wrestlers are named in stories by their string ID, like anyone: his folder's name in small letters ("Rock On
+Austin" -> `rock_on_austin`), or the `"id"` in his wrestler.json; the game's log lists every one (lines starting
+`[wrestlers]`). Give one a voice with `"voice"` in his wrestler.json (`wrestlers\README.txt`): the prompt lists it and
+the story's voice tokens (`{rival.nickname}` ...) use it. To add a man to a copy of the prompt by hand, add a line under
+ROSTER: `his_string_id | name: HIS NAME | nickname: ...`.
+
+A story can't pick a costume (the player picks his own at the select). A second version of a man with a string ID of
+its own is a Superstar of his own, named by that ID. The six Revenge-port second looks (`booker_t_b`, `bret_hart_b`,
+`randy_savage_b`, `rey_mysterio_b`, `scott_steiner_b`, `stevie_ray_b`) are hidden: name `booker_t` ... instead.
+
+## The stories folder
+
+A custom story is a JSON file in the game folder's `stories` folder. The game
 reads that folder each time you open the Custom Story list: no rebuild, just save the file and open the list
 again. Files whose names start with `test_` or `_` are skipped (`_roster.json` there is the list of Superstar
 names the stories may use: don't edit it; `_voices.json` the Superstars' voices). A story that doesn't compile stays
@@ -9,7 +38,10 @@ on the list as `ERROR: <file>`: pick it to read the reason. The reason is in `No
 
 `story.schema.json` here is a JSON Schema of the format, made from the compiler's tables by `gen\storyschema.py`: point
 an editor at it (`"$schema": "story.schema.json"`) for autocomplete and errors. `AI_STORY_PROMPT.md` is the prompt to give
-an AI that writes stories, made by `gen\storyprompt.py` (run it again when the compiler, roster, voices or samples change).
+an AI that writes stories (above). In the source, `mod\stories\AI_STORY_PROMPT.md` is its stock copy (the game's built-in
+roster), made by `gen\storyprompt.py`, which also makes the template the release ships (`firstrun\stories\`) for the game
+to fill with the player's roster; the build refuses a stock copy that isn't current (run it again when the compiler,
+roster, voices or samples change).
 
 The samples here (`mod\stories\`) are copied to the game's folder by `.\deploy.ps1` (and to the QA copy by
 `.\qa.ps1`). The build still checks them with `mod\gen\storyc.py`, which makes the same data as the game's own

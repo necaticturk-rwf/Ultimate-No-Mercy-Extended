@@ -76,6 +76,7 @@ static u32 ours(s32 id) {
 u32 lumberjack_caption(s32 id);   // (lumberjack2: the match card's "Lumberjack Match" -- lumberjack.c)
 u32 story_card_text(s32 id) {
     { u32 lc = lumberjack_caption(id); if (lc) return lc; }   // (New feature (Ultimate No Mercy) -- lumberjack2, 2026-11-21)
+    { extern u32 survivor_caption(s32 id); u32 sc = survivor_caption(id); if (sc) return sc; }   // (survivor, 2026-11-27: teams.c)
     u32 o = ours(id);
     if (o) return o;
     if ((u32)(id - 0xF0CE) < 0xFDu) return RD32(0x800B0000u + (u32)id * 4u + 0x6F58u);
@@ -944,6 +945,8 @@ static s8 ms_co_win, ms_co_lose;
 extern s32 func_80117438(u32 how, s32 a1);
 extern void func_80118A20(s32* win, s32* lose, u32 how, s32 a3);
 s32 story_co_call(u32 how, s32 a1) {
+    { extern int teams_co_call(void); if (teams_co_call()) return 1; }   // (a Survivor Series' last man counted out: teams.c)
+    { extern s32 arcade_rr_co_call(u32 how, s32 forced); s32 r = arcade_rr_co_call(how, a1); if (r >= 0) return r; }   // (a Royal Rumble's players all out: logic.c)
     if (ms_co_win) {
         s32 w[4] = { ms_co_win - 1, -1, -1, -1 }, l[4] = { ms_co_lose - 1, -1, -1, -1 };
         ms_co_win = 0;

@@ -631,6 +631,19 @@ static void rect(const Mem& m, Frame& f, St& s, float x0, float y0, float x1, fl
     span_add(f, d, s0, t0_own); span_add(f, d, s1, t1_own);      // (2026-11-15: hold_edges -- across, as carried past the sides: that keeps its repeat)
 }
 static u32 main_pic_;      // (a frame's picture: the first it draws into. Anything else, the z buffer's clear and such, isn't a picture to show)
+// [replayjit 2026-11-26] GitHub issue #3, 0.86.0: 'the stutter thing happens after replays, pausing fixes it'. The scene's items'
+// matrices are written for the frame's slot -- item + 0x38 + slot x 64, the graphics thread's frame index, given to the scene
+// builder (func_800028B4: arcade_scene.cpp tells it here before the list is read) -- and a matrix's owner, the key Smooth Motion
+// finds last update's matrix and points by, was worked out with 0x80043610 instead. That is the display list being built: it
+// turns over with every list sent (func_80002DE4), and a frame is sent in several (a list for each draw group), so it was the
+// frame's slot for some of a frame's lists and not for others, and which ones changed with how many lists the frames had -- an
+// instant replay changed it, and so did the pause menu. A list out of step had every item's key 64 bytes off, and off the
+// other way the next update: none of its items found last update's to blend from, and they moved in the game's 30 steps a
+// second between pictures blended at 60 (measured, qa/replay_jitter.py: in QA vis_replay_jitter the keyed point loads with
+// nothing to blend from were 16% before the first replay, 28% after it, 31% after the second; in vis_replay_pause 20% and 23%
+// by turns as replays and pauses came; with the slot, 0.0%). -1: the list has no scene of the game's (the list's index, as before).
+static int scene_slot_ = -1;
+void note_scene_slot(int32_t slot) { scene_slot_ = (slot & 1) ? 1 : 0; }
 // Turns an address in a display list into one in game memory. On the N64 the top byte picks one of 16 segments and the
 // low 24 bits are the offset, which only ever reached 16 MB. A list can now hold a physical address beyond that (the
 // game heap's second region, from 0x90000000, is physical 0x10000000). No segment number is 0x10 or more, so a top byte
@@ -706,7 +719,7 @@ static void walk(const Mem& m, Frame& f, St& s, u32 dl, u32 stop, int depth) {
                 fixed_matrix(m, src, s.mtx);
                 uint64_t who;
                 if (s.target == 1 && tron_items_ && src >= 0x80680000u && src < 0x806A0000u) who = m.u32_(tron_items_ + (src - 0x80680000u) / 64u * 4u);
-                else who = src - 0x38u - u32(std::max<int>(0, m.s16(0x80043610u))) * 64u;
+                else who = src - 0x38u - u32(scene_slot_ >= 0 ? scene_slot_ : std::max<int>(0, m.s16(0x80043610u))) * 64u;
                 set_xf(f, s, s.mtx, who | uint64_t(s.target + 1) << 32);
             }
             else if (idx == 0x08u) {                            // (the viewport: in quarter pixels)
@@ -851,7 +864,7 @@ double qa_draw_every() {
 // [visual 2026-11-19] the picture trace (arcade_view_shared.h)
 FILE* trace_out() {
     static FILE* f = [] { const char* e = getenv("WCW_VIEW_TRACE"); FILE* o = e && e[0] ? fopen(e, "w") : nullptr;
-        if (o) { fputs("P,pic,t_ms,got,serial,vi,vi_prev,vi_hand,t_begin_ms,t_begin_prev_ms,t_hand_ms,t_take_ms,k,snap,interp,vsync,upd_ms,cam_moving,scr_tris,cam_tris,tron,sh_tris,sh_k0,sh_k1,sh_k2,sh_samples,t_present_ms,w_direct,w_blended,swaps,fresh_n,fresh_kpx,t_up_ms,t_rec_ms,loads_keyed,loads_matched,verts_unmatched,loads_plain,verts_plain\n", o);
+        if (o) { fputs("P,pic,t_ms,got,serial,vi,vi_prev,vi_hand,t_begin_ms,t_begin_prev_ms,t_hand_ms,t_take_ms,k,snap,interp,vsync,upd_ms,cam_moving,scr_tris,cam_tris,tron,sh_tris,sh_k0,sh_k1,sh_k2,sh_samples,t_present_ms,w_direct,w_blended,swaps,fresh_n,fresh_kpx,t_up_ms,t_rec_ms,loads_keyed,loads_matched,verts_unmatched,loads_plain,verts_plain,lag,scene,shown\n", o);
                  fputs("X,pic,key,cls,kind,why,sx,sy,sw,wx,wy,wz\n", o); }
         return o; }();
     return f;
@@ -926,6 +939,7 @@ void capture_frame(uint8_t* rdram, u32 end) {
     if (!readable(head) || !readable(end)) return;
     Frame& f = building_;                                       // (a frame is several lists, one after another: the frame's whole when the next one starts: frame_begin)
     read_list(m, f, head, end);
+    scene_slot_ = -1;      // [replayjit 2026-11-26] (the next list's scene says its own)
     // (the Titantron's picture in memory: where the screen shows the game's video and not a live camera. 64 x 32, RGBA16, as tron.c has it)
     f.video.resize(64 * 32);
     for (int y = 0; y < 32; y++) for (int x = 0; x < 64; x++) f.video[y * 64 + x] = rgba5551(m.u16(0x806C0000u + u32(y * 64 + x) * 2u)) | 0xFF000000u;
@@ -933,6 +947,7 @@ void capture_frame(uint8_t* rdram, u32 end) {
     bool drew = false;
     for (const Draw& d : f.draws) if (d.target == 0 && d.count) { drew = true; break; }
     f.in_match = drew;
+    f.scene = m.u32_(0x80162A7Cu);     // [replayjit 2026-11-26] (the trace: the instant replay's scene word, 0x80162A7C -- bits 2 and 8 while it plays)
     if (mode_ == 2 && drew) {
         *reinterpret_cast<u32*>(m.at(head)) = 0xE9000000u; *reinterpret_cast<u32*>(m.at(head + 4u)) = 0u;
         *reinterpret_cast<u32*>(m.at(head + 8u)) = 0xDF000000u; *reinterpret_cast<u32*>(m.at(head + 12u)) = 0u;

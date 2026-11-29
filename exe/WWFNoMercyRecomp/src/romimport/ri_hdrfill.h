@@ -55,6 +55,11 @@ HdrFill read_hdrfill(const Bytes& b);          // the layouts alone (Error if it
 // if any of the three is missing or they aren't one build's.
 HdrFill load_hdrfill(const std::filesystem::path& hdrfill_bin);
 
+// (packstamp 2026-11-27) The link's words the fill writes (every PTR op's word, from f.link, with its place), as a SHA-256 in
+// hex: what modextra.bin holds of the mod's own link besides the layouts. A new mod whose pointed-at tables or strings moved
+// has other words here, and its modextra.bin is made again (ri_build.cpp's format stamp); "" when f has no link.
+std::string hdr_link_digest(const HdrFill& f);
+
 // ---- the fill -------------------------------------------------------------------------------------------------------
 // text(name): a header's (or source file's) whole text, as the generator writes it (Error if it can't be had).
 // computed(hole): a COMPUTED hole's bytes (hole.size of them).

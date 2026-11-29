@@ -455,7 +455,7 @@ void tron_native_cancel(void) {
     if (native_bits || ring_song_bits) { plat_entrance_media(0, 0, 0); native_bits = 0; ring_song_bits = 0; }
 }
 int tron_ring_song(u32 id) {
-    ring_song_bits = plat_entrance_media(id & 0xFFFFu, 1, 1) & NATIVE_THEME;
+    ring_song_bits = plat_entrance_media(roster_folder_number(id & 0xFFFFu), 1, 1) & NATIVE_THEME;   // (folderdata: whose folder)
     return ring_song_bits;
 }
 int tron_music(int on) {
@@ -467,11 +467,35 @@ int tron_music(int on) {
         tron_v = v > 0 ? v : 0;
         music_on = 1; vid_k = -1; vid_left = 0; vid_ready = 0;
         s32 who = RDS32(0x80133B94u);                 // (the entrant, as arcade_entrant_video reads him)
-        native_bits = (who >= 0 && who < 4) ? plat_entrance_media(RD32(SIXA_800A4038 + 4u * (u32)who) & 0xFFFFu, 0, 1) : 0;
+        native_bits = (who >= 0 && who < 4) ? plat_entrance_media(roster_folder_number(RD32(SIXA_800A4038 + 4u * (u32)who) & 0xFFFFu), 0, 1) : 0;   // (folderdata)
         return native_bits;
     }
     else if (!on) music_off();
     return 0;
+}
+// Changed for new features (Ultimate No Mercy): [bigshow 2026-11-26] (the user: "look into why Big Show seems to override a
+// titantron" -- WrestleMania 2000's Big Show, with a titantron.mp4 in his folder, entered without it). tron_music above is
+// the one way the exe is asked for an entrant's folder theme and video, and it runs only when his song reaches
+// func_800037EC (media.c media_play_sound). A song that is none, or one of the game's streamed music files, never does
+// (media.c media_song_for_folder: Big Show's, a copy of Andre the Giant's, is a streamed file). With a theme or a video with
+// sound in his folder his song is media.c's MEDIA_SONG, which does; what's left -- a silent video of his own, and the
+// game's own song (or none) as before (rule 1) -- is asked for here, at his song's steps (3-7, 9-13, 15-19, 21-25, as ovl_b
+// play_entrance_music has them), once for each man entering. With no files the exe answers 0 and nothing changes; a man
+// whose song is a bank sound is left to tron_music, as before.
+static s32 songless_who = -1;              // the entrant already seen to this entrance (-1: none yet)
+static void tron_songless_entrance(void) {
+    const s32 st = RDS32(NM_ENTRANCE_STEP), who = RDS32(0x80133B94u);
+    if (RDS16(NM_SCREEN) != 42 || st < 1 || st > 29 || who < 0 || who >= 4) { songless_who = -1; return; }
+    if (who == songless_who || st < 3 || st > 25 || (st - 3) % 6 > 4) return;
+    songless_who = who;
+    const u32 slot_id = RD32(SIXA_800A4038 + 4u * (u32)who);
+    if (media_entrance_song_plays(slot_id, RDS32(NM_SLOT_COSTUME + 4u * (u32)who))) return;     // (his song: tron_music)
+    if (native_bits || ring_song_bits) music_off();   // (the man before him had his own too, and nothing stopped it)
+    s32 v = arcade_entrant_video();
+    tron_v = v > 0 ? v : 0;
+    vid_k = -1; vid_left = 0; vid_ready = 0;
+    native_bits = plat_entrance_media(roster_folder_number(slot_id & 0xFFFFu), 0, 1);   // (folderdata: whose folder)
+    music_on = native_bits != 0;
 }
 void tron_video_picked(s32 v) { if (v >= 0 && v != tron_v) { tron_v = v; vid_k = -1; vid_left = 0; vid_ready = 0; } }
 #define TM_NONE 0
@@ -524,6 +548,7 @@ u32 tron_qa(void) { return ((u32)tron_v & 0xFFFFu) | (u32)tron_mode() << 16 | (u
 static int vid_front;                      // (the frame shown: TRON_FRAME, TRON_FRAME_B)
 static u32 vid_buf_at(int k) { return k ? TRON_FRAME_B : TRON_FRAME; }
 void tron_main(void) {                     // (the main thread's, each frame: its file reads are its own)
+    tron_songless_entrance();              // (bigshow 2026-11-26: an entrant whose song plays nothing still gets his folder's media)
     if (tron_mode() != TM_VIDEO) return;
     // 2026-11-10: a native video (the exe's): no frames of the game's are read. The frame video_pass draws is a black one
     // (palette: 256 x black, texels: 0), which the exe's renderer replaces with the decoded picture (arcade_view.cpp).

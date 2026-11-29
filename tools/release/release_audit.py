@@ -28,6 +28,9 @@ CI (without --rom it does the rule checks only and says so: the result is then I
 --package <folder>: audits a release package (tools/release/make_package.ps1) instead of the repository: every file in
 the folder (zips and .nrm opened), the same byte scan, and the package's rules (PACKAGE_ALLOWED below: the program, its
 DLLs, the mods, the UI assets; no ROM, no content pack, nothing extracted in a wrestler or arena folder, no other binary).
+(packstamp 2026-11-27, a new rule: 'player file') Nor any file at a path that is the player's (tools/release/player_files.py:
+select_pages.json, data/, stories/, the settings, saves, wrestler and arena folders ...): an unzip over a player's folder
+would write over it. Their defaults ship in defaults/.
 
 --mod-build (package only): the mod's build folder the package was made from (default mod/build/mod_six) -- the package's
 firstrun/mod_binary.holes is checked against it (RULES 'holes').
@@ -59,6 +62,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cleanroom as CR   # noqa: E402
 import numpy as np       # noqa: E402
+import player_files      # noqa: E402  (packstamp 2026-11-27: the player's paths, rule 'player file')
 
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 
@@ -209,11 +213,16 @@ PACKAGE_REVIEWED = [
     #  max None: no count -- instead rule 'holes_idioms' holds EVERY window to our own compiled code (no hole, no data, no
     #  rodata) and to one of the compiler's idioms (IDIOMS: prologue, epilogue, jr ra stubs, multiply chain, a function's
     #  end with the next one's prologue); anything else is refused. in / also unchanged.
+    # (rel 2026-11-28, approved by the user on 2026-11-28: "Approve a narrow rule") rule 'holes_idioms' also allows a window
+    #  that is no idiom when its only source is the six-man port ROM and every place it is there lies inside the engine
+    #  blob's range (blob_only_window, below); each is listed by name in the report. in / also / max unchanged.
     dict(path='firstrun/mod_binary.holes', **{'in': (SIX,)}, also=(NM_REV1, NM_V10, NMPLUS), max=None,
          why="the mod's image with every game-data table and patches.o zeroed (mkplan.py), rebuilt here from the source build "
              "(the same bytes); every window a compiler idiom in our own compiled C -- prologues / epilogues / jr ra stubs / "
              "multiply-by-constant chains / a function's end and the next one's prologue (rule holes_idioms; independent "
-             "reviews 2026-11-18 REVIEW_ALLOWANCES.txt, REVIEW_RELCHECK.txt, 2026-11-24 holes_review)",
+             "reviews 2026-11-18 REVIEW_ALLOWANCES.txt, REVIEW_RELCHECK.txt, 2026-11-24 holes_review); or, approved "
+             "2026-11-28, a window found in the six-man port ROM alone, inside its engine blob (our own compiled C), "
+             "listed by name",
          status='allowed', rule='holes_idioms'),
 ]
 
@@ -358,6 +367,9 @@ def package_rule_problems(path):
     low = path.lower()
     if low.startswith(PACKAGE_REFUSED_FOLDERS):
         return "a content pack (made from the player's ROMs, never shipped)"
+    pf = player_files.player_file(path)
+    if pf:
+        return "rule player file: a player's file -- an unzip over the folder would write over it (%s)" % pf
     why = rule_problems(path, [])
     if why and why.startswith('a binary data file') and any(fnmatch.fnmatch(path, pat) for pat, _ in PACKAGE_ALLOWED):
         return None
@@ -588,14 +600,74 @@ def window_idiom(words, at, starts, prev=None):
 
 
 _idiom_counts = {}
+_blob_windows = {}         # (rel 2026-11-28: each file's windows allowed as the six-man engine blob's: id(h) -> report lines)
 
 
-def holes_idioms_rule(root, build, h):
-    """rule 'holes_idioms' (above): holes_check, then every window wholly in our own code and one of IDIOMS"""
+# ---- the own-engine-blob exception (rel 2026-11-28, approved by the user on 2026-11-28: "Approve a narrow rule";
+#      REVIEW_ALLOWANCES.txt "0.87.0: the own engine blob"): in rule 'holes_idioms', a window that is NOT one of IDIOMS is
+#      still allowed when ALL of these hold --
+#        - its whole set of sources is the six-man port ROM alone (SIX): no other ROM, no content pack, no commentary pack,
+#          no other forbidden source the audit loaded, in any byte order (the scan's sources for the window);
+#        - every place the six-man port ROM holds its bytes (as is and in every byte order the scan tries) lies inside the
+#          six-man engine blob's range there: the ROM address the exe loads the blob from (main.cpp's load_overlays call)
+#          and the reviewed six_blob.h's length -- the project's own compiled C (class (a), REVIEW_ALLOWANCES.txt);
+#        - and, as for every window of the rule, it lies wholly in our own compiled code (in_own, before).
+#      Each window allowed so is listed by name in the report ("own engine blob (NoMercySix only)"). Nothing else changed:
+#      no new idiom; a window also in a stock ROM (or anywhere else) is refused as before.
+BLOB_NOTE = 'own engine blob (NoMercySix only)'
+
+
+def six_blob_rom_range():
+    """(why not, None) or (None, (start, end)): the six-man engine blob's place in the six-man port ROM -- start: the ROM
+    address main.cpp loads six_blob_words from (load_overlays(0x........u, (int32_t)six_blob_vram, ...)); end: start + the
+    reviewed six_blob.h's words * 4"""
+    hdr = os.path.join(REPO, 'exe', 'WWFNoMercyRecomp', 'src', 'main', 'six_blob.h')
+    mainc = os.path.join(REPO, 'exe', 'WWFNoMercyRecomp', 'src', 'main', 'main.cpp')
+    want = next(e['sha256'] for e in REVIEWED if e['path'].endswith('/six_blob.h'))
+    if not os.path.isfile(hdr) or not os.path.isfile(mainc): return 'no six_blob.h / main.cpp in the repository', None
+    t = open(hdr, 'rb').read()
+    if hashlib.sha256(t).hexdigest() != want: return 'six_blob.h is not the reviewed file (its SHA-256)', None
+    body = t[t.index(b'six_blob_words['):]
+    n = len(re.findall(rb'0x([0-9A-Fa-f]{8})', body[body.index(b'{'):body.index(b'}')]))
+    m = re.findall(rb'load_overlays\(\s*0x([0-9A-Fa-f]+)u?\s*,\s*\(int32_t\)six_blob_vram\s*,\s*\(uint32_t\)\(sizeof\(six_blob_words\)\)\)',
+                   open(mainc, 'rb').read())
+    if len(m) != 1: return "main.cpp's load_overlays of six_blob_words is not there once (%d)" % len(m), None
+    start = int(m[0], 16)
+    return None, (start, start + 4 * n)
+
+
+def blob_only_window(off, names, data, corpus):
+    """None if the window at off (in data, the file's bytes) is the own engine blob's (above), else why not"""
+    if list(names) != [SIX]:
+        return 'it is in %s, not in %s alone' % (' + '.join(names), SIX)
+    src = next((s for s in (corpus.sources if corpus else []) if s.name == SIX), None)
+    if src is None: return 'no %s source to place it in' % SIX
+    why, rng = six_blob_rom_range()
+    if why: return why
+    found = []
+    for n, al in [(1, 0), (2, 0), (2, 1), (4, 0), (4, 1), (4, 2), (4, 3)]:      # (as is, and the scan's byte orders)
+        vb = data if n == 1 else CR.swap(data, n, al)
+        w = vb[off:off + CR.W]
+        if len(w) < CR.W: continue
+        at = src.data.find(w)
+        while at >= 0:
+            i = int(np.searchsorted(src.starts, at, side='right')) - 1
+            found.append(at - int(src.starts[i])); at = src.data.find(w, at + 1)
+    if not found: return 'its bytes are not in %s' % SIX
+    bad = [x for x in found if not (rng[0] <= x and x + CR.W <= rng[1])]
+    if bad: return 'in %s at 0x%X, outside the engine blob 0x%X..0x%X' % (SIX, bad[0], rng[0], rng[1])
+    return None
+
+
+def holes_idioms_rule(root, build, h, corpus=None):
+    """rule 'holes_idioms' (above): holes_check, then every window wholly in our own code and one of IDIOMS -- or (rel
+    2026-11-28) the own engine blob's alone (blob_only_window)"""
     why, code = holes_check(root, build)
     if why: return why
     own, starts, data = (_holes_cache['own'][x] for x in ('own', 'starts', 'data'))
     counts = dict.fromkeys(IDIOMS, 0)
+    counts[BLOB_NOTE] = 0
+    blob_lines = []
     in_own = lambda s, e: any(f <= s and e <= t for f, t in own)
     for off, lo, hi, names in h['hits']:
         if not in_own(lo, hi):
@@ -610,7 +682,13 @@ def holes_idioms_rule(root, build, h):
         prev = int.from_bytes(data[off - 4:off], 'big') if off >= 4 and in_own(off - 4, off) else None
         idiom = window_idiom(words, off, starts, prev)
         if not idiom:
-            return 'the window at 0x%X is not a recognised compiler idiom (%s)' % (off, ' '.join('%08X' % w for w in words))
+            not_blob = blob_only_window(off, names, data, corpus)
+            if not_blob:
+                return 'the window at 0x%X is not a recognised compiler idiom (%s), nor the own engine blob\'s: %s' % (
+                    off, ' '.join('%08X' % w for w in words), not_blob)
+            counts[BLOB_NOTE] += 1
+            blob_lines.append('0x%X %s (%s)' % (off, function_at(build, off), ' '.join('%08X' % w for w in words)))
+            continue
         counts[idiom] += 1
     # (relprep2, the review of e2dfe80) a ceiling the count used to give: more than IDIOM_RUN_MAX windows back to back
     #  (each overlapping or touching the one before) is refused -- a long stretch of shared code is no single idiom; the
@@ -623,7 +701,18 @@ def holes_idioms_rule(root, build, h):
             return '%d idiom windows back to back, up to the one at 0x%X (at most %d)' % (run, off, IDIOM_RUN_MAX)
     counts['longest run'] = longest
     _idiom_counts[id(h)] = counts
+    _blob_windows[id(h)] = blob_lines
     return None
+
+
+def function_at(build, off):
+    """the mod function (mod.elf's symbols) the image offset off lies in, as name+0xN"""
+    if 'fn' not in _holes_cache:
+        import modelf
+        elf, secs, syms = modelf.read_elf(os.path.join(build, 'mod.elf'))
+        _holes_cache['fn'] = sorted((y['addr'] - modelf.BASE, y['size'], y['name']) for y in syms if y['type'] == 2 and y['size'])
+    f = [x for x in _holes_cache['fn'] if x[0] <= off < x[0] + x[1]]
+    return '%s+0x%X' % (f[0][2], off - f[0][0]) if f else '(no function)'
 
 
 IDIOM_RUN_MAX = 3          # (relprep2: at most this many idiom windows back to back)
@@ -745,7 +834,7 @@ def main():
         print(src_lines[-1], flush=True)
         corpus = CR.Corpus(sources)
         rules = {'holes': (lambda f, h: holes_rule(root, a.mod_build, h)) if a.package else (lambda f, h: 'a package rule'),
-                 'holes_idioms': (lambda f, h: holes_idioms_rule(root, a.mod_build, h)) if a.package else (lambda f, h: 'a package rule'),
+                 'holes_idioms': (lambda f, h: holes_idioms_rule(root, a.mod_build, h, corpus)) if a.package else (lambda f, h: 'a package rule'),
                  'six_blob_in_exe': lambda f, h: six_blob_rule(os.path.join(root, f), h)}
         nbytes = 0
         for i, f in enumerate(files):
@@ -769,6 +858,7 @@ def main():
                     if not h['windows']: continue
                     # (relcheck 2026-11-19) the first reviewed entry that covers every window's whole set of sources
                     _idiom_counts.clear()        # (relprep2: only this file's counts -- an id() can be reused)
+                    _blob_windows.clear()        # (rel 2026-11-28: the same for the blob's windows)
                     tried = [(e, entry_problem(e, f, h, digest, rules))
                              for e in (PACKAGE_REVIEWED if a.package else REVIEWED) if fnmatch.fnmatch(f, e['path'])]
                     ex = next((e for e, why in tried if why is None), None)
@@ -779,6 +869,8 @@ def main():
                         ic = _idiom_counts.pop(id(h), None)
                         if ic:      # (rule holes_idioms: how many windows of each idiom)
                             lines.append('           idioms: ' + ', '.join('%s %d' % kv for kv in ic.items()))
+                            # (rel 2026-11-28) each window allowed as the own engine blob's, by name -- visible, not silent
+                            lines.extend('           %s: %s' % (BLOB_NOTE, x) for x in _blob_windows.pop(id(h), []))
                             if h['windows'] > IDIOM_FLAG_TOTAL:     # (relprep2: noticed, not refused)
                                 lines.append('FLAGGED   %s: %d idiom windows, more than %d -- worth a look before it goes out' % (
                                     h['file'], h['windows'], IDIOM_FLAG_TOTAL))

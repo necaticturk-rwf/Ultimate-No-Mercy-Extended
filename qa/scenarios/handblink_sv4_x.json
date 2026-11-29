@@ -1,0 +1,42 @@
+{
+  "about": "2026-11-28 handblink repro 2: a 4-on-4 Survivor Series, every man the computer's, the four the game's own men (slots 0..3) and Kevin Nash and Goldberg -- the two Revenge ports with WrestleMania 2000's hand meshes -- as team A's men past two (slots 4 and 5: qa_sv_x1 / x2). hands.c's posing ran for slots 0..3 only: the counts 'unposed' (a kept WM2000-hands slot not posed that frame) and 'stale' (a No Mercy-hands slot showing another pose than its pose names) every 1800 frames",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "cpu",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_hands": 1,
+    "qa_sv_x1": 262,
+    "qa_sv_x2": 269
+  },
+  "matches": 1,
+  "seconds": 1500,
+  "speed": 8,
+  "shots": 20,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    }
+  ]
+}

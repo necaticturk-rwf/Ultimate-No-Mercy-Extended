@@ -52,6 +52,10 @@
 //                 the fallback (a missing field is the built-in's). See "stock folders" below. 2026-11-13 (removal, the
 //                 user's decision): a missing folder of a man his collection's stock_roster.json lists REMOVES him (see
 //                 "removing a stock Superstar" below); with no such list a missing folder is the built-in, as before.
+//                 Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26: every built-in's folder, not only
+//                 No Mercy's 64 (the Revenge ports, No Mercy Plus's, WrestleMania 2000's, Big Show, Benoit), takes every
+//                 field, a moves.json and photos too (mod roster.c "stock folders"); and a built-in the first start wrote a
+//                 folder for (content\firstrun.json) is REMOVED when that folder is nowhere, whatever list there is.
 //   "per_variant" (2026-11-14: was "per_costume", still read) 2026-11-13, a stock folder's: a list of 4 objects, one per costume, each with any of "name", "short_name",
 //                 "nick", "height", "weight", "music", "video" that costume has otherwise than the folder's own (a few
 //                 stock costumes are another man: Taka's second is Funaki, Jim Ross's Jerry Lawler ...). {}: the same.
@@ -144,8 +148,12 @@
 #include "librecomp/mods.hpp"         // (automerge, 2026-11-23: the option MERGE SAME WRESTLERS, as the mod keeps it)
 #include "arcade_host.h"
 #include "ultramodern/ultramodern.hpp"   // (the save's path: the sidecar beside it, 2026-11-13)
+#include "../romimport/ri_builtins.h"     // (folderdata 2026-11-26: which built-ins the first start wrote folders for)
 
 int arcade_packs_first_theme();     // (arcade_packs.cpp: the content pack number of the first theme)
+// (storyprompt, 2026-11-27: arcade_storyprompt.cpp) the AI story prompt from the roster; a folder's "voice" as the game uses it
+void arcade_storyprompt_write();
+std::map<int, std::vector<std::string>> arcade_folder_voice(const nlohmann::json& voice, const std::string& where);
 
 namespace {
 using json = nlohmann::json;
@@ -230,6 +238,7 @@ struct Wrestler {
     // his "about" text, and his place in his source game's roster ("source": "ordinal" / "roster_index" / "code"; -1 none).
     std::string full_name, about;
     int64_t source_pos = -1;
+    json voice;                     // New feature (Ultimate No Mercy) -- storyprompt, 2026-11-27: "voice", as written (null: none)
 };
 // A full-detail model from a folder: where its files are, and hd.json as read.
 struct HdModel {
@@ -268,6 +277,17 @@ std::vector<int32_t> folder_of_id;
 // The built-in Superstars that have a folder of their own ("builtin"): his ID from the folder, and his game number. They
 // aren't handed to the mod (he is already on its roster); stories and select_pages.json name him by this ID. (2026-11-12)
 std::vector<std::pair<std::string, uint16_t>> stock_ids;
+// (allfolders 2026-11-26) Each built-in Superstar's own folder ("builtin", the first one for him), by his game number -- with
+// data of its own or not -- for the media player (arcade_wrestlers_folders): theme.mp3, titantron.mp4 ... in it play at his
+// entrance as in any folder wrestler's. Before, only the folder wrestlers were listed, so a stock folder's media never played.
+std::vector<std::pair<uint16_t, std::filesystem::path>> stock_paths;
+// New feature (Ultimate No Mercy) -- storyprompt, 2026-11-27: every wrestler folder the scan takes (a built-in's own, the first
+// for him; a folder wrestler; one that "replaces" a built-in), in folder order: what the AI story prompt lists of him
+// (arcade_storyprompt.cpp: stories\AI_STORY_PROMPT.md, the player's own roster) and his "voice", which the story compiler's
+// voice tokens take over the shipped stories\_voices.json (arcade_stories.cpp load_roster). Hidden or not is asked at the end
+// (hidden_mask); a removed man has no folder, so isn't here.
+struct FolderRow { std::string sid; uint16_t number = 0; std::string name, nick; json voice; };
+std::vector<FolderRow> folder_rows;
 // ---- stock folders (2026-11-13, nmhandler) -------------------------------------------------------------------------------
 // A stock folder that carries the built-in Superstar's data (the No Mercy handler writes all of it for the 64 stock men):
 // his record fields, looks, moveset, photos. Handed to the mod by recomp_arcade_stock_count / _get / _photo, which puts each
@@ -337,8 +357,8 @@ bool scanned = false;
 // The mod (variants.c) asks for all of it by the exports below and decides, as the game goes, which variants are in play:
 // a wrestler off the roster, removed or hidden is left out. A family keeps its place on the select (its SLOT: its first
 // listed wrestler's box) when that wrestler is removed or hidden: the next one in play heads it there (the user,
-// 2026-11-14: members in folders of their own are NOT removed with the head). big_show counts only while the Big Show
-// option is on (else 0x0201 is Chris Benoit).
+// 2026-11-14: members in folders of their own are NOT removed with the head). big_show counts only while Big Show
+// is in -- with No Mercy Plus (else 0x0201 is Chris Benoit; there is no switch for him: folderdata, 2026-11-26).
 struct FamilyVariant { uint16_t id = 0; uint8_t variant = 0; };      // variant 0-3 (shown 1-4)
 struct Family { std::string name; uint16_t slot = 0; bool unlisted_off = false; std::vector<FamilyVariant> variants;
                 // (automerge, 2026-11-23) for MERGE SAME WRESTLERS: what the family LISTS, its hidden variants too (variants
@@ -347,6 +367,12 @@ struct Family { std::string name; uint16_t slot = 0; bool unlisted_off = false; 
                 std::vector<FamilyVariant> all; bool is_default = false; };   // (unlisted_off: "unlisted": "off")   // (slot: its first listed wrestler)
 std::vector<Family> families;
 std::vector<int32_t> family_of_id;     // by game number: his family (-1: none)
+// New feature (Ultimate No Mercy) -- sameperson, 2026-11-27 (the user: every random draw "should skip other versions or
+// variants, same for rumble and lumberjack (and lumberjacks also can't be another version of a fighter)"): by game number,
+// the PERSON he is -- one number for everyone MERGE SAME WRESTLERS would put in one family (the same full name or a sure
+// known identity: families_auto_merge's groups, worked out whether the option is on or off) and for everyone the families
+// put together (the data's, the default ones -- Undertaker 1999, The Giant -- the second looks); anyone else his own.
+std::vector<int32_t> person_of_id;
 bool families_from_files = false;      // (false: the default data -- no families.json anywhere)
 std::vector<int32_t> rest_of_id;     // by game number: the family of his variants another family leaves out (his own box), -1 none
 std::vector<uint8_t> hidden_mask;      // by game number: his hidden variants, bit k for variant k + 1 (0xF: he is hidden)
@@ -1318,9 +1344,10 @@ std::string read_own_moves(const std::filesystem::path& folder, Wrestler& w) {
 }
 
 // A stock folder carries data (2026-11-13, nmhandler): any record field, his looks, moveset, per-costume fields or a photo.
+// (folderdata 2026-11-26: and a moves.json -- his moveset as a slot list, any built-in's)
 bool stock_has_data(const Wrestler& w) {
     return w.has_name || w.has_short || w.has_nick || w.height >= 0 || w.weight >= 0 || w.music >= 0 || w.video >= 0 ||
-           !w.looks.empty() || !w.moves.empty() || !w.per_costume.empty() || !w.photo.empty() || !w.keys.empty();
+           !w.looks.empty() || !w.moves.empty() || !w.per_costume.empty() || !w.photo.empty() || !w.keys.empty() || !w.slots.empty();
 }
 // A stock folder's photos (2026-11-13, nmhandler): photo.bin, and photo_c1.bin .. photo_c3.bin for costumes with their own.
 void read_stock_photos(const std::filesystem::path& folder, Wrestler& w) {
@@ -1498,6 +1525,9 @@ std::string read_one(const std::filesystem::path& path, Wrestler& w) {
     // of "ordinal" / "roster_index" that is a whole number, else "code" read as a number ("0x303"), as the editor reads them
     if (w.has_name) w.full_name = j["name"].get<std::string>();
     if (j.contains("about") && j["about"].is_string()) w.about = j["about"].get<std::string>();
+    // (storyprompt, 2026-11-27) "voice": {"nickname", "finisher", "insult", "catchphrases", "signoff"} -- his words for the
+    // stories' voice tokens and the AI story prompt, over the game's own (stories\_voices.json) field by field
+    if (j.contains("voice") && !j["voice"].is_null()) w.voice = j["voice"];
     if (j.contains("source") && j["source"].is_object()) {
         const json& src = j["source"];
         for (const char* k : { "ordinal", "roster_index" })
@@ -2000,6 +2030,12 @@ void scan() {
     };
     std::map<std::filesystem::path, uint16_t> number_of_folder;    // (2026-11-14, families: each loaded folder's game number)
     std::map<uint16_t, std::string> replaced;                       // (2026-11-14, revfix: a built-in's number -> the folder that replaces him)
+    // (storyprompt, 2026-11-27) a folder the roster takes, for the AI story prompt and the voice tokens (folder_rows above): his
+    // name and nickname as his folder gives them ("" none), his "voice" -- what of it doesn't fit is said in the log here, once
+    const auto take_row = [&](const std::string& sid, uint16_t number, const Wrestler& w, const std::string& place) {
+        folder_rows.push_back({ sid, number, w.has_name ? w.full_name : std::string(), w.has_nick && !w.no_nick ? w.nick : std::string(), w.voice });
+        if (!w.voice.is_null()) arcade_folder_voice(w.voice, place);
+    };
     std::vector<std::pair<std::filesystem::path, Wrestler>> read;
     for (const auto& folder : folders) {
         Wrestler w;
@@ -2052,22 +2088,33 @@ void scan() {
                 sids[sid] = w.based_on;
                 where[sid] = place;
                 stock_ids.push_back({ sid, w.based_on });
+                take_row(sid, w.based_on, w, place);       // (storyprompt: the AI prompt's roster, his voice)
                 stock_seen.push_back({ w.based_on, sid, whose[w.based_on], w.has_name, w.full_name, w.source_game });   // (automerge)
                 if (w.cls) class_of_id[w.based_on] = w.cls;     // (rostertags: his folder's "class" over the built-in's)
                 number_of_folder[folder] = w.based_on;     // (2026-11-14, families: nesting)
+                stock_paths.push_back({ w.based_on, folder });   // (allfolders: his media)
                 // (2026-11-13, nmhandler) His data, if his folder has it: the game loads him from it (stock_folders).
                 read_stock_photos(folder, w);
+                // Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26: his moves.json too (any move in any
+                // slot, as a folder wrestler's: mod roster.c list_of), for every built-in -- No Mercy's, the ports, No Mercy
+                // Plus's, WrestleMania 2000's. Before, a stock folder's moves.json wasn't read at all. (Its "own:" moves need a
+                // moves\movex.json, which only a folder wrestler has: such a list is left out, said in the log.)
+                if (std::filesystem::exists(folder / "moves.json")) {
+                    move_library_fill();
+                    const std::string wrong = read_slots(folder / "moves.json", w);
+                    if (!wrong.empty()) { w.slots.clear(); fprintf(stderr, "[wrestlers] %s: moves.json %s: his packed moveset is used\n", place.c_str(), wrong.c_str()); }
+                }
                 if (stock_has_data(w)) {
                     w.id = w.based_on;
                     w.sid = sid;
                     w.folder = folder;
                     int photos = 0;
                     for (int c = 0; c < 4; c++) photos += !(c == 0 ? w.photo : w.photo_c[c]).empty();
-                    fprintf(stderr, "[wrestlers] %s: %s (0x%04X), the built-in %s himself, loaded from his folder:%s%s%s%s %d photo%s (the built-in's for anything it doesn't give)\n",
+                    fprintf(stderr, "[wrestlers] %s: %s (0x%04X), the built-in %s himself, loaded from his folder:%s%s%s%s%s %d photo%s (the built-in's for anything it doesn't give)\n",
                             place.c_str(), sid.c_str(), w.based_on, whose[w.based_on].c_str(),
-                            (w.has_name || w.height >= 0 || w.weight >= 0 || w.music >= 0 || w.video >= 0) ? " record" : "",
+                            (w.has_name || w.has_short || w.has_nick || w.height >= 0 || w.weight >= 0 || w.music >= 0 || w.video >= 0) ? " record" : "",
                             w.per_costume.empty() ? "" : " per_costume", w.looks.empty() ? "" : " looks", w.moves.empty() ? "" : " moveset",
-                            photos, photos == 1 ? "" : "s");
+                            w.slots.empty() ? "" : " moves.json", photos, photos == 1 ? "" : "s");
                     if (!w.keys.empty()) fprintf(stderr, "[wrestlers] %s: \"costumes\" (packed looks) isn't read for a stock folder: give \"looks\"\n", place.c_str());
                     stock_folders.push_back(std::move(w));
                 } else fprintf(stderr, "[wrestlers] %s: %s (0x%04X), the built-in %s himself\n", place.c_str(), sid.c_str(), w.based_on, whose[w.based_on].c_str());
@@ -2133,23 +2180,50 @@ void scan() {
                 w.slots.empty() ? "" : ", his moveset as slots (moves.json)",
                 w.size < 0 ? "" : (", size " + std::to_string(w.size)).c_str());   // (2026-11-13, revbody)
         number_of_folder[folder] = w.id;                // (2026-11-14, families: nesting)
+        take_row(w.sid, w.id, w, place);                // (storyprompt: the AI prompt's roster, his voice)
         wrestlers.push_back(std::move(w));
     }
     // (2026-11-13, removal) Who is removed: a man a stock list names, by his frozen ID, with no stock folder of his anywhere.
     for (const auto& [n, s] : whose) sid_of_number[n] = s;
-    for (const auto& [c, ids] : stock_lists)
-        for (const std::string& id : ids) {
-            const auto b = sids.find(id);
-            const uint16_t number = b != sids.end() && is_builtin[b->second] ? b->second : 0;
-            if (!number) { fprintf(stderr, "[wrestlers] %s lists %s, who isn't a built-in Superstar: not taken as removed\n", arcade::shown(c / "stock_roster.json").c_str(), id.c_str()); continue; }
-            if (std::any_of(stock_ids.begin(), stock_ids.end(), [&](const auto& x) { return x.second == number; })) continue;
-            if (std::any_of(removed.begin(), removed.end(), [&](const Removed& r) { return r.id == number; })) continue;
-            removed.push_back({ id, number, c });
-            fprintf(stderr, "[wrestlers] REMOVED: %s (0x%04X): %s lists him and his folder isn't there -- he is off the roster (no box, never drawn"
-                            " or cast; a title he holds is vacated, a preset or story that needs him plays a stand-in, a family he heads stays, headed by the next of it:"
-                            " the mod's [removal] lines). To bring him back: run the importer again for him (nm_import.py --only %s)\n",
-                    id.c_str(), number, arcade::shown(c / "stock_roster.json").c_str(), id.c_str());
+    // Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26. The user: "If a wrestler can't be found they
+    // can't be found regardless of what the user did. All wrestlers would be hidden." Before, only a stock_roster.json made a
+    // missing folder remove a man, so deleting a whole collection (its list with it) brought its built-ins back as the game's
+    // own. Now the first start's own record says it too: every built-in it wrote folders for (content\firstrun.json "romimport"
+    // -> "builtin_folders", ri_builtins.h recorded_builtins) whose folder is nowhere in wrestlers\ is removed, whatever else
+    // was deleted. A stock_roster.json still removes the men it lists. Only men of the source games there now count (a man
+    // whose game isn't there isn't in the game: Big Show without No Mercy Plus is no one, and 0x0201 is Benoit's box then), and
+    // a folder that "replaces" a built-in is he (found). Folders are still found at any depth by ID: moving one removes no one.
+    // reimport.txt writes the missing ones again.
+    uint32_t sources = ~0u;                 // (the source games there: the record's packs_sources; no record: all of them)
+    std::vector<ri::RecordedBuiltin> recorded;
+    {
+        std::ifstream f(arcade::program_folder() / "content" / "firstrun.json");
+        const json fr = f.good() ? json::parse(f, nullptr, false) : json();
+        if (fr.is_object() && fr.contains("romimport") && fr["romimport"].is_object()) {
+            const json& ri = fr["romimport"];
+            if (ri.contains("packs_sources") && ri["packs_sources"].is_number_unsigned()) sources = ri["packs_sources"].get<uint32_t>();
+            recorded = ri::recorded_builtins(ri, sources);
         }
+    }
+    const auto take_removed = [&](const std::string& id, const std::filesystem::path& c, const std::string& why) {
+        const auto b = sids.find(id);
+        const uint16_t number = b != sids.end() && is_builtin[b->second] ? b->second : 0;
+        if (!number) { fprintf(stderr, "[wrestlers] %s lists %s, who isn't a built-in Superstar: not taken as removed\n", why.c_str(), id.c_str()); return; }
+        if (const char* g = ri::builtin_game_of(id); g && !ri::builtin_game_present(g, sources)) return;   // (his game isn't there)
+        if (std::any_of(stock_ids.begin(), stock_ids.end(), [&](const auto& x) { return x.second == number; })) return;
+        if (replaced.count(number)) return;                                                              // ("replaces" him: he)
+        if (std::any_of(removed.begin(), removed.end(), [&](const Removed& r) { return r.id == number; })) return;
+        removed.push_back({ id, number, c });
+        fprintf(stderr, "[wrestlers] REMOVED: %s (0x%04X): %s and his folder isn't anywhere in wrestlers\ -- he is off the roster (no box, never drawn"
+                        " or cast; a title he holds is vacated, a preset or story that needs him plays a stand-in, a family he heads stays, headed by the next of it:"
+                        " the mod's [removal] lines). To bring him back: put his folder back, put a file named reimport.txt in content\ (the next start"
+                        " writes the missing built-in folders again), or make a folder whose wrestler.json says {\"builtin\": \"%s\"}\n",
+                id.c_str(), number, why.c_str(), id.c_str());
+    };
+    for (const auto& [c, ids] : stock_lists)
+        for (const std::string& id : ids) take_removed(id, c, arcade::shown(c / "stock_roster.json") + " lists him");
+    for (const ri::RecordedBuiltin& r : recorded)
+        take_removed(r.sid, root / std::filesystem::path(r.collection), "the game wrote his folder (content\firstrun.json: the built-ins' folders)");
     if (!removed.empty()) {
         for (const Wrestler& w : wrestlers)
             for (const Removed& r : removed)
@@ -2191,6 +2265,9 @@ void scan() {
     fprintf(stderr, "[wrestlers] %zu folder wrestlers, all on the roster (2026-11-13: seats given as the game needs them)\n", wrestlers.size());
     fflush(stderr);
     if (!low_models.empty()) std::thread(low_prefetch).detach();     // (2026-11-13, handlers1: their files read ahead, above)
+    // New feature (Ultimate No Mercy) -- storyprompt, 2026-11-27: the AI story prompt with this roster (stories\AI_STORY_PROMPT.md,
+    // written only when what it says changed: arcade_storyprompt.cpp) -- here, where every start reads the roster
+    arcade_storyprompt_write();
 }
 
 // recomp_arcade_wrestler_find(id) -> the folder with this game number, or -1 (the mod's staging seats: roster.c ext_of_id).
@@ -2463,6 +2540,9 @@ void moves_note(uint8_t* rdram, recomp_context* ctx) {
                 b >> 16, b & 0xFFFF);
     else if (what == 4)
         fprintf(stderr, "[moves] sweep: every roster moveset, both layout kinds -- %u made both ways, %u different%s\n", a, b, b ? "" : ": IDENTICAL");
+    else if (what == 2 && (a & 0xF000) == 0xF000)   // (folderdata 2026-11-26: a built-in Superstar's own folder's moves.json)
+        fprintf(stderr, "[moves] list 0x%04X slot %u (a built-in's own folder, his moves.json): his list put in, %u of the layout's slots changed from his packed moveset\n",
+                id, a >> 16, b);
     else if (what == 2)
         fprintf(stderr, "[moves] list 0x%04X slot %u (folder %u): his list put in, %u of the layout's slots changed from his packed moveset\n",
                 id, a >> 16, a & 0xFFFF, b);
@@ -2875,6 +2955,17 @@ void stock_photo(uint8_t* rdram, recomp_context* ctx) {
     if (dst) for (int k = 0; k < PHOTO_BYTES; k++) MEM_B(k, dst) = int8_t(p[size_t(k)]);
     _return<int32_t>(ctx, 1);
 }
+// recomp_arcade_stock_slots(i, dst) -> 1 and stock folder i's moves.json slot list at dst (SLOTS_BYTES; dst 0: only asked), 0 if
+// it has none. (folderdata, 2026-11-26: a built-in Superstar's moves.json, as recomp_arcade_wrestler_slots gives a folder
+// wrestler's -- mod roster.c list_of.)
+void stock_slots(uint8_t* rdram, recomp_context* ctx) {
+    const int32_t i = _arg<0, int32_t>(rdram, ctx);
+    const PTR(void) dst = _arg<1, PTR(void)>(rdram, ctx);
+    if (i < 0 || size_t(i) >= stock_folders.size() || stock_folders[size_t(i)].slots.empty()) { _return<int32_t>(ctx, 0); return; }
+    const std::vector<uint8_t>& l = stock_folders[size_t(i)].slots;
+    if (dst) for (int k = 0; k < SLOTS_BYTES; k++) MEM_B(k, dst) = int8_t(l[size_t(k)]);
+    _return<int32_t>(ctx, 1);
+}
 // recomp_arcade_stock_note(i, what << 8 | costume, a, b): a result from the mod about stock folder i, into the log: the QA twin
 // (option qa_stock_twin: his folder's against the built-in, the game's own tables built the game's own way) and problems.
 //   what 1 record (a: bytes of the 0x4E that differ, b: the first's offset), 2 moveset (the same over 0xD8), 3 model (the
@@ -2896,7 +2987,7 @@ void stock_note(uint8_t* rdram, recomp_context* ctx) {
     case 3: fprintf(stderr, "[wrestlers] stock twin %s costume %d: model %s -- %d of 0x270 descriptor bytes differ\n", sid, c, verdict, a); break;
     case 4: fprintf(stderr, "[wrestlers] stock twin %s photo %d: %s -- %d bytes differ over its TEX, palette and picture files\n", sid, c, verdict, a); break;
     case 5: fprintf(stderr, "[wrestlers] stock %s costume %d: looks field %d is %u, more than the game's packed looks hold: the costume shows another value\n", sid, c, a, unsigned(b)); break;
-    case 6: fprintf(stderr, "[wrestlers] stock %s: 0x%04X isn't a Superstar the game builds from its own tables: his folder's data isn't read\n", sid, unsigned(b)); break;
+    case 6: fprintf(stderr, "[wrestlers] stock %s: 0x%04X isn't a built-in Superstar the mod builds, or another folder's data is his already: this one's isn't read\n", sid, unsigned(b)); break;
     case 7: fprintf(stderr, "[wrestlers] stock twin %s costume %d: music %s -- slot %u\n", sid, c, verdict, unsigned(b)); break;
     default: break;
     }
@@ -3073,7 +3164,9 @@ struct AmPerson {
 using AmKey = std::tuple<int, int, int64_t, int, uint16_t>;
 struct AmProp { std::string key, change, title, note; std::vector<uint16_t> members; std::vector<FamilyVariant> result; };
 
-void families_auto_merge() {
+// (sameperson, 2026-11-27: `apply` false -- MERGE SAME WRESTLERS off -- works out the same groups and only notes each one's
+//  person in person_of_id: no family is made or changed, nothing is logged but a file that can't be read)
+void families_auto_merge(bool apply = true) {
     const std::filesystem::path data = arcade::program_folder() / "data";
     const auto read_json = [](const std::filesystem::path& p) { std::ifstream f(p); return f.good() ? json::parse(f, nullptr, false) : json(); };
     const json roster = read_json(data / "builtin_roster.json"), aliases = read_json(data / "aliases.json");
@@ -3161,8 +3254,16 @@ void families_auto_merge() {
         if (s.sid != s.builtin_sid || !people.count(s.number)) continue;
         AmPerson& p = people[s.number];
         if (s.has_name) p.name = s.name;
-        p.game = game_of_folder(s.source_game, true, "");
-        p.builtin = false; p.stock = true; p.removed = false;
+        // Changed for new features (Ultimate No Mercy) -- allfolders, 2026-11-26: every built-in Superstar has a folder of his
+        // own now (the first start writes them), so his folder must not change where he comes in a family. Before, a
+        // "builtin" folder made him a "stock" man of No Mercy's that was no built-in any more: No Mercy Plus's built-ins moved
+        // up among No Mercy's own (group 0, not 2), a Revenge port went after his game's imports (group 1, not 0) and his
+        // "_b" second look lost its place right after him -- MERGE SAME WRESTLERS made other families, in another order, than
+        // with no folders. He stays what he is: built in, No Mercy's stock man only if he is one (builtin_roster.json
+        // "stock_folder"), from the game his folder names, else his own game.
+        if (!s.source_game.empty()) p.game = s.source_game;
+        else if (p.game.empty()) p.game = game_of_folder(s.source_game, true, "");
+        p.removed = false;
         p.id = s.sid;
     }
     for (const Wrestler& w : wrestlers) {
@@ -3221,6 +3322,11 @@ void families_auto_merge() {
         if (at == group_at.end()) { group_at[key] = groups.size(); groups.push_back({ key, { n } }); }
         else groups[at->second].second.push_back(n);
     }
+    // (sameperson) each group is one person, whether or not its members are made a family below
+    person_of_id.assign(0x1000, -1);
+    for (size_t g = 0; g < groups.size(); g++)
+        for (uint16_t n : groups[g].second) if (n < 0x1000) person_of_id[n] = int32_t(g);
+    if (!apply) return;
     const auto same_list = [](const std::vector<FamilyVariant>& a, const std::vector<FamilyVariant>& b) {
         if (a.size() != b.size()) return false;
         for (size_t i = 0; i < a.size(); i++) if (a[i].id != b[i].id || a[i].variant != b[i].variant) return false;
@@ -3348,8 +3454,31 @@ void families_ready() {
     if (families_done) return;
     families_done = true;
     if (auto_merge_setting()) families_auto_merge();
-    else fprintf(stderr, "[families] MERGE SAME WRESTLERS (F2 > GAME SETTINGS) is off: the families are the data's\n");
+    else {
+        fprintf(stderr, "[families] MERGE SAME WRESTLERS (F2 > GAME SETTINGS) is off: the families are the data's\n");
+        families_auto_merge(false);   // (sameperson: who is the same person, all the same)
+    }
     families_finish();
+    // (sameperson) the families join persons too: everyone listed in one family is one person; anyone in no group and no
+    // family is his own (0x10000 + his number)
+    if (person_of_id.size() < 0x1000) person_of_id.assign(0x1000, -1);
+    for (size_t n = 0; n < 0x1000; n++) if (person_of_id[n] < 0) person_of_id[n] = int32_t(0x10000 + n);
+    for (const Family& f : families) {
+        int32_t rep_p = -1;
+        for (const FamilyVariant& v : f.all) {
+            if (v.id >= 0x1000) continue;
+            const int32_t q = person_of_id[v.id];
+            if (rep_p < 0) { rep_p = q; continue; }
+            if (q != rep_p) for (int32_t& x : person_of_id) if (x == q) x = rep_p;
+        }
+    }
+    {
+        std::map<int32_t, size_t> count;
+        for (size_t n = 1; n < 0x1000; n++) if (sid_of_number.count(uint16_t(n))) count[person_of_id[n]]++;
+        size_t joined = 0;
+        for (size_t n = 1; n < 0x1000; n++) if (sid_of_number.count(uint16_t(n)) && count[person_of_id[n]] > 1) joined++;
+        fprintf(stderr, "[families] same person: %zu Superstars share a person with another (other games' versions, second looks, the families)\n", joined);
+    }
     fflush(stderr);
 }
 
@@ -3359,6 +3488,13 @@ void family_of(uint8_t* rdram, recomp_context* ctx) {
     const uint32_t id = _arg<0, uint32_t>(rdram, ctx);
     families_ready();                 // (automerge: the families once MERGE SAME WRESTLERS has had its say)
     _return<int32_t>(ctx, id < family_of_id.size() ? family_of_id[id] : -1);
+}
+// (sameperson, 2026-11-27) recomp_arcade_person_of(id) -> the person wrestler `id` (a game number) is: equal for two
+// versions of one man (other games' versions, second looks, a family's members), -1 for no Superstar number.
+void person_of(uint8_t* rdram, recomp_context* ctx) {
+    const uint32_t id = _arg<0, uint32_t>(rdram, ctx);
+    families_ready();
+    _return<int32_t>(ctx, id > 0 && id < person_of_id.size() ? person_of_id[id] : -1);
 }
 // recomp_arcade_family_size(f) -> how many variants family f has (0: no such family).
 void family_size(uint8_t* rdram, recomp_context* ctx) {
@@ -3460,6 +3596,22 @@ void arcade_wrestlers_each_id(const std::function<void(const std::string&, int)>
     for (const auto& [sid, id] : stock_ids) use(sid, id);
 }
 
+// New feature (Ultimate No Mercy) -- storyprompt, 2026-11-27: every wrestler folder the roster took, in folder order (folder_rows):
+// his string ID, game number, name and nickname as his folder gives them ("" none), hidden (families.json "hidden", all his
+// variants -- the Revenge ports' dropped second looks too) and his folder's "voice" as written (null none). The AI story prompt
+// lists those not hidden (arcade_storyprompt.cpp).
+void arcade_wrestlers_each_prompt_row(const std::function<void(const std::string&, int, const std::string&, const std::string&, bool, const json&)>& use) {
+    scan();
+    for (const FolderRow& r : folder_rows)
+        use(r.sid, int(r.number), r.name, r.nick, r.number < hidden_mask.size() && hidden_mask[r.number] == 0xF, r.voice);
+}
+// (storyprompt) each folder's "voice" with his game number, hidden or not: the story compiler's voice tokens take it over the
+// shipped stories\_voices.json, field by field (arcade_stories.cpp load_roster)
+void arcade_wrestlers_each_voice(const std::function<void(int, const json&)>& use) {
+    scan();
+    for (const FolderRow& r : folder_rows) if (!r.voice.is_null()) use(int(r.number), r.voice);
+}
+
 // The full-detail models' files, for the content pack loader (and so the theme packs' numbers after them), in model order:
 // those hd_handed hands out (every one: 2026-11-13, seatsroot).
 std::vector<std::filesystem::path> arcade_wrestlers_hd_packs() {
@@ -3480,10 +3632,19 @@ std::vector<std::filesystem::path> arcade_wrestlers_video_packs() {
     return out;
 }
 // 2026-11-10: each folder wrestler's ID and folder (arcade_media.cpp: his theme and Titantron video in common formats).
+// (allfolders 2026-11-26) and each built-in Superstar's own folder ("builtin"), by his game number: a folder with no media
+// file in it changes nothing (the media player finds nothing there and the game's own song and video play, as before).
 std::vector<std::pair<int, std::filesystem::path>> arcade_wrestlers_folders() {
     scan();
     std::vector<std::pair<int, std::filesystem::path>> out;
     for (const Wrestler& w : wrestlers) out.push_back({ int(w.id), w.folder });
+    for (const auto& [id, folder] : stock_paths)     // (a folder that "replaces" him has his number: that one is he)
+        if (id >= folder_of_id.size() || folder_of_id[id] < 0) out.push_back({ int(id), folder });
+    // Changed for new features (Ultimate No Mercy) -- folderdata, 2026-11-26: each folder is found by its own man's number only.
+    // Chris Benoit is 0x0205 in this game while Big Show has the ROM's 0x0201 box (mod bigshow.c), and the ROM's 0x0201 when
+    // Big Show isn't in; the mod asks for his folder as 0x0205 then (roster.c roster_folder_number). Before, 0x0201 was given
+    // Benoit's folder when no folder was 0x0201's -- so with Big Show's folder there and Big Show not in (No Mercy Plus taken
+    // out), Big Show's theme.mp3 / titantron.mp4 played for Benoit. Now a folder's files play for its own man alone.
     return out;
 }
 // The full-detail models' pictures, for the renderer, in model order: every model's (hd_handed's too, 2026-11-13).
@@ -3522,6 +3683,7 @@ void arcade_wrestlers_register_exports() {
     recomp::overlays::register_base_export("recomp_arcade_stock_get", stock_get);
     recomp::overlays::register_base_export("recomp_arcade_stock_photo", stock_photo);
     recomp::overlays::register_base_export("recomp_arcade_stock_note", stock_note);
+    recomp::overlays::register_base_export("recomp_arcade_stock_slots", stock_slots);      // (folderdata 2026-11-26)
     recomp::overlays::register_base_export("recomp_arcade_wrestler_file_pool", wrestler_file_pool);         // (2026-11-13, filepool)
     recomp::overlays::register_base_export("recomp_arcade_wrestler_model_loaded", wrestler_model_loaded);
     recomp::overlays::register_base_export("recomp_arcade_removed_count", removed_count);   // (2026-11-13, removal)
@@ -3539,6 +3701,7 @@ void arcade_wrestlers_register_exports() {
     recomp::overlays::register_base_export("recomp_arcade_family_slot", family_slot);
     recomp::overlays::register_base_export("recomp_arcade_hidden", hidden_of);
     recomp::overlays::register_base_export("recomp_arcade_family_rest", family_rest);
+    recomp::overlays::register_base_export("recomp_arcade_person_of", person_of);             // (sameperson, 2026-11-27)
     recomp::overlays::register_base_export("recomp_arcade_wrestler_class", wrestler_class);   // (rostertags, 2026-11-21)
     recomp::overlays::register_base_export("recomp_arcade_rivals", rivals_of);
 }

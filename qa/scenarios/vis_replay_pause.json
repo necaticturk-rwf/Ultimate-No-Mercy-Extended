@@ -1,0 +1,43 @@
+{
+  "about": "2026-11-26, replayjit (GitHub issue #3, 0.86.0): 'the stutter thing happens after replays, pausing fixes it'. A Regular match through the game's own menus as modes_regular_match has it (qa_reg 13: Steve Austin for controller 1, The Rock the CPU; the CPU plays Austin after 20 s so it ends; A through the finish's replay), at the real pace (no -Speed, -Lockstep or -DrawShots), with controller 1 opening the pause menu every 40 s from 200 s on (Start, then A on its first row, RESUME, 3 s later): each in-match instant replay is followed by a stretch with no pause and then a pause. The runner sets WCW_VIEW_TRACE: Smooth Motion's picture-by-picture timing and the instant replay's scene word; state.csv's match_frames stands still while paused. Read with qa/replay_jitter.py <trace> --max-unmatched 2 (before the fix: 21% and 26% of the keyed point loads found nothing to blend from; with it, 0.1% and 0.2%).",
+  "match": "arcade",
+  "wrestlers": [
+    "0x0002",
+    "THE ROCK"
+  ],
+  "matches": 0,
+  "seconds": 1500,
+  "shots": 30,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "titantron_screens": true,
+    "titantron_live": true,
+    "commentary": true,
+    "announcers": true
+  },
+  "pads": [
+    "200.0 1 start 150",
+    "203.0 1 a 150",
+    "200.0 repeat 40"
+  ],
+  "expect": [
+    {
+      "name": "the match: Steve Austin (controller 1) vs The Rock (CPU)",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 120 and s0_id == 0x0002 and s0_pad == 1 and s1_id == 0x0001 and s1_pad == 0"
+    },
+    {
+      "name": "the match ended (its replay / results)",
+      "when": "any",
+      "check": "mode == -2 and match_state == 4"
+    },
+    {
+      "name": "no model's matrices ever went bad",
+      "when": "always",
+      "check": "bad_mtx == 0"
+    }
+  ]
+}

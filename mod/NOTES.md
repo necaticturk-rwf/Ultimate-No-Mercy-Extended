@@ -3172,3 +3172,53 @@ un_pair.ps1: two scenarios at once, qa\game and
   select_pages.json naming them: page RETIRED is THE ROCK, STEVE AUSTIN, KANE, MANKIND, UNDERTAKER), no2k15_p1 PASS (player 1
   The Rock vs Steve Austin, played, a decision), no2k15_folder_hd PASS (qa\wrestlers_test's full-detail folder, based on
   Goldberg 0x010D in a scratch copy: his own model drawn -- the shots -- in a match).
+
+## 2026-11-28 champloss: the game's own story looped on a lost match's retry / game over (ABBREVIATED MENUS)
+- Report (a player, forwarded): "I lost the first 2 matches in the WWF title championship mode, and it just kept repeating the
+  cutscene 'Chapter 2: Rebellion'". The World Heavyweight story (ovl_a tables, data\storyscenes: chap.py-style dump): node 1
+  "Royal Rumble Qualifying" (no retries; lost -> node 4, won -> node 3 the Rumble), node 4 "Rebellion" (No Tag Format tag match,
+  node +F 0x21: 1 retry, 20% money cut a retry; won -> node 9 "Pink Slip Match", lost -> next 0).
+- The game's own way (lifted.cpp check_story_retries / run_story_node / advance_story): a lost match with next 0 and retries
+  left -> phase 6 (text_box_state 0); the card's press then counts the retry (0x80097ED3 + 1) and goes to phase 4 ->
+  advance_story: phase 5, the node's match set up again, screen 0x15 (the RULES page) -- the match again, no scene. Out of
+  retries -> phase 10; the press -> front_end_sequence 0x2A, the game over (back to the championship list).
+- Cause: story_card_skip (ABBREVIATED MENUS: Arcade's default, Regular's when turned on) skipped the chapter card at every
+  phase but 7-of-a-story-of-ours: Continue confirmed, then NM_SCENE_STEP 41 forced. At phase 6 the retry was counted and the
+  match set up, but step 41 sent the sequencer to the scene loaded last (Rebellion's) instead of the RULES page; after it the
+  results page with the old result, back to the card -> phase 10 -> skipped the same way: Rebellion's scene, results, card,
+  for ever (~85 s a round at x4). QA 2026-11-28_141958_champ_own_lose_arc (fix off): 243 s the retry's card, no match, the
+  scene and results from 243 to 327 s, then phase 10 round and round to the run's end (shot 450.1 s: Austin's "Let's stand
+  up to HHH" -- Rebellion's scene).
+- Fix (logic.c story_card_waits): with no story of ours running, the card waits for the press at phases 6, 7 and 10 (A every
+  20 frames, as it already did at phase 7 for ours) -- the game's own retry, money count and game over; every other phase
+  skipped as before. A story of ours: unchanged (phase 7 only; its retries / game over are story.c's and logic.c's).
+- QA (new, mod options): qa_st_result (the game's own story's matches ended 15 s in by a pin: bit 0 on, bit 1+k the k-th lost;
+  modes -2 and -9 -- node 4's tag match runs in -9 -- and A through its replay), qa_st_own (with qa_reg 16: Regular's World
+  Heavyweight row instead of Custom Story). state.csv while qa_st_result: matches = 20000 + node * 100 + phase, clock =
+  matches ended | lost bits << 8 | retries used << 16. Scenarios champ_own_lose_arc (15: three lost), champ_own_retry_win_arc
+  (7: the retry won -> node 9), champ_own_lose_reg (Regular, the game's menus, ABBREVIATED MENUS off).
+- Runs (a fresh install of this branch's package, private\qa\cl_game, first start; then -Installed in the copy qa\cl, x4; shots
+  looked at): fix off 2026-11-28_141958_champ_own_lose_arc FAIL (the loop above); fix on 144021_champ_own_lose_arc PASS (node 1
+  lost -> Rebellion; lost -> the retry's real match, "AUSTIN / ROCK L 00:28 Pin"; lost -> the championship list),
+  144836_champ_own_retry_win_arc PASS (the retry won -> node 9's match, won, on), 150215_champ_own_lose_reg PASS (Regular, the
+  game's own menus: the same three matches, then Single Play's page).
+
+## 2026-11-28 storyloop: champloss's fix on rel, the Retry? left to the player, the end of a won story
+- champloss's cbbcd724 cherry-picked onto rel. Two changes to its story_card_waits, after reading every phase the card can
+  be skipped at against the stock game (lifted.cpp run_story_node / run_story_page_frame / advance_story / finish_story):
+  - phase 6 is the game's Retry? -- Yes / No on the card (panels 8; UP / DOWN flip text_box_state 0x801066D8; the press:
+    0 the retry, phase 4 -> the RULES page; else front_end_sequence 0x2A, the game over). It is the player's decision:
+    ABBREVIATED MENUS press and confirm nothing there now (champloss pressed A, so Yes was always taken for him).
+  - phase 11, the end of a won story: finish_story (0x800EEBAC) banks the money and returns the card (championships
+    below 7); story_result_screen on A starts sequence 0x6D (the game's ending: fade, then mode -3). Skipped like a node's
+    Continue, run_story_node does nothing at 11 and step 41 played the scene loaded last and back to the card, round and
+    round, the same loop as at 6 / 10. Now A, as at 7 and 10.
+  - The rest as before: 2 (and 0 / 8) the Continue taken and step 41 -- what Continue does there; a story of ours
+    unchanged (A at 7, else skipped; its retries and game over are story.c's / logic.c's).
+- QA (mod options): qa_st_no (the Retry? answered No: DOWN 2 s on the card at phase 6, the driver's A after it), qa_st_p1
+  (qa_story 7: player 1 keeps his controller and plays each match, guestref.c's competitor, until qa_st_result ends it;
+  state.csv lj_g his steps), qa_st_row (qa_story 4's championship row: 4 Hardcore, whose story has no Royal Rumble).
+  qa_st_force_frame: the player's slot is controller 1's as the match begins (a handicap may put him last), the other
+  side the first slot not his partner's. state.csv clock bits 24..29: phase 11's card entries | 0x10 sequence 0x6D seen |
+  0x20 No chosen. Scenarios champ_own_no_arc, champ_own_p1_lose_arc, champ_own_win_end_arc, champ_own_lose_reg_abbr
+  (Regular with its ABBREVIATED MENUS on).

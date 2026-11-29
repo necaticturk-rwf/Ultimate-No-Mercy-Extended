@@ -1,0 +1,65 @@
+{
+  "about": "vidfreeze (2026-11-28): the game's logic stood still 12-20 s at the moment a wrestler's folder Titantron was first opened (the look at his folder's files -- open, decode a little, FFmpeg's first load -- ran in the game thread's call at his song's start). A Royal Rumble's first two entrances, each a folder video opened for the first time since the start: STEVE AUSTIN on controller 1 (wrestlers\\No Mercy\\steve_austin: titantron.mp4 with its own sound, no theme -- the video's sound plays) and VINCE McMAHON the first CPU entrant (qa_rr_first 0x0901; vince_mcmahon: theme.m4a and titantron.mp4 -- the theme plays, the video silent). Put those folders' files in the install first. Then player 1 plays (pad 1's script) until the Rumble is decided. The gap at each video's start is measured from state.csv (scratch gaps.py: no game frame for more than 1 s fails), and the log must show both videos and their sound as the rules say.",
+  "match": "rumble",
+  "wrestlers": [
+    "0x0002"
+  ],
+  "control": [
+    "pad1"
+  ],
+  "arena": "RAW IS WAR",
+  "options": {
+    "rumble_entrants": 4,
+    "rumble_interval": 10,
+    "qa_rr_first": 2305,
+    "qa_rr_out": 4,
+    "titantron_screens": true,
+    "titantron_live": true
+  },
+  "matches": 1,
+  "seconds": 600,
+  "shots": 3,
+  "pads": [
+    "40.0 1 -leftx 1200",
+    "41.5 1 b 150",
+    "42.0 1 b 150",
+    "42.6 1 -lefty 1200",
+    "44.0 1 a 150",
+    "44.5 1 a 150",
+    "45.2 1 +rightx 1200",
+    "46.6 1 b 150",
+    "40.0 repeat 8"
+  ],
+  "expect": [
+    {
+      "name": "the entrances ran",
+      "when": "any",
+      "check": "mode == 0 and screen == 42 and entrance_step >= 1 and entrance_step <= 29"
+    },
+    {
+      "name": "the Rumble started",
+      "when": "any",
+      "check": "stage == 2 and mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "player 1 (slot 0) still on controller 1 after the bell -- the human path",
+      "when": "match",
+      "check": "s0_pad == 1 and match_frames > 120"
+    },
+    {
+      "name": "player 1 moved (more than 40 from the Rumble's first place, x -180 z 180)",
+      "when": "match",
+      "check": "abs(s0_x + 180.0) + abs(s0_z - 180.0) > 40"
+    },
+    {
+      "name": "nobody's position went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_y, s2_z)"
+    },
+    {
+      "name": "the Rumble was decided",
+      "when": "any",
+      "check": "match_state == 4"
+    }
+  ]
+}

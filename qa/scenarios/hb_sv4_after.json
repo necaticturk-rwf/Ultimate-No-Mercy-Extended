@@ -1,0 +1,43 @@
+{
+  "about": "2026-11-28 handblink proof: 4-on-4 Survivor Series, Nash and Goldberg in slots 4 / 5, every slot of the match posed (the fix)",
+  "match": "tag",
+  "rules": "normal",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "cpu",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_hands": 1,
+    "qa_sv_x1": 262,
+    "qa_sv_x2": 269
+  },
+  "matches": 1,
+  "seconds": 1500,
+  "speed": 8,
+  "shots": 30,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    }
+  ],
+  "shot_when": "($c.stage -eq 2 -and $c.match_frames -ne 65535)"
+}

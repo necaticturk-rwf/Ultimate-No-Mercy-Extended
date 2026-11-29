@@ -16,7 +16,8 @@ modded decompilation of the game in progress.
   (`exe/WWFNoMercyRecomp/src/game/lifted.cpp`), each converted function random-tested against the original; what is not
   converted yet still runs as N64Recomp's translation. The mod's code is converted the same way (`mod_native.cpp`).
 - **The Ultimate No Mercy mod.** The full game -- No Mercy's own title, menus and modes -- with the mod's enhancements:
-  Royal Rumble with up to 32 in the ring, Lumberjack matches, the six-man engine, custom stories, your own wrestler and
+  Royal Rumble with up to 32 in the ring, Survivor Series elimination matches (2 on 2 to 8 on 8), Lumberjack matches,
+  the six-man engine, custom stories (an AI can write them from your own roster), your own wrestler and
   arena folders, more Superstars and arenas made from your own copies of other AKI games, an in-game settings menu (F2),
   full control remapping, and an optional **Arcade Mode** (credits, continues and an attract loop, for a coin-op feel).
   `mod/README.txt` (the release's `ARCADE README.txt`) describes it all.
@@ -50,6 +51,22 @@ modded decompilation of the game in progress.
 
 Windows may warn that the program is unsigned (SmartScreen): "More info", then "Run anyway".
 
+## Story mode: write your own with an AI
+
+Custom stories are `.json` files in the `stories` folder; they appear on Story Mode's **Custom Story** row. An AI chat can
+write one for you:
+
+1. Start the game once. It writes `stories\AI_STORY_PROMPT.md` with **your own roster**: every wrestler folder you have
+   (the built-ins as you edited them, the imported ones, your own -- not the hidden ones), each by the string ID a story
+   names him by, with his voice. It is written again at a start where your roster changed; if you changed it, your text is
+   kept first beside it as `stories\AI_STORY_PROMPT.edited.md` (`edited2`, `3` ... never written over).
+2. Paste all of it into an AI chat, describe your story under **MY STORY** at its end, and send it.
+3. Save the JSON the AI answers with as a file in `stories` (for example `stories\my_feud.json`) and open the Custom Story
+   row. A story that doesn't compile shows as `ERROR: <file>`: pick it to read why, and give that back to the AI.
+
+`stories\README.md` in the download has the details and the whole story format; `wrestlers\README.txt` says how to give
+your own wrestlers a voice (`"voice"` in a wrestler.json).
+
 ## Settings (F2)
 
 **F2** opens the in-game settings menu at any time, in any mode -- the game waits behind it.
@@ -72,12 +89,15 @@ Windows may warn that the program is unsigned (SmartScreen): "More info", then "
 - **Default gamepad layout:** move with the d-pad or left stick; A = A, X = B, left-stick click = Z, LT / RT = L / R,
   Y / B = C-up / C-down, LB / RB = C-left / C-right, the **right stick** = the N64 analog stick (taunts and specials),
   **R3** (right-stick click) = SPECIAL (a one-button taunt, or the finisher in a tie-up), START = start.
-- **Remap anything:** **F2 > CONTROLS > KEYBOARD (P1)**, **ALL CONTROLLERS** or **P1 .. P4 CONTROLLER: BUTTONS & STICK**.
+- **Remap anything:** **F2 > CONTROLS > KEYBOARD MANUAL MAPPING** (player 1's keys), **DEFAULT MAPPING (ALL PLAYERS)**
+  (the base every player's controller starts from) or **P1 .. P4 MANUAL MAPPING** (one player's own changes to it).
   Pick a row, press Enter (or A), then the key, button or stick you want. DELETE clears a row; RESET TO DEFAULTS puts
   the factory buttons back. Every N64 input can be bound, including the analog stick and SPECIAL. Changes are saved at
   once (`controls_n64.json`).
-- **A pad or arcade encoder that isn't recognised:** **F2 > CONTROLS > P1 / P2 CONTROLLER SETUP** asks you to press each
-  control in turn (Space skips one, Esc cancels). Set the analog stick and SPECIAL afterwards on the BUTTONS & STICK page.
+- **Mapping wizard:** **F2 > CONTROLS > P1 .. P4 MAPPING WIZARD** asks you to press each control in turn, the left stick
+  and the analog stick (moved round) and SPECIAL included (Space skips one, Esc cancels). What you press is that player's
+  own buttons, shown on their **P1 .. P4 MANUAL MAPPING** page and kept from one start to the next. A pad or arcade encoder
+  the game doesn't recognise gets its layout from the wizard too (`controller_map.txt`).
 - **Control mode:** N64 (the default) or 6-BUTTON (an 8-way joystick and six buttons, for a cabinet), in
   **F2 > CONTROLS > CONTROL MODE**.
 - **F2 > INPUT TEST** shows every control as you press it.
@@ -85,8 +105,11 @@ Windows may warn that the program is unsigned (SmartScreen): "More info", then "
 ## Updating
 
 New versions come out on the **Releases** page (click **Watch > Custom > Releases** above to be told about each one).
-To update, download the new zip and unzip it over your old folder: your saves, settings, controls and wrestler folders
-stay; the next start rebuilds what it needs. **Automatic updates are planned** for a future version.
+To update, download the new zip, unzip it over your old folder and replace all files: your settings, saves, controls,
+wrestler folders and the files you edited are kept (the zip has none of them), and the next start rebuilds what it needs.
+A file you edited that the new version has a new default for (`select_pages.json`, a sample story) stays as you made it;
+the new default is put beside it as `<name>.new`, and the start says so. **Automatic updates are planned** for a future
+version.
 
 ## Reporting a problem
 

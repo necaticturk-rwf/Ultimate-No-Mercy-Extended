@@ -1,0 +1,36 @@
+{
+  "title": "The Storyteller",
+  "menu": "The Storyteller",
+  "championship": "world",
+  "cast": { "rival": "storyprompt_man", "boss": "the_rock" },
+  "vars": { "beat_rival": 0 },
+  "start": "debut",
+  "nodes": {
+    "debut": {
+      "chapter": "THE NEW MAN",
+      "pages": [
+        "A new man has arrived: {rival},\n{rival.nickname}.",
+        "{rival.catchphrase}\n{player} isn't impressed. One on one."
+      ],
+      "match": { "type": "single", "slots": ["player", ["rival", "kane"]] },
+      "requirement": "Singles match: {player} vs {rival}.\nWin, and a title shot is yours.",
+      "branches": [
+        { "if": "win", "set": { "beat_rival": 1 }, "money": 1000,
+          "pages": ["{player} pinned {rival}!\nThe Great One was watching."],
+          "next": "main" },
+        { "pages": ["{rival} hit {rival.finisher}.\n{player} will be back."],
+          "next": "end" }
+      ]
+    },
+    "main": {
+      "chapter": "THE MAIN EVENT",
+      "pages": ["{boss} calls {player} out.\n{boss.nickname} wants him."],
+      "match": { "type": "single", "slots": ["player", ["boss", "steve_austin"]] },
+      "requirement": "Main event: {player} vs {boss}.\nWin it all.",
+      "branches": [
+        { "if": "win", "money": 5000, "pages": ["{player} has done it all.\nTHE END"], "next": "end" },
+        { "pages": ["{boss} survives.\nTHE END"], "next": "end" }
+      ]
+    }
+  }
+}

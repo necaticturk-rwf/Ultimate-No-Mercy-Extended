@@ -612,6 +612,28 @@ std::vector<Bytes> fill_holes(const HdrFill& f, const HeaderText& text, const Co
     return out;
 }
 
+// (packstamp 2026-11-27: ri_hdrfill.h) the places fill_holes takes a PTR op's word from, and the words there
+std::string hdr_link_digest(const HdrFill& f) {
+    if (f.link.size() != f.image_size || f.link.empty()) return std::string();
+    Bytes all;
+    for (const HdrHole& h : f.holes) {
+        if (h.flags & HF_COMPUTED) continue;
+        for (const HdrRun& r : h.runs) {
+            if (r.kind != HK_PTR) continue;
+            for (uint32_t k = 0; k < r.count; k++) {
+                const int64_t at = (int64_t)h.sym_at + r.off0 + (int64_t)k * r.stride;
+                const int64_t img_at = (int64_t)h.start + at;
+                if (at < 0 || at + 4 > (int64_t)h.size || img_at + 4 > (int64_t)f.link.size()) continue;   // (fill_holes refuses these)
+                uint8_t w[8];
+                put_be32(w, (uint32_t)img_at);
+                memcpy(w + 4, f.link.data() + img_at, 4);
+                all.insert(all.end(), w, w + 8);
+            }
+        }
+    }
+    return sha256_hex(all);
+}
+
 long hdr_leaves_in(const HdrFill& f, const std::string& symbol, int64_t from, int64_t to) {
     std::set<uint32_t> leaves;
     bool any = false;

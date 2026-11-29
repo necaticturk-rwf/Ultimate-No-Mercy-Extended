@@ -1,0 +1,42 @@
+{
+  "about": "ctrlmap round 2 (2026-11-26), GitHub issue #3: 'I like to keep movement mapped to both the D-Pad and the left stick'. F2 > CONTROLS > ALL CONTROLLERS: BUTTONS & STICK opened in the QA Royal Rumble (qa_op 22), the D-PAD UP (MOVE) row's capture asked for (qa_bind_row 11); the scripted pad pushes its LEFT stick up. The row (factory: D-PAD UP / LEFT STICK UP) must keep the d-pad: the log's '[pads] controllers (the default): UP = LEFT STICK UP / D-PAD UP' (before: 'UP = LEFT STICK UP', the d-pad dropped). Later pushes only move the menu's cursor. bs_* = qa_ctlmap's (logic.c qa_state).",
+  "match": "rumble",
+  "wrestlers": [
+    "STEVE AUSTIN"
+  ],
+  "control": [
+    "cpu"
+  ],
+  "matches": 0,
+  "seconds": 70,
+  "shots": 4,
+  "options": {
+    "rumble_entrants": 4,
+    "rumble_interval": 30,
+    "qa_op": 22,
+    "qa_op_at": 8,
+    "qa_bind_row": 11,
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "10.0 1 -lefty 300",
+    "10.0 repeat 4"
+  ],
+  "expect": [
+    {
+      "name": "the ALL CONTROLLERS page open (page 11)",
+      "when": "any",
+      "check": "(bs_tries & 1) == 1 and ((bs_tries >> 8) & 0xFF) == 11"
+    },
+    {
+      "name": "the capture ended with the row set and saved, none on",
+      "when": "any",
+      "check": "((bs_grabs >> 8) & 0xFF) >= 1 and ((bs_grabs >> 16) & 0xF) == 1 and ((bs_tries >> 24) & 1) == 0"
+    },
+    {
+      "name": "never cancelled",
+      "when": "always",
+      "check": "((bs_grabs >> 16) & 0xF) != 2"
+    }
+  ]
+}

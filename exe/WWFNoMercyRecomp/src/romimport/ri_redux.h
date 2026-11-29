@@ -13,7 +13,8 @@
 
 namespace ri {
 
-struct ReduxResult { int done = 0, same = 0, kept = 0; bool ran = false; std::vector<std::string> log; };
+struct ReduxResult { int done = 0, same = 0, kept = 0; bool ran = false; std::vector<std::string> log;
+                     std::vector<std::string> wrote; };   // (folderdata: the folders written into, under wrestlers\, as "a/b")
 // rec: the "redux_themes" object of content\firstrun.json (read and updated here); save: called to write the record out
 // (at the start, as "failed", and at the end, as "done").
 ReduxResult redux_themes_apply(const fs::path& wrestlers, Roms& R, nlohmann::ordered_json& rec,

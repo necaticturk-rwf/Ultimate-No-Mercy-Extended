@@ -1,0 +1,41 @@
+{
+  "about": "2026-11-26, rumbleout: modes_reg_rumble_continue's flow (qa_reg 8449: Start every 2 s on his CONTINUE?) on a fresh install, player 1 on his controller put outside 40 s into the match (qa_out_p1 -- the CPU playing him, as that scenario has it, was never thrown out in 20 minutes: run 2026-11-27_095632), its PLAYER row player 1 and the computer (qa_reg_player 3: a fresh install's page opens on four players), RUMBLE CONTINUE on in Regular, 10 entrants, ring 6, every 15 s. Expect: out, held on his CONTINUE?, Start puts him back in (the continue on offer still holds his slot).",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 1500,
+  "shots": 6.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 8449,
+    "qa_reg_player": 3,
+    "qa_out_p1": 40,
+    "rumble_continue_regular": true,
+    "rumble_entrants": 10,
+    "rumble_ring": 6,
+    "rumble_interval": 15,
+    "rumble_ai": true
+  },
+  "expect": [
+    {
+      "name": "the game-menu Rumble live",
+      "when": "any",
+      "check": "mode == -2 and (bs_step >> 28) == 3"
+    },
+    {
+      "name": "the player out and held: CONTINUE?",
+      "when": "any",
+      "check": "mode == -2 and (rr_next >> 24) == 0xC0 and ((rr_next >> 8) & 255) == 1"
+    },
+    {
+      "name": "Start put him back in",
+      "when": "any",
+      "check": "mode == -2 and (rr_next >> 24) == 0xC0 and (rr_next & 255) >= 1"
+    }
+  ],
+  "shot_when": "$c.mode -eq -2 -and (($c.rr_next -shr 8) -band 255) -eq 1"
+}

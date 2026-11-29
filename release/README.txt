@@ -37,7 +37,7 @@ Getting started
    - Updating an older folder: the program used to be called "NoMercy Arcade.exe". After
      unzipping the new version over the old folder, delete "NoMercy Arcade.exe" (only that
      file: your saves and settings stay). Use "Ultimate No Mercy.exe" from then on.
-4. Coins and start: 5 / 6 insert a coin for player 1 / 2, 1 / 2 start. F2 is the operator menu
+4. Coins and start: 5 / 6 insert a coin for player 1 / 2, 1 / 2 start. F2 is the settings menu
    (settings, controls, quit). F11 or Alt+Enter: fullscreen. Closing the window quits.
    "ARCADE README.txt" explains the arcade, the controls and every setting.
 
@@ -48,6 +48,8 @@ WCW/nWo Revenge, WWF WrestleMania 2000, WWF No Mercy v1.0 with the No Mercy Plus
 the WCW/nWo Revenge Redux patch, WWF WarZone - Badd Blood. The next start makes their
 Superstars, moves, arenas and themes: each wrestler goes in its own folder inside "wrestlers"
 (wrestlers\README.txt describes the folders), and content\import_report.txt says what was made.
+Every Superstar has a folder, the game's own too (wrestlers\No Mercy, wrestlers\Revenge ...): put a
+theme.mp3 or a titantron.mp4 in anyone's folder and he enters to it.
 Your own folders always come first: an import never writes over a folder that is there.
 To make everything again, put an empty file named reimport.txt in the "content" folder and
 start the game.
@@ -64,13 +66,36 @@ works too: put it in the commentary folder (or beside the program as commentary.
 game uses it as it is -- yours always comes first, and the game never writes over it.
 Without a pack there is no commentary and everything else is the same.
 
+Story mode: write your own with an AI
+-------------------------------------
+Custom stories are .json files in the "stories" folder: they appear on Story Mode's Custom
+Story row. An AI chat can write one for you:
+1. Start the game once. It writes stories\AI_STORY_PROMPT.md with YOUR roster: every
+   wrestler folder you have (the built-ins as you edited them, the imported ones, your own
+   -- not the hidden ones), each by the ID a story names him by, with his voice. It is
+   written again at a start where your roster changed. If you changed it, your text is kept
+   first beside it as stories\AI_STORY_PROMPT.edited.md (edited2, 3 ... never written over).
+2. Paste all of it into an AI chat, describe your story under MY STORY at its end, send it.
+3. Save the JSON the AI answers with as a file in the stories folder (for example
+   stories\my_feud.json) and open the Custom Story row. A story that doesn't compile shows
+   as "ERROR: <file>": pick it to read why, and give that back to the AI.
+stories\README.md has the details and the whole story format; wrestlers\README.txt says
+how to give your own wrestlers a voice ("voice" in a wrestler.json).
+
 What it is
 ----------
 A native PC port of WWF No Mercy (N64), built on a partial, behaviour-tested (non-matching)
 decompilation: the game's own code converted to C++ and tested against the original, the rest
 still running as N64Recomp's translation of the original (static recompilation). The Ultimate
 No Mercy mod changes and adds to the game on purpose (an arcade: coins, attract mode, Royal
-Rumble, more Superstars, custom stories, ...).
+Rumble, Survivor Series, more Superstars, custom stories, ...).
+
+Survivor Series (new in 0.87.0): Multi Play > Survivor Series (Arcade Mode: the Versus list).
+Two teams, 4 on 4 by default (2 on 2 to 8 on 8: its MATCH page or F2 > SURVIVOR SERIES), each
+team picked on the Superstar Select or drawn at random. One legal man a team in the ring, the
+rest on the apron; each fall eliminates a man (pinfall, submission, disqualification or the
+20 count-out), and the last team with men left wins. When your man is eliminated you take
+over your team's next man still in.
 
 Files
 -----
@@ -80,17 +105,23 @@ Files
   firstrun\                   what the first start makes the mod and the content from (ours)
   roms\                       your ROM goes here
   wrestlers\, arenas\         your own Superstars and arenas (README.txt in each, _example)
-  stories\                    custom stories (JSON); samples
+  stories\                    custom stories (JSON); samples; README.md (with an AI)
   texturepacks\               your own texture packs (README.txt)
   select_pages.json           the Superstar Select's pages: yours to edit
+  defaults\                   the game's own copies of select_pages.json, data\ and the
+                              sample stories: the game makes yours from them (don't edit
+                              these -- delete your copy to get the default back)
   portable.txt                keeps saves and settings in this folder
 
 Updating
 --------
 New versions come out on the project's GitHub Releases page:
 https://github.com/shadynightinteractive/ultimate-no-mercy/releases
-Download the new zip and unzip it over this folder: your saves, settings, controls and
-wrestler folders stay, and the next start rebuilds what it needs. Automatic updates are
+Download the new zip, unzip it over this folder and choose to replace all files: your
+settings, saves, controls, wrestler folders and the files you edited are kept (the zip has
+none of them), and the next start rebuilds what it needs. A file you edited that the new
+version has a new default for (select_pages.json, a sample story) stays as you made it; the
+new default is put beside it as <name>.new, and the start says so. Automatic updates are
 planned for a future version.
 
 Reporting a problem

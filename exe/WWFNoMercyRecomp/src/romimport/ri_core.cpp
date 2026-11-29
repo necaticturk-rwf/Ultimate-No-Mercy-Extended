@@ -1,5 +1,6 @@
 // ri_core.cpp (phase3, 2026-11-19): files, hashes and messages for the ROM importer (ri_core.h).
 #include "ri_core.h"
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <fstream>
@@ -26,8 +27,22 @@ void fail(const char* fmt, ...) {
     throw Error(s);
 }
 
+// ---- what a maker read (packstamp 2026-11-27: ri_core.h ReadLog) ----------------------------------------------------
+static std::vector<ReadLog*> g_logs;
+ReadLog::ReadLog() { g_logs.push_back(this); }
+ReadLog::~ReadLog() { g_logs.erase(std::remove(g_logs.begin(), g_logs.end(), this), g_logs.end()); }
+static void note(std::vector<std::string> ReadLog::* list, const fs::path& p) {
+    if (g_logs.empty()) return;
+    const std::u8string u = p.generic_u8string();
+    const std::string s(u.begin(), u.end());
+    for (ReadLog* l : g_logs)
+        if (std::find((l->*list).begin(), (l->*list).end(), s) == (l->*list).end()) (l->*list).push_back(s);
+}
+void note_listing(const fs::path& dir) { note(&ReadLog::listings, dir); }
+
 // ---- files ----------------------------------------------------------------------------------------------------------
 bool read_file_if(const fs::path& p, Bytes& out) {
+    note(&ReadLog::files, p);
     std::ifstream f(p, std::ios::binary);
     if (!f) return false;
     f.seekg(0, std::ios::end);

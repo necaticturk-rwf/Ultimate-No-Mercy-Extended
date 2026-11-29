@@ -1,0 +1,106 @@
+{
+  "about": "survivor round 6 (the user's play test), Regular through the menus: the Survivor Series MATCH page set to Teams 8 on 8, Team 1: Select, Team 2: Random (qa_sv_size 8, qa_sv_mask 5); the Superstar Select's panel with all 16 boxes while team 1's men are picked (the four, then team 1's six more: qa_lj_w1..4 then any box); team 2's six drawn at random; player 1 plays after his man is out and presses C-right every 3 s (qa_sv_p1 3): his targets never a teammate, the CPU's neither; the camera never after an eliminated man walking out.",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "matches": 0,
+  "seconds": 5400,
+  "speed": 6,
+  "shots": 4.0,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "qa_sv_menu": 1,
+    "qa_sv_p1": 3,
+    "qa_sv_size": 8,
+    "qa_sv_mask": 5,
+    "qa_lj_w1": 4,
+    "qa_lj_w2": 5,
+    "qa_lj_w3": 6,
+    "qa_lj_w4": 7
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 2,7,25,26,27) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "the Survivor Series MATCH page set to 8 a side, team 1 Select, team 2 Random (its own four rows)",
+      "when": "any",
+      "check": "mode == 0 and screen == 7 and ((lj_n >> 24) & 0xF) == 8 and ((lj_n >> 28) & 3) == 1"
+    },
+    {
+      "name": "the Superstar Select's panel showed a box for every man of both teams: 16, drawn a second at least",
+      "when": "any",
+      "check": "mode == 0 and (lj_n & 0xFF) == 16 and ((lj_n >> 8) & 0xFFFF) >= 60"
+    },
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams set up: 8 a side, elimination, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 8 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "his man was eliminated and he TOOK OVER his team's next man",
+      "when": "any",
+      "check": "(lj_i & 0xFF) >= 1 and ((lj_i >> 8) & 0xFF) != 0"
+    },
+    {
+      "name": "he pressed C-right (the target switch) at least 3 times after the take-over",
+      "when": "any",
+      "check": "(lj_l & 0xFFFF) >= 3"
+    },
+    {
+      "name": "the C-right presses reached at least two different men",
+      "when": "any",
+      "check": "((lj_l >> 16) & 0xFF) != 0 and (((lj_l >> 16) & 0xFF) & (((lj_l >> 16) & 0xFF) - 1)) != 0"
+    },
+    {
+      "name": "never a press that left his target on a teammate",
+      "when": "always",
+      "check": "((lj_l >> 24) & 0xF) == 0"
+    },
+    {
+      "name": "never a step with a player's man in the ring, on his feet, targeting a teammate (an eliminated man stays his target till he presses C-right, as in a stock match)",
+      "when": "always",
+      "check": "(lj_k & 0xFFFF) == 0"
+    },
+    {
+      "name": "a computer man in the ring targeting a teammate or an eliminated man is put right at his next decision: such steps under 1 in 50 of the match",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and ((lj_g >> 16) & 0xFFFF) >= 300 and ((lj_k >> 16) & 0xFFFF) * 50 <= ((lj_g >> 16) & 0xFFFF) * 60"
+    },
+    {
+      "name": "an eliminated man walked out far from the ring while the camera's look point stayed by the ring",
+      "when": "any",
+      "check": "(lj_m & 0xFFFF) >= 30"
+    },
+    {
+      "name": "the camera's look point never went out after an eliminated man (at most 1 step in 10 of the walks out, others brawling out there)",
+      "when": "any",
+      "check": "mode == -2 and ((lj_m >> 16) & 0xFFFF) * 10 <= (lj_m & 0xFFFF)"
+    },
+    {
+      "name": "the strikes' and grabs' target lists went through the team rule (rw_tl_call reached), teammates taken off them",
+      "when": "any",
+      "check": "(lj_q & 0xFFFF) > 0 and (lj_q >> 16) > 0"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

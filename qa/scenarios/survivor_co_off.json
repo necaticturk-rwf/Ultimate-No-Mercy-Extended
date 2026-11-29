@@ -1,0 +1,75 @@
+{
+  "about": "2026-11-27 svfix (the user's play test: 'Leaving the ring or getting thrown out of the ring results in an instant count-out loss'): a 4-on-4 Survivor Series on the game's own tag RULES preset (preset 1: COUNT OUT on its last choice, no count-out -- the menus' default), player 1 at his controller on team A (slot 0, qa_sv_p1 4) walking out of the ring and staying on the floor -- as in the stock tag match there is no count, so he is never counted out (7a574258 eliminated a legal man the step he reached the floor)",
+  "match": "tag",
+  "rules": 1,
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "costumes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "options": {
+    "qa_survivor": 4,
+    "qa_sv_elim": 1,
+    "qa_sv_p1": 4
+  },
+  "matches": 1,
+  "seconds": 600,
+  "speed": 8,
+  "shots": 6,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams were set up: 4 a side, elimination, the team layer live, no errors",
+      "when": "match",
+      "check": "(lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "player 1 drives team A's first man (slot 0) at the bell -- the human path",
+      "when": "match",
+      "check": "((lj_i >> 24) & 0xFF) == 0 and ((lj_i >> 16) & 0xFF) == 0"
+    },
+    {
+      "name": "the count-out is off in this match, as the RULES say (0x80162A80 bit 0 clear, count-out kind 0)",
+      "when": "match",
+      "check": "(lj_a >> 24) == 4 and ((lj_s >> 16) & 1) == 0 and ((lj_s >> 20) & 0xF) == 0"
+    },
+    {
+      "name": "player 1's legal man stayed out on the floor 30 s or more",
+      "when": "any",
+      "check": "(lj_a >> 24) == 4 and (lj_t & 0xFFFF) >= 30"
+    },
+    {
+      "name": "NOBODY was counted out (no count-out without the referee's count)",
+      "when": "end",
+      "check": "(lj_a >> 24) == 4 and (lj_s & 0xFF) == 0 and (lj_h >> 12 & 0xF) == 0"
+    },
+    {
+      "name": "no man held 60 s in one state (stuck)",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

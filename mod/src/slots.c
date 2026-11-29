@@ -60,6 +60,8 @@ GAMEFN(void, func_8000BAD8, 0x8000BAD8u, (u32 id, u32 costume, u32 record));   /
 #define MS_PIN_TIMER      0x80189750u   // 12 a slot: the count's clock {minutes, seconds = the count, sub-steps}
 #define MS_AI_CURRENT     0x8015A6F0u   // the computer player's record while it decides a slot (+0x0C held, +0x0E pressed)
 #define MS_MATCH_FRAMES   0x801532C0u   // u16: 0xFFFF outside a match
+#define MS_START_FLAGS    0x8016B598u   // u8: match_start_flags -- & 2: the men set up again for another area (an area change)
+#define MS_AREA_NOW       0x80159628u   // s32: match_area, the area in play (0-9 a ring's world; 10-19 a stage area, 20 on backstage)
 
 #define MS_RD_F(a)        (*(volatile float*)(a))
 
@@ -193,6 +195,12 @@ static int ms_apply(void) {
     int k = 0;
     for (int i = 0; i < n; i++) {
         if (!rq_id[i]) continue;
+        if (rq_id[i] == 0xFFFFu && ms_pending_job == MS_JOB_TEAM) {   // (survivor: a slot kept empty -- teams.c's odd sides)
+            int e = base + k++;
+            RDS32(NM_SLOT_WRESTLER + 4u * (u32)e) = -1; RDS32(NM_SLOT_PAD + 4u * (u32)e) = -1; RDS32(NM_SLOT_COSTUME + 4u * (u32)e) = 0;
+            RD16(MS_ENTRANT_IDS + 2u * (u32)e) = 0xFFFF; RD8(MS_ENTRANT_LOOKS + (u32)e) = 0xFF;
+            continue;
+        }
         int s = base + k++;
         u32 id = rq_id[i], look = rq_look[i];
         // the slot (as rw_rumble_fill fills a Rumble's slots 4 on): the Superstar, his look, the computer's, his level
@@ -252,6 +260,7 @@ RECOMP_HOOK_RETURN("func_80136CC8") void match_slots_on_records(void) {
     if (!(RD32(NM_MATCH_FLAGS) & 0x4000u)) ms_fix_competitors(4);
     if (RD32(MS_SETUP_FLAGS) & 0x200u) ms_fix_rumble_entrants();   // (a Royal Rumble's records are its list's: rumblecrash, above)
     if (lumberjack_on_records()) return;                           // (a Lumberjack match asks for its own: lumberjack.c)
+    if (teams_on_records()) return;                                // (survivor: a Survivor Series from the menus asks for its men: teams.c)
     if (rq_n > 0) ms_apply();
 }
 
@@ -303,11 +312,61 @@ static int ms_pick_target(int s) {
     return n ? c[ms_rand() % (u32)n] : s;
 }
 
+// ---- an area change (areaslots, 2026-11-27) ---------------------------------------------------------------------------
+// A brawl through a door to another area -- backstage and back -- is the game's own: func_800EDCF4 (a man shoved through a
+// door: rw_800EDCF4) asks for the next area and lists every man present, the man going through and his partner first, the
+// rest nearest first; once the area is loaded the match's set-up runs again, set_up_match_wrestlers' FIRST branch
+// (match_start_flags & 2). That branch is no new match: it only moves the men -- each on the list to the new area's
+// arrival spot, his place bits the floor's (+0x82 4), the held flag and the area-change mark cleared, the referee's count
+// on him stopped; the two going through on the door's walk (190), everyone else standing (1). It leaves alone what the
+// first set-up gave each man (+0xE9 his roles, +0x0C his side, +0x08 his target), the match records, the count -- and so
+// this model too: nothing of the match's slots is lost. Before this the hook below took the second set-up for a new
+// match's: it cleared ms_live (with no request pending, nothing set it again), and every extra slot's logic was off for
+// the rest of the match -- the lumberjacks' jobs, held buttons and referee's guard; at its end the extra slots were not
+// emptied either (match_slots_after looks at ms_live).
+// So an area change keeps a live match live, with its slots, roles and jobs; the places are the new area's, by the job:
+// a free extra (MS_JOB_NONE) fights wherever the game put him, and a job with places of its own (the lumberjacks' posts
+// round the ring) is told the area changed and whether the new one is a ring's world. (survivor's MS_JOB_TEAM is the
+// same kind of job: its teams_area_change belongs in the switch below.)
+static u32 ms_area_changes;
+static void ms_area_change(void) {
+    s32 area = RDS32(MS_AREA_NOW);
+    int ring = area >= 0 && area <= 9;                             // (a ring's world: the ring and its aisle and stage)
+    ms_area_changes++;
+    // the extras' roles: as the match's set-up gave them (the area change writes none of them -- asserted, not changed)
+    for (int s = ms.competitors; s < ms.slots && s < NM_SLOTS_CAP; s++) {
+        if (ms.role[s] != MS_EXTRA || !ms_present(s)) continue;
+        u32 r = ms_rec(s);
+        RD8(r + MS_ROLE) = (u8)((RD8(r + MS_ROLE) | 8u) & ~0x16u);  // (the computer's; not a side, not waiting, not held back)
+        RDS32(r + MS_TEAM) = 8 + s;
+    }
+    switch (ms.job) {
+    case MS_JOB_LUMBERJACK: lumberjack_area_change(ring); break; // (their posts are the ring's: lumberjack.c)
+    case MS_JOB_TEAM: teams_area_change(); break;                // (survivor: the eliminated stay put away, the rest as the game put them -- teams.c)
+    default: break;                                                // (free extras: the game's places, their targets kept)
+    }
+    removal_s("slots: the area changed (area "); removal_num(area); removal_s(ring ? ", a ring's world" : ", away from the ring");
+    removal_s("): the match's slots kept -- count "); removal_num(RDS32(MS_CUR_COUNT)); removal_s(", competitors "); removal_num(ms.competitors);
+    removal_s(", extras "); removal_num(ms.extras); removal_s(", job "); removal_num(ms.job); removal_s(", area changes "); removal_num((s32)ms_area_changes); removal_say();
+}
+
 // The match's set-up is done (the type's func_80115000 has placed and sided its slots): the extra slots get their
 // roles -- the computer's, not a side of the match (+0xE9 0x10 clear: the type's decision never counts them), a side of
 // their own, a target -- and their places round the ring. Every match: a match with no extra slots clears the model.
+// (areaslots: the set-up again for an area change keeps a live match -- above; a match with no extra slots is as before)
 void match_slots_setup(void) {
-    ms_live = 0;
+    if ((RD8(MS_START_FLAGS) & 2u) && ms_live) { ms_area_change(); return; }
+    ms_live = 0; ms_area_changes = 0;
+    { extern void teams_zone_reset(void); teams_zone_reset(); }   // (svfix: the tag zone the ROM's for every match first: teams.c)
+    if (!ms_pending && teams_armed() == 2 && RDS32(MS_CUR_COUNT) >= 4) {   // (survivor: two a side -- the game's own four slots,
+        for (int s = 0; s < NM_SLOTS_CAP; s++) { ms.role[s] = s < 4 && ms_present(s) ? MS_COMPETITOR : MS_EMPTY; ms.side[s] = (u8)((s >> 1) & 1); ms.state[s] = MS_LEGAL; }
+        ms.competitors = 4; ms.extras = 0; ms.slots = 4; ms.rule = MS_RULE_RINGSIDE; ms.wait_steps = 0; ms.steps = 0; ms.retarget = 0;
+        ms.job = MS_JOB_TEAM; ms.refused = ms.eliminated = ms.ai_calls = 0;
+        ms_live = 1;                                                       //  no extra slots: the team layer alone)
+        teams_setup(4);
+        if (!teams_live()) ms_live = 0;
+        return;
+    }
     if (!ms_pending) return;
     int count = RDS32(MS_CUR_COUNT);
     if (count < ms_pending_competitors + ms_pending) { ms_pending = 0; rq_n = 0; return; }   // (not the match it was asked for)
@@ -317,6 +376,13 @@ void match_slots_setup(void) {
     ms.refused = ms.eliminated = ms.ai_calls = 0; ms.random = 0x2545F491u;
     ms_pending = 0; rq_n = 0;                                      // (the request is this match's: taken)
     for (int s = 0; s < ms.competitors; s++) if (ms_present(s)) { ms.role[s] = MS_COMPETITOR; ms.side[s] = (u8)RDS32(ms_rec(s) + MS_TEAM); }
+    if (ms.job == MS_JOB_TEAM) {                                   // (survivor: the men past two a side are competitors -- teams.c)
+        for (int s = ms.competitors; s < ms.slots; s++) if (ms_present(s)) { ms.role[s] = MS_COMPETITOR; ms.side[s] = (u8)((s >> 1) & 1); ms.stamina0[s] = RDS16(ms_rec(s) + MS_STAMINA); }
+        ms_live = 1;
+        teams_setup(ms.slots);
+        removal_s("slots: the match set up: count "); removal_num(count); removal_s(", competitors "); removal_num(ms.competitors); removal_s(", team slots "); removal_num(ms.extras); removal_say();
+        return;
+    }
     for (int i = 0; i < ms.extras; i++) {
         int s = ms.competitors + i; u32 r = ms_rec(s);
         if (!ms_present(s)) continue;
@@ -341,7 +407,7 @@ void match_slots_after(void) {
     if (!ms_live) return;
     if (RD16(MS_MATCH_FRAMES) != 0xFFFF) return;
     for (int s = ms.competitors; s < ms.slots && s < NM_SLOTS_CAP; s++) {
-        if (ms.role[s] != MS_EXTRA) continue;
+        if (ms.role[s] != MS_EXTRA && ms.job != MS_JOB_TEAM) continue;   // (survivor: a team match's slots past 3, whoever)
         RDS32(NM_SLOT_WRESTLER + 4u * (u32)s) = -1;
         RDS32(NM_SLOT_PAD + 4u * (u32)s) = -1;
         RDS32(NM_SLOT_COSTUME + 4u * (u32)s) = 0;
@@ -350,6 +416,7 @@ void match_slots_after(void) {
     }
     { extern void tron_forget_patches(void); tron_forget_patches(); }   // (the arena's memory is the menus' now: tron.c)
     if (ms.job == MS_JOB_LUMBERJACK) lumberjack_after();
+    if (ms.job == MS_JOB_TEAM) teams_after();
     ms_live = 0;
     removal_s("slots: the match is over: the extra slots emptied"); removal_say();
 }
@@ -358,6 +425,7 @@ void match_slots_after(void) {
 // still; an eliminated one stays out of it. Otherwise the game's own choice stands (the extras' moves are the AI's).
 void match_slots_cpu(s32 s) {
     if (ms_live && ms.job == MS_JOB_LUMBERJACK) { lumberjack_cpu(s); return; }   // (every slot: lumberjack.c)
+    if (ms_live && ms.job == MS_JOB_TEAM) { teams_cpu(s); return; }               // (every slot: teams.c)
     if (!ms_live || s < 0 || s >= ms.slots || ms.role[s] != MS_EXTRA) return;
     u32 ai = RD32(MS_AI_CURRENT);
     if (ai < 0x80000000u || ai >= 0x80800000u) return;
@@ -385,6 +453,7 @@ void match_slots_step(void) {
         if (stop) { RDS32(MS_PIN_MAN) = -1; RDS32(t) = 0; RDS32(t + 4) = 0; RDS32(t + 8) = 0; }
     }
     if (ms.job == MS_JOB_LUMBERJACK) { lumberjack_step(); return; }   // (the lumberjacks' targets are their job's)
+    if (ms.job == MS_JOB_TEAM) { teams_step(); return; }             // (a team match: teams.c)
     // the targets: every few seconds, or when his man is out, an extra goes after another man present
     if (++ms.retarget >= 240) ms.retarget = 0;
     for (int s = ms.competitors; s < ms.slots; s++) {
@@ -406,8 +475,9 @@ void match_slots_step(void) {
 void match_slots_hud(void) {
     static const u32 obj[3] = { SIXA_80154668, SIXA_801556F0, SIXA_80155B50 };
     if (!ms_live) return;
+    if (ms.job == MS_JOB_TEAM && teams_hud()) return;               // (survivor round 3: the legal men's panels -- teams.c)
     for (int s = ms.competitors; s < ms.slots; s++) {
-        if (ms.role[s] != MS_EXTRA) continue;
+        if (ms.role[s] != MS_EXTRA && ms.job != MS_JOB_TEAM) continue;   // (survivor: the stock tag's four panels only, for now)
         for (int k = 0; k < 3; k++) {
             u32 inst = RD32(obj[k] + 0xDCu * (u32)s + 0x14u);
             if (inst >= 0x80000400u && inst < 0x80800000u) RD32(inst) |= 0x80u;

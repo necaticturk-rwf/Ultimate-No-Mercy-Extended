@@ -1,0 +1,18 @@
+{
+  "about": "champloss 2026-11-28 (a player: 'I lost the first 2 matches in the WWF title championship mode, and it just kept repeating the cutscene Chapter 2: Rebellion'): Arcade (free play, its ABBREVIATED MENUS as they come -- on), the game's OWN World Heavyweight story (qa_story 7: one player started, the World Heavyweight row, Steve Austin; the CPU plays him; A on pages that wait). Every match ended 15 s in, the player pinned (qa_st_result 15: matches 0, 1, 2 lost). The game's own way: node 1 'Royal Rumble Qualifying' lost -> node 4 'Rebellion' (1 retry); lost -> its retry, the match again; lost again -> the game over. Three matches, then out of the story; never a fourth, never node 4's scene round and round.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 1100,
+  "shots": 4.0,
+  "options": { "free_play": true, "attract_demos": false, "custom_story": 1, "qa_story": 7, "qa_st_result": 15 },
+  "expect": [
+    { "name": "node 1's match (Royal Rumble Qualifying)", "when": "any", "check": "matches == 20105 and mode == -2 and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "node 4's match (Rebellion)", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "node 4's retry: its match again, one retry used", "when": "any", "check": "matches == 20405 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300 and ((clock >> 16) & 255) == 1" },
+    { "name": "never a fourth match", "when": "always", "check": "(clock & 255) <= 3" },
+    { "name": "the story over: three matches, all lost, no story phase left running", "when": "end", "check": "(clock & 255) == 3 and ((clock >> 8) & 255) == 7 and mode != -2 and mode != -9 and matches != 20410" }
+  ],
+  "shot_when": "$c.screen -eq 23"
+}

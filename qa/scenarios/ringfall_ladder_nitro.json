@@ -1,0 +1,47 @@
+{
+  "wrestlers": [
+    "0x0378",
+    "STEVE AUSTIN"
+  ],
+  "costumes": [
+    0,
+    0
+  ],
+  "control": [
+    "cpu",
+    "cpu"
+  ],
+  "arena": "MONDAY NITRO",
+  "setup_flags": 65,
+  "rules": 43,
+  "matches": 3,
+  "seconds": 1200,
+  "speed": 6,
+  "shots": 2,
+  "options": {
+    "qa_area_trace": 7
+  },
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the arena is MONDAY NITRO",
+      "when": "any",
+      "check": "venue == 10 and stage == 2"
+    },
+    {
+      "name": "no wrestler's position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    },
+    {
+      "name": "nobody under the ring (at the floor's height inside the ropes)",
+      "when": "always",
+      "check": "stage != 2 or match_frames == 0xFFFF or not ((s0_y < 45 and abs(s0_x) < 230 and abs(s0_z) < 230) or (s1_y < 45 and abs(s1_x) < 230 and abs(s1_z) < 230))"
+    }
+  ],
+  "about": "ringfall (2026-11-28, a player's report on 0.86.0: in a Ladder Match in the Monday Nitro arena, Alex Wright's throw through the ropes left Steve Austin under the ring, his shadow on the mat, more than once): the same match -- a Single Ladder Match (setup_flags 0x41, logic.c qa_hook_demo_flags; the ladder rules 0x2B) in MONDAY NITRO, Alex Wright (the Revenge handler's folder, 0x0378) and Steve Austin, CPU vs CPU -- with every man's place bits and grapple-move files traced (qa_area_trace_step, 'areatr'). The check: nobody at the floor's height inside the ropes while the match is on"
+}

@@ -1,0 +1,61 @@
+{
+  "about": "survivor round 6: Regular through the menus, Teams 4 on 4, both teams Select (qa_sv_mask 7): the Superstar Select's panel with all 8 boxes while the eight are picked (the four, team 1's two more, team 2's two: qa_lj_w1..4); the match set up 4 a side from the picks. A short run: the select's pictures and the set-up.",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK",
+    "TRIPLE H",
+    "UNDERTAKER"
+  ],
+  "matches": 0,
+  "seconds": 600,
+  "speed": 6,
+  "shots": 4.0,
+  "options": {
+    "game_mode": "Regular",
+    "settings_version": 5,
+    "qa_modes": 1,
+    "qa_reg": 13,
+    "qa_sv_menu": 1,
+    "qa_sv_p1": 1,
+    "qa_sv_size": 4,
+    "qa_sv_mask": 7,
+    "qa_lj_w1": 4,
+    "qa_lj_w2": 5,
+    "qa_lj_w3": 6,
+    "qa_lj_w4": 7
+  },
+  "shot_when": "($c.mode -eq 0 -and $c.screen -in 2,7,25,26,27) -or ($c.mode -eq -2 -and $c.match_frames -ne 65535)",
+  "expect": [
+    {
+      "name": "the Survivor Series MATCH page set to 4 a side, both teams Select",
+      "when": "any",
+      "check": "mode == 0 and screen == 7 and ((lj_n >> 24) & 0xF) == 4 and ((lj_n >> 28) & 3) == 3"
+    },
+    {
+      "name": "the Superstar Select's panel showed a box for every man of both teams: 8, drawn a second at least",
+      "when": "any",
+      "check": "mode == 0 and (lj_n & 0xFF) == 8 and ((lj_n >> 8) & 0xFFFF) >= 60"
+    },
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the teams set up: 4 a side, the team layer live, no errors",
+      "when": "any",
+      "check": "mode == -2 and match_frames != 0xFFFF and (lj_a >> 24) == 4 and ((lj_d >> 3) & 3) == 3 and (lj_d >> 24) == 0"
+    },
+    {
+      "name": "no man held 60 s in one state",
+      "when": "always",
+      "check": "((lj_g >> 8) & 0xFF) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s3_x, s3_z)"
+    }
+  ]
+}

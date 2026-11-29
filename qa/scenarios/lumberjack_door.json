@@ -1,0 +1,83 @@
+{
+  "about": "(areaslots, 2026-11-27) A Lumberjack match through area changes: the QA one-on-one (The Rock vs Austin, both controllers) with 12 lumberjacks at random, on RAW IS WAR, and the stage door's QA driver (qa_ringstage 519, as stagedoor_raw_is_war): every 30 s of match the two are put at the back of the stage and pad 1 whips pad 2 into the doorway -- through it everyone goes backstage (the hallway, area 20), where the same whip takes them back to the ring's world. An area change sets the men up again (set_up_match_wrestlers' first branch, match_start_flags & 2), and before the fix that switched the extra slots off for the rest of the match (slots.c match_slots_setup: ms_live = 0 with no request pending). Now the match keeps its slots: backstage the lumberjacks wait out of sight at ringside (their job is the ring's), and back in the ring's world each is at his post again and goes for a man out there. lj_area (lumberjack.c lumberjack_qa2): area changes the job saw | returns to the ring's world << 8 | lumberjack-seconds at the posts since the first return << 16 | the extra slots live << 24 | the job away from the ring << 25 | roll-ins started since the first return << 26 | a Lumberjack match set up << 30.",
+  "match": "singles",
+  "wrestlers": [
+    "THE ROCK",
+    "STEVE AUSTIN"
+  ],
+  "costumes": [
+    0,
+    0
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "pad2"
+  ],
+  "options": {
+    "qa_lumberjacks": 12,
+    "qa_ringstage": 519
+  },
+  "matches": 1,
+  "seconds": 300,
+  "speed": 4,
+  "shots": 12,
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "a Lumberjack match: 12 lumberjacks drawn, 2 competitors (the present column counts the first slots only: lj_f / lj_h)",
+      "when": "match",
+      "check": "(lj_f & 0xFF) == 12 and ((lj_h >> 24) & 0xFF) == 2"
+    },
+    {
+      "name": "the whip into the doorway goes backstage (the hallway)",
+      "when": "any",
+      "check": "(rr_put_out & 0xFF) >= 1"
+    },
+    {
+      "name": "the whip back from the hallway: the ring's world again",
+      "when": "any",
+      "check": "rr_put_out >= 256"
+    },
+    {
+      "name": "the job saw the area changes: at least two (to the hallway and back)",
+      "when": "any",
+      "check": "(lj_area & 0xFF) >= 2 and ((lj_area >> 8) & 0xFF) >= 1"
+    },
+    {
+      "name": "the extra slots stay live all through the Lumberjack match, every area change included (ms_live)",
+      "when": "always",
+      "check": "((lj_area >> 30) & 1) == 0 or ((lj_area >> 24) & 1) == 1"
+    },
+    {
+      "name": "backstage the job is away from the ring: the hallway seen with the job away",
+      "when": "any",
+      "check": "(lj_area & 0xFF) >= 1 and ((lj_area >> 25) & 1) == 1"
+    },
+    {
+      "name": "back in the ring's world the lumberjacks are at their posts again (60 lumberjack-seconds there since the first return)",
+      "when": "any",
+      "check": "((lj_area >> 8) & 0xFF) >= 1 and ((lj_area >> 16) & 0xFF) >= 60"
+    },
+    {
+      "name": "... and doing their job: a roll-in started on a man out there since the first return",
+      "when": "any",
+      "check": "((lj_area >> 8) & 0xFF) >= 1 and ((lj_area >> 26) & 15) >= 1"
+    },
+    {
+      "name": "no lumberjack was ever a side of the match (no result bits on slots 2-5)",
+      "when": "always",
+      "check": "(s2_flags & 7) == 0 and (s3_flags & 7) == 0 and (s4_flags & 7) == 0 and (s5_flags & 7) == 0"
+    },
+    {
+      "name": "no position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z, s2_x, s2_z, s5_x, s5_z)"
+    }
+  ],
+  "shot_when": "$c.stage -eq 2 -and $c.match_frames -ne 65535"
+}

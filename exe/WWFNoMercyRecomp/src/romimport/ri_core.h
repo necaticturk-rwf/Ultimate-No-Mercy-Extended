@@ -49,6 +49,20 @@ void write_new_file(const fs::path& p, const void* data, size_t n);
 inline void write_new_file(const fs::path& p, const Bytes& b) { write_new_file(p, b.data(), b.size()); }
 inline void write_new_file(const fs::path& p, const std::string& s) { write_new_file(p, s.data(), s.size()); }
 
+// ---- what a maker read (packstamp 2026-11-27) ------------------------------------------------------------------------
+// While a ReadLog is open, every file read through read_file / read_file_if (whether it was there or not) is noted in it,
+// and so is every folder a maker lists with note_listing (a file added to it changes what that maker makes). The first-start
+// importer opens one around each content pack it makes (ri_build.cpp): the pack's format stamp is the digest of what was read.
+// Logs nest: a file read is noted in every open one. One thread only (the importer's).
+struct ReadLog {
+    std::vector<std::string> files, listings;     // (the paths as given, in the order first read; each once)
+    ReadLog();
+    ~ReadLog();
+    ReadLog(const ReadLog&) = delete;
+    ReadLog& operator=(const ReadLog&) = delete;
+};
+void note_listing(const fs::path& dir);
+
 // ---- hashes ---------------------------------------------------------------------------------------------------------
 std::string sha1_hex(const uint8_t* p, size_t n);
 inline std::string sha1_hex(const Bytes& b) { return sha1_hex(b.data(), b.size()); }

@@ -1,0 +1,60 @@
+{
+  "about": "ctrlfix 2026-11-28: the next start of the game folder ctl_fix_wizard4 left (UNM_GAME = its copy; its controller_map.txt put back -- qa.ps1 takes the file out of a scripted test's copy) -- or that folder with the release unzipped over it. A singles match, pad 1 Steve Austin, The Rock the CPU (4 players: The Rock on pad 2); every 4 s each pad presses the button its player's setup chose for N64 A (P1 y, P2 x, P3 b, P4 leftshoulder). bs_step & 0xFFF = player 1's N64 A frames; rr_next = players 1-4's, 8 bits each (qa_ctlmap: the frame's own read of the game's four controllers -- players 3 and 4 can't join a QA match; the arcade layer blanks a player who hasn't joined). The log's '[pads] player N: N64 A from their controller (first this start)' is each one's binding at work in the exe. The log's '[pads] player N in use: A=...' lines at the start are the rows his P1..P4 CONTROLLER: BUTTONS & STICK page shows.",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK"
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "pad2"
+  ],
+  "matches": 0,
+  "seconds": 80,
+  "shots": 5.0,
+  "env": {
+    "WCW_VPADS": "4"
+  },
+  "options": {
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "10.0 1 y 300",
+    "10.8 2 x 300",
+    "11.6 3 b 300",
+    "12.4 4 leftshoulder 300",
+    "10.0 repeat 4"
+  ],
+  "expect": [
+    {
+      "name": "the match started, slot 0 on a controller",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30 and s0_pad != 0"
+    },
+    {
+      "name": "player 1's y (his setup's A) is his N64 A: 20 match frames or more",
+      "when": "any",
+      "check": "(bs_step & 0xFFF) >= 20"
+    },
+    {
+      "name": "player 2's x (his setup's A) is his N64 A: 20 match frames or more",
+      "when": "any",
+      "check": "((rr_next >> 8) & 0xFF) >= 20"
+    },
+    {
+      "name": "player 3's b (his setup's A) is his N64 A: 20 match frames or more",
+      "when": "any",
+      "check": "((rr_next >> 16) & 0xFF) >= 20"
+    },
+    {
+      "name": "player 4's leftshoulder (his setup's A) is his N64 A: 20 match frames or more",
+      "when": "any",
+      "check": "((rr_next >> 24) & 0xFF) >= 20"
+    },
+    {
+      "name": "nobody's position went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    }
+  ]
+}

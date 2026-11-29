@@ -37,6 +37,9 @@ void arcade_wrestlers_each_name(const std::function<void(const std::string&, int
 void arcade_wrestlers_each_id(const std::function<void(const std::string&, int)>& use);      // (arcade_wrestlers.cpp)
 void arcade_arenas_each_name(int first, const std::function<void(const std::string&, int)>& use);    // (arcade_arenas.cpp)
 void arcade_wrestlers_each_removed(const std::function<void(const std::string&, int)>& use);   // (arcade_wrestlers.cpp, 2026-11-13)
+// (storyprompt, 2026-11-27) each wrestler folder's "voice" (arcade_wrestlers.cpp), as the game uses it (arcade_storyprompt.cpp)
+void arcade_wrestlers_each_voice(const std::function<void(int, const nlohmann::json&)>& use);
+std::map<int, std::vector<std::string>> arcade_folder_voice(const nlohmann::json& voice, const std::string& where);
 #endif
 
 namespace arcade_stories {
@@ -1713,6 +1716,12 @@ Roster load_roster(const std::filesystem::path& path, std::string& err) {
     });
     arcade_wrestlers_each_id([&](const std::string& sid, int id) { r["@ID:" + sid] = id; });
     arcade_wrestlers_each_removed([&](const std::string& sid, int id) { r.removed[id] = sid; });   // (2026-11-13, removal)
+    // New feature (Ultimate No Mercy) -- storyprompt, 2026-11-27: a wrestler folder's "voice" -- each field it gives is his, over
+    // _voices.json's (the AI story prompt lists him with the same words: arcade_storyprompt.cpp); what it doesn't give stays
+    // _voices.json's, else the default's
+    arcade_wrestlers_each_voice([&](int id, const nlohmann::json& v) {
+        for (auto& [field, lines] : arcade_folder_voice(v, std::string())) r.voices[id][field] = lines;
+    });
     // Arenas from folders too: their numbers carry on after the built-in ones _roster.json lists.
     {
         int built_in = 0;

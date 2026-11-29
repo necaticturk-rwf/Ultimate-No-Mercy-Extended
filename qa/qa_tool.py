@@ -7,7 +7,7 @@ checks and the report.
   python qa_tool.py mods <game folder copy> <run folder>         the mods the game should load -> mods_expected.json
   python qa_tool.py names                                        the Superstars and arenas a scenario can name
 
-The result (report.txt's last line): PASS, FAIL, CRASH, TIMEOUT, INCOMPLETE (closed early: rerun), or STARVED (the game
+The result (report.txt's last line): PASS, FAIL, CRASH, FROZEN (qa.ps1 stopped it: its state still 180 s), TIMEOUT, INCOMPLETE (closed early: rerun), or STARVED (the game
 made under FULL_PACE of its pictures before its time ran out, and only checks that may not have been reached failed: rerun
 on a quieter PC). Only PASS is a pass.
 
@@ -453,6 +453,7 @@ def report(scn_path, run):
     want = int(s.get("matches", 1))
     finished = bool(rows) and want > 0 and rows[-1].get("matches", 0) >= want
     if crashed: verdict = "CRASH (see crash_reports\\ and the log)"
+    elif info.get("stalled"): verdict = "FROZEN (the game's state stopped for %d s: stopped -- see the log's freeze report)" % info["stalled"]
     elif info.get("killed"): verdict = "TIMEOUT (still running after %d s: stopped)" % info.get("seconds", 0)
     # (the game ending itself on WCW_QUIT_AFTER is the scenario's time run out, not a game closed early: with
     #  fast-forward that time is the game's, and it can be up before the run's real limit -- 2026-11-06)

@@ -153,6 +153,18 @@ class Anims:
         for f in range(WM_ANIM0, WM_ANIM_END):
             b = wm.files(f)
             if len(b) > 8 and f not in self.nm_of and b[1:] in nm_tail: self.tail_of[f] = nm_tail[b[1:]]
+        # (ringfall, 2026-11-28) every No Mercy file of such a twin's motion, lowest first: No Mercy plays one motion in several
+        # files, each with a record of its own for its use, and get() takes the one whose record ends where WrestleMania 2000's
+        # own does (ri_wmmoves.cpp the same)
+        all_by, all_tail = collections.defaultdict(list), collections.defaultdict(list)
+        for g in range(NM_ANIM0, NM_ANIM0 + NM_ANIM_N):
+            p = NMF % g
+            if os.path.exists(p):
+                d = open(p, "rb").read()
+                all_by[hashlib.md5(d).hexdigest()].append(g)
+                if len(d) > 8: all_tail[d[1:]].append(g)
+        self.same_motion = {f: all_by[hashlib.md5(wm.files(f)).hexdigest()] for f in self.nm_of}
+        self.same_motion.update({f: all_tail[wm.files(f)[1:]] for f in self.tail_of})
         self.cache = {}
     def nm_rec(self, g): return self.nrec[36 * (g - NM_ANIM0):36 * (g - NM_ANIM0) + 36]
     def wm_rec(self, f): return self.wrec[36 * (f - WM_ANIM0):36 * (f - WM_ANIM0) + 36]
@@ -176,7 +188,12 @@ class Anims:
         """(bytes, header, record) of WM2000 file f, as No Mercy plays it"""
         if f not in self.cache:
             if f in self.nm_of or f in self.tail_of:   # (No Mercy has it byte for byte, or but for byte 0: its own header and record)
-                g = self.nm_of.get(f, self.tail_of.get(f)); d = nm_file(g)
+                g = self.nm_of.get(f, self.tail_of.get(f))
+                # (ringfall, 2026-11-28) of the No Mercy files with that motion, the lowest whose record ends where WrestleMania
+                # 2000's own does (byte 0's low half, the end level), else the lowest: the end level is the use's (ri_wmmoves.cpp)
+                lv = self.wm_rec(f)[0] & 15
+                if self.nm_rec(g)[0] & 15 != lv: g = next((h for h in self.same_motion.get(f, []) if self.nm_rec(h)[0] & 15 == lv), g)
+                d = nm_file(g)
                 self.cache[f] = (d, d[:4], self.nm_rec(g))
             else:
                 d = bytearray(self.wm.files(f)); d[0] = self.b0.get(d[0], d[0])

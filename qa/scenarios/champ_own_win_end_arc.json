@@ -1,0 +1,18 @@
+{
+  "about": "storyloop 2026-11-28: the end of a WON story of the game's own (Arcade, ABBREVIATED MENUS on): the Hardcore championship (qa_st_row 4: its story ovl_a nodes 225 .. 269, all singles but one handicap, no Royal Rumble), Steve Austin, every match won 15 s in (qa_st_result 1). After the last node (269, the title match) the game's finish_story (0x800EEBAC) banks the story's money and puts the card up at phase 11 (node 0): its A (the game's own press, as at phase 7) -> story_result_screen -> sequence 0x6D, the game's ending (mode -3). Skipped like a node's Continue it went back round to the scene loaded last. Once on the card at phase 11, never again; never a loss. state.csv: matches = 20000 + node * 100 + phase; clock = matches ended | lost << 8 | retries << 16 | phase 11's card entries << 24 | 0x10 << 24 sequence 0x6D.",
+  "match": "arcade",
+  "wrestlers": [ "STEVE AUSTIN", null ],
+  "matches": 0,
+  "speed": 4,
+  "seconds": 2200,
+  "shots": 3.0,
+  "options": { "free_play": true, "attract_demos": false, "custom_story": 1, "qa_story": 7, "qa_st_row": 4, "qa_st_result": 1 },
+  "expect": [
+    { "name": "the Hardcore story's first match (node 225)", "when": "any", "check": "matches == 42505 and mode == -2 and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "its title match (node 269)", "when": "any", "check": "matches == 46905 and (mode == -2 or mode == -9) and match_frames != 0xFFFF and match_frames > 300" },
+    { "name": "the story's end: the card at phase 11", "when": "any", "check": "matches == 20011 and screen == 23" },
+    { "name": "the game's own ending: sequence 0x6D, then its mode -3", "when": "any", "check": "((clock >> 24) & 0x10) != 0 and mode == -3" },
+    { "name": "never a match lost, the card at phase 11 entered once at most", "when": "always", "check": "((clock >> 8) & 255) == 0 and ((clock >> 24) & 15) <= 1" }
+  ],
+  "shot_when": "$c.screen -eq 23 -or $c.mode -eq -3"
+}

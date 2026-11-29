@@ -96,6 +96,10 @@ static int wm_keep(s32 slot) {
     return 1;
 }
 
+static u32 qh_src[NM_SLOTS_CAP][4];          // (QA, handblink: the pose mesh hands_wm last drew each piece with)
+static u8 qh_did[NM_SLOTS_CAP];              // (QA: hands_wm posed the slot this frame)
+static u32 qh_unposed[NM_SLOTS_CAP], qh_stale[NM_SLOTS_CAP];   // (QA: frames a kept WM2000-hands slot was not posed; frames an
+                                             //  NM-hands slot showed another pose mesh than its pose names)
 static void hands_wm(s32 slot) {
     u32 desc = DESC(slot);
     if (RD32(desc + SKEL_WM_FLAGS) & 4) return;
@@ -110,6 +114,8 @@ static void hands_wm(s32 slot) {
         u32 src = (i & 1) ? (u32)wmh_odd[wm_side[i]][v] : (u32)wmh_even[wm_side[i]][kind][v];
         u32 dst = pose == 0x13 ? (u32)wmh_special[i] : (u32)wmh_pics[slot][i];
         func_8000DEC4(DRAW(slot) + i * 0x24u, BONE(wm_bone[i]), src, dst);
+        qh_src[slot][i] = src;                                   // (QA: qa_hands_check, below)
+        qh_did[slot] = 1;
     }
     if (pose == 0x13) func_8000CAF8(PART(16), wmh_decal_files[0], wmh_decal_files[1], 0xE0, 0x20, 0, 0);
 }
@@ -134,6 +140,81 @@ static int own_hands(u32 desc) {
     return (RD32(desc + SKEL_WM_FLAGS) & (SKEL_WM_REV | SKEL_WM_OWNHANDS)) == (SKEL_WM_REV | SKEL_WM_OWNHANDS);
 }
 
+// ---- QA (handblink 2026-11-28; the user: "Revenge hands still blink sometimes ... with Nash in a Survivor Series match"): each
+// hand piece of every slot checked after the hands are posed, each frame -- off unless qa_hands. A piece is BAD on a frame when
+// its bone has no draw object, or that object names no points, no vertices or no display list; and for a piece hands_wm
+// posed with a pose mesh, when its object is not over the piece's current buffer and list (the triple buffer's +2), the list
+// is not "picture, then the pose mesh's commands", or the buffer no longer holds the pose mesh's points. The first 40 bad
+// pieces are said in the log; every 1800 frames a line a slot: its man, origin, kept, each piece's bad frames, the frames it
+// was posed, the pose changes.
+static int qa_hands = -1;
+static u32 qh_frame, qh_said, qh_bad[NM_SLOTS_CAP][4], qh_posed[NM_SLOTS_CAP], qh_changes[NM_SLOTS_CAP];
+static s8 qh_last_pose[NM_SLOTS_CAP];
+void removal_s(const char* s); void removal_num(s32 v); void removal_say(void);   // (the game's log: roster.c)
+static void qh_why(s32 slot, u32 i, const char* why, u32 a, u32 b) {
+    if (qh_said >= 40) return;
+    qh_said++;
+    removal_s("hands QA: BAD frame "); removal_num((s32)qh_frame); removal_s(" slot "); removal_num(slot);
+    removal_s(" man "); removal_num(RDS32(NM_SLOT_WRESTLER + 4u * (u32)slot)); removal_s(" piece "); removal_num((s32)i);
+    removal_s(" "); removal_s(why); removal_s(" "); removal_num((s32)a); removal_s(" "); removal_num((s32)b);
+    removal_s(" pose "); removal_num(RDS8(POSE(slot))); removal_s(" shown "); removal_num(RDS8(SHOWN(slot) + i));
+    removal_say();
+}
+static void qa_hands_check(void) {
+    if (qa_hands < 0) qa_hands = (int)plat_config("qa_hands", 0);
+    if (!qa_hands) return;
+    qh_frame++;
+    int span = nm_slot_span(); if (span > NM_SLOTS_CAP) span = NM_SLOTS_CAP;
+    for (s32 slot = 0; slot < span; slot++) {
+        if (RDS32(NM_SLOT_WRESTLER + 4u * (u32)slot) <= 0) continue;
+        u32 desc = DESC(slot);
+        int wm = skel_origin(desc) == SKEL_WM && !(RD32(desc + SKEL_WM_FLAGS) & SKEL_WM_NMHANDS);
+        s8 pose = RDS8(POSE(slot));
+        if (pose != qh_last_pose[slot]) { qh_changes[slot]++; qh_last_pose[slot] = pose; }
+        if (!wm || wmh_kept[slot]) qh_posed[slot]++;
+        if (wm && wmh_kept[slot] && !qh_did[slot]) qh_unposed[slot]++;
+        qh_did[slot] = 0;
+        if (!wm && !(RD8(desc + 0x254) & 8)) {
+            for (u32 i = 0; i < 4; i++) { s32 v = RDS8(RD32(0x800484CCu + i * 4) + (u32)pose); if (v != RDS8(SHOWN(slot) + i)) { qh_stale[slot]++; break; } }
+        }
+        for (u32 i = 0; i < 4; i++) {
+            s32 k = wm ? wm_bone[i] : RDS8(0x800484E0u + i);
+            u32 node = BONE(k), it = RD32(node + 0x14u);
+            const char* why = 0; u32 a = 0, b = 0;
+            if (!GAME_PTR(it)) { why = "no-draw-object"; a = it; }
+            else if (RD32(it) & 0x80u) { why = "hidden"; a = RD32(it); }          // (the draw object's +0 bit 0x80: drawn hidden)
+            else if (RDS16(it + 0x2Cu) <= 0) { why = "no-points"; a = (u32)RDS16(it + 0x2Cu); }
+            else if (!GAME_PTR(RD32(it + 0x30u))) { why = "no-vertices"; a = RD32(it + 0x30u); }
+            else if (!GAME_PTR(RD32(it + 0x34u))) { why = "no-list"; a = RD32(it + 0x34u); }
+            else if (wm && wmh_kept[slot] && qh_src[slot][i]) {
+                u32 d = DRAW(slot) + i * 0x24u, n = (u32)RDS16(d + 2u);
+                u32 buf = n < 3 ? RD32(d + 8u + 4u * n) : 0, lst = n < 3 ? RD32(d + 0x18u + 4u * n) : 0, src = qh_src[slot][i];
+                u32 pts = RD32(src + 4u), cnt = RD8(src + 2u);
+                if (RD32(it + 0x30u) != buf || RD32(it + 0x34u) != lst) { why = "not-current-buffer"; a = RD32(it + 0x30u); b = buf; }
+                else if (RD32(lst) != 0xDE000000u || RD32(lst + 8u) != 0xDE000000u || RD32(lst + 12u) != RD32(src + 8u) - 0x80000000u) {
+                    why = "list-changed"; a = RD32(lst + 12u); b = RD32(src + 8u); }
+                else if (cnt && GAME_PTR(pts) && (RD32(buf) != RD32(pts) || RD32(buf + (cnt - 1u) * 16u) != RD32(pts + (cnt - 1u) * 16u))) {
+                    why = "points-changed"; a = RD32(buf); b = RD32(pts); }
+            }
+            if (why) { qh_bad[slot][i]++; qh_why(slot, i, why, a, b); }
+        }
+    }
+    if (qh_frame % 1800u == 0) {
+        for (s32 slot = 0; slot < span; slot++) {
+            if (RDS32(NM_SLOT_WRESTLER + 4u * (u32)slot) <= 0) continue;
+            u32 desc = DESC(slot);
+            removal_s("hands QA: frame "); removal_num((s32)qh_frame); removal_s(" slot "); removal_num(slot);
+            removal_s(" man "); removal_num(RDS32(NM_SLOT_WRESTLER + 4u * (u32)slot));
+            removal_s(" wm "); removal_num(skel_origin(desc) == SKEL_WM); removal_s(" flags "); removal_num((s32)(RD32(desc + SKEL_WM_FLAGS) >> 24));
+            removal_s(" kept "); removal_num(wmh_kept[slot]); removal_s(" bad ");
+            for (u32 i = 0; i < 4; i++) { removal_num((s32)qh_bad[slot][i]); removal_s(i < 3 ? "/" : ""); }
+            removal_s(" posed "); removal_num((s32)qh_posed[slot]); removal_s(" pose-changes "); removal_num((s32)qh_changes[slot]);
+            removal_s(" unposed "); removal_num((s32)qh_unposed[slot]); removal_s(" stale "); removal_num((s32)qh_stale[slot]);
+            removal_say();
+        }
+    }
+}
+
 // func_80016D2C()
 void hands_frame(void) {
     if (!RD32(0x800484ECu)) return;
@@ -145,7 +226,19 @@ void hands_frame(void) {
         hands_wm_load();
         wmh_kept[slot] = (u8)wm_keep(slot);
     }
-    for (s32 slot = 0; slot < 4; slot++) {
+    // (handblink 2026-11-28, the user: "Revenge hands still blink sometimes. It just happened with Nash in a Survivor Series
+    //  match": the hands are posed for every slot of the match. This loop went to 4, the stock game's count -- the keep loop
+    //  above goes to every slot -- so a man in slot 4 or past it (a Survivor Series' men past two a side, a Lumberjack's
+    //  lumberjacks, a Rumble's ring past four, a six-man's 5th and 6th) was never posed: a WrestleMania 2000-handed Revenge
+    //  port there kept his own hand meshes under the WrestleMania 2000 pictures wm_keep had put on them, a No Mercy man his
+    //  model's own hand whatever his animation's pose. The arrays it uses (the pose, the shown poses, the draw buffers, the
+    //  kept pictures, the own meshes) are the six-man engine's, 32 slots each.)
+    int span = nm_slot_span(); if (span > NM_SLOTS_CAP) span = NM_SLOTS_CAP;
+    if (qa_hands < 0) qa_hands = (int)plat_config("qa_hands", 0);
+    if (qa_hands == 2) span = 4;                                    // (QA: the old four, for the before)
+    for (s32 slot = 0; slot < span; slot++) {
+        if (slot >= 4 && RDS16(SIXA_80159990 + 0x358u * (u32)slot + 0xA0u) == -1) continue;   // (past the four: a man there -- his
+                                                                    //  match record's Superstar; the four as ever)
         u32 desc = DESC(slot);
         int nmh = 0;   // a WM2000 / Revenge model with No Mercy's hands: drawn as No Mercy's (their normal kind)
         if (skel_origin(desc) == SKEL_WM) {
@@ -178,4 +271,5 @@ void hands_frame(void) {
         func_8000CAF8(PART(18), 9, 8, 0xC0, 0x20, 0, 0);
         RD8(desc + 0x254) |= 8;
     }
+    qa_hands_check();
 }

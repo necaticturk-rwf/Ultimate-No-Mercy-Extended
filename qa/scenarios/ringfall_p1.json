@@ -1,0 +1,87 @@
+{
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "0x0378"
+  ],
+  "costumes": [
+    0,
+    0
+  ],
+  "control": [
+    "pad1",
+    "cpu"
+  ],
+  "arena": "MONDAY NITRO",
+  "setup_flags": 65,
+  "rules": 43,
+  "matches": 2,
+  "seconds": 900,
+  "speed": 6,
+  "shots": 2,
+  "options": {
+    "qa_area_trace": 7,
+    "qa_gr_p1": 4,
+    "qa_camprobe": 1
+  },
+  "expect": [
+    {
+      "name": "the match started",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "the arena is MONDAY NITRO",
+      "when": "any",
+      "check": "venue == 10 and stage == 2"
+    },
+    {
+      "name": "no wrestler's position ever went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    },
+    {
+      "name": "nobody under the ring (at the floor's height inside the ropes)",
+      "when": "always",
+      "check": "stage != 2 or match_frames == 0xFFFF or not ((s0_y < 45 and abs(s0_x) < 230 and abs(s0_z) < 230) or (s1_y < 45 and abs(s1_x) < 230 and abs(s1_z) < 230))"
+    },
+    {
+      "name": "player 1 on controller 1, the other the computer's",
+      "when": "match",
+      "check": "s0_pad == 1 and s1_pad == 0"
+    },
+    {
+      "name": "player 1 played: his controller pressed for at least 60 steps",
+      "when": "match",
+      "check": "(lj_g & 0xFFFF) >= 60"
+    },
+    {
+      "name": "player 1 hits his opponent (at least 3 times)",
+      "when": "match",
+      "check": "((lj_f & 0xFF) + ((lj_f >> 8) & 0xFF)) >= 3"
+    },
+    {
+      "name": "no model's matrices ever went bad",
+      "when": "always",
+      "check": "bad_mtx == 0"
+    },
+    {
+      "name": "Wright's grapple moves were forced (3 or more)",
+      "when": "end",
+      "check": "forced >= 3"
+    },
+    {
+      "name": "a decision: the first match ended",
+      "when": "end",
+      "check": "matches >= 1"
+    }
+  ],
+  "about": "ringfall (2026-11-28, a player's report on 0.86.0): the playability check -- player 1 (Steve Austin, controller 1, qa_gr_p1 4: after his opponent, striking, grappling, struggling when down) against CPU Alex Wright (Revenge import 0x0378), every grapple of Wright's done as his entry 17 (revenge:126e_1272: its man's file ends at the climb's level 7), a Single Ladder Match in MONDAY NITRO; with the fix: nobody under the ring, player 1 plays (qa_camprobe 1: player 1's numbers in state.csv, lj_f / lj_g; 2 matches: the game quits as the last one ends, before state.csv shows it)",
+  "force": {
+    "slot": 1,
+    "entries": [
+      0,
+      69
+    ],
+    "as": 17
+  }
+}

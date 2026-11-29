@@ -248,6 +248,7 @@ big_show | nickname: The Big Show | finisher: the Chokeslam | insult: little man
 dean_malenko | nickname: The Iceman | finisher: the Cloverleaf | insult: amateur | catchphrases: A man of a thousand holds. / I'll take you apart. / You'll tap. | signoff: Technically, you're beaten.
 perry_saturn | nickname: Perry Saturn | finisher: the Rings of Saturn | insult: mope | catchphrases: You don't scare me! / I'm the Radical one! / This is where it ends! | signoff: Moppy says it's over.
 eddie_guerrero | nickname: Latino Heat | finisher: the Frog Splash | insult: ese | catchphrases: Viva la raza! / I lie, I cheat, I steal! / Orale! / Latino Heat, baby! | signoff: Viva la raza, ese!
+chris_benoit | nickname: The Crippler | finisher: the Crippler Crossface | insult: coward | catchphrases: You're going to tap out! / No smiles. Just pain. / I don't talk. I fight. / The Crippler never quits. | signoff: Tap out, or get crippled.
 chris_jericho | nickname: Y2J | finisher: the Walls of Jericho | insult: assclown | catchphrases: Welcome to Raw is Jericho! / Never, ever interrupt me! / Shut up! Shut up! / I'm the Ayatollah of Rock'n'Rolla! | signoff: Raw is Jericho!
 kurt_angle | nickname: The Olympic Hero | finisher: the Olympic Slam | insult: hooligan | catchphrases: Oh, it's true! It's damn true! / I won a gold medal! / Intensity, integrity, intelligence! | signoff: And that's the truth!
 tazz | nickname: The Suplex Machine | finisher: the Tazmission | insult: punk | catchphrases: Beat me if you can! / Survive if I let you! / You're goin' to sleep! | signoff: Beat me if you can. Survive if I let you.
@@ -327,6 +328,14 @@ stevie_ray | nickname: Stevie Ray | finisher: the Slapjack | insult: sucka | cat
 rey_mysterio | nickname: Rey Mysterio | finisher: the West Coast Pop | insult: ese | catchphrases: Booyaka! / Size doesn't matter! / 619! | signoff: Booyaka 619!
 roddy_piper | nickname: Rowdy Roddy Piper | finisher: the Sleeper Hold | insult: laddie | catchphrases: I came to kick butt and chew gum. / I came here to kick butt! / Hot Rod's here! | signoff: Just when they think they got the answers, I change the questions!
 eric_bischoff | nickname: Easy E | finisher: the karate kick | insult: pal | catchphrases: It's controversy that creates cash! / I'm in charge here! / nWo, baby! | signoff: Controversy creates cash.
+
+The player's own wrestlers (his wrestler folders: imported from his other games, or made by him) are named by their string
+ID like anyone. A line with a name and a nickname only is a man with no voice of his own: his voice tokens give the
+defaults. (The player may add a man here by hand, in the same form: "his_string_id | name: HIS NAME | nickname: ...".)
+VERSIONS: a story can't pick a costume (the player picks his own at the select). A second version of a man with a string
+ID of its own is a Superstar of his own: name him by that ID when he is listed. The Revenge ports' second looks
+(booker_t_b, bret_hart_b, randy_savage_b, rey_mysterio_b, scott_steiner_b, stevie_ray_b) are hidden: never name them;
+name booker_t, bret_hart, randy_savage, rey_mysterio, scott_steiner or stevie_ray instead.
 
 GROUPS (for "player in dx" and "group:dx"; 1999-era defaults):
   dx               triple_h, shawn_michaels, x_pac, road_dogg, mr_ass, chyna

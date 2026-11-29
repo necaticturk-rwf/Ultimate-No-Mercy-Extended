@@ -1,0 +1,48 @@
+{
+  "about": "sameperson (2026-11-27, the user: every random draw skips other versions or variants, the Rumble's too): the game-menu Royal Rumble from Regular's Multi Play, computer-only (qa_reg_player 1), with NO WOMEN / ANNOUNCERS and ONE OF EACH both OFF -- before, its field was then the game's own one-a-page draw, two of one man possible. Now it is drawn again with the same-person test: no two of one person in the order (qa_sameperson 5: the four picks, then every drawn man against all before him), the test seen refusing at least one version (lj_y), the women's and announcers' pages allowed (NO WOMEN off).",
+  "match": "arcade",
+  "wrestlers": [
+    "STEVE AUSTIN",
+    null
+  ],
+  "matches": 0,
+  "seconds": 900,
+  "speed": 6,
+  "shots": 60.0,
+  "options": {
+    "game_mode": "Regular",
+    "qa_modes": 1,
+    "qa_reg": 257,
+    "qa_reg_player": 1,
+    "rumble_no_women": 0,
+    "rumble_one_each": 0,
+    "qa_sameperson": 5
+  },
+  "expect": [
+    {
+      "name": "Regular all along",
+      "when": "always",
+      "check": "(bs_tries & 1) == 0"
+    },
+    {
+      "name": "the game-menu Rumble live",
+      "when": "any",
+      "check": "mode == -2 and (bs_step >> 28) == 3"
+    },
+    {
+      "name": "the new test refused at least one draw the old one let through",
+      "when": "any",
+      "check": "(lj_y & 0xFFFF) >= 1"
+    },
+    {
+      "name": "the order was looked at: 10 men at least",
+      "when": "any",
+      "check": "mode == -2 and (lj_z & 0xFFFF) >= 10"
+    },
+    {
+      "name": "never one person twice in the order past the picks",
+      "when": "always",
+      "check": "(lj_y >> 16) == 0"
+    }
+  ]
+}

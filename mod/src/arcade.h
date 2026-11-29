@@ -166,7 +166,7 @@ int plat_pad_name(int player, char* buf, int len);   // 0 none, 1 a known layout
 u32 plat_pad_buttons(int player);                    // bit 0 BACK (coin), 1 START, 2 south, 3 east, 4-7 up down left right
 int plat_pad_learn_start(int player);
 int plat_pad_learn_read(int player, char* buf, int len);
-int plat_pad_learn_apply(int player, char* elements);  // 15 x 16 bytes
+int plat_pad_learn_apply(int player, char* elements);  // 22 x 16 bytes (logic.c WIZ_SLOTS)
 void plat_pad_swap(void);
 void plat_quit(void);
 // the N64 controls' bindings (the exe's arcade_pads.cpp, controls_n64.json; 2026-11-19): dev 0 keyboard (player 1),
@@ -174,7 +174,7 @@ void plat_quit(void);
 // the stick up down left right, SPECIAL
 int plat_bind_name(int dev, int row, char* buf, int len);   // bit 0 bound, bit 1 a player's own row; its text ("NONE")
 int plat_bind_start(int dev, int row);                      // 1 a capture started; 0 no controller; 2 only ones without a layout
-int plat_bind_poll(void);                                   // 0 waiting, 1 set and saved, 2 cancelled
+int plat_bind_poll(void);                                   // 0 waiting, 1 set and saved, 2 cancelled, 3 set and saved, its press still held
 void plat_bind_clear(int dev, int row);
 void plat_bind_reset(int dev);
 // row 19 (2026-11-20): the whole analog stick -- its name ("LEFT STICK" / "RIGHT STICK", the keyboard's four keys), a controller's
@@ -303,6 +303,7 @@ void arcade_match_step(void);
 void arcade_overlay_loaded(void);   // an overlay was loaded (func_8000073C returns)        // the match loop has run a step of the match's logic (func_80114514)
 
 // ---- bigshow.c: Big Show in Benoit's place -------------------------------------------------
+int bigshow_is_on(void);               // (folderdata: bigshow.c -- Big Show in Benoit's ROM box, 0x201, now)
 void bigshow_frame(int on);             // each frame (the controller read): Big Show wanted (Benoit always is, 2026-11-19)
 void bigshow_pack_pre(int moves, u32 src); // the game packs a costume record (0) / a moveset (1) for the save
 void bigshow_pack_post(void);
@@ -372,10 +373,12 @@ u32 plat_wmport_rom(u32 off);    // ... its place on the cartridge (the PI's), 0
 void plat_guard(u32 at);
 int tron_ring_song(u32 id);      // (2026-11-12: his theme file as a song in the ring, sound only: NATIVE_THEME or 0; media.c)
 int tron_music(int on);          // (2026-11-10: returns what the exe plays natively for the man entering, NATIVE_* bits; 0 outside an entrance)
+int media_entrance_song_plays(u32 id, s32 c);   // (bigshow 2026-11-26: his entrance song has a sound; media.c)
 // 2026-11-10: themes and Titantron videos from common-format files, played by the exe (arcade_media.cpp). The mod only
 // signals: the entering wrestler's ID as his song starts (on 1; variant: 0 for now, kept for named variants), and the
 // song's stop (on 0; then id is the fade in the sound driver's ticks, as func_800037BC got it). Returns NATIVE_* bits.
 int plat_entrance_media(u32 id, u32 variant, int on);
+u32 roster_folder_number(u32 id);           // (folderdata, roster.c) the number his folder is known by (0x201: 0x205 without Big Show)
 #define NATIVE_THEME 1           // a theme file of his plays
 #define NATIVE_VIDEO 2           // a video file of his plays on the Titantron
 #define NATIVE_VIDEO_SOUND 4     // ... with its own sound (he has no theme file)

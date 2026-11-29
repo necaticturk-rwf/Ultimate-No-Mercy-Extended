@@ -3,6 +3,19 @@
 # compiler's own tables (gen/storyc.py), the roster, the groups, the voices and the samples -- so every limit it states
 # is the one the compilers enforce. Run again when any of them changes:
 #   python mod/gen/storyprompt.py mod/stories/AI_STORY_PROMPT.md
+# (build_mod.ps1 refuses a build whose mod\stories\AI_STORY_PROMPT.md isn't what this makes now.)
+#
+# (storyprompt 2026-11-27, the user: "Could add a generator for the prompt to actually reference the users folders") The
+# player's own copy is the exe's: it writes stories\AI_STORY_PROMPT.md, with his real roster (every wrestler folder in his
+# game but the hidden ones, each by his string ID, with his voice) and the groups of it, at a start where they changed
+# (exe src\main\arcade_storyprompt.cpp). It fills the TEMPLATE this makes -- the same text with the ROSTER and GROUPS
+# blocks as the lines @@ROSTER@@ and @@GROUPS@@ -- which the release ships as firstrun\stories\AI_STORY_PROMPT.template.md
+# (the zip never has the prompt itself: it is the player's file).
+#   python mod/gen/storyprompt.py --template <file>      the template (build_mod.ps1: mod\build\story_prompt\)
+#   python mod/gen/storyprompt.py --install <game> <file> the prompt of an install, from what its exe recorded
+#                                                          (content\story_prompt.json) and its stories\ files
+#   python mod/gen/storyprompt.py --check <game>         the install's stories\AI_STORY_PROMPT.md and template are what this
+#                                                          makes for them (exit 1 if not)
 #
 # STATUS below says what QA has shown (STORY_UPGRADE_REPORT.md). A line starting "@name " is kept only if STATUS[name] is
 # on; "exp" keeps it, marked EXPERIMENTAL. Nothing goes in as working until its scenario passed in the real game.
@@ -24,24 +37,108 @@ BAR = "=" * 100
 TRON_ARENAS = "RAW IS WAR, NO MERCY, SMACKDOWN, KING OF THE RING, WRESTLEMANIA, BACKLASH, BASH AT THE BEACH, RAW IS WAR WM 2000, SUNDAY NIGHT HEAT"
 def head(t): return "%s\n%s\n%s\n" % (BAR, t, BAR)
 
+# ---- the ROSTER and GROUPS blocks (storyprompt 2026-11-27: the same rules are in the exe's arcade_storyprompt.cpp, which
+#      writes the player's own stories\AI_STORY_PROMPT.md from the shipped template; --check compares the two) ----
+VKEYS = S["VOICE_KEYS"]                          # (the compilers' voice fields: nickname 1, catchphrases 2, signoff 3 ...)
+VMAX = S["VOICE_MAX"]
+SHOWN = (("nickname", 1), ("finisher", 4), ("insult", 5), ("catchphrases", 2), ("signoff", 3))   # (a line's order)
+
+def plain(t, newline=False):
+    """printable ASCII, not empty (a signoff may hold its line break)"""
+    return isinstance(t, str) and t != "" and all(0x20 <= ord(c) <= 0x7E or (newline and c == "\n") for c in t)
+
+def shipped_voices(path):
+    """_voices.json as the compilers read it (storyc.py voices(): the same leniency) -> {game number: {field: [lines]}},
+    the default left out"""
+    try: j = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError): return {}
+    out = {}
+    if not isinstance(j, dict): return out
+    for name, d in j.items():
+        if name == "default" or not isinstance(d, dict): continue
+        i = d.get("id")
+        if not isinstance(i, str) or not re.fullmatch(r"0x[0-9A-Fa-f]{1,4}", i): continue
+        vid = int(i[2:], 16)
+        if not 0 < vid < 0x1000: continue
+        f = {}
+        for k, fld in VKEYS.items():
+            v = d.get(k)
+            v = [v] if isinstance(v, str) else v if isinstance(v, list) else []
+            v = [x for x in v if isinstance(x, str)][:15]
+            if v: f[fld] = v
+        out[vid] = f
+    return out
+
+def folder_voice(d):
+    """a wrestler folder's "voice" (his wrestler.json) -> {field: [lines]}: a text or a list of texts each, every one plain
+    ASCII within the compilers' limits (VOICE_MAX; a signoff two lines, the rest one); 15 at most. What doesn't fit is left
+    out (the exe's log says so: arcade_wrestlers.cpp read_voice)"""
+    f = {}
+    if not isinstance(d, dict): return f
+    for k, fld in VKEYS.items():
+        v = d.get(k)
+        v = [v] if isinstance(v, str) else v if isinstance(v, list) else []
+        ok = []
+        for x in v:
+            if not plain(x, fld == 3): continue
+            ls = x.split("\n")
+            if len(ls) > (2 if fld == 3 else 1) or any(not l or len(l) > VMAX[fld] for l in ls): continue
+            ok.append(x)
+        if ok: f[fld] = ok[:15]
+    return f
+
+def row_line(sid, name, nick, shipped, voice):
+    """one ROSTER line: his string ID; his name, when the game ships no voice for him; then his voice (the shipped one, each
+    field his folder gives in its place), else his nickname"""
+    parts = [sid]
+    if not shipped and plain(name): parts.append("name: " + name)
+    if voice:
+        for label, fld in SHOWN:
+            if fld in voice: parts.append(label + ": " + (" / ".join(voice[fld]) if fld == 2 else voice[fld][0].replace("\n", " ")))
+    elif plain(nick): parts.append("nickname: " + nick)
+    return " | ".join(parts)
+
 def roster_block():
-    v = json.load(open(os.path.join(STORIES, "_voices.json"), encoding="utf-8"))
+    """the stock ROSTER: every Superstar mod\\stories\\_voices.json has, in its order"""
+    path = os.path.join(STORIES, "_voices.json")
+    sv = shipped_voices(path)
     out = []
-    for name, d in v.items():
+    for name, d in json.load(open(path, encoding="utf-8")).items():
         if name == "default": continue
-        c = " / ".join(x for x in d.get("catchphrases", []))
-        out.append("%s | nickname: %s | finisher: %s | insult: %s | catchphrases: %s | signoff: %s" % (
-            name, d.get("nickname", ""), d.get("finisher", ""), d.get("insult", ""), c, (d.get("signoff", "") or "").replace("\n", " ")))
-    return "\n".join(out), v.get("default", {})
+        out.append(row_line(name, "", "", True, sv.get(int(d["id"][2:], 16), {})))
+    return "\n".join(out)
 
 def groups_block():
     g = json.load(open(S["groups_file"](), encoding="utf-8"))
     return "\n".join("  %-16s %s" % (k, ", ".join(m)) for k, m in g.items())   # (startup 2026-11-19: string IDs, as written)
 
+def install_blocks(game):
+    """a player's install's ROSTER and GROUPS, from what the exe recorded it wrote them from (content\\story_prompt.json: each
+    wrestler folder's string ID, game number, name, nickname, hidden or not, and his folder's "voice" as written) with the
+    install's own stories\\_voices.json and stories\\_roster.json -- the exe's rules, written again here"""
+    rec = json.load(open(os.path.join(game, "content", "story_prompt.json"), encoding="utf-8"))
+    sv = shipped_voices(os.path.join(game, "stories", "_voices.json"))
+    lines, sid_of = [], {}
+    for r in sorted((r for r in rec["roster"] if not r.get("hidden")), key=lambda r: r["number"]):
+        n = r["number"]
+        voice = dict(sv.get(n, {}))
+        voice.update(folder_voice(r.get("voice")))
+        lines.append(row_line(r["id"], r.get("name", ""), r.get("nick", ""), n in sv, voice))
+        sid_of.setdefault(n, r["id"])
+    groups = []
+    for k, ids in json.load(open(os.path.join(game, "stories", "_roster.json"), encoding="utf-8")).items():
+        if not k.startswith("@GROUP:") or not isinstance(ids, list): continue
+        m = [sid_of[i] for i in ids if isinstance(i, int) and not isinstance(i, bool) and i in sid_of]
+        if m: groups.append("  %-16s %s" % (k[7:].lower(), ", ".join(m)))
+    return ("\n".join(lines) if lines else "(none)"), ("\n".join(groups) if groups else "  (none)")
+
 def sample(name):
     return open(os.path.join(STORIES, name), encoding="utf-8").read().strip()
 
-def build():
+ROSTER_AT, GROUPS_AT = "@@ROSTER@@", "@@GROUPS@@"     # (the template's two blocks, each a line of its own)
+
+def build_template():
+    """the prompt with its ROSTER and GROUPS blocks as the lines @@ROSTER@@ / @@GROUPS@@ (the exe fills them)"""
     xb, xn = S["xarenas"]()
     arenas = [a.upper() for a in S["ARENAS"] + xn]
     rules = "\n".join("  %-9s %s" % (t + ":", ", ".join(k for k, e in S["RULES"][t]))
@@ -56,7 +153,7 @@ def build():
         pl.append("  %-34s %2d spots%s" % (txt, len(S["SPOTS"][n]), ", %d doors" % doors if doors else ""))
     runin_at = ", ".join("%d:%02d" % (k // 60, k % 60) for k in sorted(S["RUNIN_AT"]))
     anims = ", ".join(k for k in S["ANIMS"] if not k.startswith("taunt") and k != "win taunt")
-    voice_tbl, dflt = roster_block()
+    dflt = json.load(open(os.path.join(STORIES, "_voices.json"), encoding="utf-8")).get("default", {})
     LM, NL = S["LINE_MAX"], S["NAME_LEN"]
     LN, VM = S["LINES"], S["VOICE_MAX"]
     how = "pinfall, submission, dq, countout, tko, ladder, escape, draw, decision"
@@ -255,10 +352,18 @@ LINES BY PLAYER: anywhere a bubble's or page's line goes, an object picks the li
 The first match in the file's order wins; "default" is REQUIRED.
 
 {head("ROSTER (string IDs, with each man's voice, so your lines match his cadence)")}
-{voice_tbl}
+{ROSTER_AT}
+
+The player's own wrestlers (his wrestler folders: imported from his other games, or made by him) are named by their string
+ID like anyone. A line with a name and a nickname only is a man with no voice of his own: his voice tokens give the
+defaults. (The player may add a man here by hand, in the same form: "his_string_id | name: HIS NAME | nickname: ...".)
+VERSIONS: a story can't pick a costume (the player picks his own at the select). A second version of a man with a string
+ID of its own is a Superstar of his own: name him by that ID when he is listed. The Revenge ports' second looks
+(booker_t_b, bret_hart_b, randy_savage_b, rey_mysterio_b, scott_steiner_b, stevie_ray_b) are hidden: never name them;
+name booker_t, bret_hart, randy_savage, rey_mysterio, scott_steiner or stevie_ray instead.
 
 GROUPS (for "player in dx" and "group:dx"; 1999-era defaults):
-{groups_block()}
+{GROUPS_AT}
 
 {head("SAMPLE 1: small (narration, win / lose, variables, a stand-in)")}
 {sample("the_grudge.json")}
@@ -297,10 +402,54 @@ should end. Whatever isn't specified, make good wrestling-storyline choices your
         st = STATUS.get(m.group(1), False)
         if not st: continue
         out.append(m.group(2) + (("   [EXPERIMENTAL: %s]" % EXP_WHY.get(m.group(1), "")) if st == "exp" else ""))
-    return "\n".join(out)
+    t = "\n".join(out)
+    if t.count(ROSTER_AT) != 1 or t.count(GROUPS_AT) != 1: raise SystemExit("storyprompt.py: the template's blocks aren't there once each")
+    t.encode("ascii")     # (plain ASCII, as it tells the writer to be)
+    return t
+
+def fill(template, roster, groups):
+    """the template's two blocks filled (the exe's arcade_storyprompt.cpp fill: the same)"""
+    return template.replace(ROSTER_AT, roster, 1).replace(GROUPS_AT, groups, 1)
+
+def build():
+    """the stock prompt: the roster mod\\stories\\_voices.json has, the groups as gen/roster_groups.json writes them"""
+    t = fill(build_template(), roster_block(), groups_block())
+    t.encode("ascii")
+    return t
+
+def write(path, t):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    open(path, "w", encoding="utf-8", newline="\n").write(t)
+    print("%s: %d bytes, %d lines" % (path, len(t), t.count("\n") + 1))
+
+def check(game):
+    """the install's stories\\AI_STORY_PROMPT.md is what this makes from what its exe recorded, and its template is this
+    source's -> the problems (none: [])"""
+    bad = []
+    def read(p):
+        try: return open(p, "rb").read().decode("utf-8")
+        except OSError: return None
+    tp = os.path.join(game, "firstrun", "stories", "AI_STORY_PROMPT.template.md")
+    if read(tp) != build_template(): bad.append("%s isn't this source's template" % os.path.relpath(tp, game))
+    want = fill(build_template(), *install_blocks(game))
+    have = read(os.path.join(game, "stories", "AI_STORY_PROMPT.md"))
+    if have is None: bad.append("stories\\AI_STORY_PROMPT.md isn't there")
+    elif have != want:
+        a, b = have.split("\n"), want.split("\n")
+        k = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
+        bad.append("stories\\AI_STORY_PROMPT.md differs from storyprompt.py's at line %d:\n  exe:    %r\n  python: %r" % (
+            k + 1, a[k] if k < len(a) else "(end)", b[k] if k < len(b) else "(end)"))
+    return bad
 
 if __name__ == "__main__":
-    t = build()
-    t.encode("ascii")     # (plain ASCII, as it tells the writer to be)
-    open(sys.argv[1], "w", encoding="utf-8", newline="\n").write(t)
-    print("%s: %d bytes, %d lines" % (sys.argv[1], len(t), t.count("\n") + 1))
+    a = sys.argv[1:]
+    if len(a) == 2 and a[0] == "--template": write(a[1], build_template())
+    elif len(a) == 3 and a[0] == "--install": write(a[2], fill(build_template(), *install_blocks(a[1])))
+    elif len(a) == 2 and a[0] == "--check":
+        bad = check(a[1])
+        for b in bad: print("FAIL  " + b)
+        n = len(json.load(open(os.path.join(a[1], "content", "story_prompt.json"), encoding="utf-8"))["roster"])
+        print("storyprompt check: %s (%d wrestlers recorded)" % ("PASS" if not bad else "FAIL", n))
+        sys.exit(1 if bad else 0)
+    elif len(a) == 1 and not a[0].startswith("-"): write(a[0], build())
+    else: raise SystemExit(__doc__ or "usage: storyprompt.py <out.md> | --template <file> | --install <game> <file> | --check <game>")

@@ -1,0 +1,52 @@
+{
+  "wrestlers": [
+    "STEVE AUSTIN",
+    "THE ROCK"
+  ],
+  "arena": "RAW IS WAR",
+  "control": [
+    "pad1",
+    "cpu"
+  ],
+  "matches": 0,
+  "seconds": 90,
+  "shots": 5.0,
+  "options": {
+    "qa_ctlmap": true
+  },
+  "pads": [
+    "10.0 1 -leftx 1500",
+    "12.0 1 +leftx 1500",
+    "14.0 1 a 300",
+    "14.6 1 -righty 500",
+    "10.0 repeat 6"
+  ],
+  "about": "ctrlmap round 2 (2026-11-26), GitHub issue #3: run on the game folder ctl_map_wizard left (UNM_GAME = its copy; QA_SET_ASIDE puts that copy's controller_map.txt back -- qa.ps1 takes the file out of a scripted test's copy): the scripted pad's layout from CONTROLLER SETUP with the left stick (leftx / lefty), the N64 stick on the right one (rightx / righty) and SPECIAL. Player 1 plays a singles match at his controller (pad 1 Steve Austin, The Rock the CPU), every 6 s: the LEFT stick left, then right (only the stick: the d-pad rows read it), A, the RIGHT stick up. bs_step = qa_ctlmap's: the match frames N64 A held | the N64 stick pushed << 12 | the N64 d-pad held << 24.",
+  "expect": [
+    {
+      "name": "the match started, slot 0 on a controller",
+      "when": "any",
+      "check": "stage == 2 and match_frames != 0xFFFF and match_frames > 30 and s0_pad != 0"
+    },
+    {
+      "name": "A is player 1's N64 A: 20 match frames or more",
+      "when": "any",
+      "check": "(bs_step & 0xFFF) >= 20"
+    },
+    {
+      "name": "the right stick is his N64 stick (taunts, specials): 30 match frames or more pushed",
+      "when": "any",
+      "check": "((bs_step >> 12) & 0xFFF) >= 30"
+    },
+    {
+      "name": "the left stick moves him -- his N64 d-pad held 60 match frames or more, the d-pad itself never pressed",
+      "when": "any",
+      "check": "((bs_step >> 24) & 0xFF) >= 60"
+    },
+    {
+      "name": "nobody's position went bad",
+      "when": "always",
+      "check": "finite(s0_x, s0_y, s0_z, s1_x, s1_y, s1_z)"
+    }
+  ]
+}

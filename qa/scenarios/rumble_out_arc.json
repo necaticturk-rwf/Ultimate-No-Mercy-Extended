@@ -1,0 +1,65 @@
+{
+  "about": "2026-11-26, rumbleout, Arcade with RUMBLE CONTINUE off (rumble_continue_arcade false): the arcade's single-player Royal Rumble on credits (qa_rr_credits 3), Bret Hart on controller 1, 8 entrants every 10 s; player 1 put outside 30 s into the match (qa_out_p1). No Rumble continue is to come: the match ends for him the game's own way at once (its decision, forced -- the clock never more than 15 s past his elimination); then the arcade's loss (CONTINUE?, answered with Start) and back on the championship list.",
+  "match": "rumble",
+  "wrestlers": [
+    "BRET HART"
+  ],
+  "control": [
+    "pad1"
+  ],
+  "matches": 1,
+  "seconds": 600,
+  "shots": 8,
+  "options": {
+    "rumble_entrants": 8,
+    "rumble_interval": 10,
+    "qa_rr_credits": 3,
+    "qa_out_p1": 30,
+    "rumble_continue_arcade": false
+  },
+  "pads": [
+    "50.0 1 -leftx 900",
+    "51.2 1 b 150",
+    "51.7 1 +lefty 900",
+    "53.0 1 a 150",
+    "50.0 repeat 6"
+  ],
+  "expect": [
+    {
+      "name": "the Rumble started",
+      "when": "any",
+      "check": "stage == 2 and mode == -2 and match_frames != 0xFFFF and match_frames > 30"
+    },
+    {
+      "name": "player 1 on controller 1 in slot 0",
+      "when": "match",
+      "check": "s0_pad == 1 and match_frames > 300 and s0_elim < 0"
+    },
+    {
+      "name": "player 1 eliminated",
+      "when": "any",
+      "check": "mode == -2 and s0_elim >= 0"
+    },
+    {
+      "name": "not left outside: gone within 10 s of his elimination",
+      "when": "always",
+      "check": "mode != -2 or s0_elim < 0 or clock - s0_elim < 10 or s0_id == 0xFFFF"
+    },
+    {
+      "name": "the match ended for him: the clock never more than 15 s past his elimination",
+      "when": "always",
+      "check": "mode != -2 or s0_elim < 0 or clock - s0_elim <= 15"
+    },
+    {
+      "name": "the Rumble decided",
+      "when": "any",
+      "check": "match_state == 4"
+    },
+    {
+      "name": "back on the championship list",
+      "when": "end",
+      "check": "matches >= 1"
+    }
+  ],
+  "shot_when": "$c.mode -eq -2 -and $c.s0_elim -ge 0"
+}

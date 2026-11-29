@@ -93,8 +93,31 @@ PATCHES += [
          edits={0x80110830: "slti $v0, $s0, 0x%X" % FILES_END}),
 ]
 
+# (survivor round 6, the user: "When a player is eliminated ... camera should remove them from factoring into view") The
+# match camera's two shots over the men in play -- match_camera_keep_all_in_view (func_800E28C0) and frame_camera_on_men
+# (func_800E30D8) -- take a tag match's men from slots_in_play_mask (func_800EE594: every present slot): there through
+# teams.c teams_play_mask, the same mask with a team match's eliminated men left out (the Rumble leaves its out the same
+# way: out of play). (rc4: a replacement of slots_in_play_mask itself was never reached -- its callers are converted.)
+PATCHES += [
+    dict(func="func_800E28C0", why="the camera's men in play: a team match's eliminated left out (teams.c teams_play_mask)",
+         edits={0x800E2918: "jal teams_play_mask"}),
+    dict(func="func_800E30D8", why="the camera's men in play: a team match's eliminated left out (teams.c teams_play_mask)",
+         edits={0x800E3130: "jal teams_play_mask"}),
+]
+
 # ovl_d (the edit screens) keeps a photo of 100 or more out (as photo 0): photos go to 127 now.
 def find(name): return next(p for p in PATCHES if p["func"] == name)
+# (survivor round 6, the user: "We need to be able to see the team we're selecting in the select menu. It caps at 4") The
+# Superstar Select's match panel, draw_match_mode_panel (ovl_c func_80114FBC, the mod's copy already: the photo numbers):
+# at its start its arguments go through teams.c sv_panel_args -- the kind, the box count and the four box tables, a0..a3
+# saved in the caller's home slots and the tables in its stack arguments -- which for a Survivor Series past two a side
+# gives it a box for every man of both teams; then the game's own drawing as before. (rc4: first tried at its caller,
+# draw_mode_header_panel 0x80114C30, a converted function: lifted.cpp's own calls never reached a replacement of it.)
+find("func_80114FBC")["edits"][0x80114FBC] = ["addiu $sp, $sp, -32", "sw $ra, 16($sp)", "sw $a0, 32($sp)", "sw $a1, 36($sp)",
+                                              "sw $a2, 40($sp)", "sw $a3, 44($sp)", "jal sv_panel_args", "addiu $a0, $sp, 32",
+                                              "lw $a0, 32($sp)", "lw $a1, 36($sp)", "lw $a2, 40($sp)", "lw $a3, 44($sp)",
+                                              "lw $ra, 16($sp)", "addiu $sp, $sp, 32", "addiu $sp, $sp, -0xA8"]
+
 find("func_80109954")["edits"][0x8010A678] = "sltiu $v0, $v0, 0x80"
 find("func_80122660")["edits"][0x80122844] = "sltiu $v0, $v1, 0x100"
 find("func_80122C40")["edits"][0x80122F7C] = "sltiu $v0, $v1, 0x100"

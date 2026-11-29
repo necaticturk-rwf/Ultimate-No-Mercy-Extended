@@ -48,6 +48,9 @@ def folders(wrestlers):
             except (OSError, ValueError): continue
             fid = w.get("string_id") or w.get("id")
             src = w.get("source") if isinstance(w.get("source"), dict) else {}
+            # (allfolders 2026-11-26: a built-in Superstar's own folder -- "builtin", no "based_on" -- is not an import: left
+            #  out, as ri_redux.cpp leaves it out; his theme is the game's own)
+            if "builtin" in w and "based_on" not in w: continue
             if isinstance(fid, str): yield r, fid, src.get("code") if src.get("game") == "WCW/nWo Revenge" else None
 
 def apply(wrestlers, content, roms=None):

@@ -1,0 +1,15 @@
+{
+ "_about": "The SHA-256 of each player-editable file a release shipped at its editable path (0.86.0's zip had them there; later releases ship them in defaults\\ only). The game ships this as firstrun\\released_defaults.json: a file at that path with one of these SHA-256s was never changed by the player, so an update puts the new default in its place (exe src\\main\\arcade_defaults.cpp). Add nothing for releases after 0.86.0: the game records what it writes (content\\defaults.json).",
+ "0.86.0": {
+  "data/aliases.json": "7ff8730642452963d87704542a2354abe27d67ee0cfa00ada317edb087a4d6de",
+  "data/builtin_roster.json": "90024c44b0d86490437e49eab6fd93b4461bac099d6badb6f226e88e6339bf94",
+  "select_pages.json": "802c219881f5cca3bbd25b404f0b32b7c6eed6c7befae9b98f5361b14d21c1ec",
+  "stories/_roster.json": "e520353d29e5be6b5f6d42f69f6e64afcce6a4664c8b74e4867bb3fc3aa9f5c9",
+  "stories/_voices.json": "d01648d76b9866c0e02601f2c5e667b1a2539e1a61a3ce5a02b302cc90e75956",
+  "stories/backstage_sample.json": "b269fb535c871df735338b7054675cc3c1cd268feb273cb406e318d9e41f3da3",
+  "stories/bad_blood.json": "f5200891a62f6094285913f43a8a9607d0dea6fd79cbb5733bcac35859595408",
+  "stories/screwjob.json": "3dd6333a6cb25600e09c3f7ffad4c0158b39bcad417b77e5450b2af975c3eb2b",
+  "stories/story.schema.json": "0e578582b3a2c332f9197dc43d6e22da1e1643e998ae7f21e35bf5f1f41d2c5b",
+  "stories/the_grudge.json": "22a3b532e67af465a5b36b467ce2a6361a34ecf92090d1de4e08667a7a1d5e5f"
+ }
+}

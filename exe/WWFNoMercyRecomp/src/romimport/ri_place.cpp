@@ -267,4 +267,68 @@ PlaceResult place_folder(const fs::path& built, const fs::path& root, const std:
     return r;
 }
 
+// ---- an importer's own folders, refreshed in place (folderdata, 2026-11-26: ri_place.h) ----------------------------------------
+std::string folder_digest(const fs::path& dir) {
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return std::string();
+    std::vector<std::pair<std::string, std::string>> rows;     // (relative path, its line)
+    for (auto it = fs::recursive_directory_iterator(dir, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        std::error_code e2;
+        const std::string rel = it->path().lexically_relative(dir).generic_string();
+        if (rel == "wrestler.override.json") continue;          // (the player's own changes: kept apart)
+        const auto st = it->symlink_status(e2);
+        if (fs::is_symlink(st)) { rows.push_back({ rel, "o " + rel }); it.disable_recursion_pending(); continue; }
+        if (fs::is_directory(st)) { rows.push_back({ rel, "d " + rel }); continue; }
+        Bytes b;
+        if (!fs::is_regular_file(st) || !read_file_if(it->path(), b)) { rows.push_back({ rel, "o " + rel }); continue; }
+        rows.push_back({ rel, "f " + rel + strf(" %zu ", b.size()) + sha1_hex(b) });
+    }
+    std::sort(rows.begin(), rows.end());
+    std::string all;
+    for (const auto& r : rows) { all += r.second; all += '\n'; }
+    return sha1_hex(reinterpret_cast<const uint8_t*>(all.data()), all.size());
+}
+
+std::string folder_id_text(const fs::path& dir) {
+    Bytes b;
+    if (!read_file_if(dir / "wrestler.json", b)) return std::string();
+    try {
+        const ojson j = ojson::parse(std::string(b.begin(), b.end()));
+        if (j.is_object() && j.contains("id") && j["id"].is_string() && !j["id"].get<std::string>().empty()) return j["id"].get<std::string>();
+    } catch (...) {}
+    return dir.filename().string();
+}
+std::string id_key(const std::string& id) { return lower(id); }
+std::string folder_id(const fs::path& dir) { return lower(folder_id_text(dir)); }
+
+bool refresh_folder(const fs::path& built, const fs::path& dir, const std::string& keep_id, std::string& wrong) {
+    std::error_code ec;
+    if (!keep_id.empty() && folder_id(built) != lower(keep_id)) rewrite_id(built / "wrestler.json", keep_id);   // (another ID: his, as it was written)
+    // what was there (the game's own files, the digest said -- the player's wrestler.override.json alone stays)
+    std::vector<fs::path> old;
+    for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+        if (it->path().filename() != "wrestler.override.json") old.push_back(it->path());
+    if (ec) { wrong = "can't read " + dir.string() + ": " + ec.message(); return false; }
+    for (const fs::path& o : old) {
+        std::error_code e2;
+        if (fs::is_symlink(fs::symlink_status(o, e2))) fs::remove(o, e2);    // (never through a link)
+        else fs::remove_all(o, e2);
+        if (e2) { wrong = "can't remove " + o.string() + ": " + e2.message(); return false; }
+    }
+    for (auto it = fs::directory_iterator(built, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const fs::path to = dir / it->path().filename();
+        if (it->path().filename() == "wrestler.override.json") continue;     // (an importer never writes one)
+        std::error_code e2;
+        fs::rename(it->path(), to, e2);
+        if (e2) {      // (another drive, or held: copy)
+            e2.clear();
+            fs::copy(it->path(), to, fs::copy_options::recursive, e2);
+            if (e2) { wrong = "can't move " + it->path().string() + ": " + e2.message(); return false; }
+        }
+    }
+    fs::remove_all(built, ec);
+    return true;
+}
+
 }  // namespace ri

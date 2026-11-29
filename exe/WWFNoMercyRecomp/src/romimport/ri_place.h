@@ -43,4 +43,26 @@ std::vector<PlaceResult> place_batch(const fs::path& tmp, const std::vector<std:
 PlaceResult place_folder(const fs::path& built, const fs::path& wrestlers_root, const std::string& collection,
                          const std::string& name, const std::string& source_tag, Taken& taken, std::vector<std::string>& report);
 
+// ---- an importer's own folders, refreshed in place (folderdata, 2026-11-26) ---------------------------------------------------
+// The user: content\reimport.txt must not make every imported wrestler again under a new name (<name>_revenge ...). So the
+// first start keeps, for each folder an importer put in, what it wrote: content\firstrun.json "romimport" -> "folders" ->
+// <game> -> "own" -> {"<path under wrestlers\>": {"made": "<collection>/<name>" as the importer made it, "id": the ID it has,
+// "sha1": folder_digest of the folder as the game last wrote it}}. A re-import (or a ROM of another version) then, for each
+// wrestler it makes: his folder still exactly as the game wrote it -- found at its path or, moved, anywhere by his ID -- is
+// written again IN PLACE (same path, same ID: refresh_folder); one the player changed in any way (a file edited, added or
+// taken out: the digest differs) is left exactly as it is, and nothing new is made for him; one deleted is made again. A
+// folder the player made is never in the record, so never touched. wrestler.override.json -- the player's changes, kept
+// apart for exactly this -- is not in the digest and stays through a refresh.
+// folder_digest: SHA-1 over every entry under dir (its relative path, its kind; a file's size and SHA-1), sorted, but the
+// top's wrestler.override.json; "" if dir isn't there.
+std::string folder_digest(const fs::path& dir);
+// The ID a folder's wrestler.json gives ("id"; none: the folder's name), lower case; "" with no wrestler.json.
+std::string folder_id(const fs::path& dir);
+// ... as written there (the record keeps it so: a refresh writes it back as it was), and an ID as folder_id compares it.
+std::string folder_id_text(const fs::path& dir);
+std::string id_key(const std::string& id);
+// Puts the built folder's files in place of dir's (wrestler.override.json kept), with "id" written as keep_id. False (and
+// why) if something couldn't be moved.
+bool refresh_folder(const fs::path& built, const fs::path& dir, const std::string& keep_id, std::string& wrong);
+
 }  // namespace ri
