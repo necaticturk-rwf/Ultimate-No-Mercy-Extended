@@ -58,6 +58,10 @@
     {
       "name": "NO MERCY PLUS",
       "wrestlers": ["funaki", "gangrel", "mosh", "thrasher", "droz", "mideon", "pete_gas", "rodney", "joey_abs", "raven", "william_regal", "tiger_ali_singh"]
+    },
+    {
+      "name": "SATURDAY NIGHT",
+      "wrestlers": [{"game": "WCW Saturday Night Remastered USA v1.0"}]
     }
   ]
 }

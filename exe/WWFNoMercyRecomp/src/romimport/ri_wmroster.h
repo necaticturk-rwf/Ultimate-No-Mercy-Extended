@@ -7,6 +7,8 @@
 // weight, moves file, abilities file, u8 music slot, u8 video, then four pointers to the costumes' looks (0x24 bytes each).
 #pragma once
 #include "ri_core.h"
+#include <functional>
+#include <span>
 #include <string>
 
 namespace ri {
@@ -22,6 +24,9 @@ struct WmRecord {
 Bytes wm_main_ram(const Bytes& rom);
 // All 0x4C records, from that image.
 std::vector<WmRecord> wm_roster(const Bytes& main_ram);
+// The same record layout with a source-specific address map. Each view ends at its mapped segment boundary.
+using WmAddressView = std::function<std::span<const uint8_t>(uint32_t)>;
+std::vector<WmRecord> wm_roster(const WmAddressView& view, size_t name_limit);
 
 // wm2000\game.py names(raw) -> (full name, short name): text in {} only in the short name, in <> in both, the rest only in
 // the full; (the short name is the full one when it would be empty)

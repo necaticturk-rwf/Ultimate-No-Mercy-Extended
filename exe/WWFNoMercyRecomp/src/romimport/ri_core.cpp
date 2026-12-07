@@ -41,13 +41,13 @@ static void note(std::vector<std::string> ReadLog::* list, const fs::path& p) {
 void note_listing(const fs::path& dir) { note(&ReadLog::listings, dir); }
 
 // ---- files ----------------------------------------------------------------------------------------------------------
-bool read_file_if(const fs::path& p, Bytes& out) {
+bool read_file_if(const fs::path& p, Bytes& out, size_t limit) {
     note(&ReadLog::files, p);
     std::ifstream f(p, std::ios::binary);
     if (!f) return false;
     f.seekg(0, std::ios::end);
     std::streamoff n = f.tellg();
-    if (n < 0) return false;
+    if (n < 0 || uint64_t(n) > limit) return false;
     f.seekg(0);
     out.resize((size_t)n);
     if (n && !f.read((char*)out.data(), n)) return false;

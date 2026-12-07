@@ -130,6 +130,13 @@ and so are never published: N64Recomp's translation of your ROM (`RecompiledFunc
 ROM, and the mod's game-data headers. `PUBLISHING.md` ("Building from a fresh clone") lists each one and what makes it;
 making a clone build from your ROMs alone is open work. The developer guide is `docs/DEVELOPING.md`.
 
+## Ultimate No Mercy Extended
+
+The Saturday Night pilot targets Brian Pillman on the Windows x64 v0.87.0 base. The startup preview detects WCW Saturday
+Night Remastered USA v1.0 and records the remaining conversion work in `content/firstrun.json`. Pillman's playable import
+is pending validation of his model, four attires and moveset. See the [pilot status](importer-research/DEVELOPMENT_STATUS.md)
+and [Windows Actions build](docs/WINDOWS_CI.md).
+
 ## Repository layout
 
 | Folder | What |

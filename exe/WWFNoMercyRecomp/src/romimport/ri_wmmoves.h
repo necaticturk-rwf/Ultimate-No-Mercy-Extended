@@ -79,6 +79,8 @@ std::string mkroster_norm(const std::string& latin1);   // (mkroster.py norm: lo
 class Emu;
 struct MoveSlot { int m, f2, f3, f4; bool operator==(const MoveSlot& o) const { return m == o.m && f2 == o.f2 && f3 == o.f3 && f4 == o.f4; } };
 typedef std::pair<std::vector<MoveSlot>, std::vector<int>> MovesetUnpacked;   // 292 slots, the abilities
+// WM-format unpacking, shared by retail, Badd Blood and the versioned Saturday Night source image.
+MovesetUnpacked wm_unpack_moves(Emu& emu, const Bytes& moves, const Bytes& abilities, uint64_t max_steps = 5'000'000);
 class MkRosterBase {
 public:
     // Needs the No Mercy ROM (Error otherwise); WrestleMania 2000's for its parts (wm_nm_move, wm_unpack, port_wm_moveset: c2hands

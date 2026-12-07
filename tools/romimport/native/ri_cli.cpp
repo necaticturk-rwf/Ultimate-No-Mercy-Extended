@@ -49,6 +49,7 @@
 #include "../../../exe/WWFNoMercyRecomp/src/romimport/ri_imports2.h"
 #include "../../../exe/WWFNoMercyRecomp/src/romimport/ri_goldust.h"
 #include "../../../exe/WWFNoMercyRecomp/src/romimport/ri_build.h"
+#include "../../../exe/WWFNoMercyRecomp/src/romimport/ri_saturdaynight.h"
 #include <chrono>
 #include <cstdio>
 
@@ -101,6 +102,13 @@ int main(int argc, char** argv) {
             return 0;
         }
         Roms R(argv[2]);
+        if (cmd == "saturday-night" && argc == 4) {
+            const auto preview = saturday_night_preview(R, argv[3]);
+            if (preview.is_null()) fail("put the exact WCW Saturday Night Remastered USA v1.0 ROM in the given ROM folder");
+            printf("%s\n", preview.dump(2).c_str());
+            const auto state = preview.at("state").get<std::string>();
+            return state == "blocked" ? 0 : 1;
+        }
         if (cmd == "reduxtest" && argc == 4) return redux_selftest(argv[2], argv[3]);
         if (cmd == "wmmedia") return wmmedia_cmd(argc, argv, R);    // (WrestleMania 2000's themes and videos: ri_cli_wmmedia.inc)
         if (cmd == "wmmoves") return wmmoves_cmd(argc, argv, R);    // (WrestleMania 2000's move library and movesets: ri_cli_wmmoves.inc)

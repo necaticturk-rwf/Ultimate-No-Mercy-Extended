@@ -38,7 +38,7 @@ inline int32_t sx8(uint32_t v) { return (int8_t)(uint8_t)v; }
 
 // ---- files ----------------------------------------------------------------------------------------------------------
 Bytes read_file(const fs::path& p);                       // the whole file (Error if it can't be read)
-bool read_file_if(const fs::path& p, Bytes& out);         // false if it isn't there or can't be read
+bool read_file_if(const fs::path& p, Bytes& out, size_t limit = SIZE_MAX);  // false if unreadable or too large
 // Written whole: a temporary file beside it, then renamed over (a stop half way never leaves half a file).
 void write_file(const fs::path& p, const void* data, size_t n);
 inline void write_file(const fs::path& p, const Bytes& b) { write_file(p, b.data(), b.size()); }

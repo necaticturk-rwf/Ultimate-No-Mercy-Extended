@@ -1,15 +1,16 @@
 # Makes the release package: the folder (and zip) a player downloads. Only what the project made and the third-party
 # programs it ships with -- NO game data: no ROM, no content packs, no wrestler or arena folders made from a game, no
 # commentary audio. The player supplies the ROM (see release\README.txt). docs\RELEASE.md says what is in and why.
-#   .\tools\release\make_package.ps1 [-Out <folder>] [-NoZip] [-NoAudit]
+#   .\tools\release\make_package.ps1 [-Out <folder>] [-NoZip] [-NoAudit] [-AuditRom <paths>]
 #     -Out     where the package folder goes (default scratch\release\<this tree's folder name>\UltimateNoMercy-<version>;
 #              scratch\ is git-ignored). The first-start plan is made beside it, in <Out>.plan (one per package).
 #     -NoZip   the folder only
 #     -NoAudit skip tools\release\release_audit.py --package (never for a package that goes out)
+#     -AuditRom paths to the local audit sources, including the stock and six-man ROMs
 # Needs a build: .\build_mod.ps1 then .\build_exe.ps1 (the exe must be built from this very mod: aot.py --check), the content
 # packs in mod\build (content.bin, wmport.bin) and the mod built from the player-configuration headers
 # (below: checked before anything is made).
-param([string]$Out = '', [switch]$NoZip, [switch]$NoAudit)
+param([string]$Out = '', [switch]$NoZip, [switch]$NoAudit, [string[]]$AuditRom = @())
 $ErrorActionPreference = 'Stop'
 $S = (Resolve-Path "$PSScriptRoot\..\..").Path
 $port = "$S\exe\WWFNoMercyRecomp"
@@ -197,7 +198,8 @@ if (-not $NoAudit) {
     # (relprep2) no earlier run's report is read below: it is deleted first, and a report that can't be deleted (locked)
     #  stops the package here
     if (Test-Path -LiteralPath "$Out.audit.txt") { Remove-Item -LiteralPath "$Out.audit.txt" -Force -ErrorAction Stop }
-    python "$S\tools\release\release_audit.py" --package $Out --mod-build "$S\mod\build\mod_six" @forbid --report "$Out.audit.txt"
+    $romArgs = @(foreach ($rom in $AuditRom) { '--rom'; $rom })
+    python "$S\tools\release\release_audit.py" --package $Out --mod-build "$S\mod\build\mod_six" @forbid @romArgs --report "$Out.audit.txt"
     $audit = $LASTEXITCODE
     "audit report: $Out.audit.txt"
     # (relprep2 2026-11-24) the report's own RESULT word: REFUSED, or INCOMPLETE (a source the audit needed was not there)

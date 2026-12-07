@@ -9,19 +9,19 @@
 
 namespace ri {
 
-Emu::Emu(const Bytes& ram) : Emu(ram.data(), ram.size()) {}
+Emu::Emu(const Bytes& ram, bool strict_ram) : Emu(ram.data(), ram.size()) { strict_ram_ = strict_ram; }
 Emu::Emu(const uint8_t* ram, size_t n) : m_(SIZE + 8, 0) {
     memcpy(m_.data(), ram, n < SIZE ? n : SIZE);
 }
 
 void Emu::wbytes(uint32_t a, const uint8_t* p, size_t n) {
-    size_t at = ix(a);
-    if (at + n > SIZE) fail("write of %zu bytes at %08x is past the RAM image", n, a);
-    memcpy(&m_[at], p, n);
+    size_t at = ram_index(a, n);
+    if (n > SIZE - at) fail("write of %zu bytes at %08x is past the RAM image", n, a);
+    if (n) memcpy(&m_[at], p, n);
 }
 Bytes Emu::rbytes(uint32_t a, size_t n) const {
-    size_t at = ix(a);
-    if (at + n > SIZE) n = at < SIZE ? SIZE - at : 0;      // (Python's slice: what there is)
+    size_t at = ram_index(a, n);
+    if (n > SIZE - at) n = SIZE - at;     // (Python's slice: what there is)
     return Bytes(m_.begin() + at, m_.begin() + at + n);
 }
 
@@ -135,7 +135,7 @@ void Emu::step() {
     case 15: r[rt] = imm << 16; break;
     case 32: r[rt] = (uint32_t)sx8(r8(r[rs] + simm)); break;
     case 33: r[rt] = (uint32_t)sx16(r16(r[rs] + simm)); break;
-    case 35: r[rt] = r32(r[rs] + simm); break;
+    case 35: case 39: r[rt] = r32(r[rs] + simm); break;      // lw / lwu have the same low word
     case 36: r[rt] = r8(r[rs] + simm); break;
     case 37: r[rt] = r16(r[rs] + simm); break;
     case 40: w8(r[rs] + simm, r[rt]); break;

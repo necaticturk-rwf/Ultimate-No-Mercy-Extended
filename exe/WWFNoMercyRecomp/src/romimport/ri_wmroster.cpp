@@ -1,5 +1,6 @@
 // ri_wmroster.cpp (phase3 p3folders, 2026-11-19): WrestleMania 2000's roster records -- see ri_wmroster.h.
 #include "ri_wmroster.h"
+#include <algorithm>
 
 namespace ri {
 
@@ -14,21 +15,37 @@ Bytes wm_main_ram(const Bytes& rom) {
 }
 
 std::vector<WmRecord> wm_roster(const Bytes& ram) {
-    auto r32 = [&](uint32_t a) { return be32(ram, a & 0x7FFFFF); };
-    auto r16 = [&](uint32_t a) { return (int)be16(ram, a & 0x7FFFFF); };
+    return wm_roster([&](uint32_t addr) {
+        size_t at = addr & 0x7FFFFF;
+        return at < ram.size() ? std::span<const uint8_t>(ram).subspan(at) : std::span<const uint8_t>();
+    }, ram.size());
+}
+
+std::vector<WmRecord> wm_roster(const WmAddressView& view, size_t name_limit) {
+    auto read = [&](uint32_t addr, size_t size) {
+        auto data = view(addr);
+        if (data.size() < size) fail("WM-format roster: %zu bytes at 0x%08X are outside the mapped data", size, addr);
+        return data.first(size);
+    };
+    const auto table = read(ROSTER, 4 * ROSTER_N);
     std::vector<WmRecord> out;
     for (uint32_t k = 0; k < ROSTER_N; k++) {
-        uint32_t rec = r32(ROSTER + 4 * k);
+        const auto rec = read(be32(table.data() + 4 * k), 0x24);
         WmRecord e;
         e.k = (int)k;
-        uint32_t a = r32(rec) & 0x7FFFFF;                    // (BaddBlood.cstr: up to the first 0 byte)
-        while (ram[a]) e.raw_name += (char)ram[a++];
-        e.id = r16(rec + 4); e.ord = r16(rec + 6); e.height = r16(rec + 8); e.weight = r16(rec + 10);
-        e.moves = r16(rec + 12); e.abilities = r16(rec + 14);
-        e.music = ram[(rec + 16) & 0x7FFFFF]; e.video = ram[(rec + 17) & 0x7FFFFF];
+        const auto name_view = view(be32(rec.data()));
+        if (name_view.empty()) fail("WM-format roster: slot %u has an unmapped name pointer", k);
+        const auto name = name_view.first(std::min(name_limit, name_view.size()));
+        const auto end = std::find(name.begin(), name.end(), 0);
+        if (end == name.end()) fail("WM-format roster: slot %u has an unterminated name", k);
+        e.raw_name.assign(name.begin(), end);
+        e.id = be16(rec.data() + 4); e.ord = be16(rec.data() + 6);
+        e.height = be16(rec.data() + 8); e.weight = be16(rec.data() + 10);
+        e.moves = be16(rec.data() + 12); e.abilities = be16(rec.data() + 14);
+        e.music = rec[16]; e.video = rec[17];
         for (int i = 0; i < 4; i++) {
-            uint32_t l = r32(rec + 0x14 + 4 * i) & 0x7FFFFF;
-            e.looks[i] = Bytes(ram.begin() + l, ram.begin() + l + 0x24);
+            const auto look = read(be32(rec.data() + 0x14 + 4 * i), 0x24);
+            e.looks[i].assign(look.begin(), look.end());
         }
         out.push_back(std::move(e));
     }

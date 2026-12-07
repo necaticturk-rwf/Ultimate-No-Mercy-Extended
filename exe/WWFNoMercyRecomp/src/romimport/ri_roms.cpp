@@ -16,8 +16,13 @@ static const GameInfo GAMES[] = {
     { "wm2000",        "442d417a52ed672ca1a47e7261a5414debb1e27a", 0x11778BE, 0xA120 / 4, 0x144AA0 },   // WWF WrestleMania 2000 (USA)
     { "baddblood",     "aa8efede5a93cbd943b34fc2a46fe780a1e54825", 0x1137FAA, 0xA120 / 4, 0x144AA0 },   // WWF WarZone - Badd Blood (USA) (v1.0)
     { "revenge_redux", "0695b127b654a1d6b79ffe7e62fb8f2981c26d5c", 0, 0, 0 },                      // WCW/nWo Revenge Redux 05/20/2026
+    // Only the versioned adapter can interpret this ROM's tables.
+    { SATURDAY_NIGHT_GAME, "da9f80bbc2179267538cc46fffc29fd3da2b2ec8", 0, 0, 0, 0x4000000,
+      "53e9f548a364da34c311a1e74b0ca775325d70ef76e23f22f6b1b161fe56063d", "WCW Sat Night" },
 };
-const char* const ALL_GAMES[] = { "nomercy", "nomercy10", "nmplus_v3", "revenge", "wm2000", "baddblood", "revenge_redux", nullptr };
+const char* const ALL_GAMES[] = { "nomercy", "nomercy10", "nmplus_v3", "revenge", "wm2000", "baddblood", "revenge_redux",
+                                 SATURDAY_NIGHT_GAME, nullptr };
+static constexpr size_t ROM_LIMIT = 64u << 20, ZIP_LIMIT = 512u << 20, PATCH_LIMIT = 256u << 20;
 
 // No Mercy Plus V3's patch (over v1.0): found by its name, as roms.py does, or by its own fingerprint
 static const char* NMPLUS_PATCH_NAME = "no mercy plus v3.xdelta";
@@ -42,7 +47,7 @@ static bool ends_with(const std::string& s, const char* e) {
 // ---- AKI's LZSS -----------------------------------------------------------------------------------------------------
 // A 4 KB ring from 0xFEE, a flag byte for every 8 items (low bit first): 1 = a byte as it is, 0 = a 12-bit ring place and
 // a 4-bit length + 3. The packed data starts after its u32 unpacked size; the unpacker stops where the data ends.
-Bytes aki_lzss(const uint8_t* src, size_t sn, size_t n) {
+Bytes aki_lzss(const uint8_t* src, size_t sn, size_t n, bool require_complete) {
     Bytes out(n);
     uint8_t ring[0x1000] = {};
     size_t r = 0xFEE, i = 4, o = 0;
@@ -65,6 +70,7 @@ Bytes aki_lzss(const uint8_t* src, size_t sn, size_t n) {
             }
         }
     }
+    if (require_complete && o != n) fail("truncated AKI LZSS stream (%zu of %zu bytes)", o, n);
     return out;
 }
 
@@ -134,12 +140,14 @@ static bool zip_read(mz_zip_archive& za, mz_uint i, Bytes& out) {
 
 Bytes read_rom_file(const fs::path& p) {
     Bytes b;
-    if (!read_file_if(p, b)) return {};
-    if (ends_with(lower(p.filename().string()), ".zip")) {
+    const bool zip = ends_with(lower(p.filename().string()), ".zip");
+    if (!read_file_if(p, b, zip ? ZIP_LIMIT : ROM_LIMIT)) return {};
+    if (zip) {
         Bytes rom;
-        zip_members(b, [&](mz_zip_archive& za, mz_uint i, const std::string& name, uint64_t) {
+        zip_members(b, [&](mz_zip_archive& za, mz_uint i, const std::string& name, uint64_t size) {
+            if (size < 4 || size > ROM_LIMIT) return true;
             std::string l = lower(name);
-            if (ends_with(l, ".z64") || ends_with(l, ".n64") || ends_with(l, ".v64")) { zip_read(za, i, rom); return false; }
+            if (ends_with(l, ".z64") || ends_with(l, ".n64") || ends_with(l, ".v64")) return !zip_read(za, i, rom);
             return true;
         });
         return big_endian(std::move(rom));
@@ -170,9 +178,21 @@ void Roms::scan() {
         std::string l = lower(p.filename().string());
         if (!(ends_with(l, ".z64") || ends_with(l, ".n64") || ends_with(l, ".v64") || ends_with(l, ".zip"))) continue;
         Bytes b = read_rom_file(p);
-        if (b.empty()) continue;
-        by_sha_.emplace(sha1_hex(b), p);        // (the first file with a fingerprint keeps it)
+        if (b.size() < 4 || be32(b.data()) != 0x80371240) continue;
+        const std::string sha = sha1_hex(b);
+        by_sha_.emplace(sha, p);        // (the first file with a fingerprint keeps it)
+        for (const auto& g : GAMES) {
+            if (!g.title_prefix || (sha == g.sha1 && b.size() == g.exact_size)) continue;
+            const size_t n = strlen(g.title_prefix);
+            if (b.size() >= 0x20 + n && !memcmp(b.data() + 0x20, g.title_prefix, n))
+                unsupported_versions_.insert(g.name);
+        }
     }
+}
+
+bool Roms::has_unsupported_version(const std::string& game) {
+    scan();
+    return unsupported_versions_.count(game) != 0;
 }
 
 fs::path Roms::path(const std::string& game) {
@@ -190,13 +210,13 @@ std::optional<Bytes> Roms::patch(const std::string& sha) {
         std::string l = lower(p.filename().string());
         if (ends_with(l, ".xdelta")) {
             Bytes b;
-            if (read_file_if(p, b) && sha1_hex(b) == sha) return b;
+            if (read_file_if(p, b, PATCH_LIMIT) && sha1_hex(b) == sha) return b;
         } else if (ends_with(l, ".zip")) {
             Bytes z;
-            if (!read_file_if(p, z)) continue;
+            if (!read_file_if(p, z, ZIP_LIMIT)) continue;
             std::optional<Bytes> got;
             zip_members(z, [&](mz_zip_archive& za, mz_uint i, const std::string& name, uint64_t size) {
-                if (!ends_with(lower(name), ".xdelta") || size > (1ull << 28)) return true;    // (a patch, not a bomb)
+                if (!ends_with(lower(name), ".xdelta") || size > PATCH_LIMIT) return true;
                 Bytes b;
                 if (zip_read(za, i, b) && sha1_hex(b) == sha) { got = std::move(b); return false; }
                 return true;
@@ -227,7 +247,14 @@ std::shared_ptr<const Bytes> Roms::rom(const std::string& game) {
     if (!g) return nullptr;
     std::shared_ptr<const Bytes> out;
     fs::path p = path(game);
-    if (!p.empty()) out = std::make_shared<const Bytes>(read_rom_file(p));
+    if (!p.empty()) {
+        Bytes b = read_rom_file(p);
+        if (g->sha256 && (b.size() != g->exact_size || sha256_hex(b) != g->sha256)) {
+            unsupported_versions_.insert(game);
+            return nullptr;
+        }
+        if (!b.empty()) out = std::make_shared<const Bytes>(std::move(b));
+    }
     else if (game == "nmplus_v3" || game == "revenge_redux") {
         // a clean ROM + the player's patch, applied in memory, the result checked by its fingerprint
         auto base = rom(game == "nmplus_v3" ? "nomercy10" : "revenge");
@@ -236,7 +263,7 @@ std::shared_ptr<const Bytes> Roms::rom(const std::string& game) {
             std::vector<fs::path> all;
             walk(folder_, all);
             for (auto& f : all)
-                if (lower(f.filename().string()) == NMPLUS_PATCH_NAME) { Bytes b; if (read_file_if(f, b)) { pb = std::move(b); break; } }
+                if (lower(f.filename().string()) == NMPLUS_PATCH_NAME) { Bytes b; if (read_file_if(f, b, PATCH_LIMIT)) { pb = std::move(b); break; } }
             if (!pb) pb = patch(NMPLUS_PATCH_SHA1);
         } else pb = patch(REDUX_PATCH_SHA1);
         if (base && pb) {

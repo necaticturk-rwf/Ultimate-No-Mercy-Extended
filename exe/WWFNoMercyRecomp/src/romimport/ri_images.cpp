@@ -8,6 +8,7 @@
 #include "ri_images.h"
 #include "ri_mips.h"
 #include "json/json.hpp"
+#include <algorithm>
 
 namespace ri {
 
@@ -25,19 +26,26 @@ Bytes image_from_map(const std::string& text, Roms& R) {
         const uint8_t* src; size_t L;
         if (r[1].get<std::string>() == "rom") {
             uint32_t o = r[2].get<uint32_t>(); L = r[3].get<size_t>();
-            if (o + L > rom->size()) fail("%s map: a run past the ROM's end", game.c_str());
+            if (o > rom->size() || L > rom->size() - o) fail("%s map: a run past the ROM's end", game.c_str());
             src = rom->data() + o;
         } else {
+            if (!F) fail("%s map: this profile has no generic file table", game.c_str());
             uint32_t f = r[2].get<uint32_t>(), o = r[3].get<uint32_t>(); L = r[4].get<size_t>();
             const Bytes& d = (*F)(f);
-            if (o + L > d.size()) L = o < d.size() ? d.size() - o : 0;      // (Python's slice: what the file has)
+            if (o >= d.size()) continue;
+            L = std::min(L, d.size() - o);                                 // (Python's slice: what the file has)
             src = d.data() + o;
         }
-        if (a + L > IMAGE_SIZE) fail("%s map: a run past 8 MB", game.c_str());
-        memcpy(&img[a], src, L);
+        if (L > IMAGE_SIZE - a) fail("%s map: a run past 8 MB", game.c_str());
+        if (L) memcpy(&img[a], src, L);
     }
-    if (m.contains("words"))
-        for (auto& w : m["words"]) put_be32(&img[w[0].get<uint32_t>() & 0x7FFFFF], w[1].get<uint32_t>());
+    if (m.contains("words")) {
+        for (auto& w : m["words"]) {
+            const uint32_t at = w[0].get<uint32_t>() & 0x7FFFFF;
+            if (at > IMAGE_SIZE - 4) fail("%s map: a word past 8 MB", game.c_str());
+            put_be32(&img[at], w[1].get<uint32_t>());
+        }
+    }
     return img;
 }
 

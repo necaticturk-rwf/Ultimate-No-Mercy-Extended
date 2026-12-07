@@ -16,6 +16,7 @@
 #include "ri_hdrfill.h"
 #include "ri_images.h"
 #include "ri_builtins.h"
+#include "ri_saturdaynight.h"
 #include <map>
 #include <memory>
 #include <set>
@@ -46,6 +47,7 @@ const char* game_title(const std::string& game) {
     if (game == "wm2000") return "WWF WrestleMania 2000";
     if (game == "baddblood") return "WWF WarZone - Badd Blood";
     if (game == "revenge_redux") return "WCW/nWo Revenge Redux patch";
+    if (game == SATURDAY_NIGHT_GAME) return SATURDAY_NIGHT_TITLE;
     return "another game";
 }
 static const char* pack_title(const std::string& file) {
@@ -410,11 +412,21 @@ BuildResult romimport_build(const BuildPaths& P, json& rec, const std::function<
         // (arenasplit 2026-11-24: Jeff Jarrett, The Blue Meanie and the WrestleMania 2000 / Revenge arenas are made from their own
         //  game alone now -- nothing left out with one of the two, so no line for them)
     }
+    if (!rec.contains("romimport") || !rec["romimport"].is_object()) rec["romimport"] = json::object();
+    json& ri = rec["romimport"];
+    // The pilot preview has its own manifest. It never reaches the folder makers or changes the source bits.
+    const auto pilot = saturday_night_preview(R, P.data);
+    if (pilot.is_null()) ri.erase("saturday_night_pilot");
+    else {
+        const std::string message = pilot.at("message").get<std::string>();
+        res.log.push_back(std::string(SATURDAY_NIGHT_TITLE) + ": " + message);
+        say(Say::Note, message);
+        ri["saturday_night_pilot"] = pilot;
+    }
+    ri["saturday_night_preview_version"] = SATURDAY_NIGHT_PREVIEW_VERSION;
     if (!R.rom("nomercy")) { res.log.push_back("no No Mercy ROM: nothing imported"); return res; }
     std::error_code ec;
     const bool reimport = fs::is_regular_file(P.content / "reimport.txt", ec);
-    if (!rec.contains("romimport") || !rec["romimport"].is_object()) rec["romimport"] = json::object();
-    json& ri = rec["romimport"];
     std::vector<std::string> report;
 
     // 1. the packs: made again only when the set of sources changed (or one is missing, or the player asked)

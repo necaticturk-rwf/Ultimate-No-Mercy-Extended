@@ -214,6 +214,7 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_wmroster.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_akimodel.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_wmmoves.cpp
+    ${CMAKE_SOURCE_DIR}/src/romimport/ri_saturdaynight.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_wmmedia.cpp
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_collide.cpp      # (p3collide) arenas_collide.py's computation: also the first start's walls / ringstage ports'
     ${CMAKE_SOURCE_DIR}/src/romimport/ri_collide_io.cpp   #   (its inputs from the headers, the result files' JSON)

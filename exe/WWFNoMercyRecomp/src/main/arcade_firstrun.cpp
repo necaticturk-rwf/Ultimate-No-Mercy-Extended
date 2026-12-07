@@ -43,6 +43,7 @@
 #include "arcade_startup_status.h"
 #include "../romimport/ri_build.h"
 #include "../romimport/ri_builtins.h"
+#include "../romimport/ri_saturdaynight.h"
 
 std::span<const uint32_t[2]> arcade_six_rom_patch();     // (main.cpp: the six-man engine's words)
 
@@ -585,7 +586,11 @@ void arcade_firstrun_build() {
     const bool builtins_new = rec.contains("romimport") && rec["romimport"].is_object() &&
                               ri::builtin_folders_pending(rec["romimport"], rec["romimport"].value("packs_sources", 0u));
     if (builtins_new) log("the built-in Superstars' folders aren't made yet: the importer writes them");
-    if (fs::is_directory(dir / "romimport", ec) && (changed || reimport || layout_new || pack_gone || builtins_new || rec.value("romimport_state", std::string()) != "done")) {
+    const bool saturday_night_scan_new = !rec.contains("romimport") || !rec["romimport"].is_object() ||
+        !rec["romimport"].contains("saturday_night_preview_version") ||
+        rec["romimport"]["saturday_night_preview_version"] != ri::SATURDAY_NIGHT_PREVIEW_VERSION;
+    if (fs::is_directory(dir / "romimport", ec) && (changed || reimport || layout_new || pack_gone || builtins_new ||
+            saturday_night_scan_new || rec.value("romimport_state", std::string()) != "done")) {
         rec["romimport_state"] = "failed";
         write_record(note, rec);
         ri::BuildPaths P{ top, top / "roms", content, top / "wrestlers", dir / "romimport" };

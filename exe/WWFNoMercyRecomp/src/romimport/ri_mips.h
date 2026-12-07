@@ -26,7 +26,7 @@ public:
     static constexpr uint32_t SIZE = 0x800000;
     static constexpr uint32_t RET = 0x80000000u | 0x7FFFF0;    // a return address nothing executes: the call ends there
 
-    explicit Emu(const Bytes& ram);
+    explicit Emu(const Bytes& ram, bool strict_ram = false);
     explicit Emu(const uint8_t* ram, size_t n);
 
     uint32_t r[32] = {};
@@ -39,12 +39,12 @@ public:
 
     // memory
     static uint32_t ix(uint32_t a) { return a & 0x7FFFFF; }
-    uint8_t r8(uint32_t a) const { return m_[ix(a)]; }
-    uint16_t r16(uint32_t a) const { return be16(&m_[ix(a)]); }
-    uint32_t r32(uint32_t a) const { return be32(&m_[ix(a)]); }
-    void w8(uint32_t a, uint32_t v) { m_[ix(a)] = (uint8_t)v; }
-    void w16(uint32_t a, uint32_t v) { put_be16(&m_[ix(a)], v); }
-    void w32(uint32_t a, uint32_t v) { put_be32(&m_[ix(a)], v); }
+    uint8_t r8(uint32_t a) const { return m_[ram_index(a, 1)]; }
+    uint16_t r16(uint32_t a) const { return be16(&m_[ram_index(a, 2)]); }
+    uint32_t r32(uint32_t a) const { return be32(&m_[ram_index(a, 4)]); }
+    void w8(uint32_t a, uint32_t v) { m_[ram_index(a, 1)] = (uint8_t)v; }
+    void w16(uint32_t a, uint32_t v) { put_be16(&m_[ram_index(a, 2)], v); }
+    void w32(uint32_t a, uint32_t v) { put_be32(&m_[ram_index(a, 4)], v); }
     void wbytes(uint32_t a, const uint8_t* p, size_t n);
     void wbytes(uint32_t a, const Bytes& b) { wbytes(a, b.data(), b.size()); }
     Bytes rbytes(uint32_t a, size_t n) const;
@@ -57,6 +57,13 @@ public:
     void step();
 
 private:
+    uint32_t ram_index(uint32_t a, size_t n) const {
+        uint32_t at = a - 0x80000000u;
+        if (strict_ram_ && (at >= SIZE || n > SIZE - at))
+            throw MipsStop(strf("access of %zu bytes at %08x is outside KSEG0 RAM (pc %08x)", n, a, pc));
+        return ix(a);
+    }
+    bool strict_ram_ = false;    // deny unmapped and wrapped addresses for bounded source routines
     std::vector<uint8_t> m_;      // SIZE + a few bytes of slack (a word read at the very end)
 };
 

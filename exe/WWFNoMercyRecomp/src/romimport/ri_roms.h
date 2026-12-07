@@ -13,6 +13,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 
 namespace ri {
 
@@ -21,7 +22,11 @@ struct GameInfo {
     const char* name;          // "nomercy", "revenge", ...
     const char* sha1;          // of the big-endian ROM
     uint32_t table, entries, base;   // the AKI file table: its ROM offset, its entries (files + 1), the data base (0: none)
+    uint32_t exact_size = 0;
+    const char* sha256 = nullptr;
+    const char* title_prefix = nullptr; // diagnostic only, never used to accept a ROM
 };
+inline constexpr char SATURDAY_NIGHT_GAME[] = "saturday_night_usa_1_0";
 const GameInfo* game_info(const std::string& name);
 extern const char* const ALL_GAMES[];        // every name game_info knows, null-terminated
 
@@ -43,7 +48,7 @@ private:
     mutable std::map<uint32_t, std::optional<Bytes>> cache_;
 };
 
-Bytes aki_lzss(const uint8_t* src, size_t src_n, size_t n);   // AKI's LZSS (roms.py lzss: stops where the data ends)
+Bytes aki_lzss(const uint8_t* src, size_t src_n, size_t n, bool require_complete = false);
 
 // A ROM file's bytes in big-endian order; a .zip's first ROM (.z64 / .n64 / .v64) read from the archive in memory
 // (modtables.read_rom). Empty if it can't be read or holds no ROM.
@@ -56,6 +61,8 @@ public:
     std::shared_ptr<const Bytes> rom(const std::string& game);
     // Where the game's ROM file is (empty if not found as a file: a patched one is made, not found).
     fs::path path(const std::string& game);
+    // A ROM with a recognized header prefix but a different fingerprint was found.
+    bool has_unsupported_version(const std::string& game);
     // The game's files by number, or nullptr.
     const RomFiles* files(const std::string& game);
     // The bytes of the .xdelta in the folder whose SHA-1 is sha1 -- a file, or a member of a .zip (read in memory).
@@ -69,6 +76,7 @@ private:
     fs::path folder_;
     bool scanned_ = false;
     std::map<std::string, fs::path> by_sha_;                          // SHA-1 -> the first file with it (sorted walk)
+    std::set<std::string> unsupported_versions_;
     std::map<std::string, std::shared_ptr<const Bytes>> roms_;         // made / read, by game
     std::map<std::string, std::unique_ptr<RomFiles>> files_;
     std::map<std::string, bool> tried_;

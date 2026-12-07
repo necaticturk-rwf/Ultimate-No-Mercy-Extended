@@ -1,6 +1,11 @@
 ULTIMATE NO MERCY
 A mod for WWF No Mercy: Recompiled (the native PC port), as a program of its own.  Version 0.87.0
 
+Ultimate No Mercy Extended development preview
+----------------------------------------------
+  * Startup can recognize the exact WCW Saturday Night Remastered USA v1.0 ROM and report Brian
+    Pillman's conversion status in content\firstrun.json. His playable import is still pending.
+
 New in 0.38.2
 -------------
   * Royal Rumble: the ported Superstars (WrestleMania 2000, No Mercy Plus, Revenge) now come out to

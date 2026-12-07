@@ -13,6 +13,7 @@
 #include "ri_json.h"
 #include "ri_mips.h"
 #include "ri_movelib.h"
+#include "ri_saturdaynight.h"
 #include <algorithm>
 #include <climits>
 #include <map>
@@ -172,13 +173,28 @@ bool not_same(const std::string& h) { for (auto* s : NOT_SAME) if (h == s) retur
 const char* const PORTED[] = { "jeff_jarrett", "the_blue_meanie" };
 bool is_ported(const std::string& sid) { return sid == PORTED[0] || sid == PORTED[1]; }
 
-struct Slot { int m, f2, f3, f4; bool operator==(const Slot& o) const { return m == o.m && f2 == o.f2 && f3 == o.f3 && f4 == o.f4; } };
+using Slot = MoveSlot;
 
 // No Mercy's unpacking / packing buffers (mkroster.py BUF_*) and functions
 constexpr uint32_t BUF_M = 0x80780000, BUF_P = 0x80780100, BUF_S = 0x80781000, BUF_A = 0x80782000;
 constexpr uint32_t VAN_UNPACK = 0x80005EFC, VAN_PACK = 0x80005EC0;
 
 }  // namespace
+
+MovesetUnpacked wm_unpack_moves(Emu& emu, const Bytes& moves, const Bytes& abilities, uint64_t max_steps) {
+    emu.wbytes(BUF_M, moves);
+    emu.wbytes(BUF_P, abilities);
+    emu.wbytes(BUF_S, Bytes(0x800));
+    emu.wbytes(BUF_A, Bytes(0x80));
+    emu.call(0x80004D0C, { BUF_M, BUF_S, BUF_P, BUF_A }, {}, 0x807FF000, max_steps);
+    MovesetUnpacked out;
+    for (uint32_t i = 0; i < 292; i++) {
+        const uint32_t p = BUF_S + 6 * i;
+        out.first.push_back({ emu.r16(p), emu.r8(p + 2), emu.r8(p + 3), emu.r8(p + 4) });
+    }
+    for (uint32_t i = 0; i < 50; i++) out.second.push_back(sx16(emu.r16(BUF_A + 2 * i)));
+    return out;
+}
 
 // ======================================================================================================================
 struct WmMoveLib::Impl {
@@ -263,19 +279,22 @@ struct WmMoveLib::Impl {
     const Bytes& wfile(uint32_t f) const { static const Bytes empty; const Bytes* b = W->get(f); return b ? *b : empty; }
 
     // wm2k.py _names / _by_move: a game's move names by move number
-    static std::map<int, std::string> names_of(const RomFiles& F, std::initializer_list<uint32_t> files, uint32_t recfile) {
+    template<class Read>
+    static std::map<int, std::string> names_of(const Read& read, std::initializer_list<uint32_t> files, uint32_t recfile) {
         std::vector<std::string> names;
         for (uint32_t f : files) {
-            const Bytes& d = F(f);
+            const Bytes& d = read(f);
+            if (d.size() < 2 || be16(d, 0) > d.size()) fail("wmmoves: invalid name table in file 0x%X", f);
             int n = be16(d, 0) / 2;
             for (int i = 0; i < n; i++) {
                 uint32_t o = be16(d, 2 * i);
+                if (o >= d.size()) fail("wmmoves: invalid name offset in file 0x%X", f);
                 auto z = std::find(d.begin() + o, d.end(), 0);
                 if (z == d.end()) fail("wmmoves: a name without its end");
                 names.push_back(std::string(d.begin() + o, z));
             }
         }
-        const Bytes& d = F(recfile);
+        const Bytes& d = read(recfile);
         std::map<int, std::string> out;
         for (size_t i = 0; i < d.size() / 20; i++) {
             size_t k = be16(d, 20 * i);
@@ -306,12 +325,13 @@ struct WmMoveLib::Impl {
         nm_anim_cache[v] = r;
         return r;
     }
-    std::vector<int> nm_move(int m) {
+    template<class Translate>
+    std::vector<int> animation_matches(int m, const Translate& translate) {
         int base = m - m % 10;
         std::vector<int> t;
         bool any = false;
         for (int i = base; i < base + 10 && i < (int)WM1.size(); i++) {
-            int x = nm_anim(WM1[i]);
+            int x = translate(WM1[i]);
             if (x == NONE) return {};
             any |= x > 0;
             t.push_back(x);
@@ -322,6 +342,9 @@ struct WmMoveLib::Impl {
         if (it != index.end()) for (int x : it->second) o.push_back(x + m % 10);
         return o;
     }
+    std::vector<int> nm_move(int m) {
+        return animation_matches(m, [&](int animation) { return nm_anim(animation); });
+    }
 
     // ---- the MIPS runs: WrestleMania 2000's unpacking (wm2k.py unpack_moves), No Mercy's (mkroster.py unpack / pack) ---
     const std::pair<std::vector<Slot>, std::vector<int>>& wm_unpack(int mv_file, int ab_file) {
@@ -329,13 +352,7 @@ struct WmMoveLib::Impl {
         auto it = wm_unpack_cache.find(key);
         if (it != wm_unpack_cache.end()) return it->second;
         Emu E(wm2k_ram);                                   // (a fresh copy of the image a call, as wm2k.py's Emu(RAM))
-        E.wbytes(0x80780000, wfile(mv_file)); E.wbytes(0x80780100, wfile(ab_file));
-        E.wbytes(0x80781000, Bytes(0x800)); E.wbytes(0x80782000, Bytes(0x80));
-        E.call(0x80004D0C, { 0x80780000, 0x80781000, 0x80780100, 0x80782000 });
-        std::vector<Slot> s; std::vector<int> a;
-        for (int i = 0; i < 292; i++) { uint32_t p = 0x80781000 + 6 * i; s.push_back({ E.r16(p), E.r8(p + 2), E.r8(p + 3), E.r8(p + 4) }); }
-        for (int i = 0; i < 50; i++) a.push_back(sx16(E.r16(0x80782000 + 2 * i)));
-        return wm_unpack_cache[key] = { s, a };
+        return wm_unpack_cache.emplace(key, wm_unpack_moves(E, wfile(mv_file), wfile(ab_file))).first->second;
     }
     std::pair<std::vector<Slot>, std::vector<int>> nm_unpack(const uint8_t* moves, const uint8_t* params) {
         Emu& E = *EV;
@@ -940,27 +957,53 @@ struct WmMoveLib::Impl {
         if (!N || (!wm && !wm_optional)) fail("wmmoves: the WrestleMania 2000 and No Mercy ROMs are needed");
         // the tables
         if (wm) { WM1 = s16s(wfile(0x3AE)); WM2 = s16s(wfile(0x3AF)); }
-        NM1 = s16s((*N)(0x1F0)); NM2 = s16s((*N)(0x1F1));
+        NM2 = s16s((*N)(0x1F1));
         if (wm) wrec = wfile(WM_MOVE_RECS);
         nrec = (*N)(NM_MOVE_RECS);
         if (wm) WM_NAMES = names_of(*W, { 0x95, 0x96, 0x97 }, 0x94);
-        NM_NAMES = names_of(*N, { 0x6A, 0x6B, 0x6C, 0x6D, 0x6E }, 0x69);
+        index_target_animations(*N);
         for (auto& [k, v] : move_names(R, ri_data / "names_index.json").nomercy) vnames[k] = utf8_to_latin1(v);
-        for (uint32_t k = 0x2DD9; k <= 0x4473; k++) { const Bytes* b = N->get(k); if (b) by_hash.emplace(md5_hex(*b), (int)k); }
-        for (int m = 0; m < (int)NM1.size() - 9; m += 10) index[std::vector<int>(NM1.begin() + m, NM1.begin() + m + 10)].push_back(m);
         // No Mercy at its Select (mkroster.py van / EV), its packing's lists (slot_lists, CAN), its movesets (van_sets)
         Bytes van = make_image("van_sel", ri_data / "loadmaps", R);
         put_be32(&van[0x5EFC], 0x27BDFFE0); put_be32(&van[0x5F00], 0xAFB00010);   // (the rig's hook out of the game's unpack)
         EV = std::make_unique<Emu>(van);
         Emu& E = *EV;
+        read_target_slots(E);
+        uint32_t vm = E.r32(0x80047E94);
+        for (int o = 0; o < 84; o++) van_sets.push_back(o == 14 ? Bytes() : E.rbytes(vm + o * 0xD8, 0xD8));
+        if (wm) wm2k_ram = make_image(bb_alone ? "bb_vsel" : "wm2k_ram", ri_data / "loadmaps", R);   // (WrestleMania 2000's own code unpacks the moves files)
+    }
+    void index_target_animations(const RomFiles& target) {
+        NM1 = s16s(target(0x1F0));
+        NM_NAMES = names_of(target, { 0x6A, 0x6B, 0x6C, 0x6D, 0x6E }, 0x69);
+        for (uint32_t k = NM_ANIM0; k < NM_ANIM0 + NM_ANIM_N; k++) {
+            const Bytes* b = target.get(k);
+            if (b) by_hash.emplace(md5_hex(*b), (int)k);
+        }
+        for (int m = 0; m < (int)NM1.size() - 9; m += 10)
+            index[std::vector<int>(NM1.begin() + m, NM1.begin() + m + 10)].push_back(m);
+    }
+    void read_target_slots(const Emu& E) {
+        constexpr int SLOT_COUNT = 292, CATEGORY_LIMIT = (0x80045500u - 0x800442E4u) / 2;
+        size_t remaining_entries = 1u << 20;
         uint32_t lay = E.r32(0x800442DC);
         for (uint32_t p = lay; sx16(E.r16(p)) != -1; p += 10) {
-            std::vector<int> cs; for (int i = 0; i < 4; i++) cs.push_back(sx16(E.r16(p + 2 + 2 * i)));
-            LAYOUT.push_back({ sx16(E.r16(p)), cs });
+            const int slot = sx16(E.r16(p));
+            if (slot < 0 || slot >= SLOT_COUNT || LAYOUT.size() >= SLOT_COUNT) fail("wmmoves: invalid target slot layout");
+            std::vector<int> cs;
+            for (int i = 0; i < 4; i++) {
+                const int category = sx16(E.r16(p + 2 + 2 * i));
+                if (category < 0 || category >= CATEGORY_LIMIT) fail("wmmoves: invalid target slot category");
+                cs.push_back(category);
+            }
+            LAYOUT.push_back({ slot, std::move(cs) });
         }
+        if (LAYOUT.empty()) fail("wmmoves: the target slot layout is empty");
         int ncat = 0; for (auto& [s, cs] : LAYOUT) for (int c : cs) ncat = std::max(ncat, c + 1);
         for (int c = 0; c < ncat; c++) {
             int w = sx16(E.r16(0x800442E4 + 2 * c));
+            if (w < 0 || w > 16 || (1u << w) > remaining_entries) fail("wmmoves: invalid target slot list size");
+            remaining_entries -= 1u << w;
             uint32_t t = E.r32(0x80045500 + 4 * c);
             std::vector<int> v; for (int k = 0; k < (1 << w); k++) v.push_back(E.r16(t + 2 * k));
             VALS.push_back(v);
@@ -973,9 +1016,6 @@ struct WmMoveLib::Impl {
             std::sort(kind.begin(), kind.end());
             CAN_kind[s] = kind;
         }
-        uint32_t vm = E.r32(0x80047E94);
-        for (int o = 0; o < 84; o++) van_sets.push_back(o == 14 ? Bytes() : E.rbytes(vm + o * 0xD8, 0xD8));
-        if (wm) wm2k_ram = make_image(bb_alone ? "bb_vsel" : "wm2k_ram", ri_data / "loadmaps", R);   // (WrestleMania 2000's own code unpacks the moves files)
     }
     void init_library(const fs::path& wm_wrestlers) {
         // the 58 men (wmlib.py men: the fixes by roster index)
@@ -1327,15 +1367,103 @@ WmPortedMoveset baddblood_moveset(Roms& R, const fs::path& ri_data_dir, const Wm
 }
 
 
-// ---- MkRosterBase: the facade over the same machinery (ri_wmmoves.h) ---------------------------------------------------------
-namespace {
-MovesetUnpacked to_pub(const std::pair<std::vector<Slot>, std::vector<int>>& u) {
-    MovesetUnpacked o; o.second = u.second;
-    for (auto& s : u.first) o.first.push_back({ s.m, s.f2, s.f3, s.f4 });
-    return o;
+ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const SaturdayNightPrimary& source,
+                                   const MovesetUnpacked& moveset) {
+    const RomFiles* target = R.files("nomercy");
+    const GameInfo& profile = *game_info("nomercy");
+    if (!target || sha1_hex(target->rom()) != profile.sha1) fail("Saturday Night preview needs No Mercy USA Rev 1");
+    Bytes map;
+    if (!read_file_if(data / "loadmaps" / "van_sel.json", map, 1u << 20))
+        fail("Saturday Night: missing or oversized No Mercy Select load map");
+    // The packing lists are part of the static Select image. The target's roster and costume routines aren't needed.
+    Emu emu(image_from_map(std::string(map.begin(), map.end()), R), true);
+    WmMoveLib::Impl index(R);
+    index.read_target_slots(emu);
+    index.index_target_animations(*target);
+    index.NM2 = WmMoveLib::Impl::s16s((*target)(0x1F1));
+    index.nrec = (*target)(NM_MOVE_RECS);
+    index.WM1 = WmMoveLib::Impl::s16s(source.file(0x3AE));
+    index.WM2 = WmMoveLib::Impl::s16s(source.file(0x3AF));
+    index.wrec = source.file(WM_MOVE_RECS);
+    index.WM_NAMES = WmMoveLib::Impl::names_of([&](uint32_t file) { return source.file(file); }, { 0x95, 0x96, 0x97 }, 0x94);
+
+    std::map<int, int> translated;
+    auto translate = [&](int animation) {
+        if (animation <= 0) return animation;
+        const auto cached = translated.find(animation);
+        if (cached != translated.end()) return cached->second;
+        const uint32_t file = animation + 0x19DB;
+        const Bytes bytes = source.file(file);
+        const auto match = index.by_hash.find(md5_hex(bytes));
+        int result = NONE;
+        if (match != index.by_hash.end() && bytes == (*target)(match->second)) result = match->second - 0x3322;
+        return translated.emplace(animation, result).first->second;
+    };
+
+    // These primary files differed from retail WM2000 in the archived research. They are never sourced from retail here.
+    constexpr uint32_t CHANGED[] = { 0x2796, 0x27C6 };
+    std::map<std::string, unsigned> counts;
+    ojson rows = ojson::array();
+    int empty = 0;
+    for (int i = 0; i < (int)moveset.first.size(); i++) {
+        const MoveSlot& slot = moveset.first[i];
+        if (slot.m == 0 || slot.m == 0xFFFF) { empty++; continue; }
+        const int base = slot.m - slot.m % 10;
+        const bool mapped = !in_wm_block(i) || WM_SLOT.count(i);
+        const int to = wm_slot(i);
+        const auto source_name = WmMoveLib::Impl::get_name(index.WM_NAMES, base);
+        const auto exact = index.animation_matches(slot.m, translate);
+        std::vector<int> legal, compatible, names;
+        if (mapped) {
+            const uint8_t* record = index.wm_rec(slot.m);
+            const uint8_t* next = index.wm_rec(slot.m + 1);
+            const bool continues = record && (be32(record + 0x1C) & GOES_ON);
+            const bool next_continues = continues && next && (be32(next + 0x1C) & GOES_ON);
+            for (int id : exact) {
+                if (!index.in_can(to, id)) continue;
+                legal.push_back(id);  // exact membership in the target packer's list
+                const uint8_t* candidate = index.nm_rec(id);
+                if (record && candidate && record[3] == candidate[3] &&
+                    index.nm_shape(id) == std::pair{ continues, next_continues }) compatible.push_back(id);
+            }
+        }
+        if (exact.empty() && !source_name.empty()) {
+            const std::string lower = py_lower(source_name);
+            for (const auto& [id, name] : index.NM_NAMES)
+                if (py_lower(name) == lower) names.push_back(id + slot.m % 10);
+        }
+
+        std::set<uint32_t> changed;
+        for (int k = base; k < base + 10 && k < (int)index.WM1.size(); k++) {
+            const uint32_t f = index.WM1[k] + 0x19DB;
+            if (std::find(std::begin(CHANGED), std::end(CHANGED), f) != std::end(CHANGED)) changed.insert(f);
+        }
+        const bool flags_fit = (slot.f2 | slot.f3 | slot.f4) <= 1;
+        const char* status;
+        if (!mapped || index.CAN.count(to) == 0) status = "no_target_slot";
+        else if (compatible.size() == 1 && flags_fit) status = "unique_slot_and_record_candidate";
+        else if (compatible.size() > 1) status = "ambiguous_slot_and_record_candidates";
+        else if (!compatible.empty()) status = "flags_outside_target_bit_width";
+        else if (!legal.empty()) status = "move_kind_or_continuation_needs_review";
+        else if (!exact.empty()) status = "animation_candidates_outside_slot_list";
+        else if (!names.empty()) status = "name_only_candidate";
+        else status = "unresolved";
+        counts[status]++;
+        rows.push_back({ { "source_slot", i }, { "target_slot", mapped ? ojson(to) : ojson(nullptr) },
+            { "source_move_id", slot.m }, { "source_name", latin1_to_utf8(source_name) }, { "status", status },
+            { "animation_candidate_ids", exact }, { "slot_legal_animation_ids", legal },
+            { "record_shape_candidate_ids", compatible }, { "name_only_candidate_ids", names },
+            { "references_changed_primary_files", changed }, { "flags_fit_target_bits", flags_fit } });
+    }
+    return {
+        { "status", "candidates_only" }, { "asset_resolution", "primary_table_only" },
+        { "target_sha1", profile.sha1 }, { "slot_status_counts", counts }, { "empty_or_sentinel", empty },
+        { "changed_primary_animation_file_ids_from_research", CHANGED }, { "slots", rows },
+        { "needs_validation", { "runtime_overrides", "move_properties", "flag_meanings", "abilities", "finisher_and_taunts", "library_and_round_trip" } },
+    };
 }
-std::vector<Slot> from_pub(const std::vector<MoveSlot>& v) { std::vector<Slot> o; for (auto& s : v) o.push_back({ s.m, s.f2, s.f3, s.f4 }); return o; }
-}  // namespace
+
+// ---- MkRosterBase: the facade over the same machinery (ri_wmmoves.h) ---------------------------------------------------------
 std::string mkroster_norm(const std::string& latin1) { return norm(latin1); }
 MkRosterBase::MkRosterBase(Roms& R, const fs::path& ri_data_dir) : p_(std::make_unique<WmMoveLib::Impl>(R)) {
     p_->init_base(ri_data_dir, R.files("wm2000"), true);
@@ -1343,9 +1471,9 @@ MkRosterBase::MkRosterBase(Roms& R, const fs::path& ri_data_dir) : p_(std::make_
 MkRosterBase::~MkRosterBase() = default;
 Emu& MkRosterBase::ev() { return *p_->EV; }
 const Bytes& MkRosterBase::van_set(int o) const { return p_->van_sets.at((size_t)o); }
-MovesetUnpacked MkRosterBase::nm_unpack(const uint8_t* moves, const uint8_t* params) { return to_pub(p_->nm_unpack(moves, params)); }
-Bytes MkRosterBase::nm_pack(const std::vector<MoveSlot>& slots, const std::vector<int>& ab) { return p_->nm_pack(from_pub(slots), ab); }
-MovesetUnpacked MkRosterBase::van_unpacked(int o) { return to_pub(p_->van_unpacked(o)); }
+MovesetUnpacked MkRosterBase::nm_unpack(const uint8_t* moves, const uint8_t* params) { return p_->nm_unpack(moves, params); }
+Bytes MkRosterBase::nm_pack(const std::vector<MoveSlot>& slots, const std::vector<int>& ab) { return p_->nm_pack(slots, ab); }
+MovesetUnpacked MkRosterBase::van_unpacked(int o) { return p_->van_unpacked(o); }
 const std::vector<std::pair<int, std::vector<int>>>& MkRosterBase::layout() const { return p_->LAYOUT; }
 const std::vector<std::vector<int>>& MkRosterBase::vals() const { return p_->VALS; }
 bool MkRosterBase::can_has(int slot) const { return p_->CAN.count(slot) > 0; }
@@ -1356,13 +1484,11 @@ int MkRosterBase::stand_in(int slot, const std::string& name, int ref) { return 
 // (c2hands) WrestleMania 2000's parts: only with its ROM
 static void need_wm(const RomFiles* w) { if (!w) fail("wmmoves: WrestleMania 2000's moves asked for without its ROM"); }
 std::vector<int> MkRosterBase::wm_nm_move(int m) { need_wm(p_->W); return p_->nm_move(m); }
-MovesetUnpacked MkRosterBase::wm_unpack(int mv_file, int ab_file) { need_wm(p_->W); return to_pub(p_->wm_unpack(mv_file, ab_file)); }
+MovesetUnpacked MkRosterBase::wm_unpack(int mv_file, int ab_file) { need_wm(p_->W); return p_->wm_unpack(mv_file, ab_file); }
 void MkRosterBase::port_wm_moveset(const std::string& key, int mv_file, int ab_file, int ref_ord, std::vector<std::string>& report,
                                    std::vector<MoveSlot>& out, std::vector<int>& ab) {
     need_wm(p_->W);
-    std::vector<Slot> o;
-    p_->port_wm_moveset(key, mv_file, ab_file, ref_ord, report, o, ab);
-    out.clear(); for (auto& s : o) out.push_back({ s.m, s.f2, s.f3, s.f4 });
+    p_->port_wm_moveset(key, mv_file, ab_file, ref_ord, report, out, ab);
 }
 const std::map<int, std::string>& MkRosterBase::vnames() const { return p_->vnames; }
 std::string MkRosterBase::vname(int m) const { return WmMoveLib::Impl::get_name(p_->vnames, m); }
