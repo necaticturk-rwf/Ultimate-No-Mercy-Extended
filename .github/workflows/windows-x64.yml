@@ -1,6 +1,12 @@
 name: Windows x64
 
 on:
+  push:
+    branches: [feature/saturday-night-pillman]
+    paths:
+      - '.github/workflows/windows-x64.yml'
+      - 'exe/WWFNoMercyRecomp/src/romimport/**'
+      - 'tools/romimport/native/**'
   workflow_dispatch:
     inputs:
       target:
@@ -18,7 +24,7 @@ jobs:
   checks:
     name: Windows x64 synthetic importer tests
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check portable build availability
         if: ${{ inputs.target == 'portable' && !github.event.repository.private }}
@@ -33,6 +39,22 @@ jobs:
       - name: Run the ROM-free importer regressions
         shell: pwsh
         run: ./tools/romimport/native/test_saturday_night.ps1
+      - name: Build the standalone importer
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'unm-importer-build'
+          ./tools/romimport/native/build_ri.ps1 -WindowsPortable -Out $out
+          $artifact = Join-Path $env:RUNNER_TEMP 'unm-importer'
+          New-Item -ItemType Directory -Path $artifact | Out-Null
+          Copy-Item "$out/ri_cli.exe", './LICENSE', './docs/SATURDAY_NIGHT.md' -Destination $artifact
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Ultimate-No-Mercy-Importer-Windows-x64
+          path: |
+            ${{ runner.temp }}/unm-importer/ri_cli.exe
+            ${{ runner.temp }}/unm-importer/LICENSE
+            ${{ runner.temp }}/unm-importer/SATURDAY_NIGHT.md
+          if-no-files-found: error
 
   portable:
     name: Audited Windows x64 portable ZIP

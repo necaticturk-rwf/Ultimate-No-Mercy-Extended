@@ -71,6 +71,11 @@ static std::optional<std::array<double, 3>> head_tone(const Bytes& d, const Pool
 
 WmModel wm_like_model(const RomFiles& wmf, const RomFiles& nm, const std::vector<const WmCapture*>& caps,
                       const std::vector<const uint8_t*>& kinds, const WmRecord& e, const std::string& sid, bool wm_rules) {
+    return wm_like_model([&](uint32_t id) { return wmf(id); }, nm, caps, kinds, e, sid, wm_rules);
+}
+
+WmModel wm_like_model(const std::function<Bytes(uint32_t)>& mesh_file, const RomFiles& nm, const std::vector<const WmCapture*>& caps,
+                      const std::vector<const uint8_t*>& kinds, const WmRecord& e, const std::string& sid, bool wm_rules) {
     WmModel M;
     for (int c = 0; c < 4; c++) {
         const WmCapture& cap = *caps[c];
@@ -79,7 +84,7 @@ WmModel wm_like_model(const RomFiles& wmf, const RomFiles& nm, const std::vector
         for (int o = 0xC8; o < 0xE0; o += 8) std::memset(&nmd[o], 0, 6);
         for (auto& p : cap.parts) {
             int o = p.k <= 20 ? p.at : 0xC8 + 8 * (p.k - 22);
-            uint32_t m = M.pool.one(wmf(p.mesh)), t = 0, q = 0;
+            uint32_t m = M.pool.one(mesh_file(p.mesh)), t = 0, q = 0;
             if (p.tex && !p.tex->empty()) {
                 if (!p.pal) fail("%s costume %d part %d: a picture with no palette", sid.c_str(), c, p.k);
                 std::tie(t, q) = M.pool.pair(*p.tex, *p.pal);

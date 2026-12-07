@@ -34,6 +34,10 @@ Bytes fixture() {
         put_be32(rom.data() + FILE_TABLE + 4 * id, offset);
     }
     put_be32(rom.data() + FILE_TABLE + 4 * 0x2877, 0x01012112 - FILE_BASE);
+    offset = 0x03B00000 - FILE_BASE;
+    for (uint32_t i = 0x2878; i < 0x3049; i++, offset += 8)
+        put_be32(rom.data() + FILE_TABLE + 4 * i, offset);
+    put_be32(rom.data() + FILE_TABLE + 4 * 0x3048, 0x03E1AB32 - FILE_BASE);
 
     // Entry 1 is a valid LZSS literal and entry 2 asks for more bytes than its payload encodes.
     rom[FILE_TABLE + 3] |= 1;
@@ -65,44 +69,44 @@ Bytes fixture() {
         }
         for (uint32_t k = 0; k < 4; k++) put_be32(record + 0x14 + 4 * k, look + 0x24 * k);
     }
-    put_be32(rom.data() + 0x03E0A1E0, 0x039BB560);
     return rom;
 }
 
 void test_primary() {
     const Bytes rom = fixture();
-    const SaturdayNightPrimary primary(rom);
+    const SaturdayNightRom primary(rom);
     const WmRecord pilot = primary.pillman();
     check(pilot.id == 0x0503 && pilot.moves == 986 && pilot.abilities == 985, "pilot identity");
     for (const auto& look : pilot.looks) check(look.size() == 36, "four bounded looks");
-    check(primary.secondary_candidate()["status"] == "unverified", "secondary table stays diagnostic");
+    check(primary.file(0x2879).size() == 8, "extended file range");
+    rejects([&] { primary.file(0x2878); }, "padding between banks exceeds the file allocation limit");
     check(primary.file(1) == Bytes{ 0xAB }, "LZSS literal");
     rejects([&] { primary.file(2); }, "truncated LZSS");
     rejects([&] { primary.file(0); }, "zero file ID");
-    rejects([&] { primary.file(0x2878); }, "file beyond the final boundary");
-    rejects([&] { SaturdayNightPrimary short_rom(std::span<const uint8_t>(rom).first(0x1000)); }, "wrong ROM size");
+    rejects([&] { primary.file(0x3049); }, "file beyond the final boundary");
+    rejects([&] { SaturdayNightRom short_rom(std::span<const uint8_t>(rom).first(0x1000)); }, "wrong ROM size");
     {
         Bytes invalid = rom;
         put_be32(invalid.data() + FILE_TABLE + 4, 0);
-        rejects([&] { SaturdayNightPrimary non_increasing(invalid); }, "non-increasing boundary");
+        rejects([&] { SaturdayNightRom non_increasing(invalid); }, "non-increasing boundary");
         put_be32(invalid.data() + FILE_TABLE + 4, 0x04000000);
-        rejects([&] { SaturdayNightPrimary outside(invalid); }, "boundary outside primary data");
+        rejects([&] { SaturdayNightRom outside(invalid); }, "boundary outside primary data");
     }
     {
         Bytes invalid = rom;
         uint8_t* pilot_record = main_address(invalid, RECORD + 31 * 0x24);
         put_be32(pilot_record, 0x80407FFF);
         invalid[0x01F05FFF] = 'X';
-        rejects([&] { SaturdayNightPrimary(invalid).pillman(); }, "unterminated name at relocated window end");
+        rejects([&] { SaturdayNightRom(invalid).pillman(); }, "unterminated name at relocated window end");
         put_be32(pilot_record, RELOCATED_NAME);
         put_be32(pilot_record + 0x14, 0x80408000);
-        rejects([&] { SaturdayNightPrimary(invalid).pillman(); }, "look outside relocated window");
+        rejects([&] { SaturdayNightRom(invalid).pillman(); }, "look outside relocated window");
         put_be32(pilot_record + 0x14, 0x80052000);
         put_be16(pilot_record + 14, 0);
-        rejects([&] { SaturdayNightPrimary(invalid).pillman(); }, "missing ability file");
+        rejects([&] { SaturdayNightRom(invalid).pillman(); }, "missing ability file");
         put_be16(pilot_record + 14, 985);
         put_be16(pilot_record + 4, 30);
-        rejects([&] { SaturdayNightPrimary(invalid).pillman(); }, "duplicate source ID");
+        rejects([&] { SaturdayNightRom(invalid).pillman(); }, "duplicate source ID");
     }
 }
 
@@ -118,7 +122,12 @@ void test_unpack() {
     check(emu.steps == 8 && decoded.first.size() == 292 && decoded.second.size() == 50, "unpack size and budget");
     check(decoded.first[0] == MoveSlot{ 0x1234, 1, 0, 0 } && decoded.second[0] == -2, "move flags and signed ability");
     rejects([&] { emu.r32(0x807FFFFF); }, "read across the RAM boundary");
-    rejects([&] { emu.w16(0xA0000000, 0); }, "unmapped write");
+    rejects([&] { emu.w16(0xA0800000, 0); }, "unmapped write");
+    const Bytes cartridge{ 0x12, 0x34, 0x56, 0x78 };
+    emu.map_cartridge_words(0xB1F00000, cartridge);
+    check(emu.r32(0xB1F00000) == 0x12345678, "mapped cartridge read");
+    rejects([&] { emu.w32(0xB1F00000, 0); }, "cartridge is read-only");
+    rejects([&] { emu.r32(0xB1F00001); }, "cartridge read crossing the mapped end");
     rejects([&] { wm_unpack_moves(emu, { 0x12, 0x34, 1 }, { 0xFF, 0xFE }, 2); }, "instruction limit");
 }
 

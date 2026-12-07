@@ -15,6 +15,7 @@
 #pragma once
 #include "ri_core.h"
 #include <functional>
+#include <span>
 #include <unordered_map>
 
 namespace ri {
@@ -41,7 +42,13 @@ public:
     static uint32_t ix(uint32_t a) { return a & 0x7FFFFF; }
     uint8_t r8(uint32_t a) const { return m_[ram_index(a, 1)]; }
     uint16_t r16(uint32_t a) const { return be16(&m_[ram_index(a, 2)]); }
-    uint32_t r32(uint32_t a) const { return be32(&m_[ram_index(a, 4)]); }
+    uint32_t r32(uint32_t a) const {
+        const uint32_t offset = a - cartridge_base_;
+        if (cartridge_.size() >= 4 && offset <= cartridge_.size() - 4) return be32(cartridge_.data() + offset);
+        return be32(&m_[ram_index(a, 4)]);
+    }
+    // A readonly cartridge window for word copies by the ROM's own startup routines.
+    void map_cartridge_words(uint32_t base, std::span<const uint8_t> bytes) { cartridge_base_ = base; cartridge_ = bytes; }
     void w8(uint32_t a, uint32_t v) { m_[ram_index(a, 1)] = (uint8_t)v; }
     void w16(uint32_t a, uint32_t v) { put_be16(&m_[ram_index(a, 2)], v); }
     void w32(uint32_t a, uint32_t v) { put_be32(&m_[ram_index(a, 4)], v); }
@@ -58,12 +65,14 @@ public:
 
 private:
     uint32_t ram_index(uint32_t a, size_t n) const {
-        uint32_t at = a - 0x80000000u;
+        const uint32_t at = (a & ~0x20000000u) - 0x80000000u;
         if (strict_ram_ && (at >= SIZE || n > SIZE - at))
-            throw MipsStop(strf("access of %zu bytes at %08x is outside KSEG0 RAM (pc %08x)", n, a, pc));
+            throw MipsStop(strf("access of %zu bytes at %08x is outside mapped RAM (pc %08x)", n, a, pc));
         return ix(a);
     }
     bool strict_ram_ = false;    // deny unmapped and wrapped addresses for bounded source routines
+    uint32_t cartridge_base_ = 0;
+    std::span<const uint8_t> cartridge_;
     std::vector<uint8_t> m_;      // SIZE + a few bytes of slack (a word read at the very end)
 };
 

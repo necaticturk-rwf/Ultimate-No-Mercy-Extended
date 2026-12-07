@@ -7,16 +7,16 @@ namespace ri {
 
 inline constexpr char SATURDAY_NIGHT_TITLE[] = "WCW Saturday Night Remastered USA v1.0";
 inline constexpr char SATURDAY_NIGHT_PILLMAN_ID[] = "saturday_night_usa_1_0_0503_brian_pillman";
-inline constexpr int SATURDAY_NIGHT_PREVIEW_VERSION = 1;
+inline constexpr int SATURDAY_NIGHT_PREVIEW_VERSION = 2;
 
-// Structural reader for the observed primary table only. It cannot resolve match-time file overrides.
-class SaturdayNightPrimary {
+// The contiguous file table loaded by the exact USA v1.0 boot code.
+class SaturdayNightRom {
 public:
-    explicit SaturdayNightPrimary(std::span<const uint8_t> rom);
+    explicit SaturdayNightRom(std::span<const uint8_t> rom);
     WmRecord pillman() const;                   // validates the roster layout before selecting the pilot
-    Bytes file(uint32_t id) const;               // a bounded, strictly decoded primary entry
+    Bytes file(uint32_t id) const;
+    std::span<const uint8_t> bytes() const { return rom_; }
     Bytes ram_image() const;                    // the two observed static mappings, in an otherwise empty RDRAM image
-    ojson secondary_candidate() const;         // metadata for investigation, never used as a file table
 
 private:
     std::span<const uint8_t> mapped(uint32_t address) const;
@@ -29,7 +29,7 @@ private:
 ojson saturday_night_preview(Roms& roms, const fs::path& importer_data);
 
 // Candidate IDs are inspected against the target's actual packing lists. No moves or abilities are packed here.
-ojson saturday_night_move_candidates(Roms& roms, const fs::path& importer_data, const SaturdayNightPrimary& source,
+ojson saturday_night_move_candidates(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source,
                                    const MovesetUnpacked& moveset);
 
 }  // namespace ri

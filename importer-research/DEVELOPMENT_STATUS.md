@@ -1,5 +1,16 @@
 # Development status — Ultimate No Mercy Extended
 
+## Standalone model stage
+
+Authorized access to the stated private release gave the exact Saturday Night USA v1.0 ROM. The ROM's boot and
+file-info routines confirmed a single 12,361-boundary table with 12,360 ranges. A bounded run of the source loader
+produced four distinct Pillman descriptors using this revision's relocated roster. See the
+[0.87.0 folder compatibility and standalone commands](../docs/SATURDAY_NIGHT.md).
+
+The native standalone model path still needs the authorized No Mercy USA Rev 1 ROM to produce the target hands,
+fit the wrists and render the target-format portrait. A validated complete moveset and abilities remain prerequisites
+for creating a wrestler folder. The earlier branch status below records the first session.
+
 ## Extended pilot branch
 
 - Verified upstream tag `v0.87.0` at `7d2809d550102165414fc67d18c741c4822b5d3b`. The four importer blob IDs below match.

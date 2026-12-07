@@ -36,6 +36,8 @@ WmCaps wm_rig_caps(Roms& R, const RiData& D);
 // costumes' captures (him in each), each one's hands' kinds table, his record (the looks' first byte picks the kind).
 WmModel wm_like_model(const RomFiles& files, const RomFiles& nm, const std::vector<const WmCapture*>& caps,
                       const std::vector<const uint8_t*>& kinds, const WmRecord& e, const std::string& sid, bool wm_rules);
+WmModel wm_like_model(const std::function<Bytes(uint32_t)>& mesh_file, const RomFiles& nm, const std::vector<const WmCapture*>& caps,
+                      const std::vector<const uint8_t*>& kinds, const WmRecord& e, const std::string& sid, bool wm_rules);
 // build_model_caps: his four costumes from his captures, No Mercy's hands in his skin, wrists fitted, palettes padded.
 WmModel wm_build_model(Roms& R, const WmCaps& caps, const WmRecord& e, const std::string& sid);
 

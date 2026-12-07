@@ -12,14 +12,19 @@ $player = Join-Path $private 'release-inputs/v0.87.0'
 $port = 'exe/WWFNoMercyRecomp'
 $stockRom = 'roms/WWF No Mercy (USA) (Rev 1).z64'
 $sixRom = 'six-engine/NoMercySix/nomercy.z64'
+$rsp = "$port/rsp/nomercy_audio.cpp"
+$sixDb = 'six-engine/work/db.pkl'
+$knownSixSha = '6b4ff404b2505772fbab591e901ab96cc4891dd8'
 $inputs = [ordered]@{
     $stockRom = "$private/$stockRom"
-    $sixRom = "$private/generated/$sixRom"
     "$port/RecompiledFuncs" = "$private/generated/$port/RecompiledFuncs"
-    "$port/rsp/nomercy_audio.cpp" = "$private/generated/$port/rsp/nomercy_audio.cpp"
-    'six-engine/work/db.pkl' = "$private/generated/six-engine/work/db.pkl"
     'mod/build/content.bin' = "$player/mod/build/content.bin"
     'mod/build/wmport.bin' = "$player/mod/build/wmport.bin"
+}
+foreach ($generated in $sixRom, $rsp, $sixDb) {
+    if (Test-Path -LiteralPath "$private/generated/$generated" -PathType Leaf) {
+        $inputs[$generated] = "$private/generated/$generated"
+    }
 }
 foreach ($line in Get-Content -LiteralPath "$source/tools/layout/private_links.txt") {
     if ($line -match '^file\s+\|\s+(mod/src/\S+\.h)\s+\|') {
@@ -35,9 +40,11 @@ if ($missing.Count) { throw ("Incomplete local release inputs: " + ($missing -jo
 if (-not (Get-ChildItem -LiteralPath $inputs["$port/RecompiledFuncs"] -Filter '*.c' -File | Select-Object -First 1)) {
     throw 'RecompiledFuncs needs the generated and repaired C files for v0.87.0.'
 }
-if ((Get-FileHash -LiteralPath $inputs[$stockRom] -Algorithm SHA1).Hash -ne '91cee3d096f4a76644d8b35b9aead6448909abd1' -or
-    (Get-FileHash -LiteralPath $inputs[$sixRom] -Algorithm SHA1).Hash -ne '6b4ff404b2505772fbab591e901ab96cc4891dd8') {
-    throw 'The local base and six-man ROMs must match the pinned build fingerprints in big-endian order.'
+if ((Get-FileHash -LiteralPath $inputs[$stockRom] -Algorithm SHA1).Hash -ne '91cee3d096f4a76644d8b35b9aead6448909abd1') {
+    throw 'The stock ROM must match No Mercy USA Rev 1 in big-endian order.'
+}
+if ($inputs.Contains($sixRom) -and (Get-FileHash -LiteralPath $inputs[$sixRom] -Algorithm SHA1).Hash -ne $knownSixSha) {
+    throw 'The supplied six-man ROM does not match the pinned release build fingerprint.'
 }
 
 git -C $source merge-base --is-ancestor 7d2809d550102165414fc67d18c741c4822b5d3b HEAD
@@ -65,6 +72,13 @@ try {
     $env:UNM_PRIVATE = $private
     & "$tree/tools/ci/setup-windows.ps1"
     . "$tree/toolchain/env.ps1"
+    if (-not $inputs.Contains($sixRom)) {
+        python "$tree/tools/firstrun/make_six_rom.py" "$tree/$stockRom" "$tree/$sixRom"
+        if ($LASTEXITCODE) { throw 'Six-man runtime ROM generation failed.' }
+        if ((Get-FileHash -LiteralPath "$tree/$sixRom" -Algorithm SHA1).Hash -ne $knownSixSha) {
+            throw "The generated runtime ROM differs from the historical release build input. Supply the reviewed generated/$sixRom."
+        }
+    }
 
     $modToolBuild = Join-Path $work 'modtool'
     $cc = Join-Path $tree 'toolchain/llvm-mingw/bin/x86_64-w64-mingw32-clang.exe'
@@ -72,10 +86,27 @@ try {
     cmake -S "$tree/libs/N64Recomp" -B $modToolBuild -G Ninja -DCMAKE_BUILD_TYPE=Release `
         "-DCMAKE_C_COMPILER=$cc" "-DCMAKE_CXX_COMPILER=$cxx" -DCMAKE_EXE_LINKER_FLAGS=-static
     if ($LASTEXITCODE) { throw 'RecompModTool configure failed.' }
-    cmake --build $modToolBuild --target RecompModTool
-    if ($LASTEXITCODE) { throw 'RecompModTool build failed.' }
+    $targets = @('RecompModTool')
+    if (-not $inputs.Contains($rsp)) { $targets += 'RSPRecomp' }
+    cmake --build $modToolBuild --target @targets
+    if ($LASTEXITCODE) { throw 'Recompilation tool build failed.' }
     New-Item -ItemType Directory -Path "$tree/toolchain/bin" | Out-Null
     Copy-Item -LiteralPath "$modToolBuild/RecompModTool.exe" -Destination "$tree/toolchain/bin/RecompModTool.exe"
+    if (-not $inputs.Contains($rsp)) {
+        Copy-Item -LiteralPath "$tree/$stockRom" -Destination "$tree/$port/nomercy.z64"
+        & "$modToolBuild/RSPRecomp.exe" "$tree/$port/rsp/nomercy_audio.toml"
+        if ($LASTEXITCODE -or -not (Test-Path -LiteralPath "$tree/$rsp" -PathType Leaf) -or
+            (Get-Item -LiteralPath "$tree/$rsp").Length -eq 0) { throw 'RSP audio recompilation failed.' }
+    }
+    if (-not $inputs.Contains($sixDb)) {
+        Push-Location "$tree/six-engine/work"
+        try {
+            python db.py
+            if ($LASTEXITCODE -or -not (Test-Path -LiteralPath "$tree/$sixDb" -PathType Leaf)) {
+                throw 'The six-engine symbol database generator failed.'
+            }
+        } finally { Pop-Location }
+    }
 
     & "$tree/$port/tools/ffmpeg_build/build_ffmpeg.ps1"
     if ($LASTEXITCODE) { throw 'FFmpeg and dav1d build failed.' }
@@ -88,7 +119,7 @@ try {
         throw 'The Windows x64 game build failed.'
     }
 
-    $auditRoms = @($inputs[$sixRom]) + @(
+    $auditRoms = @("$tree/$sixRom") + @(
         Get-ChildItem -LiteralPath "$private/roms" -Recurse -File |
             Where-Object { $_.Extension -in '.z64', '.n64', '.v64', '.zip', '.xdelta' } |
             ForEach-Object { $_.FullName }

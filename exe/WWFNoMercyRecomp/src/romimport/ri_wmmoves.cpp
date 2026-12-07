@@ -1367,7 +1367,7 @@ WmPortedMoveset baddblood_moveset(Roms& R, const fs::path& ri_data_dir, const Wm
 }
 
 
-ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const SaturdayNightPrimary& source,
+ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const SaturdayNightRom& source,
                                    const MovesetUnpacked& moveset) {
     const RomFiles* target = R.files("nomercy");
     const GameInfo& profile = *game_info("nomercy");
@@ -1456,7 +1456,7 @@ ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const Saturd
             { "references_changed_primary_files", changed }, { "flags_fit_target_bits", flags_fit } });
     }
     return {
-        { "status", "candidates_only" }, { "asset_resolution", "primary_table_only" },
+        { "status", "candidates_only" }, { "asset_resolution", "usa_1_0_file_table" },
         { "target_sha1", profile.sha1 }, { "slot_status_counts", counts }, { "empty_or_sentinel", empty },
         { "changed_primary_animation_file_ids_from_research", CHANGED }, { "slots", rows },
         { "needs_validation", { "runtime_overrides", "move_properties", "flag_meanings", "abilities", "finisher_and_taunts", "library_and_round_trip" } },

@@ -1,9 +1,9 @@
 # Windows x64 GitHub Actions
 
-`.github/workflows/windows-x64.yml` iki elle başlatılan hedef sunar. İkisi de Windows x64 kullanır.
+`.github/workflows/windows-x64.yml` iki Windows x64 hedefi sunar.
 
-- **`checks`** GitHub’ın Windows runner’ında sentetik Saturday Night testlerini derler ve çalıştırır. ROM ve özel derleme
-  girdisi gerektirmez. Testler tam oyun derlemesinden bağımsız çalışır.
+- **`checks`** GitHub’ın Windows runner’ında sentetik Saturday Night testlerini çalıştırır ve ayrı `ri_cli.exe` aracını derler.
+  ROM ve özel derleme girdisi gerekmez. Pillman feature dalında importer kodu değiştiğinde de tetiklenir.
 - **`portable`** özel bir GitHub deposunda `self-hosted, Windows, X64, unm-release` etiketli yetkili Windows runner’ında
   çalışır. `checks` başarılı olduktan sonra oyun ve mod derlenir. Paket denetimi `RESULT: CLEAN` sonucunu verirse
   indirilebilir Windows x64 ZIP’i ve SHA-256 dosyası Actions artifact’i olarak yüklenir.
@@ -21,8 +21,7 @@ Upstream’in `private` yerleşimi esas alınır.
 | `UNM_PRIVATE` altındaki giriş | Kullanımı |
 | --- | --- |
 | `roms/WWF No Mercy (USA) (Rev 1).z64` ve hazırlıkta kullanılan diğer yerel ROM/patch dosyaları | İlk açılış planını doğrulama ve paket denetimi |
-| `generated/six-engine/NoMercySix/nomercy.z64`, `generated/six-engine/work/db.pkl` | Altı kişilik motor, ASM yamaları ve AOT |
-| `generated/exe/WWFNoMercyRecomp/RecompiledFuncs/`, `generated/exe/WWFNoMercyRecomp/rsp/nomercy_audio.cpp` | Bu sürümün düzeltilmiş ana oyun ve RSP çevirileri |
+| `generated/exe/WWFNoMercyRecomp/RecompiledFuncs/` | Bu sürümün düzeltilmiş ana oyun çevirisi |
 | `release-inputs/v0.87.0/mod/src/` | `tools/layout/private_links.txt` içinde `mod/src` için listelenen, oyuncu yapılandırmasıyla üretilmiş başlıklar |
 | `release-inputs/v0.87.0/mod/build/content.bin`, `release-inputs/v0.87.0/mod/build/wmport.bin` | Başlıklarla eşleşen plan girdileri |
 | `generated/mod/src/`, `editor/data/{aliases,builtin_roster}.json` | Upstream paket denetiminde kullanılan geliştirici başlıkları ve varsayılan roster verileri |
@@ -31,6 +30,20 @@ Temiz klonda bu girdilerin üretim zinciri henüz tamamlanmadı. ROM ve ham oyun
 `setup-windows.ps1` sürümü sabitlenmiş LLVM-MinGW, Zig, CMake, Ninja, SDL2, DirectX-Headers, NASM, Meson ve NumPy’yi
 doğrulanmış arşivlerle hazırlar. Workflow Python 3.10 x64’ü kurar. `build-portable.ps1` izole bir kaynak dizininde
 RecompModTool ve FFmpeg/dav1d’yi derler, ardından `build_mod.ps1`, `build_exe.ps1` ve `make_package.ps1` çalıştırır.
+
+| Üretilebilen girdi | Kullanılan kaynak ve doğrulama |
+| --- | --- |
+| RSP audio C++ | Derleme, hazır girdi yoksa vendored RSPRecomp ve `rsp/nomercy_audio.toml` ile doğrulanmış Rev 1 ROM’undan üretir. |
+| Six-engine ROM | `make_six_rom.py`, ilk açılışla aynı takip edilen yama tablosunu uygular. Tarihsel paket ROM’unun SHA-1 değeriyle eşleşme gerekir. Farklıysa `generated/six-engine/NoMercySix/nomercy.z64` altında incelenmiş tarihsel girdi gerekir. |
+| `db.pkl` ve six-engine sembolleri | Hazır veritabanı yoksa `six-engine/work/db.py`, symbol TOML ve düzeltilmiş C çevirisinden üretir. Mod yama üreticisi, taşıma ağacı yoksa depodaki `rwblob` sembollerini kullanır. |
+| `mod_aot` | `build_exe.ps1`, oluşturulan NRM ve six-engine ROM ile yeniden üretir. |
+| SDL2 ve FFmpeg | SDL2 dağıtımı SHA-256 ile doğrulanır. FFmpeg/dav1d depodaki kaynaklarla Windows x64 için derlenir. |
+
+N64Recomp yapılandırması ve post-regen düzeltme araçları depoda. Ana oyun çevirisi için v0.87.0’ın six-engine
+taşıma girdileri, düzeltme zinciri ve runtime denetimi birlikte doğrulanmalıdır. `six-engine/work/port/regen.py`
+güncel checkout’ta taşınmamış özel taşıma dizinine başvurur. Mod başlıklarının bir bölümü `mod/gen` ve
+`ri_cli` üreticileriyle çıkarılabilir. Nihai paket için eşleşen oyuncu başlıkları ve içerik paketlerinin upstream
+plan denetimini geçmesi gerekir. Editor verileri ve geliştirici referans başlıkları da paketleyicinin yerel girdileridir.
 
 `build_test.ps1` oyun içi QA için test blob’u üretir. `deploy.ps1` geliştiricinin kurulu oyun dizinine yazar. Paket
 workflow’u bu iki adımı çağırmaz. Windows oyun testi için ayrı bir taşınabilir kopya kullanılır.

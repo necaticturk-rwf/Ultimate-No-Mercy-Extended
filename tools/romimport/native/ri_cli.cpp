@@ -54,6 +54,7 @@
 #include <cstdio>
 
 using namespace ri;
+int saturday_night_model_command(Roms& roms, const fs::path* destination);
 #include "ri_selftest_redux.inc"
 #include "ri_cli_wmmedia.inc"     // ri_cli wmmedia <roms> <load maps> <wm2000 fixes folder> <out> [sid,...] [--steps <dir>]
 #include "ri_cli_wmmoves.inc"     // ri_cli wmmoves <roms> <ri data> <wm2000 fixes folder> <out> [sid,...]
@@ -102,6 +103,11 @@ int main(int argc, char** argv) {
             return 0;
         }
         Roms R(argv[2]);
+        if (cmd == "saturday-night-capture" && argc == 3) return saturday_night_model_command(R, nullptr);
+        if (cmd == "saturday-night-model" && argc == 4) {
+            const fs::path out(argv[3]);
+            return saturday_night_model_command(R, &out);
+        }
         if (cmd == "saturday-night" && argc == 4) {
             const auto preview = saturday_night_preview(R, argv[3]);
             if (preview.is_null()) fail("put the exact WCW Saturday Night Remastered USA v1.0 ROM in the given ROM folder");

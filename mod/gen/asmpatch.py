@@ -28,10 +28,12 @@ OVL_SLOT_A = ("ovl_a",)            # loaded with the menus' b / c / d
 # the six-man engine's functions (its build's syms/dump.toml): the six-man ROM's copies of the game's functions may
 # call them (func_8013486C -> rw_rumble_fill)
 SIX_SYMS = {}
-for _p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "six-engine", "NoMercySix", "syms", "dump.toml"),):
+for _p in (nmp("/home/devbox/src/NoMercySix/syms/dump.toml"),
+           nmp("/home/devbox/src/WWFNoMercyRecomp/syms/dump.toml")):
     if os.path.exists(_p):
         for _m in re.finditer(r'name = "(\w+)", vram = 0x([0-9A-Fa-f]+)', open(_p).read()):
-            if int(_m.group(2), 16) >= 0x80700000: SIX_SYMS[int(_m.group(2), 16)] = _m.group(1)
+            if int(_m.group(2), 16) >= 0x80700000:
+                SIX_SYMS.setdefault(int(_m.group(2), 16), _m.group(1))
 def func_name(target, caller_sec):
     cands = by_addr.get(target, [])
     for want in (caller_sec, "main_1050"):

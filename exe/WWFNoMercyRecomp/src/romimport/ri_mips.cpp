@@ -78,6 +78,7 @@ void Emu::step() {
         case 8: take(r[rs]); break;
         case 9: { uint32_t t = r[rs]; r[rd] = npc + 4; take(t); break; }
         case 13: throw MipsStop(strf("break at %08x", cur));
+        case 15: break;                                            // sync: interpreter accesses are sequential
         case 16: r[rd] = hi; break;
         case 17: hi = r[rs]; break;
         case 18: r[rd] = lo; break;
