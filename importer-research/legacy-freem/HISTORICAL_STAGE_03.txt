@@ -1,0 +1,20 @@
+AKI Wrestler Importer - Alpha 0.3 / verified source capture
+
+Tested with the supplied Freem 2024-06-15 ROM and actual Project64 state.
+P1 Misawa and P2 Kawada, P3/P4 inactive.
+
+Run (Python 3, no extra dependencies):
+  python verified_capture.py "path/to/freem.z64" "path/to/match.pj.zip" "new_output_folder"
+The output directory must not already exist. ROM and save state are read-only.
+The captured models directory contains actual extracted source files for the supplied match.
+
+IMPORTANT: NOT an Ultimate No Mercy installable wrestler. Do not copy into wrestlers.
+Only the loaded attire model is captured for each active player; four original attire records
+are present as raw VPW2 data, not four assembled models. Overlay palette/texture links are
+candidate links, not confirmed composites. Geometry, color composition, body scaling,
+portrait and moveset conversion to No Mercy remain unverified. No game files are modified.
+
+Technical references:
+https://vpw.ajworld.net/vpw2/playermap_2019.txt
+https://vpw.ajworld.net/vpw2/wrestler_modeltex.txt
+https://vpw.ajworld.net/nomercy/wrestler_modeltex.txt

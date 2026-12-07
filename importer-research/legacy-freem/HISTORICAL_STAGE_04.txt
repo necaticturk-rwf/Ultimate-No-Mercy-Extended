@@ -1,0 +1,30 @@
+AKI Wrestler Importer Alpha 0.4 – Misawa / model testi
+====================================================
+Ultimate No Mercy 0.87.0 icin deneysel, bagimsiz guresci paketi.
+
+KURULUM
+1. Oyunu kapat. Tercihen ayri test kopyasini kullan.
+2. ZIP icindeki wrestlers/Freem/freem_misawa_model_test klasorunu oyunun
+   wrestlers/Freem/ klasorune kopyala. Baska dosya kopyalama gerekmez.
+3. Oyunu ac. Superstar Select > MORE sayfalarinda MITSUHARU MISAWA'yi ara.
+4. Normal 1v1 Exhibition macinda once model gorunumunu kontrol et.
+5. Sorun olursa oyunu kapat ve sadece freem_misawa_model_test klasorunu sil.
+   Log dosyasinda [wrestlers] / model satirlarini kontrol et.
+
+BU SURUMUN KAPSAMI
+- Gercek Freem 2024/06/15 ROM ve Project64 state'den gelen model, texture ve paletler.
+- 20 kaynak geometri incelendi; 16 tanesi dogrudan model paketi olarak eklenir,
+  4 el geometrisi No Mercy'nin kendi sabit slotlarini kullanir.
+- Katmanlar deneysel olarak birlestirildi (alfa bitine gore); VPW2'nin renk
+  secim bayraklari ve aynalama davranisi birebir yeniden uygulanmadi.
+- 4 gorunum yuvasi ayni yakalanmis kostumu kullanir.
+- Portrait orijinal secim fotografi degil; ROM'daki yuz dokusundan uretilmistir.
+- Moveset ve AI Chris Benoit'ten gecici olarak miras alinir. Orijinal VPW2
+  hareketleri, muzik ve giris animasyonlari donusturulmedi.
+- Model dosya yapisi mevcut WM2K ve Revenge paketleri ile karsilastirildi.
+  Gercek oyunda acilis veya mac testi YAPILAMADI. Bu bir uyumluluk testidir.
+- Herhangi bir mevcut karakter, ROM, config, roster ya da EXE degistirilmez.
+
+build_model_test.py: Alpha 0.3 capture klasorunden model paketi uretir.
+Python 3 + Pillow gerektirir, ancak hazir paketi kullanmak icin Python gerekmez.
+conversion_report.json ve texture_preview.png: teknik rapor ve acilmis doku onizlemesi.

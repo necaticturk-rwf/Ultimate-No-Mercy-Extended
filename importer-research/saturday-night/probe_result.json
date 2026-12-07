@@ -1,0 +1,2050 @@
+{
+  "sha1": "da9f80bbc2179267538cc46fffc29fd3da2b2ec8",
+  "sha256": "53e9f548a364da34c311a1e74b0ca775325d70ef76e23f22f6b1b161fe56063d",
+  "rom_size": 67108864,
+  "header_title": "WCW Sat Night BAMP",
+  "primary_table": {
+    "rom_offset": "0x3e00000",
+    "entry_count": 10360,
+    "nonempty_ranges": 10359,
+    "data_base": "0x144aa0",
+    "data_end": "0x1012112",
+    "compressed_ranges": 3215
+  },
+  "unresolved_secondary_table_candidate": "0x3e0a1e0",
+  "roster_count": 76,
+  "named_records_with_moves_and_abilities": 58,
+  "edit_placeholders": 16,
+  "empty_or_dummy": 2,
+  "records": [
+    {
+      "slot": 0,
+      "source_id": "0x0000",
+      "ordinal": 0,
+      "raw_name": "",
+      "classification": "empty_or_dummy",
+      "height_code": 36,
+      "weight_code": 500,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040874",
+        "0x00040898",
+        "0x000408BC"
+      ]
+    },
+    {
+      "slot": 1,
+      "source_id": "0x0001",
+      "ordinal": 1,
+      "raw_name": "<STING>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 150,
+      "music_slot": 41,
+      "video_slot": 0,
+      "moves": {
+        "id": 958,
+        "rom_offset": "0x0032E026",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 957,
+        "rom_offset": "0x0032E008",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003EC30",
+        "0x0003EC54",
+        "0x0003EC78",
+        "0x0003EC9C"
+      ]
+    },
+    {
+      "slot": 2,
+      "source_id": "0x0002",
+      "ordinal": 2,
+      "raw_name": "LEX <LUGER>",
+      "classification": "named_record",
+      "height_code": 16,
+      "weight_code": 170,
+      "music_slot": 6,
+      "video_slot": 0,
+      "moves": {
+        "id": 1046,
+        "rom_offset": "0x0033079C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1045,
+        "rom_offset": "0x0033077E",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003ECC0",
+        "0x0003ECE4",
+        "0x0003ED08",
+        "0x0003ED2C"
+      ]
+    },
+    {
+      "slot": 3,
+      "source_id": "0x0003",
+      "ordinal": 3,
+      "raw_name": "HARLEY <RACE>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 153,
+      "music_slot": 45,
+      "video_slot": 0,
+      "moves": {
+        "id": 1032,
+        "rom_offset": "0x00330164",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1031,
+        "rom_offset": "0x00330146",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003ED50",
+        "0x0003ED74",
+        "0x0003ED98",
+        "0x0003EDBC"
+      ]
+    },
+    {
+      "slot": 4,
+      "source_id": "0x0004",
+      "ordinal": 4,
+      "raw_name": "T.<FUJINAMI>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 138,
+      "music_slot": 27,
+      "video_slot": 0,
+      "moves": {
+        "id": 988,
+        "rom_offset": "0x0032EDA0",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 987,
+        "rom_offset": "0x0032ED82",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003EDE0",
+        "0x0003EE04",
+        "0x0003EE28",
+        "0x0003EE4C"
+      ]
+    },
+    {
+      "slot": 5,
+      "source_id": "0x0005",
+      "ordinal": 5,
+      "raw_name": "<DUSTY> RHODES",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 175,
+      "music_slot": 17,
+      "video_slot": 0,
+      "moves": {
+        "id": 974,
+        "rom_offset": "0x0032E756",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 973,
+        "rom_offset": "0x0032E738",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003EE70",
+        "0x0003EE94",
+        "0x0003EEB8",
+        "0x0003EEDC"
+      ]
+    },
+    {
+      "slot": 6,
+      "source_id": "0x0101",
+      "ordinal": 6,
+      "raw_name": "<SID> VICIOUS",
+      "classification": "named_record",
+      "height_code": 21,
+      "weight_code": 217,
+      "music_slot": 10,
+      "video_slot": 0,
+      "moves": {
+        "id": 1068,
+        "rom_offset": "0x00331158",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1067,
+        "rom_offset": "0x0033113A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003EF00",
+        "0x0003EF24",
+        "0x0003EF48",
+        "0x0003EF6C"
+      ]
+    },
+    {
+      "slot": 7,
+      "source_id": "0x0102",
+      "ordinal": 7,
+      "raw_name": "MIKE <ROTUNDA>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 148,
+      "music_slot": 40,
+      "video_slot": 0,
+      "moves": {
+        "id": 1008,
+        "rom_offset": "0x0032F69C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1007,
+        "rom_offset": "0x0032F67E",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003EF90",
+        "0x0003EFB4",
+        "0x0003EFD8",
+        "0x0003EFFC"
+      ]
+    },
+    {
+      "slot": 8,
+      "source_id": "0x0103",
+      "ordinal": 8,
+      "raw_name": "RIC <FLAIR>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 143,
+      "music_slot": 29,
+      "video_slot": 0,
+      "moves": {
+        "id": 1072,
+        "rom_offset": "0x00331324",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1071,
+        "rom_offset": "0x00331306",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F020",
+        "0x0003F044",
+        "0x0003F068",
+        "0x0003F08C"
+      ]
+    },
+    {
+      "slot": 9,
+      "source_id": "0x0104",
+      "ordinal": 9,
+      "raw_name": "<DR. DEATH>",
+      "classification": "named_record",
+      "height_code": 16,
+      "weight_code": 184,
+      "music_slot": 19,
+      "video_slot": 0,
+      "moves": {
+        "id": 1054,
+        "rom_offset": "0x00330B0E",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1053,
+        "rom_offset": "0x00330AF0",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F0B0",
+        "0x0003F0D4",
+        "0x0003F0F8",
+        "0x0003F11C"
+      ]
+    },
+    {
+      "slot": 10,
+      "source_id": "0x0105",
+      "ordinal": 10,
+      "raw_name": "RON <SIMMONS",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 170,
+      "music_slot": 30,
+      "video_slot": 0,
+      "moves": {
+        "id": 992,
+        "rom_offset": "0x0032EF6C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 991,
+        "rom_offset": "0x0032EF4E",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F164",
+        "0x0003F140",
+        "0x0003F1AC",
+        "0x0003F188"
+      ]
+    },
+    {
+      "slot": 11,
+      "source_id": "0x0106",
+      "ordinal": 11,
+      "raw_name": "BUTCH <REED>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 162,
+      "music_slot": 26,
+      "video_slot": 0,
+      "moves": {
+        "id": 968,
+        "rom_offset": "0x0032E4A4",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 967,
+        "rom_offset": "0x0032E486",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F1D0",
+        "0x0003F1F4",
+        "0x0003F218",
+        "0x0003F23C"
+      ]
+    },
+    {
+      "slot": 12,
+      "source_id": "0x0107",
+      "ordinal": 12,
+      "raw_name": "NIKITA <KOLOFF>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 175,
+      "music_slot": 28,
+      "video_slot": 0,
+      "moves": {
+        "id": 966,
+        "rom_offset": "0x0032E3BE",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 965,
+        "rom_offset": "0x0032E3A0",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F260",
+        "0x0003F284",
+        "0x0003F2A8",
+        "0x0003F2CC"
+      ]
+    },
+    {
+      "slot": 13,
+      "source_id": "0x0108",
+      "ordinal": 13,
+      "raw_name": "PAUL <ORNDORFF>",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 152,
+      "music_slot": 36,
+      "video_slot": 0,
+      "moves": {
+        "id": 1074,
+        "rom_offset": "0x0033140A",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1073,
+        "rom_offset": "0x003313EC",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F2F0",
+        "0x0003F314",
+        "0x0003F338",
+        "0x0003F35C"
+      ]
+    },
+    {
+      "slot": 14,
+      "source_id": "0x0109",
+      "ordinal": 14,
+      "raw_name": "DAN <SPIVEY>",
+      "classification": "named_record",
+      "height_code": 19,
+      "weight_code": 190,
+      "music_slot": 10,
+      "video_slot": 0,
+      "moves": {
+        "id": 1034,
+        "rom_offset": "0x0033024A",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1033,
+        "rom_offset": "0x0033022C",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F380",
+        "0x0003F3A4",
+        "0x0003F3C8",
+        "0x0003F3EC"
+      ]
+    },
+    {
+      "slot": 15,
+      "source_id": "0x010B",
+      "ordinal": 15,
+      "raw_name": "LARRY <ZBYSZCO>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 141,
+      "music_slot": 18,
+      "video_slot": 0,
+      "moves": {
+        "id": 960,
+        "rom_offset": "0x0032E10C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 959,
+        "rom_offset": "0x0032E0EE",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F410",
+        "0x0003F434",
+        "0x0003F458",
+        "0x0003F47C"
+      ]
+    },
+    {
+      "slot": 16,
+      "source_id": "0x0201",
+      "ordinal": 16,
+      "raw_name": "RICKY <STEAMBOAT>",
+      "classification": "named_record",
+      "height_code": 10,
+      "weight_code": 135,
+      "music_slot": 4,
+      "video_slot": 0,
+      "moves": {
+        "id": 962,
+        "rom_offset": "0x0032E1F2",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 961,
+        "rom_offset": "0x0032E1D4",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F4A0",
+        "0x0003F4C4",
+        "0x0003F4E8",
+        "0x0003F50C"
+      ]
+    },
+    {
+      "slot": 17,
+      "source_id": "0x0202",
+      "ordinal": 17,
+      "raw_name": "DUSTIN <RHODES>",
+      "classification": "named_record",
+      "height_code": 18,
+      "weight_code": 160,
+      "music_slot": 17,
+      "video_slot": 0,
+      "moves": {
+        "id": 1026,
+        "rom_offset": "0x0032FEB2",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1025,
+        "rom_offset": "0x0032FE94",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F530",
+        "0x0003F554",
+        "0x0003F578",
+        "0x0003F59C"
+      ]
+    },
+    {
+      "slot": 18,
+      "source_id": "0x0203",
+      "ordinal": 18,
+      "raw_name": "STEVEN <REGAL>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 144,
+      "music_slot": 37,
+      "video_slot": 0,
+      "moves": {
+        "id": 1052,
+        "rom_offset": "0x00330A28",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1051,
+        "rom_offset": "0x00330A0A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F5C0",
+        "0x0003F5E4",
+        "0x0003F608",
+        "0x0003F62C"
+      ]
+    },
+    {
+      "slot": 19,
+      "source_id": "0x0204",
+      "ordinal": 19,
+      "raw_name": "RICK <RUDE>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 152,
+      "music_slot": 20,
+      "video_slot": 0,
+      "moves": {
+        "id": 1062,
+        "rom_offset": "0x00330EA6",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1061,
+        "rom_offset": "0x00330E88",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F650",
+        "0x0003F674",
+        "0x0003F698",
+        "0x0003F6BC"
+      ]
+    },
+    {
+      "slot": 20,
+      "source_id": "0x0301",
+      "ordinal": 20,
+      "raw_name": "<ARN> ANDERSON",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 155,
+      "music_slot": 42,
+      "video_slot": 0,
+      "moves": {
+        "id": 984,
+        "rom_offset": "0x0032EBD4",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 983,
+        "rom_offset": "0x0032EBB6",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F6E0",
+        "0x0003F704",
+        "0x0003F728",
+        "0x0003F74C"
+      ]
+    },
+    {
+      "slot": 21,
+      "source_id": "0x0302",
+      "ordinal": 21,
+      "raw_name": "<TULLY> BLANCHARD",
+      "classification": "named_record",
+      "height_code": 10,
+      "weight_code": 155,
+      "music_slot": 15,
+      "video_slot": 0,
+      "moves": {
+        "id": 1002,
+        "rom_offset": "0x0032F3EA",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1001,
+        "rom_offset": "0x0032F3CC",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F770",
+        "0x0003F794",
+        "0x0003F7B8",
+        "0x0003F7DC"
+      ]
+    },
+    {
+      "slot": 22,
+      "source_id": "0x0303",
+      "ordinal": 22,
+      "raw_name": "BARRY <WINDHAM>",
+      "classification": "named_record",
+      "height_code": 17,
+      "weight_code": 175,
+      "music_slot": 7,
+      "video_slot": 0,
+      "moves": {
+        "id": 1076,
+        "rom_offset": "0x003314F0",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1075,
+        "rom_offset": "0x003314D2",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F800",
+        "0x0003F824",
+        "0x0003F848",
+        "0x0003F86C"
+      ]
+    },
+    {
+      "slot": 23,
+      "source_id": "0x0304",
+      "ordinal": 23,
+      "raw_name": "<VADER>",
+      "classification": "named_record",
+      "height_code": 17,
+      "weight_code": 350,
+      "music_slot": 22,
+      "video_slot": 0,
+      "moves": {
+        "id": 1022,
+        "rom_offset": "0x0032FCE6",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1021,
+        "rom_offset": "0x0032FCC8",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F890",
+        "0x0003F8B4",
+        "0x0003F8D8",
+        "0x0003F8FC"
+      ]
+    },
+    {
+      "slot": 24,
+      "source_id": "0x0401",
+      "ordinal": 24,
+      "raw_name": "<BOOKER T>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 158,
+      "music_slot": 3,
+      "video_slot": 0,
+      "moves": {
+        "id": 1070,
+        "rom_offset": "0x0033123E",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1069,
+        "rom_offset": "0x00331220",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F920",
+        "0x0003F944",
+        "0x0003F968",
+        "0x0003F98C"
+      ]
+    },
+    {
+      "slot": 25,
+      "source_id": "0x0402",
+      "ordinal": 25,
+      "raw_name": "<STEVIE> RAY",
+      "classification": "named_record",
+      "height_code": 17,
+      "weight_code": 192,
+      "music_slot": 3,
+      "video_slot": 0,
+      "moves": {
+        "id": 998,
+        "rom_offset": "0x0032F21E",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 997,
+        "rom_offset": "0x0032F200",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003F9B0",
+        "0x0003F9D4",
+        "0x0003F9F8",
+        "0x0003FA1C"
+      ]
+    },
+    {
+      "slot": 26,
+      "source_id": "0x0403",
+      "ordinal": 26,
+      "raw_name": "MARCUS <BAGWELL>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 152,
+      "music_slot": 24,
+      "video_slot": 0,
+      "moves": {
+        "id": 1000,
+        "rom_offset": "0x0032F304",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 999,
+        "rom_offset": "0x0032F2E6",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FA40",
+        "0x0003FA64",
+        "0x0003FA88",
+        "0x0003FAAC"
+      ]
+    },
+    {
+      "slot": 27,
+      "source_id": "0x0404",
+      "ordinal": 27,
+      "raw_name": "<SCOTT> STEINER",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 176,
+      "music_slot": 16,
+      "video_slot": 0,
+      "moves": {
+        "id": 1006,
+        "rom_offset": "0x0032F5B6",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1005,
+        "rom_offset": "0x0032F598",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FAD0",
+        "0x0003FAF4",
+        "0x0003FB18",
+        "0x0003FB3C"
+      ]
+    },
+    {
+      "slot": 28,
+      "source_id": "0x0405",
+      "ordinal": 28,
+      "raw_name": "<RICK> STEINER",
+      "classification": "named_record",
+      "height_code": 11,
+      "weight_code": 180,
+      "music_slot": 16,
+      "video_slot": 0,
+      "moves": {
+        "id": 982,
+        "rom_offset": "0x0032EAEE",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 981,
+        "rom_offset": "0x0032EAD0",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FB60",
+        "0x0003FB84",
+        "0x0003FBA8",
+        "0x0003FBCC"
+      ]
+    },
+    {
+      "slot": 29,
+      "source_id": "0x0406",
+      "ordinal": 29,
+      "raw_name": "STAN <HANSEN>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 130,
+      "music_slot": 23,
+      "video_slot": 0,
+      "moves": {
+        "id": 1016,
+        "rom_offset": "0x0032FA34",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1015,
+        "rom_offset": "0x0032FA16",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FBF0",
+        "0x0003FC14",
+        "0x0003FC38",
+        "0x0003FC5C"
+      ]
+    },
+    {
+      "slot": 30,
+      "source_id": "0x0502",
+      "ordinal": 30,
+      "raw_name": "GREAT <MUTA>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 130,
+      "music_slot": 9,
+      "video_slot": 0,
+      "moves": {
+        "id": 964,
+        "rom_offset": "0x0032E2D8",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 963,
+        "rom_offset": "0x0032E2BA",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FC80",
+        "0x0003FCA4",
+        "0x0003FCC8",
+        "0x0003FCEC"
+      ]
+    },
+    {
+      "slot": 31,
+      "source_id": "0x0503",
+      "ordinal": 31,
+      "raw_name": "FLYIN' BRIAN{PILLMAN}",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 152,
+      "music_slot": 32,
+      "video_slot": 0,
+      "moves": {
+        "id": 986,
+        "rom_offset": "0x0032ECBA",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 985,
+        "rom_offset": "0x0032EC9C",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FD10",
+        "0x0003FD34",
+        "0x0003FD58",
+        "0x0003FD7C"
+      ]
+    },
+    {
+      "slot": 32,
+      "source_id": "0x0504",
+      "ordinal": 32,
+      "raw_name": "STEVE <AUSTIN>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 152,
+      "music_slot": 2,
+      "video_slot": 0,
+      "moves": {
+        "id": 952,
+        "rom_offset": "0x0032DD74",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 951,
+        "rom_offset": "0x0032DD56",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FDA0",
+        "0x0003FDC4",
+        "0x0003FDE8",
+        "0x0003FE0C"
+      ]
+    },
+    {
+      "slot": 33,
+      "source_id": "0x0505",
+      "ordinal": 33,
+      "raw_name": "<ABDULLAH> THE BUTCHER",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 260,
+      "music_slot": 11,
+      "video_slot": 0,
+      "moves": {
+        "id": 1030,
+        "rom_offset": "0x0033007E",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1029,
+        "rom_offset": "0x00330060",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FE30",
+        "0x0003FE54",
+        "0x0003FE78",
+        "0x0003FE9C"
+      ]
+    },
+    {
+      "slot": 34,
+      "source_id": "0x0506",
+      "ordinal": 34,
+      "raw_name": "<ANIMAL>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 185,
+      "music_slot": 33,
+      "video_slot": 0,
+      "moves": {
+        "id": 1038,
+        "rom_offset": "0x00330416",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1063,
+        "rom_offset": "0x00330F6E",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FEC0",
+        "0x0003FEE4",
+        "0x0003FF08",
+        "0x0003FF2C"
+      ]
+    },
+    {
+      "slot": 35,
+      "source_id": "0x0507",
+      "ordinal": 35,
+      "raw_name": "<HAWK>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 175,
+      "music_slot": 33,
+      "video_slot": 0,
+      "moves": {
+        "id": 1064,
+        "rom_offset": "0x00330F8C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1037,
+        "rom_offset": "0x003303F8",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FF50",
+        "0x0003FF74",
+        "0x0003FF98",
+        "0x0003FFBC"
+      ]
+    },
+    {
+      "slot": 36,
+      "source_id": "0x0601",
+      "ordinal": 36,
+      "raw_name": "MICHAEL <HAYES>",
+      "classification": "named_record",
+      "height_code": 16,
+      "weight_code": 155,
+      "music_slot": 12,
+      "video_slot": 0,
+      "moves": {
+        "id": 990,
+        "rom_offset": "0x0032EE86",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 989,
+        "rom_offset": "0x0032EE68",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0003FFE0",
+        "0x00040004",
+        "0x00040028",
+        "0x0004004C"
+      ]
+    },
+    {
+      "slot": 37,
+      "source_id": "0x0602",
+      "ordinal": 37,
+      "raw_name": "TERRY <GORDY>",
+      "classification": "named_record",
+      "height_code": 16,
+      "weight_code": 197,
+      "music_slot": 12,
+      "video_slot": 0,
+      "moves": {
+        "id": 994,
+        "rom_offset": "0x0032F052",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 993,
+        "rom_offset": "0x0032F034",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040070",
+        "0x00040094",
+        "0x000400B8",
+        "0x000400DC"
+      ]
+    },
+    {
+      "slot": 38,
+      "source_id": "0x0603",
+      "ordinal": 38,
+      "raw_name": "JIMMY <GARVIN>",
+      "classification": "named_record",
+      "height_code": 10,
+      "weight_code": 135,
+      "music_slot": 12,
+      "video_slot": 0,
+      "moves": {
+        "id": 976,
+        "rom_offset": "0x0032E83C",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 975,
+        "rom_offset": "0x0032E81E",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040100",
+        "0x00040124",
+        "0x00040148",
+        "0x0004016C"
+      ]
+    },
+    {
+      "slot": 39,
+      "source_id": "0x0701",
+      "ordinal": 39,
+      "raw_name": "TERRY <FUNK>",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 142,
+      "music_slot": 34,
+      "video_slot": 0,
+      "moves": {
+        "id": 956,
+        "rom_offset": "0x0032DF40",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 955,
+        "rom_offset": "0x0032DF22",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040190",
+        "0x000401B4",
+        "0x000401D8",
+        "0x000401FC"
+      ]
+    },
+    {
+      "slot": 40,
+      "source_id": "0x0702",
+      "ordinal": 40,
+      "raw_name": "EDDIE <GILBERT>",
+      "classification": "named_record",
+      "height_code": 10,
+      "weight_code": 122,
+      "music_slot": 38,
+      "video_slot": 0,
+      "moves": {
+        "id": 1010,
+        "rom_offset": "0x0032F782",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1009,
+        "rom_offset": "0x0032F764",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040220",
+        "0x00040244",
+        "0x00040268",
+        "0x0004028C"
+      ]
+    },
+    {
+      "slot": 41,
+      "source_id": "0x0704",
+      "ordinal": 41,
+      "raw_name": "JOHNNY <B.BADD>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 135,
+      "music_slot": 13,
+      "video_slot": 0,
+      "moves": {
+        "id": 1036,
+        "rom_offset": "0x00330330",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1035,
+        "rom_offset": "0x00330312",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000402B0",
+        "0x000402D4",
+        "0x000402F8",
+        "0x0004031C"
+      ]
+    },
+    {
+      "slot": 42,
+      "source_id": "0x0801",
+      "ordinal": 42,
+      "raw_name": "BOBBY <EATON>",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 133,
+      "music_slot": 1,
+      "video_slot": 0,
+      "moves": {
+        "id": 970,
+        "rom_offset": "0x0032E58A",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 969,
+        "rom_offset": "0x0032E56C",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040340",
+        "0x00040364",
+        "0x00040388",
+        "0x000403AC"
+      ]
+    },
+    {
+      "slot": 43,
+      "source_id": "0x0802",
+      "ordinal": 43,
+      "raw_name": "STAN <LANE>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 124,
+      "music_slot": 1,
+      "video_slot": 0,
+      "moves": {
+        "id": 1058,
+        "rom_offset": "0x00330CDA",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1057,
+        "rom_offset": "0x00330CBC",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000403D0",
+        "0x000403F4",
+        "0x00040418",
+        "0x0004043C"
+      ]
+    },
+    {
+      "slot": 44,
+      "source_id": "0x0803",
+      "ordinal": 44,
+      "raw_name": "<RICKY> MORTON",
+      "classification": "named_record",
+      "height_code": 11,
+      "weight_code": 128,
+      "music_slot": 5,
+      "video_slot": 0,
+      "moves": {
+        "id": 1018,
+        "rom_offset": "0x0032FB1A",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1017,
+        "rom_offset": "0x0032FAFC",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040460",
+        "0x00040484",
+        "0x000404A8",
+        "0x000404CC"
+      ]
+    },
+    {
+      "slot": 45,
+      "source_id": "0x0804",
+      "ordinal": 45,
+      "raw_name": "<ROBERT> GIBSON",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 125,
+      "music_slot": 5,
+      "video_slot": 0,
+      "moves": {
+        "id": 1028,
+        "rom_offset": "0x0032FF98",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1027,
+        "rom_offset": "0x0032FF7A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000404F0",
+        "0x00040514",
+        "0x00040538",
+        "0x0004055C"
+      ]
+    },
+    {
+      "slot": 46,
+      "source_id": "0x0901",
+      "ordinal": 46,
+      "raw_name": "KEVIN <SULLIVAN>",
+      "classification": "named_record",
+      "height_code": 9,
+      "weight_code": 150,
+      "music_slot": 39,
+      "video_slot": 0,
+      "moves": {
+        "id": 1044,
+        "rom_offset": "0x003306B6",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1043,
+        "rom_offset": "0x00330698",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040580",
+        "0x000405A4",
+        "0x000405C8",
+        "0x000405EC"
+      ]
+    },
+    {
+      "slot": 47,
+      "source_id": "0x0902",
+      "ordinal": 47,
+      "raw_name": "<CACTUS> JACK",
+      "classification": "named_record",
+      "height_code": 14,
+      "weight_code": 187,
+      "music_slot": 25,
+      "video_slot": 0,
+      "moves": {
+        "id": 972,
+        "rom_offset": "0x0032E670",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 971,
+        "rom_offset": "0x0032E652",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040610",
+        "0x00040634",
+        "0x00040658",
+        "0x0004067C"
+      ]
+    },
+    {
+      "slot": 48,
+      "source_id": "0x0903",
+      "ordinal": 48,
+      "raw_name": "BUDDY <LANDEL>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 135,
+      "music_slot": 14,
+      "video_slot": 0,
+      "moves": {
+        "id": 1004,
+        "rom_offset": "0x0032F4D0",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1003,
+        "rom_offset": "0x0032F4B2",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000406A0",
+        "0x000406C4",
+        "0x000406E8",
+        "0x0004070C"
+      ]
+    },
+    {
+      "slot": 49,
+      "source_id": "0x0904",
+      "ordinal": 49,
+      "raw_name": "THE <ASSASSIN>",
+      "classification": "named_record",
+      "height_code": 37,
+      "weight_code": 600,
+      "music_slot": 36,
+      "video_slot": 0,
+      "moves": {
+        "id": 1024,
+        "rom_offset": "0x0032FDCC",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1023,
+        "rom_offset": "0x0032FDAE",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040730",
+        "0x00040754",
+        "0x00040778",
+        "0x0004079C"
+      ]
+    },
+    {
+      "slot": 50,
+      "source_id": "0x0905",
+      "ordinal": 50,
+      "raw_name": "C.<PARKER>",
+      "classification": "named_record",
+      "height_code": 17,
+      "weight_code": 140,
+      "music_slot": 35,
+      "video_slot": 0,
+      "moves": {
+        "id": 1020,
+        "rom_offset": "0x0032FC00",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1019,
+        "rom_offset": "0x0032FBE2",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000407C0",
+        "0x000407E4",
+        "0x00040808",
+        "0x0004082C"
+      ]
+    },
+    {
+      "slot": 51,
+      "source_id": "0x0C01",
+      "ordinal": 51,
+      "raw_name": "ORIGINAL A",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 52,
+      "source_id": "0x0C02",
+      "ordinal": 52,
+      "raw_name": "ORIGINAL B",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F01F90",
+        "0x01F01FB4",
+        "0x01F01FD8",
+        "0x01F01FFC"
+      ]
+    },
+    {
+      "slot": 53,
+      "source_id": "0x0C03",
+      "ordinal": 53,
+      "raw_name": "ORIGINAL C",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F02020",
+        "0x01F02044",
+        "0x01F02068",
+        "0x01F0208C"
+      ]
+    },
+    {
+      "slot": 54,
+      "source_id": "0x0C04",
+      "ordinal": 54,
+      "raw_name": "ORIGINAL D",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F020B0",
+        "0x01F020D4",
+        "0x01F020F8",
+        "0x01F0211C"
+      ]
+    },
+    {
+      "slot": 55,
+      "source_id": "0x0C05",
+      "ordinal": 55,
+      "raw_name": "ORIGINAL E",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F02140",
+        "0x01F02164",
+        "0x01F02188",
+        "0x01F021AC"
+      ]
+    },
+    {
+      "slot": 56,
+      "source_id": "0x0C06",
+      "ordinal": 56,
+      "raw_name": "ORIGINAL F",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F021D0",
+        "0x01F021F4",
+        "0x01F02218",
+        "0x01F0223C"
+      ]
+    },
+    {
+      "slot": 57,
+      "source_id": "0x0C07",
+      "ordinal": 57,
+      "raw_name": "ORIGINAL G",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x01F02260",
+        "0x01F02284",
+        "0x01F022A8",
+        "0x01F022CC"
+      ]
+    },
+    {
+      "slot": 58,
+      "source_id": "0x0C08",
+      "ordinal": 58,
+      "raw_name": "ORIGINAL H",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 59,
+      "source_id": "0x0C09",
+      "ordinal": 59,
+      "raw_name": "ORIGINAL I",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 60,
+      "source_id": "0x0C0A",
+      "ordinal": 60,
+      "raw_name": "ORIGINAL J",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 61,
+      "source_id": "0x0C0B",
+      "ordinal": 61,
+      "raw_name": "ORIGINAL K",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 62,
+      "source_id": "0x0C0C",
+      "ordinal": 62,
+      "raw_name": "ORIGINAL L",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 63,
+      "source_id": "0x0C0D",
+      "ordinal": 63,
+      "raw_name": "ORIGINAL M",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 64,
+      "source_id": "0x0C0E",
+      "ordinal": 64,
+      "raw_name": "ORIGINAL N",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 65,
+      "source_id": "0x0C0F",
+      "ordinal": 65,
+      "raw_name": "ORIGINAL O",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040850",
+        "0x00040850",
+        "0x00040850"
+      ]
+    },
+    {
+      "slot": 66,
+      "source_id": "0x0C10",
+      "ordinal": 66,
+      "raw_name": "ORIGINAL P",
+      "classification": "edit_placeholder",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040850",
+        "0x00040874",
+        "0x00040898",
+        "0x000408BC"
+      ]
+    },
+    {
+      "slot": 67,
+      "source_id": "0x0A01",
+      "ordinal": 67,
+      "raw_name": "<PAUL E.> DANGEROUSLY",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 144,
+      "music_slot": 18,
+      "video_slot": 0,
+      "moves": {
+        "id": 996,
+        "rom_offset": "0x0032F138",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 995,
+        "rom_offset": "0x0032F11A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040DCC",
+        "0x00040DCC",
+        "0x00040DCC",
+        "0x00040DCC"
+      ]
+    },
+    {
+      "slot": 68,
+      "source_id": "0x0A02",
+      "ordinal": 68,
+      "raw_name": "PAUL <ELLERING>",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 33,
+      "video_slot": 0,
+      "moves": {
+        "id": 954,
+        "rom_offset": "0x0032DE5A",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 953,
+        "rom_offset": "0x0032DE3C",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040928",
+        "0x00040928",
+        "0x00040928",
+        "0x00040928"
+      ]
+    },
+    {
+      "slot": 69,
+      "source_id": "0x0A03",
+      "ordinal": 69,
+      "raw_name": "<TEDDY> LONG",
+      "classification": "named_record",
+      "height_code": 10,
+      "weight_code": 37,
+      "music_slot": 30,
+      "video_slot": 0,
+      "moves": {
+        "id": 996,
+        "rom_offset": "0x0032F138",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 995,
+        "rom_offset": "0x0032F11A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040904",
+        "0x00040904",
+        "0x00040904",
+        "0x00040904"
+      ]
+    },
+    {
+      "slot": 70,
+      "source_id": "0x0A04",
+      "ordinal": 70,
+      "raw_name": "GARY <HART>",
+      "classification": "named_record",
+      "height_code": 15,
+      "weight_code": 139,
+      "music_slot": 34,
+      "video_slot": 0,
+      "moves": {
+        "id": 996,
+        "rom_offset": "0x0032F138",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 995,
+        "rom_offset": "0x0032F11A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x0004094C",
+        "0x0004094C",
+        "0x0004094C",
+        "0x0004094C"
+      ]
+    },
+    {
+      "slot": 71,
+      "source_id": "0x0A05",
+      "ordinal": 71,
+      "raw_name": "MISSY <HYATT>",
+      "classification": "named_record",
+      "height_code": 8,
+      "weight_code": 27,
+      "music_slot": 38,
+      "video_slot": 0,
+      "moves": {
+        "id": 1040,
+        "rom_offset": "0x003304FC",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1039,
+        "rom_offset": "0x003304DE",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040D84",
+        "0x00040D84",
+        "0x00040D84",
+        "0x00040D84"
+      ]
+    },
+    {
+      "slot": 72,
+      "source_id": "0x0A06",
+      "ordinal": 72,
+      "raw_name": "JIM <CORNETTE>",
+      "classification": "named_record",
+      "height_code": 13,
+      "weight_code": 98,
+      "music_slot": 1,
+      "video_slot": 0,
+      "moves": {
+        "id": 996,
+        "rom_offset": "0x0032F138",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 995,
+        "rom_offset": "0x0032F11A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040DA8",
+        "0x00040DA8",
+        "0x00040DA8",
+        "0x00040DA8"
+      ]
+    },
+    {
+      "slot": 73,
+      "source_id": "0x0A07",
+      "ordinal": 73,
+      "raw_name": "<JJ> DILLON",
+      "classification": "named_record",
+      "height_code": 12,
+      "weight_code": 138,
+      "music_slot": 15,
+      "video_slot": 0,
+      "moves": {
+        "id": 996,
+        "rom_offset": "0x0032F138",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 995,
+        "rom_offset": "0x0032F11A",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x000408E0",
+        "0x000408E0",
+        "0x000408E0",
+        "0x000408E0"
+      ]
+    },
+    {
+      "slot": 74,
+      "source_id": "0x0A08",
+      "ordinal": 74,
+      "raw_name": "<MADUSA> MICELI",
+      "classification": "named_record",
+      "height_code": 11,
+      "weight_code": 50,
+      "music_slot": 18,
+      "video_slot": 0,
+      "moves": {
+        "id": 1056,
+        "rom_offset": "0x00330BF4",
+        "stored_size": 200,
+        "compressed": false
+      },
+      "abilities": {
+        "id": 1055,
+        "rom_offset": "0x00330BD6",
+        "stored_size": 30,
+        "compressed": false
+      },
+      "look_rom_offsets": [
+        "0x00040CD0",
+        "0x00040CF4",
+        "0x00040D18",
+        "0x00040D3C"
+      ]
+    },
+    {
+      "slot": 75,
+      "source_id": "0x0A09",
+      "ordinal": 75,
+      "raw_name": "<DUMMY>",
+      "classification": "empty_or_dummy",
+      "height_code": 12,
+      "weight_code": 100,
+      "music_slot": 0,
+      "video_slot": 0,
+      "moves": null,
+      "abilities": null,
+      "look_rom_offsets": [
+        "0x00040D60",
+        "0x00040D60",
+        "0x00040D60",
+        "0x00040D60"
+      ]
+    }
+  ],
+  "limitations": [
+    "Static references only; no runtime override or secondary table handling",
+    "No model, texture, animation, portrait, or moveset conversion",
+    "No game executable modified or tested"
+  ]
+}

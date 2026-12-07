@@ -1,0 +1,1816 @@
+{
+  "source": "WCW Saturday Night Remastered USA v1.0",
+  "pilot": "Brian Pillman",
+  "decoded_slots": 292,
+  "decoded_ability_fields": 50,
+  "source_cpu_instruction_count": 84362,
+  "stats": {
+    "empty_or_sentinel": 149,
+    "unique_exact_animation_candidate": 106,
+    "name_only_candidate": 23,
+    "unresolved": 14
+  },
+  "source_animation_file_comparison": {
+    "same_as_retail": 184,
+    "different_from_retail": 2
+  },
+  "changed_primary_animation_file_ids": [
+    10134,
+    10182
+  ],
+  "retail_same_slot_name": "<DROZ>",
+  "costume_byte_differences_vs_retail_same_slot": [
+    21,
+    21,
+    21,
+    21
+  ],
+  "source_id": "0x0503",
+  "source_record_slot": 31,
+  "moves": [
+    {
+      "source_slot": 1,
+      "source_move_id": 30,
+      "source_name": "Chop 02",
+      "animation_candidate_ids": [
+        30
+      ],
+      "animation_candidate_names": [
+        "Chop 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 2,
+      "source_move_id": 10,
+      "source_name": "Arm drag",
+      "animation_candidate_ids": [
+        10
+      ],
+      "animation_candidate_names": [
+        "Arm Drag"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 3,
+      "source_move_id": 230,
+      "source_name": "Overhand punch",
+      "animation_candidate_ids": [
+        250
+      ],
+      "animation_candidate_names": [
+        "Overhand Punch"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 4,
+      "source_move_id": 240,
+      "source_name": "Scoop slam",
+      "animation_candidate_ids": [
+        270
+      ],
+      "animation_candidate_names": [
+        "Scoop Slam"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 5,
+      "source_move_id": 900,
+      "source_name": "Headlock takedown",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        16360
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 10,
+      "source_move_id": 350,
+      "source_name": "Arm wrench and elbow smash",
+      "animation_candidate_ids": [
+        16230
+      ],
+      "animation_candidate_names": [
+        "Arm Wrench /Elbow Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 15,
+      "source_move_id": 1440,
+      "source_name": "Suplex",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        16580
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 20,
+      "source_move_id": 980,
+      "source_name": "Jawbreaker",
+      "animation_candidate_ids": [
+        16410
+      ],
+      "animation_candidate_names": [
+        "Jawbreaker"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 25,
+      "source_move_id": 890,
+      "source_name": "Headlock with punch",
+      "animation_candidate_ids": [
+        710
+      ],
+      "animation_candidate_names": [
+        "Headlock"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 30,
+      "source_move_id": 1470,
+      "source_name": "Swinging neckbreaker",
+      "animation_candidate_ids": [
+        16470
+      ],
+      "animation_candidate_names": [
+        "Neck Breaker 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 35,
+      "source_move_id": 1030,
+      "source_name": "Manhattan drop",
+      "animation_candidate_ids": [
+        770
+      ],
+      "animation_candidate_names": [
+        "Manhattan Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 40,
+      "source_move_id": 1300,
+      "source_name": "Small package",
+      "animation_candidate_ids": [
+        1030
+      ],
+      "animation_candidate_names": [
+        "Small Package"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 45,
+      "source_move_id": 1230,
+      "source_name": "Russian leg sweep",
+      "animation_candidate_ids": [
+        16530
+      ],
+      "animation_candidate_names": [
+        "Russian Leg Sweep"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 50,
+      "source_move_id": 1390,
+      "source_name": "Standing armbar",
+      "animation_candidate_ids": [
+        1090
+      ],
+      "animation_candidate_names": [
+        "Standing Armbar"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 55,
+      "source_move_id": 1380,
+      "source_name": "Stall suplex",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        16570
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 60,
+      "source_move_id": 1090,
+      "source_name": "Piledriver 01",
+      "animation_candidate_ids": [
+        16490
+      ],
+      "animation_candidate_names": [
+        "Piledriver 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 70,
+      "source_move_id": 1800,
+      "source_name": "Jump swinging DDT",
+      "animation_candidate_ids": [
+        1590
+      ],
+      "animation_candidate_names": [
+        "Jump Swinging DDT"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 72,
+      "source_move_id": 1800,
+      "source_name": "Jump swinging DDT",
+      "animation_candidate_ids": [
+        1590
+      ],
+      "animation_candidate_names": [
+        "Jump Swinging DDT"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 73,
+      "source_move_id": 2460,
+      "source_name": "Forearm smash",
+      "animation_candidate_ids": [
+        2560
+      ],
+      "animation_candidate_names": [
+        "Forearm Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 74,
+      "source_move_id": 2460,
+      "source_name": "Forearm smash",
+      "animation_candidate_ids": [
+        2560
+      ],
+      "animation_candidate_names": [
+        "Forearm Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 75,
+      "source_move_id": 2410,
+      "source_name": "Back drop",
+      "animation_candidate_ids": [
+        2550
+      ],
+      "animation_candidate_names": [
+        "Falling Back Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 76,
+      "source_move_id": 2410,
+      "source_name": "Back drop",
+      "animation_candidate_ids": [
+        2550
+      ],
+      "animation_candidate_names": [
+        "Falling Back Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 77,
+      "source_move_id": 2430,
+      "source_name": "Bulldog",
+      "animation_candidate_ids": [
+        2540
+      ],
+      "animation_candidate_names": [
+        "Bulldog"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 78,
+      "source_move_id": 2430,
+      "source_name": "Bulldog",
+      "animation_candidate_ids": [
+        2540
+      ],
+      "animation_candidate_names": [
+        "Bulldog"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 79,
+      "source_move_id": 2550,
+      "source_name": "Sleeper hold",
+      "animation_candidate_ids": [
+        2650
+      ],
+      "animation_candidate_names": [
+        "Sleeper Hold"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 80,
+      "source_move_id": 2550,
+      "source_name": "Sleeper hold",
+      "animation_candidate_ids": [
+        2650
+      ],
+      "animation_candidate_names": [
+        "Sleeper Hold"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 81,
+      "source_move_id": 2690,
+      "source_name": "German suplex pin",
+      "animation_candidate_ids": [
+        2850
+      ],
+      "animation_candidate_names": [
+        "German Suplex Pin"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 83,
+      "source_move_id": 2690,
+      "source_name": "German suplex pin",
+      "animation_candidate_ids": [
+        2850
+      ],
+      "animation_candidate_names": [
+        "German Suplex Pin"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 84,
+      "source_move_id": 2970,
+      "source_name": "Counter snapmare",
+      "animation_candidate_ids": [
+        3120
+      ],
+      "animation_candidate_names": [
+        "Counter Snapmare"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 85,
+      "source_move_id": 2910,
+      "source_name": "Counter back flip",
+      "animation_candidate_ids": [
+        3060
+      ],
+      "animation_candidate_names": [
+        "Counter Back Flip"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 86,
+      "source_move_id": 3040,
+      "source_name": "Back toss",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 90,
+      "source_move_id": 3170,
+      "source_name": "Monkey toss",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        3280
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 94,
+      "source_move_id": 3130,
+      "source_name": "Hurracanrana",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        3220,
+        3560
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 98,
+      "source_move_id": 3160,
+      "source_name": "Monkey flip",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        3270,
+        3580
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 102,
+      "source_move_id": 3350,
+      "source_name": "Special irish grapple[$5]",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 108,
+      "source_move_id": 3450,
+      "source_name": "Big chop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        3740,
+        12140
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 113,
+      "source_move_id": 3440,
+      "source_name": "10 punch",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        3850
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 118,
+      "source_move_id": 3600,
+      "source_name": "Superplex",
+      "animation_candidate_ids": [
+        3980
+      ],
+      "animation_candidate_names": [
+        "Superplex"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 123,
+      "source_move_id": 3620,
+      "source_name": "Tornado DDT",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4000
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 129,
+      "source_move_id": 3600,
+      "source_name": "Superplex",
+      "animation_candidate_ids": [
+        3980
+      ],
+      "animation_candidate_names": [
+        "Superplex"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 130,
+      "source_move_id": 3740,
+      "source_name": "Forearm smash",
+      "animation_candidate_ids": [
+        4180
+      ],
+      "animation_candidate_names": [
+        "Forearm Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 132,
+      "source_move_id": 3740,
+      "source_name": "Forearm smash",
+      "animation_candidate_ids": [
+        4180
+      ],
+      "animation_candidate_names": [
+        "Forearm Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 134,
+      "source_move_id": 3750,
+      "source_name": "Super back drop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4190,
+        4250
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 136,
+      "source_move_id": 3750,
+      "source_name": "Super back drop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4190,
+        4250
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 139,
+      "source_move_id": 3750,
+      "source_name": "Super back drop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4190,
+        4250
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 141,
+      "source_move_id": 3790,
+      "source_name": "Rack em up",
+      "animation_candidate_ids": [
+        4230
+      ],
+      "animation_candidate_names": [
+        "Rack Em Up"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 142,
+      "source_move_id": 3810,
+      "source_name": "Super back drop",
+      "animation_candidate_ids": [
+        4250
+      ],
+      "animation_candidate_names": [
+        "Super Back Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 145,
+      "source_move_id": 3860,
+      "source_name": "Club to chest",
+      "animation_candidate_ids": [
+        4280
+      ],
+      "animation_candidate_names": [
+        "Club to Chest"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 146,
+      "source_move_id": 3870,
+      "source_name": "Suplex to inside",
+      "animation_candidate_ids": [
+        4290
+      ],
+      "animation_candidate_names": [
+        "Suplex to Inside"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 148,
+      "source_move_id": 3890,
+      "source_name": "Suplex reverse",
+      "animation_candidate_ids": [
+        4310
+      ],
+      "animation_candidate_names": [
+        "Suplex Reverse"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 149,
+      "source_move_id": 3920,
+      "source_name": "Guillotine ",
+      "animation_candidate_ids": [
+        4340
+      ],
+      "animation_candidate_names": [
+        "Guillotine"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 150,
+      "source_move_id": 3930,
+      "source_name": "Sunset flip over ropes",
+      "animation_candidate_ids": [
+        4370
+      ],
+      "animation_candidate_names": [
+        "Sunset Flip Over Ropes"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 152,
+      "source_move_id": 3980,
+      "source_name": "Suplex reversal to suplex inside",
+      "animation_candidate_ids": [
+        4420
+      ],
+      "animation_candidate_names": [
+        "Suplex Reversal to Inside"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 153,
+      "source_move_id": 4000,
+      "source_name": "Light_Heavyweight counter",
+      "animation_candidate_ids": [
+        4440
+      ],
+      "animation_candidate_names": [
+        "@B @Y((( none ok )))@D )))@D"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 163,
+      "source_move_id": 4160,
+      "source_name": "Double suplex",
+      "animation_candidate_ids": [
+        4580
+      ],
+      "animation_candidate_names": [
+        "Double Suplex"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 164,
+      "source_move_id": 4210,
+      "source_name": "Double face crusher",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4630
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 165,
+      "source_move_id": 4220,
+      "source_name": "Double piledriver",
+      "animation_candidate_ids": [
+        4650
+      ],
+      "animation_candidate_names": [
+        "Double Piledriver"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 166,
+      "source_move_id": 4240,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 167,
+      "source_move_id": 4270,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 168,
+      "source_move_id": 4310,
+      "source_name": "Pinning reversal",
+      "animation_candidate_ids": [
+        4690
+      ],
+      "animation_candidate_names": [
+        "Pinning Reversal"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 169,
+      "source_move_id": 4330,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 170,
+      "source_move_id": 4350,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 171,
+      "source_move_id": 4360,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 172,
+      "source_move_id": 4380,
+      "source_name": "Chop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        5130,
+        7690,
+        8290,
+        9170
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 173,
+      "source_move_id": 4390,
+      "source_name": "Elbow strike",
+      "animation_candidate_ids": [
+        4790
+      ],
+      "animation_candidate_names": [
+        "Elbow Strike"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 174,
+      "source_move_id": 4510,
+      "source_name": "Front kick 01",
+      "animation_candidate_ids": [
+        4910
+      ],
+      "animation_candidate_names": [
+        "Front Kick 01"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 175,
+      "source_move_id": 4550,
+      "source_name": "Front kick 05",
+      "animation_candidate_ids": [
+        4950
+      ],
+      "animation_candidate_names": [
+        "Front Kick 05"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 176,
+      "source_move_id": 4680,
+      "source_name": "Chop",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        5130,
+        7690,
+        8290,
+        9170
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 177,
+      "source_move_id": 4730,
+      "source_name": "Front kick",
+      "animation_candidate_ids": [
+        4950
+      ],
+      "animation_candidate_names": [
+        "Front Kick 05"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 178,
+      "source_move_id": 4820,
+      "source_name": "Front kick",
+      "animation_candidate_ids": [
+        4950
+      ],
+      "animation_candidate_names": [
+        "Front Kick 05"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 179,
+      "source_move_id": 4820,
+      "source_name": "Front kick",
+      "animation_candidate_ids": [
+        4950
+      ],
+      "animation_candidate_names": [
+        "Front Kick 05"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 180,
+      "source_move_id": 4940,
+      "source_name": "Strong counter attack [$1+$f]",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 181,
+      "source_move_id": 5070,
+      "source_name": "Counter special grapple[$5]",
+      "animation_candidate_ids": [
+        15540
+      ],
+      "animation_candidate_names": [
+        "Str. Fro. Grapple [1]"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 182,
+      "source_move_id": 5370,
+      "source_name": "One leg roundhouse kick counter",
+      "animation_candidate_ids": [
+        5590
+      ],
+      "animation_candidate_names": [
+        "(( no name OK ))"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 183,
+      "source_move_id": 5180,
+      "source_name": "Manhattan drop counter",
+      "animation_candidate_ids": [
+        5460
+      ],
+      "animation_candidate_names": [
+        "Manhattan Drop Counter"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 184,
+      "source_move_id": 5120,
+      "source_name": "Leg push takedown counter",
+      "animation_candidate_ids": [
+        5440
+      ],
+      "animation_candidate_names": [
+        "Leg Push Takedown Counter"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 185,
+      "source_move_id": 5360,
+      "source_name": "Special counter back grapple",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 186,
+      "source_move_id": 5820,
+      "source_name": "Overhand punch 02",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 188,
+      "source_move_id": 5580,
+      "source_name": "Flipping dropkick",
+      "animation_candidate_ids": [
+        5870
+      ],
+      "animation_candidate_names": [
+        "Flipping Dropkick"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 190,
+      "source_move_id": 6040,
+      "source_name": "Spinning wheel kick",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        12280,
+        12870
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 192,
+      "source_move_id": 6150,
+      "source_name": "Back elbow smash",
+      "animation_candidate_ids": [
+        6840
+      ],
+      "animation_candidate_names": [
+        "Back Elbow Smash 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 194,
+      "source_move_id": 6190,
+      "source_name": "Diving shoulder block",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        6970
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 196,
+      "source_move_id": 6240,
+      "source_name": "High flipping drop kick",
+      "animation_candidate_ids": [
+        5870
+      ],
+      "animation_candidate_names": [
+        "Flipping Dropkick"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 198,
+      "source_move_id": 6550,
+      "source_name": "Side spinning wheel kick",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 200,
+      "source_move_id": 6360,
+      "source_name": "Running clothesline 01",
+      "animation_candidate_ids": [
+        6910
+      ],
+      "animation_candidate_names": [
+        "Clothesline R 01"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 202,
+      "source_move_id": 6150,
+      "source_name": "Back elbow smash",
+      "animation_candidate_ids": [
+        6840
+      ],
+      "animation_candidate_names": [
+        "Back Elbow Smash 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 204,
+      "source_move_id": 6460,
+      "source_name": "Running heavy dropkick",
+      "animation_candidate_ids": [
+        7090
+      ],
+      "animation_candidate_names": [
+        "Heavy Dropkick"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 205,
+      "source_move_id": 6670,
+      "source_name": "Back elbow",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        5660,
+        7670,
+        12920
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 207,
+      "source_move_id": 6790,
+      "source_name": "Sling over opponent",
+      "animation_candidate_ids": [
+        7750
+      ],
+      "animation_candidate_names": [
+        "Sling Over Opponent"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 208,
+      "source_move_id": 6800,
+      "source_name": "Roll",
+      "animation_candidate_ids": [
+        7770
+      ],
+      "animation_candidate_names": [
+        "Roll"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 209,
+      "source_move_id": 6910,
+      "source_name": "Hard elbow drop",
+      "animation_candidate_ids": [
+        8360
+      ],
+      "animation_candidate_names": [
+        "Elbow Drop 05"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 210,
+      "source_move_id": 7060,
+      "source_name": "Stomp",
+      "animation_candidate_ids": [
+        8670
+      ],
+      "animation_candidate_names": [
+        "Stomp 01"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 211,
+      "source_move_id": 7090,
+      "source_name": "Running elbow drop",
+      "animation_candidate_ids": [
+        8120
+      ],
+      "animation_candidate_names": [
+        "Elbow Drop 01"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 212,
+      "source_move_id": 7120,
+      "source_name": "Running stomp",
+      "animation_candidate_ids": [
+        8230
+      ],
+      "animation_candidate_names": [
+        "Stomp"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 213,
+      "source_move_id": 7200,
+      "source_name": "Dropkick to knee",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        6990,
+        8310,
+        8760,
+        16140
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 214,
+      "source_move_id": 7720,
+      "source_name": "Hammer blow",
+      "animation_candidate_ids": [
+        8770
+      ],
+      "animation_candidate_names": [
+        "Double Axe Handle"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 215,
+      "source_move_id": 7090,
+      "source_name": "Running elbow drop",
+      "animation_candidate_ids": [
+        8120
+      ],
+      "animation_candidate_names": [
+        "Elbow Drop 01"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 216,
+      "source_move_id": 7120,
+      "source_name": "Running stomp",
+      "animation_candidate_ids": [
+        8230
+      ],
+      "animation_candidate_names": [
+        "Stomp"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 217,
+      "source_move_id": 8030,
+      "source_name": "High flipping dropkick",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        9180
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 218,
+      "source_move_id": 4010,
+      "source_name": "Elbow smash",
+      "animation_candidate_ids": [
+        4450
+      ],
+      "animation_candidate_names": [
+        "Elbow Smash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 219,
+      "source_move_id": 4040,
+      "source_name": "Strong kick",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4480
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 222,
+      "source_move_id": 4060,
+      "source_name": "Stomp",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        4510,
+        4530,
+        8230
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 223,
+      "source_move_id": 4080,
+      "source_name": "Stomp",
+      "animation_candidate_ids": [
+        8230
+      ],
+      "animation_candidate_names": [
+        "Stomp"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 224,
+      "source_move_id": 11060,
+      "source_name": "@OBeckon",
+      "animation_candidate_ids": [
+        9580
+      ],
+      "animation_candidate_names": [
+        "Taunt 039"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 225,
+      "source_move_id": 12880,
+      "source_name": "Generic",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 226,
+      "source_move_id": 11440,
+      "source_name": "@OJog In Place",
+      "animation_candidate_ids": [
+        10640
+      ],
+      "animation_candidate_names": [
+        "Taunt 159"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 227,
+      "source_move_id": 8350,
+      "source_name": "taunt 51",
+      "animation_candidate_ids": [
+        9710
+      ],
+      "animation_candidate_names": [
+        "Taunt 052"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 228,
+      "source_move_id": 12340,
+      "source_name": "taunt 15",
+      "animation_candidate_ids": [
+        14420
+      ],
+      "animation_candidate_names": [
+        "Jericho 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 229,
+      "source_move_id": 8450,
+      "source_name": "taunt 61",
+      "animation_candidate_ids": [
+        10730
+      ],
+      "animation_candidate_names": [
+        "Taunt 168"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 230,
+      "source_move_id": 8210,
+      "source_name": "taunt 37",
+      "animation_candidate_ids": [
+        10290
+      ],
+      "animation_candidate_names": [
+        "Taunt 124"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 231,
+      "source_move_id": 12550,
+      "source_name": "X-Pac",
+      "animation_candidate_ids": [
+        15700
+      ],
+      "animation_candidate_names": [
+        "X-Pac"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 232,
+      "source_move_id": 9310,
+      "source_name": "taunt 10",
+      "animation_candidate_ids": [
+        11240
+      ],
+      "animation_candidate_names": [
+        "Taunt 008"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 233,
+      "source_move_id": 9400,
+      "source_name": "taunt 05",
+      "animation_candidate_ids": [
+        11350
+      ],
+      "animation_candidate_names": [
+        "Taunt 005"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 234,
+      "source_move_id": 9450,
+      "source_name": "taunt 10",
+      "animation_candidate_ids": [
+        11440
+      ],
+      "animation_candidate_names": [
+        "Taunt 001"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 235,
+      "source_move_id": 8450,
+      "source_name": "taunt 61",
+      "animation_candidate_ids": [
+        10730
+      ],
+      "animation_candidate_names": [
+        "Taunt 168"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 236,
+      "source_move_id": 9600,
+      "source_name": "Mounted position punching",
+      "animation_candidate_ids": [
+        11600
+      ],
+      "animation_candidate_names": [
+        "Mounted Position Punching"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 238,
+      "source_move_id": 9760,
+      "source_name": "Sitting reverse armbar",
+      "animation_candidate_ids": [
+        11710
+      ],
+      "animation_candidate_names": [
+        "Sitting Reverse Armbar"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 240,
+      "source_move_id": 9810,
+      "source_name": "Boston crab",
+      "animation_candidate_ids": [
+        11750
+      ],
+      "animation_candidate_names": [
+        "Boston Crab"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 242,
+      "source_move_id": 9990,
+      "source_name": "Indian deathlock",
+      "animation_candidate_ids": [
+        11890
+      ],
+      "animation_candidate_names": [
+        "Indian Deathlock"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 244,
+      "source_move_id": 10100,
+      "source_name": "Sleeper hold",
+      "animation_candidate_ids": [
+        12030
+      ],
+      "animation_candidate_names": [
+        "Sleeper Hold"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 246,
+      "source_move_id": 10120,
+      "source_name": "Camel clutch",
+      "animation_candidate_ids": [
+        12050
+      ],
+      "animation_candidate_names": [
+        "Camel Clutch"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 248,
+      "source_move_id": 13040,
+      "source_name": "Elbow crush",
+      "animation_candidate_ids": [
+        16160
+      ],
+      "animation_candidate_names": [
+        "(( no name OK ))"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 250,
+      "source_move_id": 13060,
+      "source_name": "Knee stomp",
+      "animation_candidate_ids": [
+        16180
+      ],
+      "animation_candidate_names": [
+        "(( no name OK ))"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 256,
+      "source_move_id": 10270,
+      "source_name": "Flying clothesline",
+      "animation_candidate_ids": [
+        12200
+      ],
+      "animation_candidate_names": [
+        "Flying Clothesline"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 257,
+      "source_move_id": 10260,
+      "source_name": "Flying body press",
+      "animation_candidate_ids": [
+        12190
+      ],
+      "animation_candidate_names": [
+        "Flying Body Press"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 261,
+      "source_move_id": 10370,
+      "source_name": "Back elbow drop",
+      "animation_candidate_ids": [
+        12310
+      ],
+      "animation_candidate_names": [
+        "Back Elbow Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 262,
+      "source_move_id": 10390,
+      "source_name": "Body splash",
+      "animation_candidate_ids": [
+        12320
+      ],
+      "animation_candidate_names": [
+        "Body Splash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 263,
+      "source_move_id": 10260,
+      "source_name": "Flying body press",
+      "animation_candidate_ids": [
+        12190
+      ],
+      "animation_candidate_names": [
+        "Flying Body Press"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 264,
+      "source_move_id": 10390,
+      "source_name": "Body splash",
+      "animation_candidate_ids": [
+        12320
+      ],
+      "animation_candidate_names": [
+        "Body Splash"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 265,
+      "source_move_id": 10590,
+      "source_name": "Suicide dive through ropes",
+      "animation_candidate_ids": [
+        12610
+      ],
+      "animation_candidate_names": [
+        "Suicide Dive"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 266,
+      "source_move_id": 10560,
+      "source_name": "Diving body press",
+      "animation_candidate_ids": [
+        12560
+      ],
+      "animation_candidate_names": [
+        "Diving Body Press"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 268,
+      "source_move_id": 10670,
+      "source_name": "Vaulting body press",
+      "animation_candidate_ids": [
+        12680
+      ],
+      "animation_candidate_names": [
+        "Vaulting Body Press"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 270,
+      "source_move_id": 10720,
+      "source_name": "Diving elbow",
+      "animation_candidate_ids": [
+        12740
+      ],
+      "animation_candidate_names": [
+        "Diving Elbow"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 271,
+      "source_move_id": 10750,
+      "source_name": "Dropping elbow",
+      "animation_candidate_ids": [
+        12780
+      ],
+      "animation_candidate_names": [
+        "Dropping Elbow"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 272,
+      "source_move_id": 10780,
+      "source_name": "Dropkick",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [
+        12810,
+        12840
+      ],
+      "status": "name_only_candidate"
+    },
+    {
+      "source_slot": 273,
+      "source_move_id": 10830,
+      "source_name": "Shoulder block",
+      "animation_candidate_ids": [
+        12860
+      ],
+      "animation_candidate_names": [
+        "Shoulder Block"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 274,
+      "source_move_id": 10860,
+      "source_name": "Slingshot leg drop",
+      "animation_candidate_ids": [
+        12910
+      ],
+      "animation_candidate_names": [
+        "Slingshot Leg Drop"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 275,
+      "source_move_id": 10820,
+      "source_name": "Missile dropkick",
+      "animation_candidate_ids": [
+        12850
+      ],
+      "animation_candidate_names": [
+        "Missile Dropkick"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 279,
+      "source_move_id": 10890,
+      "source_name": "Doomsday device",
+      "animation_candidate_ids": [
+        12940
+      ],
+      "animation_candidate_names": [
+        "Doomsday Device"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 280,
+      "source_move_id": 10890,
+      "source_name": "Doomsday device",
+      "animation_candidate_ids": [
+        12940
+      ],
+      "animation_candidate_names": [
+        "Doomsday Device"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    },
+    {
+      "source_slot": 282,
+      "source_move_id": 6130,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 283,
+      "source_move_id": 6140,
+      "source_name": "",
+      "animation_candidate_ids": [],
+      "animation_candidate_names": [],
+      "name_only_candidate_ids": [],
+      "status": "unresolved"
+    },
+    {
+      "source_slot": 287,
+      "source_move_id": 1090,
+      "source_name": "Piledriver 01",
+      "animation_candidate_ids": [
+        16490
+      ],
+      "animation_candidate_names": [
+        "Piledriver 02"
+      ],
+      "name_only_candidate_ids": [],
+      "status": "unique_exact_animation_candidate"
+    }
+  ],
+  "limitations": [
+    "Exact animation candidate is not proof of target slot legality, damage or move semantics. No moves.json generated.",
+    "Name-only matches are not accepted mappings.",
+    "Only primary file table tested; runtime overrides not validated.",
+    "No model, portraits, target packing or game test."
+  ]
+}

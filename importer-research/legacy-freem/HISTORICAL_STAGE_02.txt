@@ -1,0 +1,39 @@
+AKI Wrestler Importer - Alpha 0.2 / Model Capture Probe
+
+The 98-wrestler export supplied by the user was compared with a fresh export
+from VPW2 Freem 2024-06-15. All 785 file paths matched: 686 binary files and
+roster.csv matched byte for byte; all 98 source.json files matched after JSON
+parsing (Windows vs Linux newline difference).
+
+This is a read-only research tool. It does NOT create playable Ultimate No
+Mercy wrestlers and must NOT be copied into the game. No ROMs are bundled.
+It requires Python 3 (standard library and Tkinter for the GUI).
+
+1. Run the exact Freem ROM in Project64, enter a singles match with Misawa as
+   player 1, wait until both wrestler models are fully visible.
+2. Save State (F5 on default Project64 mappings, or System > Save State).
+3. Run START_CAPTURE.bat, choose Freem ROM, the .pj/.pj.zip save state,
+   and a separate output parent folder. The tool creates Freem_model_capture.
+   It refuses to overwrite an existing output folder.
+4. The report gives candidate model references and decoded ROM assets. A
+   capture failure means that the RAM layout or the state format differs;
+   it does not mean the ROM is corrupt. Keep the original state for analysis.
+5. A separate save state for each attire is required for a complete capture.
+   Start with attire 1 only, to validate the address and model layout.
+
+CLI: python capture_probe.py ROM STATE --out NEW_FOLDER --slot 1
+
+Limits: original VPW2 documented model address 0x800A35D0 and 0x270-byte
+stride are hypotheses for this Freem revision. First 25 eight-byte entries
+are parsed as model/texture/palette/flags; later file IDs are candidates only.
+Project64 legacy-style state header, RDRAM at 0x75C, word-swapped storage.
+Real Project64 states have not been tested. Synthetic fixture tests cover
+state parsing, ROM file extraction and empty-slot rejection only.
+The No Mercy conversion still requires verified field semantics, model and
+palette format compatibility, portrait creation and moveset mapping.
+
+Technical references:
+https://vpw.ajworld.net/vpw2/wrestler_modeltex.txt
+https://vpw.ajworld.net/vpwstudio/Manual/vpw2.html
+https://sources.debian.org/src/mupen64plus-core/2.0-7/src/main/savestates.c
+https://www.emutalk.net/threads/save-state-format.29007/

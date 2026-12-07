@@ -1,0 +1,18 @@
+AKI Wrestler Importer — Alpha 0.1
+Windows: Python 3 (standard installation, Tkinter included) required.
+Extract this ZIP to a new folder outside Ultimate No Mercy.
+Double-click START.bat, Open ROM, select your Freem 2024/06/15 .z64, select wrestlers, Export selected source data.
+Choose an empty output directory; the program refuses to overwrite an existing Freem_source_export.
+CLI: py -3 aki_importer.py your_rom.z64 --out output_directory --ids 1 3 5
+Omit --ids to export all 98 built-in slots.
+Freem_roster.csv was generated from the supplied ROM, not a website.
+Verified: exact SHA-1, file table, 98 profiles, names, 392 costume records, raw moves and parameters export.
+Not supported yet: geometry/texture extraction and mapping, moveset conversion to No Mercy, playable wrestler.json export, other ROM versions.
+Output files are VPW2 source format, NOT Ultimate No Mercy wrestler packages. Do not copy them into wrestlers.
+The ROM and game files are never modified. No ROM or extracted game binaries are included in this ZIP.
+Windows GUI has not been run in this environment; CLI extraction has been tested on the supplied ROM.
+Technical references:
+https://vpw.ajworld.net/vpwstudio/Manual/vpw2.html
+https://vpw.ajworld.net/vpwstudio/Manual/appendix_c.html
+https://vpw.ajworld.net/vpw2freem/Manual/
+https://vpw.ajworld.net/vpw2/wrestlerdefs_moveset-order.txt
