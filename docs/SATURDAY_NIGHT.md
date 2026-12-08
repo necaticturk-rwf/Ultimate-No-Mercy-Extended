@@ -1,38 +1,54 @@
-# Brian Pillman ve Ultimate No Mercy 0.87.0
+# Brian Pillman pilotu · Ultimate No Mercy 0.87.0
 
-0.87.0, ayrı EXE derlemeden bağımsız güreşçi klasörlerini okuyabiliyor. Tam bir klasör dört düşük ayrıntılı model
-descriptor’ı, model dosya havuzu, 64×64 CI4 portre ve sabit metin ID’si kullanır. `moves.json` 292 hareket yuvasını,
-bayrakları, hareket kayıt değişikliklerini ve klasöre ait `own:` hareketlerini destekler. Maç içindeki hareketlerle
-Edit Mode verisi farklı yollardan yüklenir. Oyun yetenekleri ve Edit Mode’un kopyaladığı hareketleri
-`wrestler.json` içindeki 216 baytlık paketlenmiş `moveset` alanından alır. Bu yüzden yalnızca `moves.json` ile CPU AI
-ve Edit Mode uyumluluğu tamamlanmaz.
+Windows x64 aracı, Saturday Night’taki Brian Pillman için stok 0.87.0’ın okuyabildiği bir güreşçi klasörü
+oluşturur. Pilot, stok oyun EXE’siyle çalışır.
 
-## Windows x64 aracı
+## Kurulum
 
-Komutlar `ri_cli.exe` bulunan dizinde PowerShell’den çalıştırılır. ROM dizininde yetkili yerel kopyalar kullanılır.
-Aracın çalışması için Python veya bir geliştirme aracı gerekmez.
+Oyun kapalıyken yetkili yerel **WCW Saturday Night Remastered USA v1.0** ve **WWF No Mercy USA Rev 1**
+ROM’larını 0.87.0’ın `roms` klasörüne koyun. Araç ROM’ların içerik parmak izini doğrular. Artifact ZIP’ini
+açın ve `ri_cli.exe` bulunan dizinden şu PowerShell komutunu çalıştırın.
 
-```powershell
-.\ri_cli.exe saturday-night-capture "C:\oyun\roms"
-.\ri_cli.exe saturday-night-model "C:\oyun\roms" "C:\aktarma-test\Pillman-model"
-```
+~~~powershell
+.\ri_cli.exe saturday-night-install-pilot "C:\Oyunlar\Ultimate No Mercy"
+~~~
 
-İlk komut, doğrulanmış USA v1.0 ROM’undan `0x0503` kaydının dört kostümünü oyunun kendi model yükleyicisiyle kurar ve
-descriptor özetlerini yazdırır. İkinci komut ayrıca No Mercy USA Rev 1 gerektirir. Hedef oyun için dört descriptor,
-dosya havuzu ve birinci kostümün kaynak yüzünden çizilen portreyi yeni bir dizine yazar. WM2000 dönüştürücüsü
-No Mercy’nin el geometrisini kullanır ve kaynak modelin bileklerini buna uyarlar. Portre bu dönüştürülmüş modelden
-çizilir. Kadro kaydı için hareketler, yetenekler ve oyun içi doğrulama bekliyor.
+Araç klasörü geçici dizinde hazırlar ve `wrestlers/Other/Saturday Night/` altına taşır. Aynı metin ID’sine
+sahip bir klasör başka bir konuma taşındıysa da tekrar kurulum onu kullanır. Kadro ID’si
+`saturday_night_usa_1_0_0503_brian_pillman` ve oyundaki adı `FLYIN' BRIAN` olur. Stok seçim sayfalarında
+güreşçi `MORE` bölümünden bulunabilir. Feature dalındaki `mod/select_pages.json` tanımı grup adı olarak
+`SATURDAY NIGHT` kullanır. Mevcut bir özel sayfa metin ID’siyle güreşçiyi gösterebilir.
 
-## Gerçek kaynak verisiyle doğrulananlar
+`--help`, yerel model karşılaştırması ve kurulum dışı klasör çıktısı için ek komutları gösterir.
+`saturday-night-folder` stok oyunun `firstrun/romimport` dizinindeki yükleme haritasını okur.
+Pillman tek pilot güreşçidir. Toplu aktarım ve oyun açılışında otomatik kurulum bekliyor.
 
-USA v1.0 yükleyicisi, ROM `0x03E00000` adresinden `0xC124` bayt okuyarak 12.361 dosya sınırını tek tabloda
-yükler. Önceki araştırmada ayrı tablo adayı olarak kaydedilen `0x03E0A1E0` bölgesi bu tablonun devamıdır.
-Kaynak oyun 76 roster işaretçisini genişletilmiş RAM’e taşır. Pillman’ın kayıt adresi `0x80401650` olur ve
-ID’si `0x0503` kalır. Yetkili ROM üzerinde, mevcut araştırma yorumlayıcısıyla çalıştırılan sınırlı Select ve
-maç yükleyicisi dört farklı descriptor üretti. Dördünde de 20 ana gövde parçası ile yüzün doku ve palet
-işaretçileri bulundu. Bu doğrulama kaynak oyun rutini ve yerel ROM üzerinde yapıldı. Windows C++ çıktısının
-eşdeğerliği, 0.87.0’da görünüm, finisher, CPU AI, Edit Mode, kayıtlar ve maç türleri ayrıca doğrulanmalıdır.
+## Gerçek ROM’larla doğrulananlar
 
-Tam klasör hazır olduğunda hedef metin ID’si `saturday_night_usa_1_0_0503_brian_pillman` olur. 0.87.0’ın önerilen
-varsayılan akışı güreşçiyi MORE sayfasına alabilir. Düzenlenmiş `select_pages.json` varsa oyuncu mevcut ayarları
-içinden bu ID’yi kullanabilir. Sayfa başlığı sınırı 15 karakter olduğu için kategori adı `SATURDAY NIGHT` biçimindedir.
+- Kaynak Select ve maç yükleyicisi Pillman’ın taşınmış `0x0503` kaydından dört ayrı görünüm üretti.
+  Gövdenin 20 parçası, yüz, dokular ve paletler Saturday Night ROM’undan gelir. Dönüştürücü No Mercy’nin
+  el geometrisini kullanır ve bilekleri uyarlar. Dört portre, ilgili görünümün dönüştürülmüş modelinden çizilir.
+- 143 dolu kaynak yuvanın 135’i aktarıldı. Maçta kullanılan ilk animasyon çifti 80 yuvada hedefle birebir
+  eşleşti. 54 yuva kendi yerel animasyon dosyalarını kullanır. Bir yuva oyunun aynı işi yapan hareketine bağlanır.
+  51 türetilmiş hareket de eşleştirildi. Tornado DDT’nin animasyon çifti eşleşti ve special bayrağı korundu.
+  Değişen iki taunt animasyonu kaynaktan aktarıldı.
+- 216 baytlık moveset, No Mercy’nin kendi paketleme ve açma rutinlerinden geçti. Paketlenen yuvalar, üç
+  hareket bayrağı ve eşleştirilen yetenek değerleri geri okumada korundu. Kaynak yetenek alanı 43 için hedef
+  eşlemesi bekliyor. Dolu sekiz kaynak yuvanın stok pakette karşılığı bulunamadı.
+- Resmî 0.87.0 Windows EXE’siyle Wine üzerinden başsız testte Singles, Tag ve Arcade Royal Rumble maçları oynandı.
+  Tag testinde dört kostümün her biri kendi model dosyalarını yükledi. Bir oyuncu slotu ve üç CPU slotu
+  kullanıldı. Pillman, stok kadroyla ve WrestleMania 2000’in içe aktarılan kadrosuyla birlikte yüklendi.
+  Maç belleğinde dört slotun da Tornado DDT kaydı `4000` ve special bayrağı doğrulandı.
+- Taşınmış bir Pillman klasörü, kullanıcı değişikliği ve test kayıt dosyasıyla tekrar kurulum sınandı.
+  Yeniden denemeden önceki ve sonraki dosya özetleri eşleşti.
+
+Edit Mode’un stok paketleyicisi özel animasyonları saklayamaz. Kopyalanan karakter bu yuvaların paketlenebilir
+No Mercy karşılıklarını kullanır. Hareket ve yetenek kaydının ayrıntıları `conversion.json` dosyasındadır.
+Tam Edit Mode akışı, kalan maç türleri ve ekranda çizilen görünüm için oyun içi doğrulama bekliyor.
+
+## Kaynak düzeni
+
+USA v1.0 yükleyicisi, `0x03E00000` adresinden `0xC124` bayt okuyarak 12.361 dosya sınırını tek tabloda yükler.
+Önceki araştırmadaki `0x03E0A1E0` bölgesi bu tablonun devamıdır. Kaynak oyun 76 roster işaretçisini
+genişletilmiş RAM’e taşır ve Pillman’ın gerçek kayıt adresi `0x80401650` olur. `conversion.json`, her kostümün
+kaynak descriptor özetini, dönüşüm kapsamını ve eşleştirilemeyen girdileri kaydeder.

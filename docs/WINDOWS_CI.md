@@ -34,7 +34,7 @@ RecompModTool ve FFmpeg/dav1d’yi derler, ardından `build_mod.ps1`, `build_exe
 | Üretilebilen girdi | Kullanılan kaynak ve doğrulama |
 | --- | --- |
 | RSP audio C++ | Derleme, hazır girdi yoksa vendored RSPRecomp ve `rsp/nomercy_audio.toml` ile doğrulanmış Rev 1 ROM’undan üretir. |
-| Six-engine ROM | `make_six_rom.py`, ilk açılışla aynı takip edilen yama tablosunu uygular. Tarihsel paket ROM’unun SHA-1 değeriyle eşleşme gerekir. Farklıysa `generated/six-engine/NoMercySix/nomercy.z64` altında incelenmiş tarihsel girdi gerekir. |
+| Six-engine ROM | `make_six_rom.py`, ilk açılışla aynı yama tablosunu uygular. Rev 1 ile yerel testte çıktı `8bf16957…` oldu, tarihsel paket girdisinin SHA-1 değeri `6b4ff404…`. Depodaki CIC checksum yordamı da tarihsel değeri üretmedi. Paket için incelenmiş `generated/six-engine/NoMercySix/nomercy.z64` girdisi gerekiyor. |
 | `db.pkl` ve six-engine sembolleri | Hazır veritabanı yoksa `six-engine/work/db.py`, symbol TOML ve düzeltilmiş C çevirisinden üretir. Mod yama üreticisi, taşıma ağacı yoksa depodaki `rwblob` sembollerini kullanır. |
 | `mod_aot` | `build_exe.ps1`, oluşturulan NRM ve six-engine ROM ile yeniden üretir. |
 | SDL2 ve FFmpeg | SDL2 dağıtımı SHA-256 ile doğrulanır. FFmpeg/dav1d depodaki kaynaklarla Windows x64 için derlenir. |

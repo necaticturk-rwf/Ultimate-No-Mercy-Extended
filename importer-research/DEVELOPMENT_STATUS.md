@@ -1,15 +1,23 @@
 # Development status — Ultimate No Mercy Extended
 
-## Standalone model stage
+## Standalone Windows pilot
 
 Authorized access to the stated private release gave the exact Saturday Night USA v1.0 ROM. The ROM's boot and
 file-info routines confirmed a single 12,361-boundary table with 12,360 ranges. A bounded run of the source loader
 produced four distinct Pillman descriptors using this revision's relocated roster. See the
 [0.87.0 folder compatibility and standalone commands](../docs/SATURDAY_NIGHT.md).
 
-The native standalone model path still needs the authorized No Mercy USA Rev 1 ROM to produce the target hands,
-fit the wrists and render the target-format portrait. A validated complete moveset and abilities remain prerequisites
-for creating a wrestler folder. The earlier branch status below records the first session.
+The authorized No Mercy USA Rev 1 input matched the archived SHA-1 after normalization. The Windows x64 tool
+assembled the four descriptors and portraits and wrote a stock-compatible wrestler folder. The selected source
+ROM and the target's own pack/unpack routines preserved 135 occupied primary slots, all ten special markings,
+and the mapped ability values. The converter also placed 51 derived variants. The manifest identifies eight
+occupied source slots outside the stock target layout and source ability field 43 pending a compatible mapping.
+
+The release ZIP checksum matched the official 0.87.0 download. Its unmodified Windows EXE loaded the generated
+folder in headless Singles, Tag and Arcade Royal Rumble tests, including all four models in a Tag match with the legal WM2000 roster
+installed. In match memory slot 123 held Tornado DDT's target move 4000 with the special bit in all four players.
+Two raw descriptor bytes per costume differ between the Windows and research interpreters. Both offsets are outside
+the fields copied to the target descriptor. The earlier branch status below records the first session.
 
 ## Extended pilot branch
 

@@ -32,4 +32,16 @@ ojson saturday_night_preview(Roms& roms, const fs::path& importer_data);
 ojson saturday_night_move_candidates(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source,
                                    const MovesetUnpacked& moveset);
 
+struct SaturdayNightMoves {
+    std::string packed_hex;
+    ojson slots;
+    ojson own_moves;
+    std::map<std::string, Bytes> animations;
+    ojson report;
+};
+
+// Converts the exact pilot's match list and the stock edit-compatible representation.
+SaturdayNightMoves saturday_night_moves(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source,
+                                        const WmRecord& pilot);
+
 }  // namespace ri

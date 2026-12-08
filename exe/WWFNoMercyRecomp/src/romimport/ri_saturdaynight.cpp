@@ -127,7 +127,8 @@ ojson saturday_night_preview(Roms& roms, const fs::path& importer_data) {
     }
 
     auto report = preview_manifest("blocked");
-    report["message"] = "Brian Pillman is pending match-time asset resolution, four model captures and a validated moveset.";
+    report["message"] = "The standalone Windows tool can assemble the Brian Pillman pilot. "
+                        "Startup scanning reports compatibility without installing the folder.";
     try {
         const SaturdayNightRom source(*rom);
         const WmRecord pilot = source.pillman();

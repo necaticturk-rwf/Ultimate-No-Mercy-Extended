@@ -201,6 +201,7 @@ struct WmMoveLib::Impl {
     Roms& R;
     const RomFiles *W = nullptr, *N = nullptr;
     const RomFiles* WH = nullptr;                       // (WrestleMania 2000's files: which animations wmanim's wm_h has)
+    std::function<const Bytes&(uint32_t)> read_wm_file;  // a revision with its own file table
     bool bb_alone = false;                              // (arenasplit: Badd Blood's own in WrestleMania 2000's place: init_base)
     std::shared_ptr<const Bytes> wrom, nrom;
     std::vector<Who> who_;
@@ -276,7 +277,12 @@ struct WmMoveLib::Impl {
         if (i < 0 || i >= (long)v.size()) fail("wmmoves: list index %ld out of range", i);
         return v[(size_t)i];
     }
-    const Bytes& wfile(uint32_t f) const { static const Bytes empty; const Bytes* b = W->get(f); return b ? *b : empty; }
+    const Bytes& wfile(uint32_t f) const {
+        if (read_wm_file) return read_wm_file(f);
+        static const Bytes empty;
+        const Bytes* b = W->get(f);
+        return b ? *b : empty;
+    }
 
     // wm2k.py _names / _by_move: a game's move names by move number
     template<class Read>
@@ -316,10 +322,9 @@ struct WmMoveLib::Impl {
         //  WrestleMania 2000's)
         int r = NONE;
         uint32_t f = (uint32_t)(v + 0x19DB);
-        const Bytes* b = WH->get(f);
+        const Bytes* b = read_wm_file ? &wfile(f) : WH->get(f);
         if (b) {
-            static const Bytes empty;
-            if (W != WH && f >= WM_ANIM0 && f < WM_ANIM_END) b = W->get(f) ? W->get(f) : &empty;
+            if (!read_wm_file && W != WH && f >= WM_ANIM0 && f < WM_ANIM_END) b = &wfile(f);
             auto it = by_hash.find(md5_hex(*b)); if (it != by_hash.end()) r = it->second - 0x3322;
         }
         nm_anim_cache[v] = r;
@@ -722,7 +727,7 @@ struct WmMoveLib::Impl {
     }
 
     // ---- wmlib.py derived_table / steps_of ---------------------------------------------------------------------------
-    static std::vector<std::array<int, 3>> derived_table(const Bytes& rom) {
+    static std::vector<std::array<int, 3>> derived_table(std::span<const uint8_t> rom) {
         Bytes start;
         for (int e : { 5, 10, 15 }) { int v[3] = { e, -4, 2 }; for (int x : v) { start.push_back((uint8_t)((x >> 8) & 0xFF)); start.push_back((uint8_t)(x & 0xFF)); } }
         auto it = std::search(rom.begin(), rom.end(), start.begin(), start.end());
@@ -730,7 +735,8 @@ struct WmMoveLib::Impl {
         size_t a = it - rom.begin();
         std::vector<std::array<int, 3>> out;
         while (true) {
-            int e = sx16(be16(rom, a)), to = sx16(be16(rom, a + 2)), step = sx16(be16(rom, a + 4));
+            if (a + 6 > rom.size() || out.size() >= 292) fail("wmlib: invalid derived entries table");
+            int e = sx16(be16(rom.data() + a)), to = sx16(be16(rom.data() + a + 2)), step = sx16(be16(rom.data() + a + 4));
             if (e == -1) return out;
             out.push_back({ e, to <= 0 ? std::max(1, -to) : -to, step }); a += 6;
         }
@@ -1461,6 +1467,230 @@ ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const Saturd
         { "changed_primary_animation_file_ids_from_research", CHANGED }, { "slots", rows },
         { "needs_validation", { "runtime_overrides", "move_properties", "flag_meanings", "abilities", "finisher_and_taunts", "library_and_round_trip" } },
     };
+}
+
+SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const SaturdayNightRom& source,
+                                        const WmRecord& pilot) {
+    const RomFiles* target = R.files("nomercy");
+    if (!target || sha1_hex(target->rom()) != game_info("nomercy")->sha1)
+        fail("Saturday Night: moveset conversion needs No Mercy USA Rev 1");
+    std::map<uint32_t, Bytes> source_files;
+    WmMoveLib::Impl I(R);
+    I.N = target;
+    I.read_wm_file = [&](uint32_t id) -> const Bytes& {
+        if (auto it = source_files.find(id); it != source_files.end()) return it->second;
+        return source_files.emplace(id, source.file(id)).first->second;
+    };
+    I.WM1 = I.s16s(I.wfile(0x3AE));
+    I.WM2 = I.s16s(I.wfile(0x3AF));
+    I.wrec = I.wfile(WM_MOVE_RECS);
+    I.WM_NAMES = I.names_of(I.read_wm_file, { 0x95, 0x96, 0x97 }, 0x94);
+    I.NM2 = I.s16s((*target)(0x1F1));
+    I.nrec = (*target)(NM_MOVE_RECS);
+    I.index_target_animations(*target);
+    Bytes van = make_image("van_sel", data / "loadmaps", R);
+    put_be32(van.data() + 0x5EFC, 0x27BDFFE0);
+    put_be32(van.data() + 0x5F00, 0xAFB00010);
+    I.EV = std::make_unique<Emu>(van, true);
+    I.read_target_slots(*I.EV);
+    I.anims_init();
+    I.tail_of.clear();     // keep the source pose byte when the only target match omits it
+    I.record_map();
+
+    Emu original(source.ram_image(), true);
+    auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(pilot.moves), I.wfile(pilot.abilities), 2'000'000);
+    if (source_abilities[0] != 0) fail("Saturday Night: unexpected moveset slot layout");
+    std::vector<int> abilities(55);
+    std::copy_n(source_abilities.begin(), 31, abilities.begin());
+    constexpr int ABILITY_PAIRS[][2] = { {39,35}, {40,36}, {42,37}, {43,38}, {44,39}, {45,40}, {46,41},
+        {47,42}, {49,44}, {50,45}, {51,46}, {52,47}, {53,48}, {54,49} };
+    for (const auto& pair : ABILITY_PAIRS) abilities[pair[0]] = source_abilities[pair[1]];
+
+    SaturdayNightMoves out;
+    out.own_moves = ojson::object();
+    ojson slot_rows = ojson::array(), unsupported = ojson::array(), edit_only = ojson::array();
+    ojson records = ojson::object();
+    std::vector<Slot> packed_slots(292);
+    std::vector<ojson> match_ids(292, 0);
+    std::map<std::string, int> counts;
+    const auto present = [](int move) { return move != 0 && move != 0xFFFF; };
+    const auto compatible = [&](int from, int to) {
+        if (from < 0 || to < 0 || from + 1 >= int(I.WM1.size()) || to + 1 >= int(I.NM1.size())) return false;
+        const uint8_t* a = I.wm_rec(from);
+        const uint8_t* b = I.nm_rec(to);
+        return a && b && a[3] == b[3] && I.nm_shape(to) == I.wm_shape(from) &&
+            (I.WM1[from] > 0) == (I.NM1[to] > 0);
+    };
+    const auto encodable = [&](int move, const std::vector<int>& categories) {
+        // The stock packer picks the first category whose signed move range contains the ID.
+        // Some of the table's other entries are playable only in the match list.
+        int category = categories.front();
+        if (move != 0) {
+            const int value = sx16(uint16_t(move));
+            for (const int candidate : categories) {
+                const uint32_t range = 0x800443F8 + 4 * candidate;
+                if (value < sx16(I.EV->r16(range)) || value >= sx16(I.EV->r16(range + 2))) continue;
+                category = candidate;
+                break;
+            }
+        }
+        const auto& values = I.VALS.at(category);
+        const auto end = std::find(values.begin(), values.end(), 0xFFFF);
+        return std::find(values.begin(), end, move) != end || values.front() == move;
+    };
+    const auto choose = [&](int from, const std::vector<int>& options) {
+        const auto exact = I.nm_move(from);
+        const std::string name = norm(I.get_name(I.WM_NAMES, from - from % 10));
+        std::tuple<int, int, int> best{-1, -1, -1};
+        int selected = 0;
+        for (const int to : options) {
+            if (!present(to) || to % 10 != from % 10 || !compatible(from, to)) continue;
+            const auto score = std::make_tuple(int(std::find(exact.begin(), exact.end(), to) != exact.end()),
+                I.same_steps(from - from % 10, to),
+                int(!name.empty() && name == norm(I.get_name(I.NM_NAMES, to - to % 10))));
+            if (score > best) { best = score; selected = to; }
+        }
+        return selected;
+    };
+    const auto animation_data = [&](const std::vector<int>& files) {
+        ojson names = ojson::array(), metadata = ojson::array();
+        for (const int file : files) {
+            const int key = I.get(file);
+            const auto& [bytes, rec] = I.contents.at(key);
+            const std::string name = strf("anim_%04d.bin", key);
+            out.animations.try_emplace(name, *bytes);
+            names.push_back(name);
+            metadata.push_back(hex_of(rec));
+        }
+        return ojson{ { "anims", std::move(names) }, { "records", std::move(metadata) } };
+    };
+    const auto same_files = [&](const std::vector<int>& files, int nm_file) {
+        for (const int file : files) {
+            const Bytes* target_file = target->get(nm_file++);
+            if (!target_file || I.wfile(file) != *target_file) return false;
+        }
+        return true;
+    };
+    const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category) {
+        const int move = slot.m;
+        if (on <= 0 || on == 0xFFFF || !compatible(move, on)) return false;
+        ojson id = on;
+        const char* conversion = "target_engine_move";
+        if (I.WM1[move] > 0) {
+            const int first = I.WM1[move] + 0x19DB;
+            std::vector<int> pair{ first, first + 1 }, then;
+            const bool continues = I.wm_shape(move).first;
+            if (continues && (I.WM1[move + 1] > 0) != (I.NM1[on + 1] > 0)) return false;
+            if (continues && I.WM1[move + 1] > 0) {
+                const int start = I.WM1[move + 1] + 0x19DB;
+                for (int j = 0; j < 8; j++) then.push_back(start + j);
+            }
+            if (std::any_of(pair.begin(), pair.end(), [&](int f) { return !I.ok(f); }) ||
+                std::any_of(then.begin(), then.end(), [&](int f) { return !I.ok(f); })) return false;
+            const bool same = same_files(pair, I.NM1[on] + 0x3322) &&
+                (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322));
+            conversion = same ? "identical_motion" : "source_animation";
+            if (!same) {
+                if (continues && then.empty()) return false;
+                const std::string name = strf("saturday_night_%d_on_%d", move, on);
+                if (!out.own_moves.contains(name)) {
+                    ojson value = animation_data(pair);
+                    value["on"] = on;
+                    if (!then.empty()) value["then"] = animation_data(then);
+                    out.own_moves[name] = std::move(value);
+                }
+                id = "own:" + name;
+            }
+        } else {
+            // The engines can store the slot's three flags on the base record as well.
+            constexpr uint32_t slot_flags = 0xE000;
+            if ((I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
+        }
+        const auto changes = I.records(move, on);
+        if (!changes.empty()) records[std::to_string(dst)] = rec_json(changes);
+        match_ids[dst] = id;
+        counts[std::string(category) + "_" + conversion]++;
+        slot_rows.push_back({ { "source_slot", from }, { "source_move", move }, { "target_slot", dst },
+            { "target_move", on }, { "special", slot.f4 != 0 }, { "conversion", conversion }, { "category", category } });
+        return true;
+    };
+
+    for (const auto& [dst, categories] : I.LAYOUT) {
+        const int from = wm_slot_inv(dst);
+        const bool target_only = in_wm_block(dst) && !WM_SLOT_INV.count(dst);
+        const Slot source_slot = target_only ? Slot{} : source_slots[from];
+        auto options = I.CAN_kind.at(dst);
+        std::erase_if(options, [&](int move) { return !encodable(move, categories); });
+        Slot& edit = packed_slots[dst];
+        if (!present(source_slot.m)) {
+            int empty = source_slot.m;
+            if (!encodable(empty, categories)) empty = (empty == 0 ? 0xFFFF : 0);
+            if (!encodable(empty, categories)) {
+                if (options.empty()) fail("Saturday Night: no target options for slot %d", dst);
+                empty = options.front();
+                edit_only.push_back({ { "slot", dst }, { "target_required_move", empty } });
+            }
+            edit = { empty, source_slot.f2, source_slot.f3, source_slot.f4 };
+            match_ids[dst] = empty;
+            continue;
+        }
+        const int on = choose(source_slot.m, options);
+        edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 };
+        if (!on || !append_move(from, dst, source_slot, on, "primary"))
+            fail("Saturday Night: cannot preserve source move %d in slot %d", source_slot.m, from);
+    }
+    for (int from = 0; from < 292; from++) {
+        if (!present(source_slots[from].m)) continue;
+        if ((in_wm_block(from) && !WM_SLOT.count(from)) || !I.CAN.count(wm_slot(from)))
+            unsupported.push_back({ { "source_slot", from }, { "source_move", source_slots[from].m },
+                { "reason", "no_equivalent_slot_in_stock_packing_layout" } });
+    }
+
+    // The match creates variants from the selected base entries. Overlay the source's corresponding variants.
+    const auto source_steps = I.steps_of(I.derived_table(source.bytes()));
+    for (const auto& [dst, variants] : I.steps_of(I.derived_table(target->rom()))) {
+        if (!I.CAN.count(dst) || !present(packed_slots[dst].m)) continue;
+        const int from = wm_slot_inv(dst);
+        if (!present(source_slots[from].m)) continue;
+        const auto available = source_steps.find(from);
+        if (available == source_steps.end()) continue;
+        for (const auto& [entry, count, step] : variants) {
+            if (I.CAN.count(entry) || count > int(available->second.size())) continue;
+            const auto& [source_entry, source_count, source_step] = available->second[count - 1];
+            const int move = source_slots[from].m + source_count * source_step;
+            if (move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
+            const int on = packed_slots[dst].m + count * step;
+            const Slot variant{ move, 0, 0, 0 };
+            if (append_move(source_entry, entry, variant, on, "derived")) continue;
+            std::vector<int> alternatives;
+            for (const int base : I.CAN_kind.at(dst)) alternatives.push_back(base + count * step);
+            const int other = choose(move, alternatives);
+            if (other && append_move(source_entry, entry, variant, other, "derived")) continue;
+            unsupported.push_back({ { "source_slot", source_entry }, { "source_move", move }, { "target_slot", entry },
+                { "reason", "derived_variant_needs_a_compatible_record" } });
+        }
+    }
+    const Bytes packed = I.nm_pack(packed_slots, abilities);
+    const auto [roundtrip_slots, roundtrip_abilities] = I.nm_unpack(packed.data(), packed.data() + 0xB8);
+    for (const auto& [slot, categories] : I.LAYOUT)
+        if (!(roundtrip_slots[slot] == packed_slots[slot]))
+            fail("Saturday Night: target pack/unpack changes slot %d (move %d -> %d, flags %d%d%d -> %d%d%d)", slot,
+                packed_slots[slot].m, roundtrip_slots[slot].m, packed_slots[slot].f2, packed_slots[slot].f3,
+                packed_slots[slot].f4, roundtrip_slots[slot].f2, roundtrip_slots[slot].f3, roundtrip_slots[slot].f4);
+    ojson normalized = ojson::array();
+    for (int j = 0; j < 55; j++)
+        if (roundtrip_abilities[j] != abilities[j])
+            normalized.push_back({ { "target_field", j }, { "requested", abilities[j] }, { "unpacked", roundtrip_abilities[j] } });
+    out.packed_hex = hex_of(packed);
+    ojson slots = ojson::array();
+    for (int j = 0; j < 292; j++)
+        slots.push_back(ojson::array({ match_ids[j], packed_slots[j].f2, packed_slots[j].f3, packed_slots[j].f4 }));
+    out.slots = { { "slots", slots }, { "records", records } };
+    out.report = { { "counts", counts }, { "slots", slot_rows }, { "unconverted", unsupported },
+        { "target_required_defaults", edit_only }, { "packed_slot_roundtrip", true },
+        { "target_roundtrip_adjustments", normalized }, { "unmapped_source_ability_fields", {31,32,33,34,43} },
+        { "edit_mode_uses_stock_carriers_for_source_animations", true } };
+    return out;
 }
 
 // ---- MkRosterBase: the facade over the same machinery (ri_wmmoves.h) ---------------------------------------------------------

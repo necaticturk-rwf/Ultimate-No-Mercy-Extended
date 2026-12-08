@@ -54,7 +54,8 @@
 #include <cstdio>
 
 using namespace ri;
-int saturday_night_model_command(Roms& roms, const fs::path* destination);
+int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
+int saturday_night_install_command(const fs::path& game);
 #include "ri_selftest_redux.inc"
 #include "ri_cli_wmmedia.inc"     // ri_cli wmmedia <roms> <load maps> <wm2000 fixes folder> <out> [sid,...] [--steps <dir>]
 #include "ri_cli_wmmoves.inc"     // ri_cli wmmoves <roms> <ri data> <wm2000 fixes folder> <out> [sid,...]
@@ -67,7 +68,15 @@ int saturday_night_model_command(Roms& roms, const fs::path* destination);
 #include "ri_cli_photos.inc"      // ri_cli photos <roms> <ri data> <out> [ports | nm]
 
 int main(int argc, char** argv) {
-    if (argc < 3) { fprintf(stderr, "usage: ri_cli <step> <args...> (see the file's head)\n"); return 2; }
+    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+        puts("Brian Pillman pilot for Ultimate No Mercy 0.87.0\n"
+             "  ri_cli saturday-night-install-pilot <game-directory>\n"
+             "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
+             "  ri_cli saturday-night-model <rom-directory> <new-output-directory>\n"
+             "  ri_cli saturday-night-capture <rom-directory>");
+        return 0;
+    }
+    if (argc < 3) { fprintf(stderr, "usage: ri_cli <step> <args...> (use --help for the pilot)\n"); return 2; }
     std::string cmd = argv[1];
     auto t0 = std::chrono::steady_clock::now();
     try {
@@ -102,11 +111,16 @@ int main(int argc, char** argv) {
             fprintf(stderr, "(%s: %.2f s)\n", cmd.c_str(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
             return 0;
         }
+        if (cmd == "saturday-night-install-pilot" && argc == 3) return saturday_night_install_command(argv[2]);
         Roms R(argv[2]);
         if (cmd == "saturday-night-capture" && argc == 3) return saturday_night_model_command(R, nullptr);
         if (cmd == "saturday-night-model" && argc == 4) {
             const fs::path out(argv[3]);
             return saturday_night_model_command(R, &out);
+        }
+        if (cmd == "saturday-night-folder" && argc == 5) {
+            const fs::path data(argv[3]), out(argv[4]);
+            return saturday_night_model_command(R, &out, &data);
         }
         if (cmd == "saturday-night" && argc == 4) {
             const auto preview = saturday_night_preview(R, argv[3]);
