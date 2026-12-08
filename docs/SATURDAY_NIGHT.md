@@ -1,54 +1,79 @@
-# Brian Pillman pilotu · Ultimate No Mercy 0.87.0
+# WCW Saturday Night kadro aktarımı
 
-Windows x64 aracı, Saturday Night’taki Brian Pillman için stok 0.87.0’ın okuyabildiği bir güreşçi klasörü
-oluşturur. Pilot, stok oyun EXE’siyle çalışır.
+Windows x64 için **Ultimate No Mercy Importer.exe**, resmî Ultimate No Mercy 0.87.0 kurulumuna
+WCW Saturday Night Remastered USA v1.0 kadrosunu ekler. Aktarılan güreşçiler oyunun mevcut klasör biçimini kullanır.
 
 ## Kurulum
 
-Oyun kapalıyken yetkili yerel **WCW Saturday Night Remastered USA v1.0** ve **WWF No Mercy USA Rev 1**
-ROM’larını 0.87.0’ın `roms` klasörüne koyun. Araç ROM’ların içerik parmak izini doğrular. Artifact ZIP’ini
-açın ve `ri_cli.exe` bulunan dizinden şu PowerShell komutunu çalıştırın.
+1. Ultimate No Mercy’yi kapatın. Yerel **WCW Saturday Night Remastered USA v1.0** ve **WWF No Mercy (USA) (Rev 1)**
+   ROM’larını oyunun `roms` klasörüne koyun. Araç ROM’ları içerik parmak iziyle tanır. WrestleMania 2000
+   kurulumda bulunabilir. Saturday Night dönüşümü için gereken kaynaklar ilk iki ROM’dur.
+2. GitHub Actions’tan `Ultimate-No-Mercy-Importer-Windows-x64` artifact ZIP’ini indirip açın.
+   **Ultimate No Mercy Importer.exe** dosyasını çalıştırıp oyun EXE’sinin bulunduğu klasörü seçin.
+3. Listedeki güreşçileri işaretleyin veya **Tümünü seç** düğmesini kullanın. **İçe aktar** düğmesine basın.
+   Pencere ilerlemeyi ve her güreşçinin sonucunu gösterir. **Raporu kaydet** seçeneği ayrıntılı bir JSON oluşturur.
+4. Oyunu açın ve Superstar Select’te **SATURDAY NIGHT** grubuna geçin. Stok oyun grubu dokuzarlı sayfalara böler.
+   Kurulumda **Merge Same Wrestlers** açıksa oyun kendi aile kurallarını uygular.
+   Stok oyun `select_pages.json` içindeki gruplardan ilk 32 sayfayı alır. Daha kalabalık kurulumlarda `unlisted`
+   ayarı kalan güreşçilerin `MORE` sayfalarında görünüp görünmeyeceğini belirler.
 
-~~~powershell
-.\ri_cli.exe saturday-night-install-pilot "C:\Oyunlar\Ultimate No Mercy"
-~~~
+Aktarım klasörleri `wrestlers/Other/SATURDAY NIGHT/` altında oluşturulur. Brian Pillman’ın kimliği
+`saturday_night_usa_1_0_0503_brian_pillman` olarak devam eder. Oyundaki adı kaynakla aynı şekilde `FLYIN' BRIAN`’dır.
+Diğer kimliklerin son dört hanesi kaynaktaki kodu gösterir. Çakışma denetimi klasör taşınmış olsa da ID üzerinden yapılır.
+Aktarım yalnızca yeni klasörleri ve `select_pages.json` içindeki bir grup girişini yazar. Var olan sayfa dosyası güncellendiğinde
+özgün içerik `select_pages.json.backup-*` olarak saklanır. Kayıtlar, ROM’lar, arena, hikâye ve mevcut güreşçi dosyaları korunur.
+İptal isteği geçerli güreşçinin dönüşümü bitince uygulanır. Sorunlu bir sayfa dosyası düzeltilip aktarım yeniden çalıştırılabilir.
 
-Araç klasörü geçici dizinde hazırlar ve `wrestlers/Other/Saturday Night/` altına taşır. Aynı metin ID’sine
-sahip bir klasör başka bir konuma taşındıysa da tekrar kurulum onu kullanır. Kadro ID’si
-`saturday_night_usa_1_0_0503_brian_pillman` ve oyundaki adı `FLYIN' BRIAN` olur. Stok seçim sayfalarında
-güreşçi `MORE` bölümünden bulunabilir. Feature dalındaki `mod/select_pages.json` tanımı grup adı olarak
-`SATURDAY NIGHT` kullanır. Mevcut bir özel sayfa metin ID’siyle güreşçiyi gösterebilir.
+## Dönüşüm kapsamı
 
-`--help`, yerel model karşılaştırması ve kurulum dışı klasör çıktısı için ek komutları gösterir.
-`saturday-night-folder` stok oyunun `firstrun/romimport` dizinindeki yükleme haritasını okur.
-Pillman tek pilot güreşçidir. Toplu aktarım ve oyun açılışında otomatik kurulum bekliyor.
+- Kaynak 76 kayıt içerir. Bunlardan 48 güreşçi, sekiz menajer ve iki valet aktarılır. 16 Edit/CAW yuvası ve iki
+  boş kayıt atlanır. Rol bilgisi oyunun rastgele seçim filtrelerine gider. Oyuncu menajerleri elle seçebilir.
+- 58 karakter için kaynak profil, yüz, saç ve gövde görünümü, toplam 232 kostüm descriptor’ı ve 232 portre üretilir.
+  Portreler ilgili kostümün modelinden çizilir. Modelde pilotun No Mercy el geometrisi ve bilek uyarlaması kullanılır.
+  Gövde ölçeği kaynaktan okunup 0.87.0’ın `size` alanına yuvarlanır. Yedi karakterin kaynak görünümü dört yuvada da aynıdır.
+- Hareket dönüştürücü izin verilen taşıyıcı hareketleri, kaynak animasyon çiftlerini, hareket kaydı alanlarını ve special
+  bayraklarını işler. Aynı animasyon dosya içeriği bir güreşçinin klasöründe bir kez saklanır. `own:` hareket kimlikleri
+  her güreşçinin klasöründe çözümlenir. Ortak No Mercy, WrestleMania 2000 ve Revenge hareket kitaplıkları korunur.
+- 58 giriş teması Saturday Night’ın ses bankasından çıkarılır ve stok oyunun okuyabildiği biçime dönüştürülür.
+  Kaynak kadrodaki 58 Titantron alanının değeri sıfırdır.
 
-## Gerçek ROM’larla doğrulananlar
+## Uyumluluk ve tanılama
 
-- Kaynak Select ve maç yükleyicisi Pillman’ın taşınmış `0x0503` kaydından dört ayrı görünüm üretti.
-  Gövdenin 20 parçası, yüz, dokular ve paletler Saturday Night ROM’undan gelir. Dönüştürücü No Mercy’nin
-  el geometrisini kullanır ve bilekleri uyarlar. Dört portre, ilgili görünümün dönüştürülmüş modelinden çizilir.
-- 143 dolu kaynak yuvanın 135’i aktarıldı. Maçta kullanılan ilk animasyon çifti 80 yuvada hedefle birebir
-  eşleşti. 54 yuva kendi yerel animasyon dosyalarını kullanır. Bir yuva oyunun aynı işi yapan hareketine bağlanır.
-  51 türetilmiş hareket de eşleştirildi. Tornado DDT’nin animasyon çifti eşleşti ve special bayrağı korundu.
-  Değişen iki taunt animasyonu kaynaktan aktarıldı.
-- 216 baytlık moveset, No Mercy’nin kendi paketleme ve açma rutinlerinden geçti. Paketlenen yuvalar, üç
-  hareket bayrağı ve eşleştirilen yetenek değerleri geri okumada korundu. Kaynak yetenek alanı 43 için hedef
-  eşlemesi bekliyor. Dolu sekiz kaynak yuvanın stok pakette karşılığı bulunamadı.
-- Resmî 0.87.0 Windows EXE’siyle Wine üzerinden başsız testte Singles, Tag ve Arcade Royal Rumble maçları oynandı.
-  Tag testinde dört kostümün her biri kendi model dosyalarını yükledi. Bir oyuncu slotu ve üç CPU slotu
-  kullanıldı. Pillman, stok kadroyla ve WrestleMania 2000’in içe aktarılan kadrosuyla birlikte yüklendi.
-  Maç belleğinde dört slotun da Tornado DDT kaydı `4000` ve special bayrağı doğrulandı.
-- Taşınmış bir Pillman klasörü, kullanıcı değişikliği ve test kayıt dosyasıyla tekrar kurulum sınandı.
-  Yeniden denemeden önceki ve sonraki dosya özetleri eşleşti.
+Yetkili Saturday Night ve No Mercy ROM’larıyla 58 klasörün tamamı üretildi. Her kostümün model, mesh, doku ve palet
+referansları, portreleri ve her güreşçinin hareket paketi ile yerel animasyon bağımlılıkları doğrulandı.
+Resmî 0.87.0 Windows EXE’si, Wine altında tüm 58 kaydı ve mevcut WrestleMania 2000 kadrosunu aynı kurulumda yükledi.
+Sting, Ric Flair, Vader, Great Muta, Abdullah the Butcher ve Brian Pillman ile Singles, Tag Team, Triple Threat,
+Arcade Royal Rumble, Survivor elemesi ve Custom Story kemer maçı çalıştırıldı. Edit Mode, Pillman’ın klasör modelini
+yükledi. Ayrı Battle Royal akışı ve Edit Mode’da yapılan bir değişikliğin oyun içinden kaydedilip yeniden yüklenmesi
+doğrulanmayı bekliyor.
 
-Edit Mode’un stok paketleyicisi özel animasyonları saklayamaz. Kopyalanan karakter bu yuvaların paketlenebilir
-No Mercy karşılıklarını kullanır. Hareket ve yetenek kaydının ayrıntıları `conversion.json` dosyasındadır.
-Tam Edit Mode akışı, kalan maç türleri ve ekranda çizilen görünüm için oyun içi doğrulama bekliyor.
+- Arayüz **Kısmi** gösterdiğinde klasör kurulmuştur ve `conversion.json` etkilenen kaynak alanlarını listeler.
+  Stok paketleme düzeninde karşılığı bulunmayan yuvalar 455 dolu girişe denk gelir. Bu gruba Arn Anderson’ın
+  102. yuvadaki special işaretli Spinebuster’ı dahildir. Diğer 438 special işareti maç listesine aktarıldı.
+  Ricky Steamboat’ın 36. yuvasındaki türetilmiş hareket için uyumlu hedef kaydı bulunamadı.
+- Kaynak yetenek alanları 31–34 ve 43 için eşdeğer dönüşüm kurulamadı. Pillman’da bunlardan yalnızca 43 doludur.
+  Kaynak değeri `0x0101`, kaynak kadroda Sid Vicious’ın kimliğidir. Hedefte aynı sayıyı kullanmak başka bir güreşçiye
+  işaret edebilir. Eşleşen yetenek ve CPU ayarları hedefin paketleme ve açma yordamlarıyla denetlenir.
+  Missy Hyatt’ın iki alanına stok paketleyici farklı değer yazdı. İstenen ve okunan değerler raporda yer alır.
+- Edit Mode’un stok paketi özel animasyonları kaydedemez. Düzenleyicideki kopyalar paketlenebilir No Mercy hareketlerini
+  kullanır. Maça özgü 48 yuvanın stok kayda nasıl sığdırıldığı `target_required_defaults` altında görülür.
 
-## Kaynak düzeni
+Her klasörün raporu kaynak ve hedef hareket yuvalarını, dönüştürülen ve eşleşmeyen hareketleri, stok paketleme
+ayarlamalarını ve kostüm doğrulamalarını içerir. İleri kullanım için `ri_cli.exe roster-scan <oyun-klasörü>` ve
+`ri_cli.exe roster-import <oyun-klasörü> [güreşçi-ID ...]` komutları JSON verir. Önceki `saturday-night-install-pilot`
+ve deney komutları kullanılabilir.
 
-USA v1.0 yükleyicisi, `0x03E00000` adresinden `0xC124` bayt okuyarak 12.361 dosya sınırını tek tabloda yükler.
-Önceki araştırmadaki `0x03E0A1E0` bölgesi bu tablonun devamıdır. Kaynak oyun 76 roster işaretçisini
-genişletilmiş RAM’e taşır ve Pillman’ın gerçek kayıt adresi `0x80401650` olur. `conversion.json`, her kostümün
-kaynak descriptor özetini, dönüşüm kapsamını ve eşleştirilemeyen girdileri kaydeder.
+## Teknik tasarım
+
+`tools/romimport/native/roster_import.cpp` kaynak adaptörlerini çalıştırır, kurulum kilidini tutar ve tamamlanan
+klasörü yerine taşır. `saturday_night_model.cpp` bu sürümün kaynak Select ve maç yükleyicilerini çalıştırarak her
+kostümün etkin modelini bulur. Hareket ve model dönüşümü mevcut WrestleMania 2000 ve Badd Blood bileşenlerini kullanır.
+Yeni kaynaklar için her adaptör kendi ROM parmak izini, roster düzenini ve varlık çözümlemesini doğrulamalıdır.
+
+USA v1.0 yükleyicisi `0x03E00000` adresinden `0xC124` bayt okuyarak 12.361 dosya sınırını tek tabloda yükler.
+`0x03E0A1E0` bölgesi aynı tablonun devamıdır. Kaynak oyun 76 roster işaretçisini genişletilmiş RAM’e taşır. Pillman’ın
+etkin kaydı `0x80401650` adresindedir. Giriş teması başlığı, kontrol ve örnek verisi sırasıyla `0x12D9048`,
+`0x12D9A98` ve `0x12DC0F8` adreslerindedir.
+
+Importer GPL-3.0 kapsamındaki Ultimate No Mercy ve ilgili upstream çalışmasına dayanır. Artifact’te kaynak lisansı ve
+derlemede kullanılan üçüncü taraf lisansları bulunur. Güreşçi varlıkları oyuncunun yerel ROM’larından üretilir.

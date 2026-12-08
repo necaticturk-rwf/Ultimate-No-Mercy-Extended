@@ -1,6 +1,7 @@
 # build_ri.ps1 (phase3, 2026-11-19): builds ri_cli.exe -- the ROM importer's steps (exe\WWFNoMercyRecomp\src\romimport) with a
 # command-line driver, for the checks against the Python reference. The game builds the same sources in (CMakeLists.txt).
-#   .\tools\romimport\native\build_ri.ps1 [-Out <folder>] [-Debug]
+# WindowsPortable also builds the standalone Windows GUI with the pinned LLVM-MinGW toolchain.
+#   .\tools\romimport\native\build_ri.ps1 [-Out <folder>] [-Debug] [-WindowsPortable]
 param([string]$Out = '', [switch]$Debug, [switch]$WindowsPortable)
 $ErrorActionPreference = 'Stop'
 $src = (Resolve-Path "$PSScriptRoot\..\..\..").Path
@@ -41,7 +42,8 @@ foreach ($m in Get-ChildItem "$pm\*.c") {
 }
 # (src\main\arcade_firstrun_stages.cpp: the game's ten arenas' stage sets, which the pack builder ri_wmarenas uses too)
 $cpps = @(Get-ChildItem "$ri\*.cpp" | ForEach-Object { $_.FullName }) +
-    @("$src\exe\WWFNoMercyRecomp\src\main\arcade_firstrun_stages.cpp", "$PSScriptRoot\ri_cli.cpp", "$PSScriptRoot\saturday_night_model.cpp")
+    @("$src\exe\WWFNoMercyRecomp\src\main\arcade_firstrun_stages.cpp", "$PSScriptRoot\ri_cli.cpp",
+      "$PSScriptRoot\saturday_night_model.cpp", "$PSScriptRoot\roster_import.cpp")
 foreach ($c in $cpps) {
     $o = Join-Path $Out ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')
     if ((Test-Path $o) -and (Get-Item $o).LastWriteTime -gt (Get-Item $c).LastWriteTime -and
@@ -53,3 +55,13 @@ foreach ($c in $cpps) {
 & $cxx @opt @linkFlags @objs -o (Join-Path $Out 'ri_cli.exe')
 if ($LASTEXITCODE) { throw 'link failed' }
 "built $(Join-Path $Out 'ri_cli.exe')"
+if ($WindowsPortable) {
+    $ui = Join-Path $Out 'importer_window.o'
+    & $cxx -c -std=c++20 @opt "-I$ri" "-I$tp" "$PSScriptRoot\importer_window.cpp" -o $ui
+    if ($LASTEXITCODE) { throw 'compile failed: importer_window.cpp' }
+    $common = @($objs | Where-Object { (Split-Path $_ -Leaf) -ne 'ri_cli.o' })
+    & $cxx @opt @linkFlags -municode -mwindows @common $ui -lcomctl32 -lole32 -luuid -luxtheme -lshell32 `
+        -o (Join-Path $Out 'Ultimate No Mercy Importer.exe')
+    if ($LASTEXITCODE) { throw 'link failed: Ultimate No Mercy Importer.exe' }
+    "built $(Join-Path $Out 'Ultimate No Mercy Importer.exe')"
+}

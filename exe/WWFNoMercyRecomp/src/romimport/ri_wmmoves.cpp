@@ -989,10 +989,14 @@ struct WmMoveLib::Impl {
         for (int m = 0; m < (int)NM1.size() - 9; m += 10)
             index[std::vector<int>(NM1.begin() + m, NM1.begin() + m + 10)].push_back(m);
     }
-    void read_target_slots(const Emu& E) {
+    void read_target_slots(const Emu& E, int layout = 0) {
         constexpr int SLOT_COUNT = 292, CATEGORY_LIMIT = (0x80045500u - 0x800442E4u) / 2;
+        LAYOUT.clear();
+        CAN.clear();
+        CAN_kind.clear();
+        VALS.clear();
         size_t remaining_entries = 1u << 20;
-        uint32_t lay = E.r32(0x800442DC);
+        uint32_t lay = E.r32(0x800442DC + 4 * layout);
         for (uint32_t p = lay; sx16(E.r16(p)) != -1; p += 10) {
             const int slot = sx16(E.r16(p));
             if (slot < 0 || slot >= SLOT_COUNT || LAYOUT.size() >= SLOT_COUNT) fail("wmmoves: invalid target slot layout");
@@ -1469,37 +1473,59 @@ ojson saturday_night_move_candidates(Roms& R, const fs::path& data, const Saturd
     };
 }
 
-SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const SaturdayNightRom& source,
-                                        const WmRecord& pilot) {
-    const RomFiles* target = R.files("nomercy");
-    if (!target || sha1_hex(target->rom()) != game_info("nomercy")->sha1)
-        fail("Saturday Night: moveset conversion needs No Mercy USA Rev 1");
+struct SaturdayNightMoveConverter::State {
+    WmMoveLib::Impl index;
+    const SaturdayNightRom& source;
     std::map<uint32_t, Bytes> source_files;
-    WmMoveLib::Impl I(R);
-    I.N = target;
-    I.read_wm_file = [&](uint32_t id) -> const Bytes& {
-        if (auto it = source_files.find(id); it != source_files.end()) return it->second;
-        return source_files.emplace(id, source.file(id)).first->second;
-    };
-    I.WM1 = I.s16s(I.wfile(0x3AE));
-    I.WM2 = I.s16s(I.wfile(0x3AF));
-    I.wrec = I.wfile(WM_MOVE_RECS);
-    I.WM_NAMES = I.names_of(I.read_wm_file, { 0x95, 0x96, 0x97 }, 0x94);
-    I.NM2 = I.s16s((*target)(0x1F1));
-    I.nrec = (*target)(NM_MOVE_RECS);
-    I.index_target_animations(*target);
-    Bytes van = make_image("van_sel", data / "loadmaps", R);
-    put_be32(van.data() + 0x5EFC, 0x27BDFFE0);
-    put_be32(van.data() + 0x5F00, 0xAFB00010);
-    I.EV = std::make_unique<Emu>(van, true);
-    I.read_target_slots(*I.EV);
-    I.anims_init();
-    I.tail_of.clear();     // keep the source pose byte when the only target match omits it
-    I.record_map();
+    Bytes source_ram;
+    std::map<int, std::vector<std::array<int, 3>>> source_steps, target_steps;
+    int layout = -1;
 
-    Emu original(source.ram_image(), true);
-    auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(pilot.moves), I.wfile(pilot.abilities), 2'000'000);
-    if (source_abilities[0] != 0) fail("Saturday Night: unexpected moveset slot layout");
+    State(Roms& roms, const fs::path& data, const SaturdayNightRom& src)
+        : index(roms), source(src), source_ram(src.ram_image()) {
+        auto& I = index;
+        I.N = roms.files("nomercy");
+        if (!I.N || sha1_hex(I.N->rom()) != game_info("nomercy")->sha1)
+            fail("Saturday Night: moveset conversion needs No Mercy USA Rev 1");
+        I.read_wm_file = [this](uint32_t id) -> const Bytes& {
+            if (auto it = source_files.find(id); it != source_files.end()) return it->second;
+            return source_files.emplace(id, source.file(id)).first->second;
+        };
+        I.WM1 = I.s16s(I.wfile(0x3AE));
+        I.WM2 = I.s16s(I.wfile(0x3AF));
+        I.wrec = I.wfile(WM_MOVE_RECS);
+        I.WM_NAMES = I.names_of(I.read_wm_file, { 0x95, 0x96, 0x97 }, 0x94);
+        I.NM2 = I.s16s((*I.N)(0x1F1));
+        I.nrec = (*I.N)(NM_MOVE_RECS);
+        I.index_target_animations(*I.N);
+        Bytes van = make_image("van_sel", data / "loadmaps", roms);
+        put_be32(van.data() + 0x5EFC, 0x27BDFFE0);
+        put_be32(van.data() + 0x5F00, 0xAFB00010);
+        I.EV = std::make_unique<Emu>(van, true);
+        I.anims_init();
+        I.tail_of.clear();     // keep the source pose byte when the only target match omits it
+        I.record_map();
+        source_steps = I.steps_of(I.derived_table(source.bytes()));
+        target_steps = I.steps_of(I.derived_table(I.N->rom()));
+    }
+};
+
+SaturdayNightMoveConverter::SaturdayNightMoveConverter(Roms& roms, const fs::path& data, const SaturdayNightRom& source)
+    : state_(std::make_unique<State>(roms, data, source)) {}
+
+SaturdayNightMoveConverter::~SaturdayNightMoveConverter() = default;
+
+SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler) {
+    auto& I = state_->index;
+    const auto* target = I.N;
+
+    Emu original(state_->source_ram, true);
+    auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(wrestler.moves), I.wfile(wrestler.abilities), 2'000'000);
+    if (source_abilities[0] < 0 || source_abilities[0] > 1) fail("Saturday Night: unexpected moveset slot layout");
+    if (state_->layout != source_abilities[0]) {
+        I.read_target_slots(*I.EV, source_abilities[0]);
+        state_->layout = source_abilities[0];
+    }
     std::vector<int> abilities(55);
     std::copy_n(source_abilities.begin(), 31, abilities.begin());
     constexpr int ABILITY_PAIRS[][2] = { {39,35}, {40,36}, {42,37}, {43,38}, {44,39}, {45,40}, {46,41},
@@ -1512,6 +1538,7 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
     ojson records = ojson::object();
     std::vector<Slot> packed_slots(292);
     std::vector<ojson> match_ids(292, 0);
+    std::array<int, 292> match_bases{};
     std::map<std::string, int> counts;
     const auto present = [](int move) { return move != 0 && move != 0xFFFF; };
     const auto compatible = [&](int from, int to) {
@@ -1538,28 +1565,32 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
         const auto end = std::find(values.begin(), values.end(), 0xFFFF);
         return std::find(values.begin(), end, move) != end || values.front() == move;
     };
-    const auto choose = [&](int from, const std::vector<int>& options) {
+    const auto ranked = [&](int from, const std::vector<int>& options) {
         const auto exact = I.nm_move(from);
         const std::string name = norm(I.get_name(I.WM_NAMES, from - from % 10));
-        std::tuple<int, int, int> best{-1, -1, -1};
-        int selected = 0;
+        std::vector<std::pair<std::tuple<int, int, int>, int>> choices;
         for (const int to : options) {
             if (!present(to) || to % 10 != from % 10 || !compatible(from, to)) continue;
             const auto score = std::make_tuple(int(std::find(exact.begin(), exact.end(), to) != exact.end()),
                 I.same_steps(from - from % 10, to),
                 int(!name.empty() && name == norm(I.get_name(I.NM_NAMES, to - to % 10))));
-            if (score > best) { best = score; selected = to; }
+            choices.emplace_back(score, to);
         }
-        return selected;
+        std::stable_sort(choices.begin(), choices.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        std::vector<int> order;
+        for (const auto& [score, move] : choices) order.push_back(move);
+        return order;
     };
+    std::map<std::string, std::string> animation_names;
     const auto animation_data = [&](const std::vector<int>& files) {
         ojson names = ojson::array(), metadata = ojson::array();
         for (const int file : files) {
             const int key = I.get(file);
             const auto& [bytes, rec] = I.contents.at(key);
-            const std::string name = strf("anim_%04d.bin", key);
-            out.animations.try_emplace(name, *bytes);
-            names.push_back(name);
+            auto [entry, added] = animation_names.try_emplace(sha256_hex(*bytes),
+                strf("anim_%04zu.bin", out.animations.size()));
+            if (added) out.animations.emplace(entry->second, *bytes);
+            names.push_back(entry->second);
             metadata.push_back(hex_of(rec));
         }
         return ojson{ { "anims", std::move(names) }, { "records", std::move(metadata) } };
@@ -1574,6 +1605,7 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
     const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category) {
         const int move = slot.m;
         if (on <= 0 || on == 0xFFFF || !compatible(move, on)) return false;
+        constexpr uint32_t slot_flags = 0xE000;
         ojson id = on;
         const char* conversion = "target_engine_move";
         if (I.WM1[move] > 0) {
@@ -1591,7 +1623,10 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
                 (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322));
             conversion = same ? "identical_motion" : "source_animation";
             if (!same) {
-                if (continues && then.empty()) return false;
+                // Aerial splashes can have a continuation record with no continuation animation
+                // in either game. Keep that engine path only when its non-slot flags agree.
+                if (continues && then.empty() &&
+                    (I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
                 const std::string name = strf("saturday_night_%d_on_%d", move, on);
                 if (!out.own_moves.contains(name)) {
                     ojson value = animation_data(pair);
@@ -1603,12 +1638,12 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
             }
         } else {
             // The engines can store the slot's three flags on the base record as well.
-            constexpr uint32_t slot_flags = 0xE000;
             if ((I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
         }
         const auto changes = I.records(move, on);
         if (!changes.empty()) records[std::to_string(dst)] = rec_json(changes);
         match_ids[dst] = id;
+        match_bases[dst] = on;
         counts[std::string(category) + "_" + conversion]++;
         slot_rows.push_back({ { "source_slot", from }, { "source_move", move }, { "target_slot", dst },
             { "target_move", on }, { "special", slot.f4 != 0 }, { "conversion", conversion }, { "category", category } });
@@ -1634,22 +1669,49 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
             match_ids[dst] = empty;
             continue;
         }
-        const int on = choose(source_slot.m, options);
-        edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 };
-        if (!on || !append_move(from, dst, source_slot, on, "primary"))
-            fail("Saturday Night: cannot preserve source move %d in slot %d", source_slot.m, from);
+        const auto exact_pack = ranked(source_slot.m, options);
+        for (const int on : exact_pack)
+            if (append_move(from, dst, source_slot, on, "primary")) { edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 }; break; }
+        if (match_bases[dst]) continue;
+
+        auto match_options = I.CAN_kind.at(dst);
+        std::erase_if(match_options, [&](int move) { return encodable(move, categories); });
+        for (const int on : ranked(source_slot.m, match_options))
+            if (append_move(from, dst, source_slot, on, "match_only_primary")) break;
+
+        int empty = encodable(0, categories) ? 0 : 0xFFFF;
+        if (!encodable(empty, categories)) {
+            if (options.empty() || (!match_bases[dst] && source_slot.f4))
+                fail("Saturday Night: no safe representation for move %d in slot %d", source_slot.m, from);
+            empty = exact_pack.empty() ? options.front() : exact_pack.front();
+            counts["required_stock_engine_defaults"]++;
+        }
+        edit = { empty, 0, 0, 0 };
+        if (match_bases[dst]) {
+            edit_only.push_back({ { "slot", dst }, { "match_move", match_bases[dst] }, { "packed_move", empty },
+                { "reason", "stock_packer_does_not_encode_this_match_move" } });
+            continue;
+        }
+        match_ids[dst] = empty;
+        unsupported.push_back({ { "source_slot", from }, { "source_move", source_slot.m }, { "target_slot", dst },
+            { "source_name", latin1_to_utf8(I.get_name(I.WM_NAMES, source_slot.m - source_slot.m % 10)) },
+            { "source_special", source_slot.f4 != 0 }, { "target_move", empty },
+            { "reason", present(empty) ? "target_slot_requires_stock_engine_default" : "no_compatible_source_motion" } });
     }
     for (int from = 0; from < 292; from++) {
-        if (!present(source_slots[from].m)) continue;
+        const auto& slot = source_slots[from];
+        if (!present(slot.m)) continue;
         if ((in_wm_block(from) && !WM_SLOT.count(from)) || !I.CAN.count(wm_slot(from)))
-            unsupported.push_back({ { "source_slot", from }, { "source_move", source_slots[from].m },
+            unsupported.push_back({ { "source_slot", from }, { "source_move", slot.m },
+                { "source_name", latin1_to_utf8(I.get_name(I.WM_NAMES, slot.m - slot.m % 10)) },
+                { "source_special", slot.f4 != 0 },
                 { "reason", "no_equivalent_slot_in_stock_packing_layout" } });
     }
 
     // The match creates variants from the selected base entries. Overlay the source's corresponding variants.
-    const auto source_steps = I.steps_of(I.derived_table(source.bytes()));
-    for (const auto& [dst, variants] : I.steps_of(I.derived_table(target->rom()))) {
-        if (!I.CAN.count(dst) || !present(packed_slots[dst].m)) continue;
+    const auto& source_steps = state_->source_steps;
+    for (const auto& [dst, variants] : state_->target_steps) {
+        if (!I.CAN.count(dst) || !match_bases[dst]) continue;
         const int from = wm_slot_inv(dst);
         if (!present(source_slots[from].m)) continue;
         const auto available = source_steps.find(from);
@@ -1658,20 +1720,22 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
             if (I.CAN.count(entry) || count > int(available->second.size())) continue;
             const auto& [source_entry, source_count, source_step] = available->second[count - 1];
             const int move = source_slots[from].m + source_count * source_step;
-            if (move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
-            const int on = packed_slots[dst].m + count * step;
+            if (move <= 0 || move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
+            const int on = match_bases[dst] + count * step;
             const Slot variant{ move, 0, 0, 0 };
             if (append_move(source_entry, entry, variant, on, "derived")) continue;
             std::vector<int> alternatives;
             for (const int base : I.CAN_kind.at(dst)) alternatives.push_back(base + count * step);
-            const int other = choose(move, alternatives);
-            if (other && append_move(source_entry, entry, variant, other, "derived")) continue;
+            for (const int other : ranked(move, alternatives))
+                if (append_move(source_entry, entry, variant, other, "derived")) break;
+            if (match_bases[entry]) continue;
             unsupported.push_back({ { "source_slot", source_entry }, { "source_move", move }, { "target_slot", entry },
                 { "reason", "derived_variant_needs_a_compatible_record" } });
         }
     }
     const Bytes packed = I.nm_pack(packed_slots, abilities);
     const auto [roundtrip_slots, roundtrip_abilities] = I.nm_unpack(packed.data(), packed.data() + 0xB8);
+    if (roundtrip_abilities[0] != abilities[0]) fail("Saturday Night: target moveset changed the slot layout");
     for (const auto& [slot, categories] : I.LAYOUT)
         if (!(roundtrip_slots[slot] == packed_slots[slot]))
             fail("Saturday Night: target pack/unpack changes slot %d (move %d -> %d, flags %d%d%d -> %d%d%d)", slot,
@@ -1683,12 +1747,19 @@ SaturdayNightMoves saturday_night_moves(Roms& R, const fs::path& data, const Sat
             normalized.push_back({ { "target_field", j }, { "requested", abilities[j] }, { "unpacked", roundtrip_abilities[j] } });
     out.packed_hex = hex_of(packed);
     ojson slots = ojson::array();
-    for (int j = 0; j < 292; j++)
-        slots.push_back(ojson::array({ match_ids[j], packed_slots[j].f2, packed_slots[j].f3, packed_slots[j].f4 }));
+    for (int j = 0; j < 292; j++) {
+        Slot flags = packed_slots[j];
+        if (match_bases[j] && I.CAN.count(j)) flags = source_slots[wm_slot_inv(j)];
+        slots.push_back(ojson::array({ match_ids[j], flags.f2, flags.f3, flags.f4 }));
+    }
+    ojson unmapped_values = ojson::array();
+    for (const int field : {31, 32, 33, 34, 43})
+        if (source_abilities[field]) unmapped_values.push_back({ { "source_field", field }, { "value", source_abilities[field] } });
     out.slots = { { "slots", slots }, { "records", records } };
     out.report = { { "counts", counts }, { "slots", slot_rows }, { "unconverted", unsupported },
         { "target_required_defaults", edit_only }, { "packed_slot_roundtrip", true },
         { "target_roundtrip_adjustments", normalized }, { "unmapped_source_ability_fields", {31,32,33,34,43} },
+        { "unmapped_nonzero_source_abilities", unmapped_values },
         { "edit_mode_uses_stock_carriers_for_source_animations", true } };
     return out;
 }

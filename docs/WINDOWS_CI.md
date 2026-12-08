@@ -2,8 +2,9 @@
 
 `.github/workflows/windows-x64.yml` iki Windows x64 hedefi sunar.
 
-- **`checks`** GitHub’ın Windows runner’ında sentetik Saturday Night testlerini çalıştırır ve ayrı `ri_cli.exe` aracını derler.
-  ROM ve özel derleme girdisi gerekmez. Pillman feature dalında importer kodu değiştiğinde de tetiklenir.
+- **`checks`** GitHub’ın `windows-2022` runner’ında sentetik Saturday Night testlerini çalıştırır. `Ultimate No Mercy Importer.exe`,
+  `ri_cli.exe`, kullanım belgesi ve lisanslar tek `Ultimate-No-Mercy-Importer-Windows-x64` artifact ZIP’inde bulunur.
+  ROM veya özel derleme girdisi gerekmez. Importer kodu `feature/saturday-night-roster` veya `main` dalında değiştiğinde tetiklenir.
 - **`portable`** özel bir GitHub deposunda `self-hosted, Windows, X64, unm-release` etiketli yetkili Windows runner’ında
   çalışır. `checks` başarılı olduktan sonra oyun ve mod derlenir. Paket denetimi `RESULT: CLEAN` sonucunu verirse
   indirilebilir Windows x64 ZIP’i ve SHA-256 dosyası Actions artifact’i olarak yüklenir.

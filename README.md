@@ -132,9 +132,9 @@ making a clone build from your ROMs alone is open work. The developer guide is `
 
 ## Ultimate No Mercy Extended
 
-The Saturday Night pilot targets Brian Pillman on the Windows x64 v0.87.0 base. The startup preview detects WCW Saturday
-Night Remastered USA v1.0 and records the remaining conversion work in `content/firstrun.json`. Pillman's playable import
-is pending validation of his model, four attires and moveset. See the [pilot status](importer-research/DEVELOPMENT_STATUS.md)
+The portable Windows x64 importer adds 58 WCW Saturday Night Remastered USA v1.0 roster entries to stock Ultimate
+No Mercy 0.87.0 from local ROMs. The graphical importer lets you choose individual wrestlers or the entire roster.
+See the [installation and compatibility guide](docs/SATURDAY_NIGHT.md), [development status](importer-research/DEVELOPMENT_STATUS.md)
 and [Windows Actions build](docs/WINDOWS_CI.md).
 
 ## Repository layout

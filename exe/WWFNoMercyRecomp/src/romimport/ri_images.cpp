@@ -57,6 +57,7 @@ static const BankInfo BANKS[] = {
     { "nmplus_v3", 0x2E73826, 0x2E74E56, 0x2E77B56, 0x807BFB80, 0x807C11C0 },
     { "wm2000",    0x143FD70, 0x14407C0, 0x1442E20, 0x80362B50, 0x803635B0 },
     { "baddblood", 0x140045C, 0x1400EAC, 0x140350C, 0x80362B50, 0x803635B0 },
+    { SATURDAY_NIGHT_GAME, 0x12D9048, 0x12D9A98, 0x12DC0F8, 0x80362B50, 0x803635B0 },
 };
 
 BankAt bank_place(Bytes& img, const Bytes& rom, const std::string& game) {
@@ -64,6 +65,12 @@ BankAt bank_place(Bytes& img, const Bytes& rom, const std::string& game) {
     for (auto& x : BANKS) if (game == x.game) b = &x;
     if (!b) fail("no music bank known for %s", game.c_str());
     const uint32_t B = b->B, C = b->C, hl = b->ctl - b->hdr, cl = b->smp - b->ctl;
+    if (b->smp > rom.size() || (B & 0x7FFFFF) + hl > img.size() || (C & 0x7FFFFF) + cl > img.size())
+        fail("%s music bank lies outside its ROM or RAM image", game.c_str());
+    if (game == SATURDAY_NIGHT_GAME &&
+        (std::memcmp(rom.data() + b->ctl, "N64 PtrTablesV2", 15) ||
+         b->smp + 14 > rom.size() || std::memcmp(rom.data() + b->smp, "N64 WaveTables", 14)))
+        fail("Saturday Night: unexpected relocated entrance bank headers");
     auto r32 = [&](uint32_t a) { return be32(&img[a & 0x7FFFFF]); };
     auto w32 = [&](uint32_t a, uint32_t v) { put_be32(&img[a & 0x7FFFFF], v); };
     memcpy(&img[B & 0x7FFFFF], rom.data() + b->hdr, hl);

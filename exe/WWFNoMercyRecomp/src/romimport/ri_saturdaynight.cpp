@@ -75,8 +75,8 @@ Bytes SaturdayNightRom::file(uint32_t id) const {
     }
 }
 
-WmRecord SaturdayNightRom::pillman() const {
-    const auto records = wm_roster([&](uint32_t address) { return mapped(address); }, 64);
+std::vector<WmRecord> SaturdayNightRom::roster() const {
+    auto records = wm_roster([&](uint32_t address) { return mapped(address); }, 64);
     if (records.size() != ROSTER_RECORDS) fail("Saturday Night: unexpected roster size");
     std::set<int> ids;
     for (const auto& record : records) {
@@ -90,7 +90,7 @@ WmRecord SaturdayNightRom::pillman() const {
                 fail("Saturday Night: invalid edit or dummy record at slot %d", record.k);
             continue;
         }
-        // Slots 67–74 form a distinct block. Packed files alone cannot tell whether an entry is playable.
+        // The source Select separates IDs 0x0A01–0x0A08 from the active wrestler groups.
         if (record.raw_name.empty() ||
             (record.k >= MANAGER_BLOCK_FIRST && record.id != 0x0A01 + record.k - MANAGER_BLOCK_FIRST))
             fail("Saturday Night: unexpected named record at slot %d", record.k);
@@ -106,7 +106,48 @@ WmRecord SaturdayNightRom::pillman() const {
     if (pilot.id != PILOT_SOURCE_ID || pilot.moves != PILOT_MOVES || pilot.abilities != PILOT_ABILITIES ||
         name != "FLYIN' BRIAN" || short_name != "PILLMAN")
         fail("Saturday Night: roster slot 31 does not match the Brian Pillman profile");
-    return pilot;
+    return records;
+}
+
+WmRecord SaturdayNightRom::pillman() const { return roster().at(PILOT_SLOT); }
+
+SaturdayNightRole saturday_night_role(const WmRecord& e) {
+    if (e.id == 0 || e.id == 0x0A09) return SaturdayNightRole::dummy;
+    if (e.id >= 0x0C01 && e.id <= 0x0C10) return SaturdayNightRole::edit;
+    if (e.id == 0x0A05 || e.id == 0x0A08) return SaturdayNightRole::valet;
+    // The Assassin and Col. Parker have selectable records in the final wrestling group.
+    if (e.id == 0x0904 || e.id == 0x0905) return SaturdayNightRole::manager;
+    if (e.id >= 0x0A01 && e.id <= 0x0A08) return SaturdayNightRole::manager;
+    return e.looks[0][0] == 7 ? SaturdayNightRole::woman : SaturdayNightRole::wrestler;
+}
+
+const char* saturday_night_role_name(SaturdayNightRole role) {
+    switch (role) {
+    case SaturdayNightRole::wrestler: return "wrestler";
+    case SaturdayNightRole::woman: return "woman";
+    case SaturdayNightRole::manager: return "manager";
+    case SaturdayNightRole::valet: return "valet";
+    case SaturdayNightRole::edit: return "edit";
+    case SaturdayNightRole::dummy: return "dummy";
+    }
+    fail("Saturday Night: invalid roster role");
+}
+
+std::string saturday_night_id(const WmRecord& e) {
+    if (e.id == PILOT_SOURCE_ID) return SATURDAY_NIGHT_PILLMAN_ID;
+    return strf("%s_%04x", SATURDAY_NIGHT_GAME, e.id);
+}
+
+std::string saturday_night_text(const std::string& latin1) {
+    std::string utf8;
+    for (const unsigned char c : latin1) {
+        if (c < 128) utf8 += char(c);
+        else {
+            utf8 += char(0xC0 | (c >> 6));
+            utf8 += char(0x80 | (c & 0x3F));
+        }
+    }
+    return utf8;
 }
 
 Bytes SaturdayNightRom::ram_image() const {

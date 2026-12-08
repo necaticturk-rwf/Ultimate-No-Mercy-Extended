@@ -1,4 +1,4 @@
-// WCW Saturday Night Remastered USA v1.0: the observed static layout and the Pillman preview.
+// WCW Saturday Night Remastered USA v1.0: its file table, roster and move conversion.
 #pragma once
 #include "ri_json.h"
 #include "ri_wmmoves.h"
@@ -13,7 +13,8 @@ inline constexpr int SATURDAY_NIGHT_PREVIEW_VERSION = 2;
 class SaturdayNightRom {
 public:
     explicit SaturdayNightRom(std::span<const uint8_t> rom);
-    WmRecord pillman() const;                   // validates the roster layout before selecting the pilot
+    std::vector<WmRecord> roster() const;       // validates every slot, including the excluded Edit and dummy records
+    WmRecord pillman() const;                   // compatibility entry point for the original pilot commands
     Bytes file(uint32_t id) const;
     std::span<const uint8_t> bytes() const { return rom_; }
     Bytes ram_image() const;                    // the two observed static mappings, in an otherwise empty RDRAM image
@@ -23,6 +24,12 @@ private:
     std::span<const uint8_t> stored(uint32_t id, bool& compressed) const;
     std::span<const uint8_t> rom_;
 };
+
+enum class SaturdayNightRole { wrestler, woman, manager, valet, edit, dummy };
+SaturdayNightRole saturday_night_role(const WmRecord& record);
+const char* saturday_night_role_name(SaturdayNightRole role);
+std::string saturday_night_id(const WmRecord& record);
+std::string saturday_night_text(const std::string& latin1);
 
 // Source bytecode is only reached through this entry point, after Roms verifies the exact normalized fingerprint.
 // Null means no matching ROM or recognizable unsupported revision. All other results are diagnostic manifests.
@@ -40,8 +47,15 @@ struct SaturdayNightMoves {
     ojson report;
 };
 
-// Converts the exact pilot's match list and the stock edit-compatible representation.
-SaturdayNightMoves saturday_night_moves(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source,
-                                        const WmRecord& pilot);
+// Reuse the ROM animation indices, move records and packing state for a whole conversion session.
+class SaturdayNightMoveConverter {
+public:
+    SaturdayNightMoveConverter(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source);
+    ~SaturdayNightMoveConverter();
+    SaturdayNightMoves convert(const WmRecord& record);
+private:
+    struct State;
+    std::unique_ptr<State> state_;
+};
 
 }  // namespace ri

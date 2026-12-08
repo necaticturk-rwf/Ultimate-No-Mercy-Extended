@@ -504,6 +504,7 @@ static RawTheme raw_theme(const Bytes& rom, const Bytes& ram, int sound) {
     RawTheme t;
     t.instrument = (int)ram16(ram, ram32(ram, WB + 0x14) + 2 * sc[at + 1]);
     uint32_t ni = (uint32_t)t.instrument;
+    if (ni >= ram32(ram, WC + 0x20)) fail("sound %d: an instrument beyond the sample bank", sound);
     uint32_t e = ram32(ram, ram32(ram, WC + 0x2C) + 4 * ni);
     t.base = ram32(ram, e); t.len = ram32(ram, e + 4);
     Bytes w(0xD0, 0);
@@ -536,6 +537,7 @@ FolderTheme wm_theme_folder(const Bytes& rom, const Bytes& sel_ram, int slot, Wm
     double src_rate = OUT_RATE * std::pow(2.0, (tune + 48.0) / 12.0);
     // decoded (its loop end the sound's end when it loops)
     int32_t order = s32(be32(meta, 0x18)), npred = s32(be32(meta, 0x1C));
+    if (order < 1 || npred < 1 || int64_t(order) * npred > 8) fail("sound %d: invalid VADPCM codebook size", sound);
     Bytes book(meta.begin() + 0x18, meta.begin() + 0x18 + 8 + order * npred * 16);
     // (the Python asks for len(data) * 16 // 9 samples; a sound whose bytes aren't whole 9-byte frames -- Badd Blood's Vader:
     //  73432 bytes, 130545 samples asked, 8159 whole frames -- gets its last sample from a frame vadpcm_dec reads past the

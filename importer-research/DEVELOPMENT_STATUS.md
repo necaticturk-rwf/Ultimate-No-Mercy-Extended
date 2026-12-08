@@ -1,5 +1,34 @@
 # Development status — Ultimate No Mercy Extended
 
+## Saturday Night roster importer
+
+The roster branch starts at `edb0ffa`. The shared adapter validated 76 source records and processed all 58 named
+entries from the authorized USA v1.0 ROM. The standalone Windows GUI scanned the stock 0.87.0 installation and
+completed a bulk import with 48 wrestlers, 8 managers and 2 valets. The source's 16 Edit slots and 2 dummy records
+were filtered out. The original Pillman ID and pilot CLI remain available.
+
+The run validated 232 source costumes, their mesh, texture and palette references, 232 rendered portraits, 58 movement
+packages and 58 entrance themes. Seven source records use the same outfit in all four slots. The match list preserved
+438 of 439 occupied source special slots. Arn Anderson's special-marked Spinebuster in slot 102 was omitted because
+that grapple slot has no stock target equivalent. There were 4,435 primary slots with identical
+motion, 3,014 with source animation and 26 with a compatible target-engine move. Another 3,005 derived slots were
+resolved. Of these primary slots, 48 play from the match list and need a different stock-packed representation in Edit Mode.
+
+The stock layout omits 455 occupied entries across eight source slots. Ricky Steamboat has one unmatched derived
+slot (36). Ability fields 31–34 and 43 are recorded per wrestler when nonzero. Pillman's sole missing ability value,
+`0x0101` in field 43, is Sid Vicious's source ID. Missy Hyatt has two target pack/unpack adjustments. No roster entry
+failed asset creation. These limits produce partial conversion status for all 58 entries.
+
+The unmodified Windows 0.87.0 game, run headlessly under Wine, registered all 58 imports alongside its normal roster
+and 56 WM2000 folder wrestlers. Its loader recognized all 58 themes. A commented user `select_pages.json` kept its existing
+bytes and was backed up. A second import preserved active configuration, saves, stories and a manually relocated Pillman
+folder, including a `wrestler.override.json` that the game read at restart.
+
+In-game runs reached Singles, Tag, Triple Threat, Arcade Royal Rumble, Survivor elimination and a Custom Story world-title
+match with imported characters. The representative roster was Sting, Ric Flair, Vader, Great Muta, Abdullah the Butcher and
+Brian Pillman. Match telemetry recorded their selected costumes, active moves and CPU slots. Edit Mode loaded Pillman's folder
+model. In-editor save/reload and a separate Battle Royal preset remain unverified. See the [standalone importer guide](../docs/SATURDAY_NIGHT.md).
+
 ## Standalone Windows pilot
 
 Authorized access to the stated private release gave the exact Saturday Night USA v1.0 ROM. The ROM's boot and
@@ -19,7 +48,7 @@ installed. In match memory slot 123 held Tornado DDT's target move 4000 with the
 Two raw descriptor bytes per costume differ between the Windows and research interpreters. Both offsets are outside
 the fields copied to the target descriptor. The earlier branch status below records the first session.
 
-## Extended pilot branch
+## Historical preview work
 
 - Verified upstream tag `v0.87.0` at `7d2809d550102165414fc67d18c741c4822b5d3b`. The four importer blob IDs below match.
   `feature/saturday-night-pillman` starts there and carries the research-only fork commit `e070b87`.

@@ -2,7 +2,7 @@ name: Windows x64
 
 on:
   push:
-    branches: [feature/saturday-night-pillman]
+    branches: [feature/saturday-night-roster, main]
     paths:
       - '.github/workflows/windows-x64.yml'
       - 'exe/WWFNoMercyRecomp/src/romimport/**'
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   checks:
-    name: Windows x64 synthetic importer tests
+    name: Windows x64 importer and tests
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -54,7 +54,9 @@ jobs:
           }
           $artifact = Join-Path $env:RUNNER_TEMP 'unm-importer'
           New-Item -ItemType Directory -Path $artifact | Out-Null
-          Copy-Item "$out/ri_cli.exe", './LICENSE', './docs/SATURDAY_NIGHT.md' -Destination $artifact
+          Copy-Item -LiteralPath @(
+            "$out/Ultimate No Mercy Importer.exe", "$out/ri_cli.exe", './LICENSE', './docs/SATURDAY_NIGHT.md'
+          ) -Destination $artifact
           $licenses = Join-Path $artifact 'licenses'
           New-Item -ItemType Directory -Path $licenses | Out-Null
           $port = './exe/WWFNoMercyRecomp'
@@ -68,6 +70,7 @@ jobs:
         with:
           name: Ultimate-No-Mercy-Importer-Windows-x64
           path: |
+            ${{ runner.temp }}/unm-importer/Ultimate No Mercy Importer.exe
             ${{ runner.temp }}/unm-importer/ri_cli.exe
             ${{ runner.temp }}/unm-importer/LICENSE
             ${{ runner.temp }}/unm-importer/SATURDAY_NIGHT.md

@@ -52,6 +52,7 @@
 #include "../../../exe/WWFNoMercyRecomp/src/romimport/ri_saturdaynight.h"
 #include <chrono>
 #include <cstdio>
+#include "roster_import.h"
 
 using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
@@ -69,7 +70,9 @@ int saturday_night_install_command(const fs::path& game);
 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        puts("Brian Pillman pilot for Ultimate No Mercy 0.87.0\n"
+        puts("Ultimate No Mercy 0.87.0 ROM importer\n"
+             "  ri_cli roster-scan <game-directory>\n"
+             "  ri_cli roster-import <game-directory> [wrestler-ID ...]\n"
              "  ri_cli saturday-night-install-pilot <game-directory>\n"
              "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
              "  ri_cli saturday-night-model <rom-directory> <new-output-directory>\n"
@@ -80,6 +83,29 @@ int main(int argc, char** argv) {
     std::string cmd = argv[1];
     auto t0 = std::chrono::steady_clock::now();
     try {
+        if (cmd == "roster-scan" && argc == 3) {
+            const auto scan = importer::scan_game(argv[2]);
+            ojson entries = ojson::array();
+            for (const auto& e : scan.wrestlers)
+                entries.push_back({ { "id", e.id }, { "name", e.name }, { "short_name", e.short_name },
+                    { "role", e.role }, { "source", e.source }, { "installed", e.installed } });
+            const ojson result = { { "ready", scan.ready }, { "sources", scan.sources },
+                { "wrestlers", entries }, { "message", scan.message } };
+            puts(result.dump(2).c_str());
+            return scan.ready ? 0 : 1;
+        }
+        if (cmd == "roster-import") {
+            const std::vector<std::string> selected(argv + 3, argv + argc);
+            const auto batch = importer::import_game(argv[2], selected, [](size_t done, size_t total, const ojson& row) {
+                fprintf(stderr, "%zu/%zu %s - %s\n", done, total, row.at("name").get<std::string>().c_str(),
+                    row.at("status").get<std::string>().c_str());
+                return true;
+            });
+            puts(batch.dump(2).c_str());
+            for (const auto& row : batch.at("wrestlers"))
+                if (row.at("status") == "failed") return 1;
+            return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
+        }
         if (cmd == "hdrfill" && argc >= 5) {
             // (no ROMs: the text and the layouts only)
             HdrFill F = load_hdrfill(argv[2]);     // (relclean: with mod_binary.holes and plan.bin beside it, for the pointer words)

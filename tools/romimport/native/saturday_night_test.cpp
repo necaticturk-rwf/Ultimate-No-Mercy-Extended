@@ -2,6 +2,7 @@
 #include "ri_mips.h"
 #include "ri_saturdaynight.h"
 #include "miniz.h"
+#include <array>
 #include <cstdio>
 
 namespace {
@@ -58,6 +59,7 @@ Bytes fixture() {
         const bool empty = i == 0 || i == 75;
         uint32_t id = i;
         if (i == 31) id = 0x0503;
+        else if (i == 49 || i == 50) id = 0x0904 + i - 49;
         else if (edit) id = 0x0C01 + i - 51;
         else if (i >= 67) id = 0x0A01 + i - 67;
         put_be32(record, i == 31 ? RELOCATED_NAME : name);
@@ -75,8 +77,14 @@ Bytes fixture() {
 void test_primary() {
     const Bytes rom = fixture();
     const SaturdayNightRom primary(rom);
-    const WmRecord pilot = primary.pillman();
+    const auto roster = primary.roster();
+    const WmRecord& pilot = roster.at(31);
     check(pilot.id == 0x0503 && pilot.moves == 986 && pilot.abilities == 985, "pilot identity");
+    check(saturday_night_id(pilot) == SATURDAY_NIGHT_PILLMAN_ID, "pilot folder identity remains stable");
+    check(saturday_night_id(roster[1]) == "saturday_night_usa_1_0_0001", "source-specific folder identity");
+    std::array<int, 6> roles{};
+    for (const auto& entry : roster) ++roles.at(static_cast<size_t>(saturday_night_role(entry)));
+    check(roles == std::array{ 48, 0, 8, 2, 16, 2 }, "48 wrestlers, 8 managers, 2 valets, 16 edit slots, 2 dummies");
     for (const auto& look : pilot.looks) check(look.size() == 36, "four bounded looks");
     check(primary.file(0x2879).size() == 8, "extended file range");
     rejects([&] { primary.file(0x2878); }, "padding between banks exceeds the file allocation limit");
