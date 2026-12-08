@@ -1,0 +1,3896 @@
+{
+  "schema_version": 1,
+  "baseline": "478e1a5b5f2d1f6bd218ffd595862ee468537737",
+  "source_report_commit": "28228f49703b71d9d65de5b367365f36596c4cae",
+  "source_rom_sha256": "53e9f548a364da34c311a1e74b0ca775325d70ef76e23f22f6b1b161fe56063d",
+  "target_rom_sha1": "91cee3d096f4a76644d8b35b9aead6448909abd1",
+  "evidence": "Manually transcribed compact rows extracted from supplied private report; counts cross-checked. Recommendations are not tested patches. No ROM or asset binaries.",
+  "baseline_counts": {
+    "characters": 58,
+    "occupied_primary": 7930,
+    "missing_primary": 455,
+    "missing_derived_reported": 1,
+    "extra_unmapped_derived": 407,
+    "special_total": 439,
+    "special_preserved": 438,
+    "unmapped_nonzero_abilities": 117,
+    "edit_limited_primary": 4055,
+    "normalized_ability_fields": 2
+  },
+  "wrestlers": [
+    {
+      "source_id": "0x0001",
+      "name": "STING",
+      "target_id": "saturday_night_usa_1_0_0001",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0103",
+          "target_stable_id": "saturday_night_usa_1_0_0103",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0304",
+          "target_stable_id": "saturday_night_usa_1_0_0304",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0002",
+          "target_stable_id": "saturday_night_usa_1_0_0002",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0002",
+      "name": "LEX LUGER",
+      "target_id": "saturday_night_usa_1_0_0002",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0C01",
+          "target_stable_id": null,
+          "status": "source_reference_not_in_imported_roster"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 81,
+        "existing_mapped_target_slot": 81,
+        "proposed_target_slot": 81,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0003",
+      "name": "HARLEY RACE",
+      "target_id": "saturday_night_usa_1_0_0003",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0C0C",
+          "target_stable_id": null,
+          "status": "source_reference_not_in_imported_roster"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 261,
+        "existing_mapped_target_slot": 261,
+        "proposed_target_slot": 261,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0004",
+      "name": "T.FUJINAMI",
+      "target_id": "saturday_night_usa_1_0_0004",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4290
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0102",
+          "target_stable_id": "saturday_night_usa_1_0_0102",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0C0E",
+          "target_stable_id": null,
+          "status": "source_reference_not_in_imported_roster"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0003",
+          "target_stable_id": "saturday_night_usa_1_0_0003",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0005",
+      "name": "DUSTY RHODES",
+      "target_id": "saturday_night_usa_1_0_0005",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4290
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0701",
+          "target_stable_id": "saturday_night_usa_1_0_0701",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0C0C",
+          "target_stable_id": null,
+          "status": "source_reference_not_in_imported_roster"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 211,
+        "existing_mapped_target_slot": 211,
+        "proposed_target_slot": 211,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0101",
+      "name": "SID VICIOUS",
+      "target_id": "saturday_night_usa_1_0_0101",
+      "source_stance": 4,
+      "current_target_stance": 4,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3380
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "label": "Wrestling",
+        "status": "user_priority_fix"
+      }
+    },
+    {
+      "source_id": "0x0102",
+      "name": "MIKE ROTUNDA",
+      "target_id": "saturday_night_usa_1_0_0102",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0103",
+      "name": "RIC FLAIR",
+      "target_id": "saturday_night_usa_1_0_0103",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0002",
+          "target_stable_id": "saturday_night_usa_1_0_0002",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0201",
+          "target_stable_id": "saturday_night_usa_1_0_0201",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0104",
+      "name": "DR. DEATH",
+      "target_id": "saturday_night_usa_1_0_0104",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 81,
+        "existing_mapped_target_slot": 81,
+        "proposed_target_slot": 81,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0105",
+      "name": "RON SIMMONS",
+      "target_id": "saturday_night_usa_1_0_0105",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A03",
+          "target_stable_id": "saturday_night_usa_1_0_0a03",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 98,
+        "existing_mapped_target_slot": 92,
+        "proposed_target_slot": 92,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0106",
+      "name": "BUTCH REED",
+      "target_id": "saturday_night_usa_1_0_0106",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A03",
+          "target_stable_id": "saturday_night_usa_1_0_0a03",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0107",
+      "name": "NIKITA KOLOFF",
+      "target_id": "saturday_night_usa_1_0_0107",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 198,
+        "existing_mapped_target_slot": 198,
+        "proposed_target_slot": 198,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0108",
+      "name": "PAUL ORNDORFF",
+      "target_id": "saturday_night_usa_1_0_0108",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0904",
+          "target_stable_id": "saturday_night_usa_1_0_0904",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0109",
+      "name": "DAN SPIVEY",
+      "target_id": "saturday_night_usa_1_0_0109",
+      "source_stance": 4,
+      "current_target_stance": 4,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3380
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "label": "Wrestling",
+        "status": "user_priority_fix"
+      }
+    },
+    {
+      "source_id": "0x010B",
+      "name": "LARRY ZBYSZCO",
+      "target_id": "saturday_night_usa_1_0_010b",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0201",
+      "name": "RICKY STEAMBOAT",
+      "target_id": "saturday_night_usa_1_0_0201",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 262,
+        "existing_mapped_target_slot": 262,
+        "proposed_target_slot": 262,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0202",
+      "name": "DUSTIN RHODES",
+      "target_id": "saturday_night_usa_1_0_0202",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4290
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0701",
+          "target_stable_id": "saturday_night_usa_1_0_0701",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 81,
+        "existing_mapped_target_slot": 81,
+        "proposed_target_slot": 81,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0203",
+      "name": "STEVEN REGAL",
+      "target_id": "saturday_night_usa_1_0_0203",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0204",
+      "name": "RICK RUDE",
+      "target_id": "saturday_night_usa_1_0_0204",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0201",
+          "target_stable_id": "saturday_night_usa_1_0_0201",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0102",
+          "target_stable_id": "saturday_night_usa_1_0_0102",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0A08",
+          "target_stable_id": "saturday_night_usa_1_0_0a08",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0301",
+      "name": "ARN ANDERSON",
+      "target_id": "saturday_night_usa_1_0_0301",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3280
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 102,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 90,
+        "status": "conditional_arn_slot_relocation"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0302",
+      "name": "TULLY BLANCHARD",
+      "target_id": "saturday_night_usa_1_0_0302",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A07",
+          "target_stable_id": "saturday_night_usa_1_0_0a07",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0303",
+      "name": "BARRY WINDHAM",
+      "target_id": "saturday_night_usa_1_0_0303",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0304",
+      "name": "VADER",
+      "target_id": "saturday_night_usa_1_0_0304",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0902",
+          "target_stable_id": "saturday_night_usa_1_0_0902",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0406",
+          "target_stable_id": "saturday_night_usa_1_0_0406",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0003",
+          "target_stable_id": "saturday_night_usa_1_0_0003",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0401",
+      "name": "BOOKER T",
+      "target_id": "saturday_night_usa_1_0_0401",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0402",
+          "target_stable_id": "saturday_night_usa_1_0_0402",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 256,
+        "existing_mapped_target_slot": 256,
+        "proposed_target_slot": 256,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0402",
+      "name": "STEVIE RAY",
+      "target_id": "saturday_night_usa_1_0_0402",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0401",
+          "target_stable_id": "saturday_night_usa_1_0_0401",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0403",
+      "name": "MARCUS BAGWELL",
+      "target_id": "saturday_night_usa_1_0_0403",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0404",
+      "name": "SCOTT STEINER",
+      "target_id": "saturday_night_usa_1_0_0404",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0405",
+          "target_stable_id": "saturday_night_usa_1_0_0405",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0405",
+      "name": "RICK STEINER",
+      "target_id": "saturday_night_usa_1_0_0405",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0404",
+          "target_stable_id": "saturday_night_usa_1_0_0404",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0406",
+      "name": "STAN HANSEN",
+      "target_id": "saturday_night_usa_1_0_0406",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0304",
+          "target_stable_id": "saturday_night_usa_1_0_0304",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0002",
+          "target_stable_id": "saturday_night_usa_1_0_0002",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 198,
+        "existing_mapped_target_slot": 198,
+        "proposed_target_slot": 198,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0502",
+      "name": "GREAT MUTA",
+      "target_id": "saturday_night_usa_1_0_0502",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0102",
+          "target_stable_id": "saturday_night_usa_1_0_0102",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0301",
+          "target_stable_id": "saturday_night_usa_1_0_0301",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0A04",
+          "target_stable_id": "saturday_night_usa_1_0_0a04",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 261,
+        "existing_mapped_target_slot": 261,
+        "proposed_target_slot": 261,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0503",
+      "name": "FLYIN' BRIAN",
+      "target_id": "saturday_night_usa_1_0_0503_brian_pillman",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 257,
+        "existing_mapped_target_slot": 257,
+        "proposed_target_slot": 257,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0504",
+      "name": "STEVE AUSTIN",
+      "target_id": "saturday_night_usa_1_0_0504",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0101",
+          "target_stable_id": "saturday_night_usa_1_0_0101",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0201",
+          "target_stable_id": "saturday_night_usa_1_0_0201",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0002",
+          "target_stable_id": "saturday_night_usa_1_0_0002",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0505",
+      "name": "ABDULLAH THE BUTCHER",
+      "target_id": "saturday_night_usa_1_0_0505",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0506",
+      "name": "ANIMAL",
+      "target_id": "saturday_night_usa_1_0_0506",
+      "source_stance": 4,
+      "current_target_stance": 4,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A02",
+          "target_stable_id": "saturday_night_usa_1_0_0a02",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "label": "Wrestling",
+        "status": "user_priority_fix"
+      }
+    },
+    {
+      "source_id": "0x0507",
+      "name": "HAWK",
+      "target_id": "saturday_night_usa_1_0_0507",
+      "source_stance": 4,
+      "current_target_stance": 4,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A02",
+          "target_stable_id": "saturday_night_usa_1_0_0a02",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "label": "Wrestling",
+        "status": "user_priority_fix"
+      }
+    },
+    {
+      "source_id": "0x0601",
+      "name": "MICHAEL HAYES",
+      "target_id": "saturday_night_usa_1_0_0601",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0405",
+          "target_stable_id": "saturday_night_usa_1_0_0405",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0404",
+          "target_stable_id": "saturday_night_usa_1_0_0404",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0603",
+          "target_stable_id": "saturday_night_usa_1_0_0603",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0602",
+      "name": "TERRY GORDY",
+      "target_id": "saturday_night_usa_1_0_0602",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0405",
+          "target_stable_id": "saturday_night_usa_1_0_0405",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0404",
+          "target_stable_id": "saturday_night_usa_1_0_0404",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0603",
+      "name": "JIMMY GARVIN",
+      "target_id": "saturday_night_usa_1_0_0603",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0405",
+          "target_stable_id": "saturday_night_usa_1_0_0405",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0404",
+          "target_stable_id": "saturday_night_usa_1_0_0404",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0901",
+          "target_stable_id": "saturday_night_usa_1_0_0901",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0601",
+          "target_stable_id": "saturday_night_usa_1_0_0601",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0701",
+      "name": "TERRY FUNK",
+      "target_id": "saturday_night_usa_1_0_0701",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0102",
+          "target_stable_id": "saturday_night_usa_1_0_0102",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0902",
+          "target_stable_id": "saturday_night_usa_1_0_0902",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0202",
+          "target_stable_id": "saturday_night_usa_1_0_0202",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 34,
+          "source_reference": "0x0A04",
+          "target_stable_id": "saturday_night_usa_1_0_0a04",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0702",
+      "name": "EDDIE GILBERT",
+      "target_id": "saturday_night_usa_1_0_0702",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A05",
+          "target_stable_id": "saturday_night_usa_1_0_0a05",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0704",
+      "name": "JOHNNY B.BADD",
+      "target_id": "saturday_night_usa_1_0_0704",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A03",
+          "target_stable_id": "saturday_night_usa_1_0_0a03",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0801",
+      "name": "BOBBY EATON",
+      "target_id": "saturday_night_usa_1_0_0801",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A06",
+          "target_stable_id": "saturday_night_usa_1_0_0a06",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 262,
+        "existing_mapped_target_slot": 262,
+        "proposed_target_slot": 262,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0802",
+      "name": "STAN LANE",
+      "target_id": "saturday_night_usa_1_0_0802",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0A06",
+          "target_stable_id": "saturday_night_usa_1_0_0a06",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0803",
+      "name": "RICKY MORTON",
+      "target_id": "saturday_night_usa_1_0_0803",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4250
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4280
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0804",
+          "target_stable_id": "saturday_night_usa_1_0_0804",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 257,
+        "existing_mapped_target_slot": 257,
+        "proposed_target_slot": 257,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0804",
+      "name": "ROBERT GIBSON",
+      "target_id": "saturday_night_usa_1_0_0804",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4250
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4280
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 34,
+          "source_reference": "0x0803",
+          "target_stable_id": "saturday_night_usa_1_0_0803",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 257,
+        "existing_mapped_target_slot": 257,
+        "proposed_target_slot": 257,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0901",
+      "name": "KEVIN SULLIVAN",
+      "target_id": "saturday_night_usa_1_0_0901",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 262,
+        "existing_mapped_target_slot": 262,
+        "proposed_target_slot": 262,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0902",
+      "name": "CACTUS JACK",
+      "target_id": "saturday_night_usa_1_0_0902",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4290
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0101",
+          "target_stable_id": "saturday_night_usa_1_0_0101",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0701",
+          "target_stable_id": "saturday_night_usa_1_0_0701",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0702",
+          "target_stable_id": "saturday_night_usa_1_0_0702",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0903",
+      "name": "BUDDY LANDEL",
+      "target_id": "saturday_night_usa_1_0_0903",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0001",
+          "target_stable_id": "saturday_night_usa_1_0_0001",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 32,
+          "source_reference": "0x0002",
+          "target_stable_id": "saturday_night_usa_1_0_0002",
+          "status": "resolve_at_runtime_if_supported"
+        },
+        {
+          "source_field": 33,
+          "source_reference": "0x0201",
+          "target_stable_id": "saturday_night_usa_1_0_0201",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 0,
+        "existing_mapped_target_slot": null,
+        "proposed_target_slot": 0,
+        "status": "keep_zero"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0904",
+      "name": "THE ASSASSIN",
+      "target_id": "saturday_night_usa_1_0_0904",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 81,
+        "existing_mapped_target_slot": 81,
+        "proposed_target_slot": 81,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0905",
+      "name": "C.PARKER",
+      "target_id": "saturday_night_usa_1_0_0905",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A01",
+      "name": "PAUL E. DANGEROUSLY",
+      "target_id": "saturday_night_usa_1_0_0a01",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A02",
+      "name": "PAUL ELLERING",
+      "target_id": "saturday_night_usa_1_0_0a02",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A03",
+      "name": "TEDDY LONG",
+      "target_id": "saturday_night_usa_1_0_0a03",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A04",
+      "name": "GARY HART",
+      "target_id": "saturday_night_usa_1_0_0a04",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A05",
+      "name": "MISSY HYATT",
+      "target_id": "saturday_night_usa_1_0_0a05",
+      "source_stance": 6,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 102,
+          "source_move_id": 3350
+        },
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [
+        {
+          "source_field": 31,
+          "source_reference": "0x0A03",
+          "target_stable_id": "saturday_night_usa_1_0_0a03",
+          "status": "resolve_at_runtime_if_supported"
+        }
+      ],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 257,
+        "existing_mapped_target_slot": 257,
+        "proposed_target_slot": 257,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 4,
+        "label": "Women",
+        "status": "visual_candidate_not_automatic"
+      }
+    },
+    {
+      "source_id": "0x0A06",
+      "name": "JIM CORNETTE",
+      "target_id": "saturday_night_usa_1_0_0a06",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A07",
+      "name": "JJ DILLON",
+      "target_id": "saturday_night_usa_1_0_0a07",
+      "source_stance": 0,
+      "current_target_stance": 0,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 70,
+        "existing_mapped_target_slot": 70,
+        "proposed_target_slot": 70,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 0,
+        "status": "preserve"
+      }
+    },
+    {
+      "source_id": "0x0A08",
+      "name": "MADUSA MICELI",
+      "target_id": "saturday_night_usa_1_0_0a08",
+      "source_stance": 2,
+      "current_target_stance": 2,
+      "missing_primary": [
+        {
+          "source_slot": 166,
+          "source_move_id": 4240
+        },
+        {
+          "source_slot": 167,
+          "source_move_id": 4270
+        },
+        {
+          "source_slot": 169,
+          "source_move_id": 4330
+        },
+        {
+          "source_slot": 170,
+          "source_move_id": 4350
+        },
+        {
+          "source_slot": 171,
+          "source_move_id": 4360
+        },
+        {
+          "source_slot": 282,
+          "source_move_id": 6130
+        },
+        {
+          "source_slot": 283,
+          "source_move_id": 6140
+        }
+      ],
+      "relations": [],
+      "cpu_secondary": {
+        "source_field": 43,
+        "target_field": 48,
+        "source_slot": 81,
+        "existing_mapped_target_slot": 81,
+        "proposed_target_slot": 81,
+        "status": "validate_and_write"
+      },
+      "stance_recommendation": {
+        "proposed_target_code": 2,
+        "status": "preserve"
+      }
+    }
+  ],
+  "move_fixes": [
+    {
+      "priority": "P0",
+      "source_id": "0x0301",
+      "source_slot": 102,
+      "source_move_id": 3280,
+      "source_name": "Spinebuster",
+      "source_flags": [
+        0,
+        0,
+        1
+      ],
+      "preferred_target_slot": 90,
+      "derived_target_slot": 91,
+      "candidate_target_move_ids": [
+        3390,
+        3392
+      ],
+      "replaced_target_move_ids": [
+        3150,
+        3152
+      ],
+      "replaced_names": [
+        "Back Toss 01",
+        "Back Toss 01 derived"
+      ],
+      "status": "proposed_relocation_validate_slot_and_special",
+      "cpu_field_48": 90,
+      "notes": "Prefer source animation if native motion differs. Other reported wrestler rows already use 3390 at target slot 90. Local full-group hash differs in one animation; not exact full-group equivalence. Do not use 102 blindly. Check special dispatch and retain previous move in backup."
+    },
+    {
+      "priority": "P0",
+      "source_id": "0x0201",
+      "source_slot": 36,
+      "source_move_id": 342,
+      "source_name": "Arm Dragon Screw",
+      "source_parent_slot": 35,
+      "source_parent_id": 340,
+      "current_target_ids": [
+        340,
+        342
+      ],
+      "candidate_target_ids": [
+        16220,
+        16222
+      ],
+      "candidate_target_slots": [
+        35,
+        36
+      ],
+      "status": "exact_animation_group_candidate_slot_legality_unverified",
+      "notes": "Local normalized ROM animation-table comparison found exact candidates. If 16220 cannot be packed into slot 35 use legal carrier with actual source animation and matching state/record; verify derived 36, record type 80, no invalid transition."
+    }
+  ],
+  "unmapped_slot_rules": [
+    {
+      "source_slot": 102,
+      "source_ids": [
+        3350,
+        3380
+      ],
+      "count": 48,
+      "candidate_target_ids": [
+        3510
+      ],
+      "name": "Front Special Grapple",
+      "status": "dispatcher_candidate_only",
+      "notes": "Identical animation group, not proof of semantics or legal slot. Trace special dispatch; do not substitute an attack. Sid and Spivey use 3380."
+    },
+    {
+      "source_slot": 166,
+      "source_ids": [
+        4240,
+        4250
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 167,
+      "source_ids": [
+        4270,
+        4280,
+        4290
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 169,
+      "source_ids": [
+        4330
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 170,
+      "source_ids": [
+        4350
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 171,
+      "source_ids": [
+        4360
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 282,
+      "source_ids": [
+        6130
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    },
+    {
+      "source_slot": 283,
+      "source_ids": [
+        6140
+      ],
+      "count": 58,
+      "status": "internal_role_unknown"
+    }
+  ],
+  "raw_animation_group_candidates": {
+    "4240": [
+      4670,
+      4680,
+      4720,
+      4730,
+      9810
+    ],
+    "4250": [],
+    "4270": [
+      4670,
+      4680,
+      4720,
+      4730,
+      9810
+    ],
+    "4280": [],
+    "4290": [],
+    "4330": [
+      4670,
+      4680,
+      4720,
+      4730,
+      9810
+    ],
+    "4350": [
+      4670,
+      4680,
+      4720,
+      4730,
+      9810
+    ],
+    "4360": [
+      4740
+    ],
+    "6130": [
+      6810
+    ],
+    "6140": [
+      6810
+    ]
+  },
+  "candidate_policy": "The unnamed slot groups may be internal engine states. No blind copy. 9810 is Taunt 076, 6810 has Japanese catalog label; neither is authorized as a replacement. Prove runtime reachability and matching state; leave unsupported if no equivalent. 4250/4280 have no positive animations; 4290 has no full-group match. 407 extra derived rows require parent/continuation audit, not additional finishers.",
+  "edit_native_candidates": [
+    {
+      "source_id": "0x0101",
+      "source_move": "Jacknife powerbomb",
+      "source_slots": [
+        70,
+        72
+      ],
+      "current_carrier": 1280,
+      "candidates": [
+        1570
+      ],
+      "label": "Jackknife Powerbomb"
+    },
+    {
+      "source_id": "0x0102",
+      "source_move": "Double underhook suplex",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1280,
+      "candidates": [
+        3880,
+        16290
+      ],
+      "label": "Double Underhook Suplex"
+    },
+    {
+      "source_id": "0x0202",
+      "source_move": "Bulldog",
+      "source_slots": [
+        81
+      ],
+      "current_carrier": 7480,
+      "candidates": [
+        2540,
+        3660
+      ],
+      "label": "Bulldog"
+    },
+    {
+      "source_id": "0x0403",
+      "source_move": "Fisherman suplex",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1270,
+      "candidates": [
+        660
+      ],
+      "label": "Fisherman Suplex"
+    },
+    {
+      "source_id": "0x0505",
+      "source_move": "Choke takedown",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1270,
+      "candidates": [
+        480
+      ],
+      "label": "Choke Takedown"
+    },
+    {
+      "source_id": "0x0506",
+      "source_move": "Powerslam",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1280,
+      "candidates": [
+        920,
+        3300,
+        3310
+      ],
+      "label": "Powerslam"
+    },
+    {
+      "source_id": "0x0603",
+      "source_move": "Brainbuster",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1280,
+      "candidates": [
+        410,
+        1110
+      ],
+      "label": "Brainbuster"
+    },
+    {
+      "source_id": "0x0904",
+      "source_move": "Chicken wing Headlock",
+      "source_slots": [
+        81
+      ],
+      "current_carrier": 7470,
+      "candidates": [
+        2750
+      ],
+      "label": "Chicken Wing Headlock"
+    },
+    {
+      "source_id": "0x0905",
+      "source_move": "Rolling leg lock",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1270,
+      "candidates": [
+        950
+      ],
+      "label": "Rolling Leg Lock"
+    },
+    {
+      "source_id": "0x0A02",
+      "source_move": "Front powerslam",
+      "source_slots": [
+        70
+      ],
+      "current_carrier": 1280,
+      "candidates": [
+        680
+      ],
+      "label": "Front Powerslam"
+    },
+    {
+      "source_id": "0x0A08",
+      "source_move": "German suplex pin",
+      "source_slots": [
+        81
+      ],
+      "current_carrier": 7470,
+      "candidates": [
+        2850
+      ],
+      "label": "German Suplex Pin"
+    }
+  ],
+  "edit_candidate_policy": "Actual target ROM names verified. Candidate only, not legal slot proof. Preserve original runtime animation and match overlay; prefer semantically appropriate packed editor fallback only when legal and save/reload verified. Do not replace good source overlays solely because carrier name differs.",
+  "missy_hyatt": {
+    "source_id": "0x0A05",
+    "normalized_fields": [
+      {
+        "target_index": 1,
+        "requested": 6,
+        "observed": 0
+      },
+      {
+        "target_index": 2,
+        "requested": 0,
+        "observed": 1
+      }
+    ],
+    "action": "Investigate stance and role-specific packer behavior; no out-of-range raw write."
+  }
+}
