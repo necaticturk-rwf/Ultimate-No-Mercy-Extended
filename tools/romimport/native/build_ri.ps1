@@ -43,7 +43,8 @@ foreach ($m in Get-ChildItem "$pm\*.c") {
 # (src\main\arcade_firstrun_stages.cpp: the game's ten arenas' stage sets, which the pack builder ri_wmarenas uses too)
 $cpps = @(Get-ChildItem "$ri\*.cpp" | ForEach-Object { $_.FullName }) +
     @("$src\exe\WWFNoMercyRecomp\src\main\arcade_firstrun_stages.cpp", "$PSScriptRoot\ri_cli.cpp",
-      "$PSScriptRoot\saturday_night_model.cpp", "$PSScriptRoot\roster_import.cpp", "$PSScriptRoot\saturday_night_polish.cpp")
+      "$PSScriptRoot\saturday_night_model.cpp", "$PSScriptRoot\monday_night_raw_rom.cpp",
+      "$PSScriptRoot\roster_import.cpp", "$PSScriptRoot\saturday_night_polish.cpp")
 foreach ($c in $cpps) {
     $o = Join-Path $Out ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')
     if ((Test-Path $o) -and (Get-Item $o).LastWriteTime -gt (Get-Item $c).LastWriteTime -and

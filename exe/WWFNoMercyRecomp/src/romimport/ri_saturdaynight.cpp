@@ -43,6 +43,7 @@ SaturdayNightRom::SaturdayNightRom(std::span<const uint8_t> rom) : rom_(rom) {
         previous = offset;
     }
     if (previous != DATA_END - FILE_BASE) fail("Saturday Night: unexpected end of the file data");
+    records_ = read_roster();
 }
 
 std::span<const uint8_t> SaturdayNightRom::mapped(uint32_t address) const {
@@ -75,7 +76,7 @@ Bytes SaturdayNightRom::file(uint32_t id) const {
     }
 }
 
-std::vector<WmRecord> SaturdayNightRom::roster() const {
+std::vector<WmRecord> SaturdayNightRom::read_roster() const {
     auto records = wm_roster([&](uint32_t address) { return mapped(address); }, 64);
     if (records.size() != ROSTER_RECORDS) fail("Saturday Night: unexpected roster size");
     std::set<int> ids;
@@ -110,6 +111,8 @@ std::vector<WmRecord> SaturdayNightRom::roster() const {
 }
 
 WmRecord SaturdayNightRom::pillman() const { return roster().at(PILOT_SLOT); }
+WmHackRole SaturdayNightRom::role(const WmRecord& record) const { return saturday_night_role(record); }
+std::string SaturdayNightRom::id(const WmRecord& record) const { return saturday_night_id(record); }
 
 SaturdayNightRole saturday_night_role(const WmRecord& e) {
     if (e.id == 0 || e.id == 0x0A09) return SaturdayNightRole::dummy;

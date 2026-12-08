@@ -1,0 +1,2727 @@
+{
+  "schema": 1,
+  "source": "Monday Night Raw 1.1",
+  "summary": {
+    "source_records": 76,
+    "eligible_records": 67,
+    "imported_records": 67,
+    "unique_entrance_audio": 43,
+    "role_counts": {
+      "wrestler": 62,
+      "manager": 4,
+      "valet": 1
+    },
+    "former_edit_slots_with_named_data": 8,
+    "empty_edit_slots": 8,
+    "dummy_slots": 1,
+    "rival_pairs_published": 109,
+    "counts": {
+      "primary_source_slots": 9401,
+      "mapped_primary_slots": 8864,
+      "missing_primary_slots": 537,
+      "source_special_slots": 473,
+      "mapped_special_slots": 470,
+      "missing_special_slots": 3,
+      "costumes": 268,
+      "portraits": 268,
+      "themes": 67,
+      "derived_identical_motion": 2872,
+      "derived_source_animation": 512,
+      "match_only_primary_identical_motion": 79,
+      "primary_identical_motion": 4972,
+      "primary_source_animation": 3777,
+      "derived_missing_reported": 0,
+      "derived_missing_additional": 484,
+      "rival_links_resolved": 147,
+      "accompaniment_links_metadata_only": 14,
+      "cpu_primary_source": 12,
+      "cpu_primary_mapped": 12,
+      "cpu_secondary_source": 59,
+      "cpu_secondary_mapped": 57,
+      "primary_target_engine_move": 31,
+      "match_only_primary_source_animation": 5
+    },
+    "style_map": [
+      {
+        "source_ability": 0,
+        "source_engine_style": 0,
+        "target_ability": 0,
+        "target_engine_style": 0,
+        "wrestlers": 46
+      },
+      {
+        "source_ability": 1,
+        "source_engine_style": 2,
+        "target_ability": 1,
+        "target_engine_style": 2,
+        "wrestlers": 3
+      },
+      {
+        "source_ability": 2,
+        "source_engine_style": 1,
+        "target_ability": 2,
+        "target_engine_style": 1,
+        "wrestlers": 2
+      },
+      {
+        "source_ability": 3,
+        "source_engine_style": 3,
+        "target_ability": 0,
+        "target_engine_style": 0,
+        "wrestlers": 7
+      },
+      {
+        "source_ability": 4,
+        "source_engine_style": 4,
+        "target_ability": 3,
+        "target_engine_style": 4,
+        "wrestlers": 3
+      },
+      {
+        "source_ability": 5,
+        "source_engine_style": 5,
+        "target_ability": 0,
+        "target_engine_style": 0,
+        "wrestlers": 6
+      }
+    ],
+    "entry_styles": [
+      {
+        "source": 0,
+        "target": 0,
+        "wrestlers": 62
+      },
+      {
+        "source": 1,
+        "target": 1,
+        "wrestlers": 2
+      },
+      {
+        "source": 2,
+        "target": 2,
+        "wrestlers": 3
+      }
+    ],
+    "unconverted_reasons": {
+      "no_compatible_source_motion": 9,
+      "no_equivalent_slot_in_stock_packing_layout": 528
+    },
+    "move_coverage_percent": 94.288,
+    "special_coverage_percent": 99.366
+  },
+  "wrestlers": [
+    {
+      "id": "monday_night_raw_1_1_0001",
+      "name": "YOKOZUNA",
+      "short_name": "YOKOZUNA",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0001",
+      "source_roster_index": 1,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 405,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 12,
+      "music_status": "source_theme",
+      "video_slot": 12,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0002",
+      "name": "BRET HART",
+      "short_name": "BRET HART",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0002",
+      "source_roster_index": 2,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 135,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 15,
+      "music_status": "source_theme",
+      "video_slot": 15,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0003",
+      "name": "GIANT GONZALEZ",
+      "short_name": "GONZALEZ",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0003",
+      "source_roster_index": 3,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 31,
+      "stock_weight_code": 360,
+      "stock_size_code": 171,
+      "costume_scales": [
+        1.0505882501602173,
+        1.0505882501602173,
+        1.0505882501602173,
+        1.0505882501602173
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 21,
+      "music_status": "source_theme",
+      "video_slot": 21,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 2,
+        "target": 2
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0004",
+      "name": "MAX MOON",
+      "short_name": "MAX MOON",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0004",
+      "source_roster_index": 4,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 140,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 13,
+      "music_status": "source_theme",
+      "video_slot": 13,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 1,
+        "target": 1
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0005",
+      "name": "\"UNDERTAKER\"",
+      "short_name": "\"UNDERTAKER\"",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0005",
+      "source_roster_index": 5,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 19,
+      "stock_weight_code": 186,
+      "stock_size_code": 113,
+      "costume_scales": [
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 22,
+      "music_status": "source_theme",
+      "video_slot": 22,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 4,
+        "target": 3,
+        "source_movement_style": 4,
+        "target_movement_style": 4,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0101",
+      "name": "UNDERTAKER",
+      "short_name": "UNDERTAKER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0101",
+      "source_roster_index": 6,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 22,
+      "stock_weight_code": 205,
+      "stock_size_code": 128,
+      "costume_scales": [
+        1.0301960706710815,
+        1.0301960706710815,
+        1.0301960706710815,
+        1.0301960706710815
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 9,
+      "music_status": "source_theme",
+      "video_slot": 9,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 4,
+        "target": 3,
+        "source_movement_style": 4,
+        "target_movement_style": 4,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0102",
+      "name": "SHAWN MICHAELS",
+      "short_name": "MICHAELS",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0102",
+      "source_roster_index": 7,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 124,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 31,
+      "music_status": "source_theme",
+      "video_slot": 31,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0103",
+      "name": "TED DIBIASE",
+      "short_name": "DIBIASE",
+      "nickname": null,
+      "role": "manager",
+      "source_id": "0x0103",
+      "source_roster_index": 8,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 160,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 32,
+      "music_status": "source_theme",
+      "video_slot": 32,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0104",
+      "name": "IRWIN R. SCHYSTER",
+      "short_name": "IRS",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0104",
+      "source_roster_index": 9,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 148,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 32,
+      "music_status": "source_theme",
+      "video_slot": 32,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0105",
+      "name": "SAMU",
+      "short_name": "SAMU",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0105",
+      "source_roster_index": 10,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 160,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 3,
+      "music_status": "source_theme",
+      "video_slot": 3,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0106",
+      "name": "FATU",
+      "short_name": "FATU",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0106",
+      "source_roster_index": 11,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 179,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 3,
+      "music_status": "source_theme",
+      "video_slot": 3,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0107",
+      "name": "OWEN HART",
+      "short_name": "OWEN HART",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0107",
+      "source_roster_index": 12,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 127,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 7,
+      "music_status": "source_theme",
+      "video_slot": 7,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0108",
+      "name": "MABLE",
+      "short_name": "MABLE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0108",
+      "source_roster_index": 13,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 21,
+      "stock_weight_code": 387,
+      "stock_size_code": 123,
+      "costume_scales": [
+        1.027999997138977,
+        1.027999997138977,
+        1.027999997138977,
+        1.027999997138977
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 26,
+      "music_status": "source_theme",
+      "video_slot": 26,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 4,
+        "target": 3,
+        "source_movement_style": 4,
+        "target_movement_style": 4,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0109",
+      "name": "MO",
+      "short_name": "MO",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0109",
+      "source_roster_index": 14,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 185,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 26,
+      "music_status": "source_theme",
+      "video_slot": 26,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_010b",
+      "name": "MR. FUJI",
+      "short_name": "MR. FUJI",
+      "nickname": null,
+      "role": "manager",
+      "source_id": "0x010B",
+      "source_roster_index": 15,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 170,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 2,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 12,
+      "music_status": "source_theme",
+      "video_slot": 12,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 2,
+        "target": 2,
+        "source_movement_style": 1,
+        "target_movement_style": 1,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0201",
+      "name": "BOB BACKLUND",
+      "short_name": "BOB",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0201",
+      "source_roster_index": 16,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 134,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 43,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 1,
+        "target": 1,
+        "source_movement_style": 2,
+        "target_movement_style": 2,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0202",
+      "name": "DIESEL",
+      "short_name": "DIESEL",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0202",
+      "source_roster_index": 17,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 22,
+      "stock_weight_code": 228,
+      "stock_size_code": 128,
+      "costume_scales": [
+        1.0301960706710815,
+        1.0301960706710815,
+        1.0301960706710815,
+        1.0301960706710815
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 30,
+      "music_status": "source_theme",
+      "video_slot": 30,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 2,
+        "target": 2
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0203",
+      "name": "LEX LUGER",
+      "short_name": "LEX LUGER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0203",
+      "source_roster_index": 18,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 170,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 17,
+      "music_status": "source_theme",
+      "video_slot": 17,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0204",
+      "name": "ADAM BOMB",
+      "short_name": "ADAM BOMB",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0204",
+      "source_roster_index": 19,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 18,
+      "stock_weight_code": 190,
+      "stock_size_code": 109,
+      "costume_scales": [
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 34,
+      "music_status": "source_theme",
+      "video_slot": 34,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0301",
+      "name": "BART GUNN",
+      "short_name": "BART GUNN",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0301",
+      "source_roster_index": 20,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 160,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 10,
+      "music_status": "source_theme",
+      "video_slot": 10,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0302",
+      "name": "BILLY GUNN",
+      "short_name": "BILLY GUNN",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0302",
+      "source_roster_index": 21,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 166,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 10,
+      "music_status": "source_theme",
+      "video_slot": 10,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0303",
+      "name": "LUDVIG BORGA",
+      "short_name": "LUDVIG",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0303",
+      "source_roster_index": 22,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 182,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 29,
+      "music_status": "source_theme",
+      "video_slot": 29,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0304",
+      "name": "RAZOR RAMON",
+      "short_name": "RAZOR",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0304",
+      "source_roster_index": 23,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 17,
+      "stock_weight_code": 164,
+      "stock_size_code": 103,
+      "costume_scales": [
+        1.0185881853103638,
+        1.0185881853103638,
+        1.0185881853103638,
+        1.0185881853103638
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 23,
+      "music_status": "source_theme",
+      "video_slot": 23,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0401",
+      "name": "TATANKA",
+      "short_name": "TATANKA",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0401",
+      "source_roster_index": 24,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 185,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 19,
+      "music_status": "source_theme",
+      "video_slot": 19,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0402",
+      "name": "CRUSH",
+      "short_name": "CRUSH",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0402",
+      "source_roster_index": 25,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 18,
+      "stock_weight_code": 215,
+      "stock_size_code": 109,
+      "costume_scales": [
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 16,
+      "music_status": "source_theme",
+      "video_slot": 16,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0403",
+      "name": "BRITISH BULLDOG",
+      "short_name": "BULLDOG",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0403",
+      "source_roster_index": 26,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 160,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 20,
+      "music_status": "source_theme",
+      "video_slot": 20,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0404",
+      "name": "QUEBECER JACQUES",
+      "short_name": "JACQUES",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0404",
+      "source_roster_index": 27,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 157,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 33,
+      "music_status": "source_theme",
+      "video_slot": 33,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0405",
+      "name": "QUEBECER PIERRE",
+      "short_name": "PIERRE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0405",
+      "source_roster_index": 28,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 200,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 33,
+      "music_status": "source_theme",
+      "video_slot": 33,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0406",
+      "name": "DOINK THE CLOWN",
+      "short_name": "DOINK",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0406",
+      "source_roster_index": 29,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 143,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 4,
+      "music_status": "source_theme",
+      "video_slot": 4,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0502",
+      "name": "BAM BAM BIGELOW",
+      "short_name": "BAM BAM",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0502",
+      "source_roster_index": 30,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 290,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 37,
+      "music_status": "source_theme",
+      "video_slot": 37,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0503",
+      "name": "BUSHWHACKER LUKE",
+      "short_name": "LUKE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0503",
+      "source_roster_index": 31,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 142,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 1,
+      "music_status": "source_theme",
+      "video_slot": 1,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0504",
+      "name": "BUSHWHACKER BUTCH",
+      "short_name": "BUTCH",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0504",
+      "source_roster_index": 32,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 11,
+      "stock_weight_code": 149,
+      "stock_size_code": 75,
+      "costume_scales": [
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 1,
+      "music_status": "source_theme",
+      "video_slot": 1,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0505",
+      "name": "THE BEZERKER",
+      "short_name": "THE BEZERKER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0505",
+      "source_roster_index": 33,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 20,
+      "stock_weight_code": 223,
+      "stock_size_code": 118,
+      "costume_scales": [
+        1.025490164756775,
+        1.025490164756775,
+        1.025490164756775,
+        1.025490164756775
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 47,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 2,
+        "target": 2
+      },
+      "related_source_references": 4,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0506",
+      "name": "DUKE DROESE",
+      "short_name": "DUKE DROESE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0506",
+      "source_roster_index": 34,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 18,
+      "stock_weight_code": 205,
+      "stock_size_code": 109,
+      "costume_scales": [
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 38,
+      "music_status": "source_theme",
+      "video_slot": 38,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0507",
+      "name": "THURMAN PLUGG",
+      "short_name": "SPARKY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0507",
+      "source_roster_index": 35,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 135,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 24,
+      "music_status": "source_theme",
+      "video_slot": 24,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0601",
+      "name": "RICK STEINER",
+      "short_name": "R.STEINER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0601",
+      "source_roster_index": 36,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 155,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 43,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0602",
+      "name": "REPO MAN",
+      "short_name": "REPO MAN",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0602",
+      "source_roster_index": 37,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 190,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 6,
+      "music_status": "source_theme",
+      "video_slot": 6,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0603",
+      "name": "SCOTT STEINER",
+      "short_name": "S.STEINER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0603",
+      "source_roster_index": 38,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 13,
+      "stock_weight_code": 164,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 43,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0701",
+      "name": "JEFF JARRETT",
+      "short_name": "JEFF",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0701",
+      "source_roster_index": 39,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 130,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 25,
+      "music_status": "source_theme",
+      "video_slot": 25,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0702",
+      "name": "MR. PERFECT",
+      "short_name": "MR. PERFECT",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0702",
+      "source_roster_index": 40,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 160,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 28,
+      "music_status": "source_theme",
+      "video_slot": 28,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0704",
+      "name": "JERRY LAWLER",
+      "short_name": "JERRY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0704",
+      "source_roster_index": 41,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 143,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 2,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 11,
+      "music_status": "source_theme",
+      "video_slot": 11,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0801",
+      "name": "TOM PRICHARD",
+      "short_name": "TOM",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0801",
+      "source_roster_index": 42,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 125,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 2,
+      "music_status": "source_theme",
+      "video_slot": 2,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0802",
+      "name": "JIMMY DEL RAY",
+      "short_name": "JIMMY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0802",
+      "source_roster_index": 43,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 130,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 2,
+      "music_status": "source_theme",
+      "video_slot": 2,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0803",
+      "name": "1-2-3 KID",
+      "short_name": "1-2-3 KID",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0803",
+      "source_roster_index": 44,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 102,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 14,
+      "music_status": "source_theme",
+      "video_slot": 14,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 1,
+        "target": 1,
+        "source_movement_style": 2,
+        "target_movement_style": 2,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0804",
+      "name": "MARTY JANETTY",
+      "short_name": "JANETTY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0804",
+      "source_roster_index": 45,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 11,
+      "stock_weight_code": 133,
+      "stock_size_code": 75,
+      "costume_scales": [
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 36,
+      "music_status": "source_theme",
+      "video_slot": 36,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 1,
+        "target": 1
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0901",
+      "name": "EARTHQUAKE",
+      "short_name": "EARTHQUAKE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0901",
+      "source_roster_index": 46,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 19,
+      "stock_weight_code": 368,
+      "stock_size_code": 113,
+      "costume_scales": [
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 8,
+      "music_status": "source_theme",
+      "video_slot": 8,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0902",
+      "name": "TYPHOON",
+      "short_name": "TYPHOON",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0902",
+      "source_roster_index": 47,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 283,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 8,
+      "music_status": "source_theme",
+      "video_slot": 8,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0903",
+      "name": "MACHO MAN RANDY SAVAGE",
+      "short_name": "MACHO MAN",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0903",
+      "source_roster_index": 48,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 137,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 5,
+      "music_status": "source_theme",
+      "video_slot": 5,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0904",
+      "name": "BRUTUS BEEFCAKE",
+      "short_name": "BEEFCAKE",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0904",
+      "source_roster_index": 49,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 171,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 42,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0905",
+      "name": "HULK HOGAN",
+      "short_name": "HULKSTER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0905",
+      "source_roster_index": 50,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 19,
+      "stock_weight_code": 202,
+      "stock_size_code": 113,
+      "costume_scales": [
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 42,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c01",
+      "name": "NIKOLAI VOLKOFF",
+      "short_name": "NIKOLAI",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C01",
+      "source_roster_index": 51,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 16,
+      "stock_weight_code": 213,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 32,
+      "music_status": "source_theme",
+      "video_slot": 32,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c02",
+      "name": "MR. HUGHES",
+      "short_name": "MR. HUGHES",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C02",
+      "source_roster_index": 52,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 18,
+      "stock_weight_code": 230,
+      "stock_size_code": 109,
+      "costume_scales": [
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 27,
+      "music_status": "source_theme",
+      "video_slot": 27,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c03",
+      "name": "TITO SANTANA",
+      "short_name": "SANTANA",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C03",
+      "source_roster_index": 53,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 14,
+      "stock_weight_code": 135,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 41,
+      "music_status": "source_theme",
+      "video_slot": 41,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c04",
+      "name": "RICK MARTEL",
+      "short_name": "MARTEL",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C04",
+      "source_roster_index": 54,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 13,
+      "stock_weight_code": 138,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 35,
+      "music_status": "source_theme",
+      "video_slot": 35,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c05",
+      "name": "DAMIEN DEMENTO",
+      "short_name": "DAMIEN",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C05",
+      "source_roster_index": 55,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 14,
+      "stock_weight_code": 171,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 27,
+      "music_status": "source_theme",
+      "video_slot": 27,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c06",
+      "name": "TERRY TAYLOR",
+      "short_name": "TERRY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C06",
+      "source_roster_index": 56,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 13,
+      "stock_weight_code": 125,
+      "stock_size_code": 84,
+      "costume_scales": [
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377,
+        1.0094902515411377
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 46,
+      "music_status": "source_theme",
+      "video_slot": 0,
+      "video_status": "none_in_source",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c07",
+      "name": "KWANG",
+      "short_name": "KWANG",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C07",
+      "source_roster_index": 57,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 11,
+      "stock_weight_code": 160,
+      "stock_size_code": 75,
+      "costume_scales": [
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392,
+        1.0050979852676392
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 40,
+      "music_status": "source_theme",
+      "video_slot": 40,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 1,
+        "target": 1,
+        "source_movement_style": 2,
+        "target_movement_style": 2,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0c08",
+      "name": "VIRGIL",
+      "short_name": "VIRGIL",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0C08",
+      "source_roster_index": 58,
+      "source_repurposed_edit_slot": true,
+      "stock_height_code": 14,
+      "stock_weight_code": 140,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 18,
+      "music_status": "source_theme",
+      "video_slot": 18,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 3,
+        "target": 0,
+        "source_movement_style": 3,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a01",
+      "name": "KING KONG BUNDY",
+      "short_name": "KING KONG BUNDY",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A01",
+      "source_roster_index": 67,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 16,
+      "stock_weight_code": 358,
+      "stock_size_code": 99,
+      "costume_scales": [
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593,
+        1.0163921117782593
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 32,
+      "music_status": "source_theme",
+      "video_slot": 32,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a02",
+      "name": "KAMALA",
+      "short_name": "KAMALA",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A02",
+      "source_roster_index": 68,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 19,
+      "stock_weight_code": 287,
+      "stock_size_code": 113,
+      "costume_scales": [
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704,
+        1.0232940912246704
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 3,
+      "music_status": "source_theme",
+      "video_slot": 3,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 2,
+        "target": 2,
+        "source_movement_style": 1,
+        "target_movement_style": 1,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a03",
+      "name": "PAPA SHANGO",
+      "short_name": "PAPA SHANGO",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A03",
+      "source_roster_index": 69,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 18,
+      "stock_weight_code": 130,
+      "stock_size_code": 109,
+      "costume_scales": [
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566,
+        1.021098017692566
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 39,
+      "music_status": "source_theme",
+      "video_slot": 39,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a04",
+      "name": "JIM NEIDHART",
+      "short_name": "NEIDHART",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A04",
+      "source_roster_index": 70,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 14,
+      "stock_weight_code": 181,
+      "stock_size_code": 89,
+      "costume_scales": [
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503,
+        1.0119999647140503
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 15,
+      "music_status": "source_theme",
+      "video_slot": 15,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 2,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a05",
+      "name": "SKINNER",
+      "short_name": "SKINNER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A05",
+      "source_roster_index": 71,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 12,
+      "stock_weight_code": 115,
+      "stock_size_code": 79,
+      "costume_scales": [
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437,
+        1.0072940587997437
+      ],
+      "distinct_costume_descriptors": 4,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 18,
+      "music_status": "source_theme",
+      "video_slot": 18,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 0,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a06",
+      "name": "HARVEY WIPPLEMAN",
+      "short_name": "HARVEY",
+      "nickname": null,
+      "role": "manager",
+      "source_id": "0x0A06",
+      "source_roster_index": 72,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 7,
+      "stock_weight_code": 55,
+      "stock_size_code": 55,
+      "costume_scales": [
+        0.9959999918937683,
+        0.9959999918937683,
+        0.9959999918937683,
+        0.9959999918937683
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 1,
+      "music_status": "source_theme",
+      "video_slot": 1,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a07",
+      "name": "BASTION BOOGER",
+      "short_name": "BASTION BOOGER",
+      "nickname": null,
+      "role": "wrestler",
+      "source_id": "0x0A07",
+      "source_roster_index": 73,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 15,
+      "stock_weight_code": 301,
+      "stock_size_code": 94,
+      "costume_scales": [
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548,
+        1.0141960382461548
+      ],
+      "distinct_costume_descriptors": 2,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 27,
+      "music_status": "source_theme",
+      "video_slot": 27,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a08",
+      "name": "LUNA VACHON",
+      "short_name": "LUNA VACHON",
+      "nickname": null,
+      "role": "valet",
+      "source_id": "0x0A08",
+      "source_roster_index": 74,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 6,
+      "stock_weight_code": 40,
+      "stock_size_code": 50,
+      "costume_scales": [
+        0.9934902191162109,
+        0.9934902191162109,
+        0.9934902191162109,
+        0.9934902191162109
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 37,
+      "music_status": "source_theme",
+      "video_slot": 37,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 0,
+        "target": 0,
+        "source_movement_style": 0,
+        "target_movement_style": 0,
+        "status": "same_movement_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 1,
+      "installation_status": "partial"
+    },
+    {
+      "id": "monday_night_raw_1_1_0a09",
+      "name": "PAUL BEARER",
+      "short_name": "BEARER",
+      "nickname": null,
+      "role": "manager",
+      "source_id": "0x0A09",
+      "source_roster_index": 75,
+      "source_repurposed_edit_slot": false,
+      "stock_height_code": 10,
+      "stock_weight_code": 180,
+      "stock_size_code": 69,
+      "costume_scales": [
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266,
+        1.0025882720947266
+      ],
+      "distinct_costume_descriptors": 1,
+      "costumes": 4,
+      "portraits": 4,
+      "music_slot": 9,
+      "music_status": "source_theme",
+      "video_slot": 9,
+      "video_status": "no_source_frame_list",
+      "stance": {
+        "source": 5,
+        "target": 0,
+        "source_movement_style": 5,
+        "target_movement_style": 0,
+        "status": "stock_default_unrepresentable_style"
+      },
+      "entry_style": {
+        "source": 0,
+        "target": 0
+      },
+      "related_source_references": 3,
+      "installation_status": "partial"
+    }
+  ]
+}

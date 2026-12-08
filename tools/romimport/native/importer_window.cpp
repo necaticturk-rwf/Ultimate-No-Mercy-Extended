@@ -18,7 +18,8 @@ using ri::fs::path;
 using ri::ojson;
 
 constexpr UINT WORK_EVENT = WM_APP + 1;
-constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106, POLISH = 107;
+constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106, POLISH = 107,
+              SOURCE_FILTER = 108;
 constexpr wchar_t CLASS_NAME[] = L"UltimateNoMercyImporter";
 
 std::wstring wide(const std::string& value) {
@@ -138,7 +139,10 @@ private:
             info->ptMinTrackSize = { 710, 640 };
             return 0;
         }
-        case WM_COMMAND: if (HIWORD(w) == BN_CLICKED) command(LOWORD(w)); return 0;
+        case WM_COMMAND:
+            if (LOWORD(w) == SOURCE_FILTER && HIWORD(w) == CBN_SELCHANGE) show_roster();
+            else if (HIWORD(w) == BN_CLICKED) command(LOWORD(w));
+            return 0;
         case WORK_EVENT: {
             std::unique_ptr<Event> event(reinterpret_cast<Event*>(l));
             receive(*event);
@@ -175,11 +179,14 @@ private:
         choose_ = control(L"BUTTON", L"Klasör &seç", BS_PUSHBUTTON | WS_TABSTOP, PICK);
         rescan_ = control(L"BUTTON", L"Yeniden &tara", BS_PUSHBUTTON | WS_TABSTOP, SCAN);
         status_ = control(L"STATIC", L"ROM’ları taramak için oyun klasörünü seçin.", SS_LEFT);
+        source_filter_ = control(WC_COMBOBOXW, L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, SOURCE_FILTER);
+        SendMessageW(source_filter_, CB_SETDROPPEDWIDTH, 365, 0);
+        set_sources({});
         list_ = control(WC_LISTVIEWW, L"", LVS_REPORT | LVS_SHOWSELALWAYS | WS_TABSTOP, ROSTER, WS_EX_CLIENTEDGE);
         SetWindowTheme(list_, L"Explorer", nullptr);
         ListView_SetExtendedListViewStyle(list_, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
         int col = 0;
-        for (const wchar_t* name : { L"Güreşçi", L"Rol", L"Durum" }) {
+        for (const wchar_t* name : { L"Güreşçi", L"Rol", L"Durum", L"Kaynak" }) {
             LVCOLUMNW column{};
             column.mask = LVCF_TEXT | LVCF_WIDTH;
             column.cx = 160;
@@ -206,11 +213,13 @@ private:
         MoveWindow(path_, margin, 94, width - 2 * margin - 263, 30, TRUE);
         MoveWindow(choose_, width - margin - 253, 93, 121, 32, TRUE);
         MoveWindow(rescan_, width - margin - 123, 93, 123, 32, TRUE);
-        MoveWindow(status_, margin, 138, width - 2 * margin, 43, TRUE);
+        MoveWindow(status_, margin, 138, width - 2 * margin - 263, 43, TRUE);
+        MoveWindow(source_filter_, width - margin - 253, 133, 253, 170, TRUE);
         MoveWindow(list_, margin, 183, width - 2 * margin, height - 459, TRUE);
-        ListView_SetColumnWidth(list_, 0, width - 2 * margin - 330);
-        ListView_SetColumnWidth(list_, 1, 146);
-        ListView_SetColumnWidth(list_, 2, 153);
+        ListView_SetColumnWidth(list_, 0, width - 2 * margin - 432);
+        ListView_SetColumnWidth(list_, 1, 126);
+        ListView_SetColumnWidth(list_, 2, 130);
+        ListView_SetColumnWidth(list_, 3, 155);
         MoveWindow(all_, margin, height - 264, 128, 32, TRUE);
         MoveWindow(clear_, margin + 138, height - 264, 142, 32, TRUE);
         MoveWindow(import_, width - margin - 150, height - 264, 150, 32, TRUE);
@@ -224,6 +233,7 @@ private:
     void enable() const {
         EnableWindow(choose_, !busy_);
         EnableWindow(rescan_, !busy_ && !game_.empty());
+        EnableWindow(source_filter_, !busy_ && !sources_.empty());
         EnableWindow(list_, !busy_);
         EnableWindow(all_, !busy_ && ready_);
         EnableWindow(clear_, !busy_ && ready_);
@@ -240,6 +250,41 @@ private:
 
     void status_row(int row, const std::wstring& text) const {
         ListView_SetItemText(list_, row, 2, const_cast<wchar_t*>(text.c_str()));
+    }
+
+    void set_sources(std::vector<std::string> sources) {
+        sources_ = std::move(sources);
+        SendMessageW(source_filter_, CB_RESETCONTENT, 0, 0);
+        SendMessageW(source_filter_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Tüm kaynaklar"));
+        for (const auto& source : sources_) {
+            const auto text = wide(source);
+            SendMessageW(source_filter_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(text.c_str()));
+        }
+        SendMessageW(source_filter_, CB_SETCURSEL, 0, 0);
+    }
+
+    void show_roster() {
+        const auto choice = SendMessageW(source_filter_, CB_GETCURSEL, 0, 0);
+        visible_.clear();
+        ListView_DeleteAllItems(list_);
+        for (size_t index = 0; index < roster_.size(); ++index) {
+            const auto& wrestler = roster_[index];
+            if (choice > 0 && wrestler.source != sources_.at(size_t(choice - 1))) continue;
+            const int row = int(visible_.size());
+            visible_.push_back(index);
+            auto name = wide(wrestler.name);
+            auto role = label(wrestler.role);
+            auto source = wrestler.source.starts_with("WCW Saturday Night") ? std::wstring(L"Saturday Night") : wide(wrestler.source);
+            LVITEMW item{};
+            item.mask = LVIF_TEXT;
+            item.iItem = row;
+            item.pszText = name.data();
+            ListView_InsertItem(list_, &item);
+            ListView_SetItemText(list_, row, 1, role.data());
+            ListView_SetItemText(list_, row, 3, source.data());
+            const auto state = outcomes_.find(wrestler.id);
+            status_row(row, state != outcomes_.end() ? label(state->second) : (wrestler.installed ? L"Önceden kurulu" : L"Hazır"));
+        }
     }
 
     void post(Event event) const {
@@ -347,10 +392,13 @@ private:
             const auto state = event.data.at("status").get<std::string>();
             auto row = std::find_if(roster_.begin(), roster_.end(), [&](const auto& e) { return e.id == key; });
             if (row != roster_.end()) {
-                row->installed = state != "failed";
-                const int ix = int(row - roster_.begin());
-                status_row(ix, label(state));
-                ListView_SetCheckState(list_, ix, FALSE);
+                outcomes_[key] = state;
+                const auto visible_row = std::find(visible_.begin(), visible_.end(), size_t(row - roster_.begin()));
+                if (visible_row != visible_.end()) {
+                    const int ix = int(visible_row - visible_.begin());
+                    status_row(ix, label(state));
+                    ListView_SetCheckState(list_, ix, FALSE);
+                }
             }
             log(wide(event.data.at("name").get<std::string>()) + L" · " + label(state) + L" — " +
                 wide(event.data.at("message").get<std::string>()) + L"\r\n");
@@ -369,33 +417,38 @@ private:
         if (event.kind == Event::scanned) {
             ready_ = event.scan.ready;
             roster_ = std::move(event.scan.wrestlers);
-            ListView_DeleteAllItems(list_);
-            for (size_t i = 0; i < roster_.size(); ++i) {
-                const auto& e = roster_[i];
-                auto name = wide(e.name);
-                auto role = label(e.role);
-                LVITEMW item{};
-                item.mask = LVIF_TEXT;
-                item.iItem = int(i);
-                item.pszText = name.data();
-                ListView_InsertItem(list_, &item);
-                ListView_SetItemText(list_, int(i), 1, role.data());
-                status_row(int(i), e.installed ? L"Önceden kurulu" : L"Hazır");
-            }
+            outcomes_.clear();
+            set_sources(std::move(event.scan.sources));
+            show_roster();
             if (ready_) {
-                const auto title = wide(event.scan.sources.front()) + L" · " + std::to_wstring(roster_.size()) + L" kayıt";
+                const auto title = std::to_wstring(sources_.size()) + L" kaynak · " + std::to_wstring(roster_.size()) + L" kayıt";
                 SetWindowTextW(status_, title.c_str());
             } else SetWindowTextW(status_, wide(event.scan.message).c_str());
         } else if (event.kind == Event::finished) {
             batch_ = std::move(event.data);
             const auto& pages = batch_.at("select_pages");
-            if (pages.at("status") == "failed") log(L"Kadro sayfaları — " + wide(pages.at("message").get<std::string>()) + L"\r\n");
-            if (pages.at("status") == "updated") log(L"Saturday Night seçim sayfaları eklendi.\r\n");
+            if (pages.contains("message")) log(L"Kadro sayfaları — " + wide(pages.at("message").get<std::string>()) + L"\r\n");
+            if (pages.value("configuration_written", false)) log(L"Kaynak kadroları seçim sayfalarına eklendi.\r\n");
             const auto& relations = batch_.at("relationships");
-            if (relations.contains("conflict")) log(L"Rakip eşleştirmeleri · " + wide(relations.at("conflict").get<std::string>()) + L"\r\n");
-            if (relations.contains("message")) log(L"Rakip eşleştirmeleri · " + wide(relations.at("message").get<std::string>()) + L"\r\n");
+            const auto log_relations = [&](const ojson& group) {
+                if (group.contains("conflict")) log(L"Rakip eşleştirmeleri · " + wide(group.at("conflict").get<std::string>()) + L"\r\n");
+                if (group.contains("message")) log(L"Rakip eşleştirmeleri · " + wide(group.at("message").get<std::string>()) + L"\r\n");
+            };
+            log_relations(relations);
+            if (relations.contains("monday_night_raw")) log_relations(relations.at("monday_night_raw"));
             std::map<std::string, int> counts;
-            for (const auto& row : batch_.at("wrestlers")) ++counts[row.at("status").get<std::string>()];
+            for (const auto& row : batch_.at("wrestlers")) {
+                const auto& id = row.at("id").get_ref<const std::string&>();
+                const auto& status = row.at("status").get_ref<const std::string&>();
+                outcomes_[id] = status;
+                ++counts[status];
+                for (auto& wrestler : roster_) {
+                    if (wrestler.id != id) continue;
+                    wrestler.installed = row.value("disk_verified", false);
+                    break;
+                }
+            }
+            show_roster();
             if (batch_.at("cancelled").get<bool>()) log(L"Aktarım durduruldu.\r\n");
             const auto summary = std::to_wstring(counts["success"]) + L" tam · " + std::to_wstring(counts["partial"]) +
                 L" kısmi · " + std::to_wstring(counts["existing"]) + L" mevcut · " + std::to_wstring(counts["failed"]) + L" başarısız";
@@ -448,6 +501,9 @@ private:
                 game_ = selected;
                 ready_ = false;
                 roster_.clear();
+                visible_.clear();
+                outcomes_.clear();
+                set_sources({});
                 batch_ = nullptr;
                 ListView_DeleteAllItems(list_);
                 SetWindowTextW(path_, game_.c_str());
@@ -456,11 +512,12 @@ private:
         } else if (id == SCAN && !game_.empty()) {
             run_work();
         } else if (id == SELECT_ALL || id == CLEAR) {
-            for (int i = 0; i < int(roster_.size()); ++i) ListView_SetCheckState(list_, i, id == SELECT_ALL && !roster_[i].installed);
+            for (int i = 0; i < int(visible_.size()); ++i)
+                ListView_SetCheckState(list_, i, id == SELECT_ALL && !roster_[visible_[i]].installed);
         } else if (id == IMPORT && ready_) {
             std::vector<std::string> selected;
-            for (int i = 0; i < int(roster_.size()); ++i)
-                if (ListView_GetCheckState(list_, i)) selected.push_back(roster_[i].id);
+            for (int i = 0; i < int(visible_.size()); ++i)
+                if (ListView_GetCheckState(list_, i)) selected.push_back(roster_[visible_[i]].id);
             if (selected.empty()) SetWindowTextW(status_, L"İçe aktarmak için en az bir güreşçi seçin.");
             else run_work(selected);
         } else if (id == POLISH && !game_.empty()) {
@@ -482,7 +539,7 @@ private:
     }
 
     HINSTANCE instance_;
-    HWND hwnd_{}, title_{}, path_label_{}, path_{}, choose_{}, rescan_{}, status_{}, list_{};
+    HWND hwnd_{}, title_{}, path_label_{}, path_{}, choose_{}, rescan_{}, status_{}, list_{}, source_filter_{};
     HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, polish_{}, report_{};
     HFONT body_font_{}, title_font_{};
     bool busy_ = false, importing_ = false, ready_ = false, closing_ = false;
@@ -490,6 +547,9 @@ private:
     std::thread worker_;
     path game_;
     std::vector<importer::Wrestler> roster_;
+    std::vector<std::string> sources_;
+    std::vector<size_t> visible_;
+    std::map<std::string, std::string> outcomes_;
     ojson batch_;
     importer::PolishPreview preview_;
 };

@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "importer_install.h"
+#include "monday_night_raw_rom.h"
 #include <tlhelp32.h>
 
 #include "ri_saturdaynight.h"
@@ -34,7 +35,7 @@ public:
     HANDLE h;
 };
 
-void check_game_closed(const fs::path& root) {
+void ensure_game_closed(const fs::path& root) {
     const Handle processes(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
     PROCESSENTRY32W process{sizeof(PROCESSENTRY32W)};
     if (processes.h == INVALID_HANDLE_VALUE || !Process32FirstW(processes.h, &process))
@@ -47,7 +48,7 @@ void check_game_closed(const fs::path& root) {
         std::error_code error;
         if (!candidate.h || !QueryFullProcessImageNameW(candidate.h, 0, image.data(), &length) ||
             fs::equivalent(fs::path(image.substr(0, length)), root / "Ultimate No Mercy.exe", error) || error)
-            fail("Rötuşları uygulamadan önce Ultimate No Mercy'yi kapatın.");
+            fail("Değişiklikleri uygulamadan önce Ultimate No Mercy'yi kapatın.");
     } while (Process32NextW(processes.h, &process));
     if (GetLastError() != ERROR_NO_MORE_FILES) fail("Oyun işlemleri kontrol edilemedi.");
 }
@@ -165,8 +166,8 @@ Pair pair_of(std::string a, std::string b) {
     return {std::move(a), std::move(b)};
 }
 
-ojson generated_pair(const Pair& pair) {
-    return {{"pair", {pair.first, pair.second}}, {"source", "saturday_night_usa_1_0"}};
+ojson generated_pair(const Pair& pair, const char* game) {
+    return {{"pair", {pair.first, pair.second}}, {"source", game}};
 }
 
 struct Change {
@@ -553,7 +554,9 @@ std::optional<std::string> stable_member(const ojson& member, const RosterFiles&
     return name;
 }
 
-ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<std::string, ojson>& relations) {
+ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<std::string, ojson>& relations,
+                 const fs::path& file_path = rival_path, const char* owner = "saturday_night_importer",
+                 const char* game = SATURDAY_NIGHT_GAME) {
     std::set<Pair> candidates, suppressed;
     size_t eligible = 0, missing = 0, accompaniment = 0, unknown = 0;
     for (const auto& [id, list] : relations) for (const auto& rel : list) {
@@ -569,7 +572,7 @@ ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<s
     if (candidates.empty()) return result;
 
     for (const auto& file : roster.rival_files) {
-        if (file == rival_path) continue;
+        if (file == file_path) continue;
         const auto rules = plan.json(file);
         if (!rules.contains("not_rivals")) continue;
         if (!rules["not_rivals"].is_array()) {
@@ -589,15 +592,15 @@ ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<s
         }
     }
     for (const auto& [id, folders] : roster.by_id) for (const auto& folder : folders) {
-        const auto inside = folder.lexically_relative(rival_path.parent_path());
+        const auto inside = folder.lexically_relative(file_path.parent_path());
         if (!inside.empty() && *inside.begin() != "..") {
             result["conflict"] = "Rakip dosyasının klasörü bir güreşçi için kullanılıyor.";
             return result;
         }
     }
-    const auto original = plan.json(rival_path);
-    auto rules = original.is_null() ? ojson{{"saturday_night_importer", 1}, {"rivals", ojson::array()}} : original;
-    if (rules.value("saturday_night_importer", 0) != 1 || !rules.contains("rivals") || !rules["rivals"].is_array()) {
+    const auto original = plan.json(file_path);
+    auto rules = original.is_null() ? ojson{{owner, 1}, {"rivals", ojson::array()}} : original;
+    if (!rules.is_object() || rules.value(owner, 0) != 1 || !rules.contains("rivals") || !rules["rivals"].is_array()) {
         result["conflict"] = "Mevcut rakip dosyası kullanıcıya ait.";
         return result;
     }
@@ -606,11 +609,11 @@ ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<s
     for (const auto& pair : suppressed) {
         auto& rivals = rules["rivals"];
         for (auto it = rivals.begin(); it != rivals.end();)
-            if (same_json(*it, generated_pair(pair))) it = rivals.erase(it);
+            if (same_json(*it, generated_pair(pair, game))) it = rivals.erase(it);
             else ++it;
     }
     for (const auto& pair : candidates) {
-        const auto generated = generated_pair(pair);
+        const auto generated = generated_pair(pair, game);
         const auto ids = generated["pair"];
         const auto& existing = rules["rivals"];
         if (suppressed.contains(pair)) {
@@ -629,21 +632,22 @@ ojson plan_rivals(PolishFiles& plan, const RosterFiles& roster, const std::map<s
         for (const auto& row : exclusions) {
             const auto pair_value = row.is_object() ? value_at(row, "pair") : row;
             if (!pair_value.is_array() || pair_value.size() != 2) continue;
-            const auto a = stable_member(pair_value[0], roster, rival_path.parent_path());
-            const auto b = stable_member(pair_value[1], roster, rival_path.parent_path());
+            const auto a = stable_member(pair_value[0], roster, file_path.parent_path());
+            const auto b = stable_member(pair_value[1], roster, file_path.parent_path());
             local_exclusion = local_exclusion || !a || !b || pair_of(*a, *b) == pair;
         }
         if (!present && !local_exclusion) rules["rivals"].push_back(generated);
         result["pairs"].push_back({{"pair", ids}, {"status", local_exclusion ? "conflict" : (present ? "already" : "change")}});
     }
-    if (!rules["rivals"].empty() || !original.is_null()) plan.stage_json(rival_path, rules, original);
+    if (!rules["rivals"].empty() || !original.is_null()) plan.stage_json(file_path, rules, original);
     return result;
 }
 
-bool verified_origin(const ojson& record, const WmRecord& source) {
+bool verified_origin(const ojson& record, const WmRecord& source, const char* game = SATURDAY_NIGHT_GAME,
+                     const char* title = SATURDAY_NIGHT_TITLE) {
     const auto origin = value_at(record, "source");
-    return !record.contains("replaces") && origin.is_object() && origin.value("game", "") == SATURDAY_NIGHT_TITLE &&
-        origin.value("rom_sha256", "") == game_info(SATURDAY_NIGHT_GAME)->sha256 &&
+    return !record.contains("replaces") && origin.is_object() && origin.value("game", "") == title &&
+        origin.value("rom_sha256", "") == game_info(game)->sha256 &&
         id_key(origin.value("code", "")) == id_key(strf("0x%04X", source.id));
 }
 
@@ -665,7 +669,7 @@ std::string preview_hash(const PolishFiles& plan) {
 PolishPreview preview_saturday_night_polish(const fs::path& game) {
     auto plan = std::make_shared<PolishFiles>();
     plan->root = fs::canonical(detail::installation(game));
-    check_game_closed(plan->root);
+    ensure_game_closed(plan->root);
     if ((plan->recovery = pending(plan->root)))
         return {{{"status", "recovery_required"}, {"backup", utf8(*plan->recovery)}, {"preview_id", preview_hash(*plan)}}, plan};
 
@@ -715,7 +719,7 @@ ojson apply_saturday_night_polish(const PolishPreview& preview) {
     if (!preview.files) fail("Önizleme oluşturulmadı.");
     const auto& plan = *preview.files;
     detail::InstallationLock lock(plan.root);
-    check_game_closed(plan.root);
+    ensure_game_closed(plan.root);
     // Keep the executable closed throughout the file transaction. Windows will
     // refuse a new process that needs a conflicting open of this executable.
     const Handle game(CreateFileW((plan.root / "Ultimate No Mercy.exe").c_str(), GENERIC_READ, 0, nullptr,
@@ -729,20 +733,20 @@ ojson apply_saturday_night_polish(const PolishPreview& preview) {
     return result;
 }
 
-ojson detail::add_saturday_night_rivals(const fs::path& root, Roms& roms) {
+void detail::check_game_closed(const fs::path& root) { ensure_game_closed(root); }
+
+namespace {
+ojson add_wm_hack_rivals(const fs::path& root, const WmHackRom& source, const fs::path& file, const char* owner) {
     PolishFiles plan;
     plan.root = root;
     if (pending(root)) return {{"status", "recovery_required"}};
-    check_game_closed(root);
-    const auto image = roms.rom(SATURDAY_NIGHT_GAME);
-    if (!image) return {{"status", "skipped"}};
+    ensure_game_closed(root);
     plan.items = inventory(root);
     const auto installed = discover(plan);
-    const SaturdayNightRom source(*image);
-    const auto records = source.roster();
+    const auto& records = source.roster();
     std::map<int, std::string> ids;
     for (const auto& wrestler : records)
-        if (wrestler.moves && wrestler.abilities) ids.emplace(wrestler.id, saturday_night_id(wrestler));
+        if (installable(source.role(wrestler))) ids.emplace(wrestler.id, source.id(wrestler));
     std::map<std::string, ojson> relations;
     Emu emu(source.ram_image(), true);
     for (const auto& wrestler : records) {
@@ -750,13 +754,27 @@ ojson detail::add_saturday_night_rivals(const fs::path& root, Roms& roms) {
         if (id == ids.end()) continue;
         const auto found = installed.by_id.find(roster_id(id->second));
         if (found == installed.by_id.end() || found->second.size() != 1 ||
-            !verified_origin(plan.json(found->second.front() / "wrestler.json"), wrestler)) continue;
+            !verified_origin(plan.json(found->second.front() / "wrestler.json"), wrestler, source.game(), source.title())) continue;
         const auto decoded = wm_unpack_moves(emu, source.file(wrestler.moves), source.file(wrestler.abilities), 2'000'000);
         relations.emplace(id->second, saturday_night_relations(decoded.second, ids));
     }
-    auto report = plan_rivals(plan, installed, relations);
+    auto report = plan_rivals(plan, installed, relations, file, owner, source.game());
     report["write"] = write_transaction(plan);
     return report;
+}
+} // namespace
+
+ojson detail::add_saturday_night_rivals(const fs::path& root, Roms& roms) {
+    const auto image = roms.rom(SATURDAY_NIGHT_GAME);
+    if (!image) return {{"status", "skipped"}};
+    return add_wm_hack_rivals(root, SaturdayNightRom(*image), rival_path, "saturday_night_importer");
+}
+
+ojson detail::add_monday_night_raw_rivals(const fs::path& root, Roms& roms) {
+    const auto image = roms.rom(MONDAY_NIGHT_RAW_GAME);
+    if (!image) return {{"status", "skipped"}};
+    return add_wm_hack_rivals(root, MondayNightRawRom(*image), "wrestlers/Monday Night Raw Rivalries/rivals.json",
+                             "monday_night_raw_importer");
 }
 
 } // namespace importer

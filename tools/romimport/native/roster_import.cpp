@@ -3,6 +3,7 @@
 
 #include "roster_import.h"
 #include "importer_install.h"
+#include "monday_night_raw_rom.h"
 #include "ri_place.h"
 #include "ri_saturdaynight.h"
 #include <algorithm>
@@ -28,7 +29,7 @@ std::string stamp() {
 
 Adapters find_sources(Roms& roms, const fs::path& importer_data) {
     using Factory = std::unique_ptr<SourceAdapter> (*)(Roms&, const fs::path&);
-    constexpr Factory registry[] = { saturday_night_source };
+    constexpr Factory registry[] = { saturday_night_source, monday_night_raw_source };
     Adapters active;
     for (const auto& make : registry)
         if (auto source = make(roms, importer_data)) active.push_back(std::move(source));
@@ -37,6 +38,92 @@ Adapters find_sources(Roms& roms, const fs::path& importer_data) {
 
 using detail::installation;
 using detail::InstallationLock;
+
+struct DiskRoster {
+    Taken ids;
+    std::map<std::string, std::set<std::string>> groups;
+    size_t nonstock = 0;
+};
+
+DiskRoster read_roster(const fs::path& root) {
+    DiskRoster roster;
+    if (!fs::is_directory(root)) return roster;
+    for (auto it = fs::recursive_directory_iterator(root); it != fs::recursive_directory_iterator(); ++it) {
+        if (!it->is_directory()) continue;
+        const auto leaf = utf8(it->path().filename());
+        if (leaf.starts_with("_") || leaf.starts_with(".")) {
+            it.disable_recursion_pending();
+            continue;
+        }
+        Bytes bytes;
+        if (!read_file_if(it->path() / "wrestler.json", bytes, MAX_PAGES_FILE)) continue;
+        auto row = ojson::parse(std::string(bytes.begin(), bytes.end()), nullptr, false);
+        if (!row.is_object() || (!row.contains("based_on") && !row.contains("builtin"))) continue;
+        std::string id = leaf;
+        if (row.contains("id") && row["id"].is_string() && !row["id"].get_ref<const std::string&>().empty())
+            id = row["id"].get<std::string>();
+        if (row.contains("id") && row["id"].is_number_integer()) {
+            const auto number = row["id"].get<int64_t>();
+            if (number > 0 && number < 0x1000) id = strf("0x%04X", unsigned(number));
+        }
+        roster.ids.reserve(id);
+        if (row.contains("based_on")) ++roster.nonstock;
+        // The stock reader applies source metadata from a player's override, while keeping identity in wrestler.json.
+        if (read_file_if(it->path() / "wrestler.override.json", bytes, MAX_PAGES_FILE)) {
+            const auto edit = ojson::parse(std::string(bytes.begin(), bytes.end()), nullptr, false);
+            if (edit.is_object()) row.merge_patch(edit);
+        }
+        if (row.contains("source") && row["source"].is_object()) {
+            const auto& source = row["source"];
+            if (source.contains("game") && source["game"].is_string())
+                roster.groups[id_key(source["game"].get_ref<const std::string&>())].insert(id_key(id));
+        }
+    }
+    return roster;
+}
+
+size_t stock_numbers(const fs::path& game) {
+    Bytes bytes;
+    if (!read_file_if(game / "stories" / "_roster.json", bytes, MAX_PAGES_FILE))
+        fail("Sayısal kadro kapasitesi denetlenemedi. Oyun klasöründeki stories/_roster.json dosyası eksik.");
+    const auto stock = ojson::parse(std::string(bytes.begin(), bytes.end()), nullptr, false);
+    if (!stock.is_object()) fail("Sayısal kadro kapasitesi denetlenemedi. Oyun kadro dosyası okunamadı.");
+    std::set<int> used;
+    for (auto it = stock.begin(); it != stock.end(); ++it) {
+        if (it.key().starts_with("@") && !it.key().starts_with("@ID:")) continue;
+        if (!it.value().is_number_integer()) continue;
+        const auto id = it.value().get<int64_t>();
+        if (id > 0 && id < 0x700 && (id & 0xFF)) used.insert(int(id));
+    }
+    return used.size();
+}
+
+// Upper bound before the stock game folds families or hides entries. Explicit duplicate references
+// and source groups already placed earlier need one seat only.
+size_t expanded_pages(const ojson& pages, const DiskRoster& roster) {
+    std::set<std::string> seen;
+    size_t total = 0;
+    for (const auto& page : pages) {
+        if (!page.is_object() || !page.contains("wrestlers") || !page["wrestlers"].is_array()) continue;
+        const size_t before = seen.size();
+        for (const auto& row : page["wrestlers"]) {
+            if (row.is_object() && row.contains("game") && row["game"].is_string()) {
+                const auto group = roster.groups.find(id_key(row["game"].get_ref<const std::string&>()));
+                if (group != roster.groups.end()) seen.insert(group->second.begin(), group->second.end());
+            } else if (row.is_string()) {
+                seen.insert(id_key(row.get_ref<const std::string&>()));
+            } else if (row.is_number_integer()) {
+                const auto number = row.get<int64_t>();
+                if (number > 0 && number < 0x1000) seen.insert(id_key(strf("0x%04X", unsigned(number))));
+            } else if (row.is_object()) {
+                if (row.contains("id") && row["id"].is_string()) seen.insert(id_key(row["id"].get_ref<const std::string&>()));
+                else if (row.contains("game_number")) seen.insert(row["game_number"].dump());
+            }
+        }
+        total += (seen.size() - before + 8) / 9;
+    }
+    return total;
+}
 
 class StagedFolder {
 public:
@@ -110,7 +197,8 @@ size_t page_array_end(std::string_view text) {
     return close;
 }
 
-ojson add_select_pages(const fs::path& game, const std::set<std::pair<std::string, std::string>>& groups) {
+ojson add_select_pages(const fs::path& game, const std::set<std::pair<std::string, std::string>>& groups,
+                       const DiskRoster& roster) {
     const fs::path path = game / "select_pages.json";
     const bool existed = fs::exists(path);
     Bytes input;
@@ -132,12 +220,26 @@ ojson add_select_pages(const fs::path& game, const std::set<std::pair<std::strin
             }
         }
         if (found) continue;
-        if (pages.size() + additions.size() >= 32) fail("The active select page list has reached the stock limit.");
         // The stock game splits a source-game selector into nine-entry pages and handles
         // manually placed individual IDs first when they precede this page.
         additions.push_back({ { "name", name }, { "wrestlers", ojson::array({ { {"game", title} } }) } });
     }
-    if (additions.empty()) return { { "status", "existing" } };
+    auto projected = pages;
+    for (const auto& page : additions) projected.push_back(page);
+    const auto expanded = expanded_pages(projected, roster);
+    ojson result = { { "status", additions.empty() ? "existing" : "updated" },
+        { "expanded_pages_upper_bound", expanded }, { "stock_page_limit", 32 } };
+    if (expanded > 32) {
+        result["status"] = "capacity_warning";
+        const bool hide = config.contains("unlisted") && config["unlisted"].is_string() &&
+            id_key(config["unlisted"].get_ref<const std::string&>()) == "hide";
+        result["overflow"] = hide ? "unlisted_hide" : "unlisted_more_pages";
+        result["message"] = strf("Kadro kuralları %zu adlandırılmış sayfaya kadar yer isteyebilir. "
+            "Stok EXE ilk 32 adlandırılmış sayfayı hazırlar. %s", expanded,
+            hide ? "Mevcut hide ayarı taşan karakterleri gizleyebilir." :
+                   "Ayrı gruba sığmayan karakterler MORE sayfalarına geçebilir.");
+    }
+    if (additions.empty()) return result;
     std::string insert;
     for (const auto& page : additions) {
         if (!pages.empty()) insert += ",";
@@ -173,8 +275,8 @@ ojson add_select_pages(const fs::path& game, const std::set<std::pair<std::strin
         fs::remove(stage, ignored);
         throw;
     }
-    ojson result = { { "status", "updated" } };
     if (existed) result["backup"] = utf8(backup.filename());
+    result["configuration_written"] = true;
     return result;
 }
 
@@ -183,7 +285,8 @@ bool partial(const ojson& report) {
     const auto& media = report.at("assets");
     return !moves.at("unconverted").empty() || !moves.at("target_roundtrip_adjustments").empty() ||
         !moves.at("unmapped_nonzero_source_abilities").empty() ||
-        media.at("music_status") == "failed" || media.at("video_status") == "source_clip_pending";
+        media.at("music_status") == "failed" || media.at("video_status") == "failed" ||
+        media.at("video_status") == "source_clip_pending";
 }
 } // namespace
 
@@ -193,19 +296,21 @@ Scan scan_game(const ri::fs::path& game) {
     const auto data = root / "firstrun" / "romimport";
     Roms roms(root / "roms");
     auto adapters = find_sources(roms, data);
-    Taken taken;
-    taken.scan(root / "wrestlers");
+    const auto disk = read_roster(root / "wrestlers");
     for (const auto& adapter : adapters) {
         result.sources.push_back(adapter->title());
         for (auto& wrestler : adapter->wrestlers()) {
-            wrestler.installed = taken.holds(wrestler.id);
+            wrestler.installed = disk.ids.holds(wrestler.id);
             result.wrestlers.push_back(std::move(wrestler));
         }
     }
     if (result.wrestlers.empty()) {
-        result.message = roms.has_unsupported_version(ri::SATURDAY_NIGHT_GAME) ?
-            "Saturday Night ROM found with an unsupported fingerprint. This adapter supports exact USA v1.0." :
-            "No supported source ROM was found in this game's roms directory.";
+        if (roms.has_unsupported_version(MONDAY_NIGHT_RAW_GAME))
+            result.message = "Monday Night Raw ROM bulundu, ancak parmak izi desteklenen tam 1.1 sürümüyle eşleşmiyor.";
+        else if (roms.has_unsupported_version(SATURDAY_NIGHT_GAME))
+            result.message = "Saturday Night ROM bulundu, ancak parmak izi desteklenen tam USA v1.0 sürümüyle eşleşmiyor.";
+        else
+            result.message = "Oyun klasörünün roms dizininde desteklenen kaynak ROM bulunamadı.";
     } else if (!roms.rom("nomercy")) {
         result.message = "Add an authorized copy of WWF No Mercy USA Rev 1 to this game's roms directory.";
     } else if (!fs::is_regular_file(data / "loadmaps" / "van_sel.json")) {
@@ -222,14 +327,14 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     const auto root = installation(game);
     const auto data = root / "firstrun" / "romimport";
     InstallationLock lock(root);
+    detail::check_game_closed(root);
     Roms roms(root / "roms");
     auto adapters = find_sources(roms, data);
-    if (adapters.empty()) fail("No supported source ROM was found. Add the exact Saturday Night USA v1.0 ROM.");
+    if (adapters.empty()) fail("Desteklenen kaynak ROM bulunamadı. Tam Monday Night Raw 1.1 veya Saturday Night USA v1.0 gerekli.");
     if (!roms.rom("nomercy") || !fs::is_regular_file(data / "loadmaps" / "van_sel.json"))
         fail("The stock 0.87.0 load map and No Mercy USA Rev 1 ROM are required.");
     const fs::path root_wrestlers = root / "wrestlers";
-    Taken taken;
-    taken.scan(root_wrestlers);
+    auto disk = read_roster(root_wrestlers);
     struct Job { SourceAdapter* adapter; Wrestler wrestler; };
     std::vector<Job> jobs;
     std::set<std::string> wanted(selected.begin(), selected.end());
@@ -237,34 +342,47 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
         for (const auto& wrestler : adapter->wrestlers())
             if (selected.empty() || wanted.erase(wrestler.id)) jobs.push_back({ adapter.get(), wrestler });
     if (!wanted.empty()) fail("The selection contains an unknown wrestler ID.");
+    const bool monday_job = std::any_of(jobs.begin(), jobs.end(), [&](const Job& job) {
+        return job.wrestler.source == MONDAY_NIGHT_RAW_TITLE && !disk.ids.holds(job.wrestler.id);
+    });
+    constexpr size_t NUMBER_CAPACITY = 7 * 255;
+    size_t available_numbers = NUMBER_CAPACITY;
+    if (monday_job) {
+        const size_t used = stock_numbers(root) + disk.nonstock;
+        available_numbers = NUMBER_CAPACITY - std::min(used, NUMBER_CAPACITY);
+    }
 
     ojson results = ojson::array();
     std::set<std::pair<std::string, std::string>> pages;
     size_t done = 0;
-    bool cancelled = false, imported_saturday_night = false;
+    bool cancelled = false, imported_saturday_night = false, selected_monday = false;
     for (const auto& [adapter, wrestler] : jobs) {
-        ojson result = { { "id", wrestler.id }, { "name", wrestler.name }, { "role", wrestler.role } };
+        ojson result = { { "id", wrestler.id }, { "name", wrestler.name }, { "role", wrestler.role },
+            { "source", wrestler.source } };
         try {
-            if (taken.holds(wrestler.id)) {
+            if (disk.ids.holds(wrestler.id)) {
                 result["status"] = "existing";
                 result["message"] = "Existing wrestler kept.";
             } else {
                 // Store each adapter in its own collection. The source ID, not the directory name,
                 // supplies the permanent identity used by the game and by subsequent imports.
-                const fs::path collection = root_wrestlers / "Other" / adapter->page_name();
-                const fs::path output = collection / wrestler.id;
+                if (!available_numbers) fail("Stok oyunun 12 bitlik güreşçi kimlik kapasitesinde boş yer kalmadı.");
+                const fs::path collection = root_wrestlers / "Other" / adapter->collection_name();
+                const fs::path output = collection / adapter->directory(wrestler);
                 if (fs::exists(output)) fail("That folder is already occupied by another wrestler.");
                 fs::create_directories(collection);
                 StagedFolder stage(collection);
                 const auto report = adapter->write(wrestler.id, stage.path());
                 stage.publish(output);
                 if (wrestler.source == SATURDAY_NIGHT_TITLE) imported_saturday_night = true;
-                taken.reserve(wrestler.id);
+                disk.ids.reserve(wrestler.id);
+                --available_numbers;
                 result["status"] = partial(report) ? "partial" : "success";
                 result["message"] = "Wrestler folder created.";
                 result["report"] = utf8((output / "conversion.json").lexically_relative(root));
                 result["details"] = report;
             }
+            if (wrestler.source == MONDAY_NIGHT_RAW_TITLE) selected_monday = true;
             pages.emplace(adapter->title(), adapter->page_name());
         } catch (const std::exception& e) {
             result["status"] = "failed";
@@ -274,15 +392,28 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
         ++done;
         if (progress && !progress(done, jobs.size(), result)) { cancelled = done < jobs.size(); break; }
     }
+    const auto rescan = read_roster(root_wrestlers);
+    for (auto& row : results) {
+        if (row["status"] == "failed") continue;
+        row["disk_verified"] = rescan.ids.holds(row["id"].get_ref<const std::string&>());
+        if (row["disk_verified"] == false) {
+            row["status"] = "failed";
+            row["message"] = "Yayımlanan karakter kimliği disk yeniden taramasında bulunamadı.";
+        }
+    }
     ojson page_result = { { "status", "skipped" } };
     if (update_pages && !pages.empty()) {
-        try { page_result = add_select_pages(root, pages); }
+        try { page_result = add_select_pages(root, pages, rescan); }
         catch (const std::exception& e) { page_result = { { "status", "failed" }, { "message", e.what() } }; }
     }
     ojson rivalry = {{"status", "skipped"}};
     if (imported_saturday_night) {
         try { rivalry = detail::add_saturday_night_rivals(root, roms); }
         catch (const std::exception& e) { rivalry = {{"status", "failed"}, {"message", e.what()}}; }
+    }
+    if (selected_monday) {
+        try { rivalry["monday_night_raw"] = detail::add_monday_night_raw_rivals(root, roms); }
+        catch (const std::exception& e) { rivalry["monday_night_raw"] = {{"status", "failed"}, {"message", e.what()}}; }
     }
     return { { "wrestlers", std::move(results) }, { "select_pages", page_result },
         { "relationships", std::move(rivalry) }, { "cancelled", cancelled } };

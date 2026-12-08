@@ -1,6 +1,7 @@
 // WCW Saturday Night Remastered USA v1.0: its file table, roster and move conversion.
 #pragma once
 #include "ri_json.h"
+#include "ri_wmhack.h"
 #include "ri_wmmoves.h"
 
 namespace ri {
@@ -10,22 +11,28 @@ inline constexpr char SATURDAY_NIGHT_PILLMAN_ID[] = "saturday_night_usa_1_0_0503
 inline constexpr int SATURDAY_NIGHT_PREVIEW_VERSION = 2;
 
 // The contiguous file table loaded by the exact USA v1.0 boot code.
-class SaturdayNightRom {
+class SaturdayNightRom final : public WmHackRom {
 public:
     explicit SaturdayNightRom(std::span<const uint8_t> rom);
-    std::vector<WmRecord> roster() const;       // validates every slot, including the excluded Edit and dummy records
+    const std::vector<WmRecord>& roster() const override { return records_; }
     WmRecord pillman() const;                   // compatibility entry point for the original pilot commands
-    Bytes file(uint32_t id) const;
-    std::span<const uint8_t> bytes() const { return rom_; }
-    Bytes ram_image() const;                    // the two observed static mappings, in an otherwise empty RDRAM image
+    Bytes file(uint32_t id) const override;
+    std::span<const uint8_t> bytes() const override { return rom_; }
+    Bytes ram_image() const override;
+    const char* game() const override { return SATURDAY_NIGHT_GAME; }
+    const char* title() const override { return SATURDAY_NIGHT_TITLE; }
+    WmHackRole role(const WmRecord& record) const override;
+    std::string id(const WmRecord& record) const override;
 
 private:
+    std::vector<WmRecord> read_roster() const;
     std::span<const uint8_t> mapped(uint32_t address) const;
     std::span<const uint8_t> stored(uint32_t id, bool& compressed) const;
     std::span<const uint8_t> rom_;
+    std::vector<WmRecord> records_;
 };
 
-enum class SaturdayNightRole { wrestler, woman, manager, valet, edit, dummy };
+using SaturdayNightRole = WmHackRole;
 SaturdayNightRole saturday_night_role(const WmRecord& record);
 const char* saturday_night_role_name(SaturdayNightRole role);
 std::string saturday_night_id(const WmRecord& record);
@@ -55,10 +62,10 @@ enum SaturdayNightFix : unsigned {
 };
 
 // Reuse the ROM animation indices, move records and packing state for a whole conversion session.
-class SaturdayNightMoveConverter {
+class WmHackMoveConverter {
 public:
-    SaturdayNightMoveConverter(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source);
-    ~SaturdayNightMoveConverter();
+    WmHackMoveConverter(Roms& roms, const fs::path& importer_data, const WmHackRom& source);
+    ~WmHackMoveConverter();
     SaturdayNightMoves convert(const WmRecord& record, unsigned fixes = SN_ALL_FIXES);
     MovesetUnpacked unpack(std::string_view hex);
     // Apply only the bits needed by the requested decoded changes, retaining opaque user data.
@@ -67,5 +74,6 @@ private:
     struct State;
     std::unique_ptr<State> state_;
 };
+using SaturdayNightMoveConverter = WmHackMoveConverter;
 
 }  // namespace ri

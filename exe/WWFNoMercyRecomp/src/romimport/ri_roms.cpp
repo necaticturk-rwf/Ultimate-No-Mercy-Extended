@@ -19,9 +19,11 @@ static const GameInfo GAMES[] = {
     // Only the versioned adapter can interpret this ROM's tables.
     { SATURDAY_NIGHT_GAME, "da9f80bbc2179267538cc46fffc29fd3da2b2ec8", 0, 0, 0, 0x4000000,
       "53e9f548a364da34c311a1e74b0ca775325d70ef76e23f22f6b1b161fe56063d", "WCW Sat Night" },
+    { MONDAY_NIGHT_RAW_GAME, "9eeb8701addf2ad03228657eaea57e69e19ddf30", 0x010812A6, 0x2848, 0x144AA0, 0x1F099E8,
+      "89bb8a56a66a2d8baff6436d5ad0783f142007a01f67faa1388e0f8bb66d89db", "Monday Night RAW" },
 };
 const char* const ALL_GAMES[] = { "nomercy", "nomercy10", "nmplus_v3", "revenge", "wm2000", "baddblood", "revenge_redux",
-                                 SATURDAY_NIGHT_GAME, nullptr };
+                                 SATURDAY_NIGHT_GAME, MONDAY_NIGHT_RAW_GAME, nullptr };
 static constexpr size_t ROM_LIMIT = 64u << 20, ZIP_LIMIT = 512u << 20, PATCH_LIMIT = 256u << 20;
 
 // No Mercy Plus V3's patch (over v1.0): found by its name, as roms.py does, or by its own fingerprint

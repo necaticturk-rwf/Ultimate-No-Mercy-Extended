@@ -2,11 +2,12 @@ name: Windows x64
 
 on:
   push:
-    branches: [feature/saturday-night-roster, main]
+    branches: [feature/saturday-night-roster, feature/monday-night-raw-roster, main]
     paths:
       - '.github/workflows/windows-x64.yml'
       - 'exe/WWFNoMercyRecomp/src/romimport/**'
       - 'tools/romimport/native/**'
+      - 'docs/MONDAY_NIGHT_RAW.md'
   workflow_dispatch:
     inputs:
       target:
@@ -45,6 +46,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'unm-importer-build'
           ./tools/romimport/native/build_ri.ps1 -WindowsPortable -Out $out
           ./tools/romimport/native/test_polish_recovery.ps1 -Importer "$out/ri_cli.exe"
+          ./tools/romimport/native/test_roster_scan.ps1 -Importer "$out/ri_cli.exe"
           $empty = Join-Path $out 'no-roms'
           New-Item -ItemType Directory -Path $empty | Out-Null
           $errorLog = Join-Path $out 'missing-rom.txt'
@@ -56,7 +58,8 @@ jobs:
           $artifact = Join-Path $env:RUNNER_TEMP 'unm-importer'
           New-Item -ItemType Directory -Path $artifact | Out-Null
           Copy-Item -LiteralPath @(
-            "$out/Ultimate No Mercy Importer.exe", "$out/ri_cli.exe", './LICENSE', './docs/SATURDAY_NIGHT.md'
+            "$out/Ultimate No Mercy Importer.exe", "$out/ri_cli.exe", './LICENSE',
+            './docs/SATURDAY_NIGHT.md', './docs/MONDAY_NIGHT_RAW.md'
           ) -Destination $artifact
           $licenses = Join-Path $artifact 'licenses'
           New-Item -ItemType Directory -Path $licenses | Out-Null
@@ -75,6 +78,7 @@ jobs:
             ${{ runner.temp }}/unm-importer/ri_cli.exe
             ${{ runner.temp }}/unm-importer/LICENSE
             ${{ runner.temp }}/unm-importer/SATURDAY_NIGHT.md
+            ${{ runner.temp }}/unm-importer/MONDAY_NIGHT_RAW.md
             ${{ runner.temp }}/unm-importer/licenses/*.txt
           if-no-files-found: error
 

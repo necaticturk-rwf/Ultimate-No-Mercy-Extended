@@ -28,11 +28,14 @@ public:
     virtual ~SourceAdapter() = default;
     virtual const char* title() const = 0;
     virtual const char* page_name() const = 0;
+    virtual const char* collection_name() const { return page_name(); }
+    virtual std::string directory(const Wrestler& wrestler) const { return wrestler.id; }
     virtual std::vector<Wrestler> wrestlers() const = 0;
     virtual ri::ojson write(const std::string& id, const ri::fs::path& stage) = 0;
 };
 
 std::unique_ptr<SourceAdapter> saturday_night_source(ri::Roms& roms, const ri::fs::path& importer_data);
+std::unique_ptr<SourceAdapter> monday_night_raw_source(ri::Roms& roms, const ri::fs::path& importer_data);
 
 Scan scan_game(const ri::fs::path& game);
 using Progress = std::function<bool(size_t done, size_t total, const ri::ojson& result)>;

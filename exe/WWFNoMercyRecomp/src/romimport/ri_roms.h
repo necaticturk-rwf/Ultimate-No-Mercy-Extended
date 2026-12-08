@@ -27,6 +27,7 @@ struct GameInfo {
     const char* title_prefix = nullptr; // diagnostic only, never used to accept a ROM
 };
 inline constexpr char SATURDAY_NIGHT_GAME[] = "saturday_night_usa_1_0";
+inline constexpr char MONDAY_NIGHT_RAW_GAME[] = "monday_night_raw_1_1";
 const GameInfo* game_info(const std::string& name);
 extern const char* const ALL_GAMES[];        // every name game_info knows, null-terminated
 
