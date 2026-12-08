@@ -62,8 +62,8 @@ yükledi. Ayrı Battle Royal akışı ve Edit Mode’da yapılan bir değişikli
 doğrulanmayı bekliyor.
 
 - Arayüz **Kısmi** gösterdiğinde klasör kurulmuştur ve `conversion.json` etkilenen kaynak alanlarını listeler.
-  Arn Anderson’ın Spinebuster special’ı İrlanda kamçısı yuvası 90’daki Back Toss’un yerine geçer. Eski hareketin
-  91. yuvadaki türevi de yer değiştirir. Steamboat’ın Arm Dragon Screw’ü ve karşı hamlesi, Rev 1’deki
+  Arn Anderson’ın Spinebuster’ı, İrlanda kamçısı special’ı için ayrılmış 94/95 yuvalarını kullanır. Back Toss
+  normal İrlanda kamçısı yuvasında oynanabilir. Steamboat’ın Arm Dragon Screw’ü ve karşı hamlesi, Rev 1’deki
   eş animasyonlu yerel hareket kayıtlarını kullanır.
 - Kaynak yetenek 43, CPU’nun ikinci tercih hareketinin yuvasıdır. Importer bu alanı son maç yuvasına çevirip
   hedef 48’e paketler. Pillman’da `0x0101` hareket yuvası 257’yi ve Flying body press’i gösterir.

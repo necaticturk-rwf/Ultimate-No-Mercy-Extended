@@ -1786,26 +1786,20 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler,
         }
     };
     bool arn = false;
+    // Rev 1's special dispatcher tests the availability bit supplied by
+    // slot 0x5E and catches with its +1 variant. Slots 90/91 are the
+    // ordinary strong whip grapple and stay assigned to Back Toss.
     if ((fixes & SN_SIGNATURE_MOVES) && wrestler.id == 0x0301 && source_slots[102] == Slot{3280, 0, 0, 1} &&
-        !source_slots[94].f4 && match_bases[90] == 3150 && match_bases[91] == 3152 && legal(90, 3390) &&
-        step_is(source_steps, 102, 103) && step_is(state_->target_steps, 90, 91) &&
+        !packed_slots[94].m && !match_bases[94] && !match_bases[95] && legal(94, 3390) &&
+        step_is(source_steps, 102, 103) && step_is(state_->target_steps, 94, 95) &&
         compatible(3280, 3390) && compatible(3282, 3392)) {
-        drop_row(90);
-        drop_row(91);
-        if (!append_move(102, 90, source_slots[102], 3390, "primary") ||
-            !append_move(103, 91, {3282, 0, 0, 0}, 3392, "derived"))
+        if (!append_move(102, 94, source_slots[102], 3390, "primary") ||
+            !append_move(103, 95, {3282, 0, 0, 0}, 3392, "derived"))
             fail("Saturday Night: the verified Spinebuster pair is incomplete");
-        packed_slots[90] = {3390, 0, 0, 1};
+        packed_slots[94] = {3390, 0, 0, 1};
         drop_missing(102);
-        unsupported.push_back({ { "source_slot", 94 }, { "source_move", source_slots[94].m }, { "source_special", false },
-            { "reason", "slot_used_for_spinebuster_special" } });
-        const auto& old_variant = source_steps.at(94).front();
-        unsupported.push_back({ { "source_slot", old_variant[0] },
-            { "source_move", source_slots[94].m + old_variant[1] * old_variant[2] },
-            { "reason", "derived_variant_replaced_by_spinebuster" } });
         fixes_report.push_back({ { "change", "spinebuster" }, { "source_slots", {102,103} },
-            { "target_slots", {90,91} }, { "target_moves", {3390,3392} },
-            { "displaced_source_slots", {94,95} }, { "displaced_target_moves", {3150,3152} } });
+            { "target_slots", {94,95} }, { "target_moves", {3390,3392} }, { "stock_special_dispatch_bit", 4 } });
         arn = true;
     }
     if ((fixes & SN_SIGNATURE_MOVES) && wrestler.id == 0x0201 && source_slots[35].m == 340 &&
@@ -1855,7 +1849,7 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler,
     ojson slots = ojson::array();
     for (int j = 0; j < 292; j++) {
         Slot flags = packed_slots[j];
-        if (match_bases[j] && I.CAN.count(j)) flags = source_slots[arn && j == 90 ? 102 : wm_slot_inv(j)];
+        if (match_bases[j] && I.CAN.count(j)) flags = source_slots[arn && j == 94 ? 102 : wm_slot_inv(j)];
         slots.push_back(ojson::array({ match_ids[j], flags.f2, flags.f3, flags.f4 }));
     }
     ojson unmapped_values = ojson::array();
