@@ -2,7 +2,9 @@
 #include <windows.h>
 
 #include "roster_import.h"
+#include "importer_install.h"
 #include "ri_place.h"
+#include "ri_saturdaynight.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -33,28 +35,8 @@ Adapters find_sources(Roms& roms, const fs::path& importer_data) {
     return active;
 }
 
-fs::path installation(const fs::path& game) {
-    const auto root = fs::absolute(game).lexically_normal();
-    if (!fs::is_regular_file(root / "Ultimate No Mercy.exe"))
-        fail("Choose the folder containing Ultimate No Mercy.exe.");
-    return root;
-}
-
-class InstallationLock {
-public:
-    explicit InstallationLock(const fs::path& game) {
-        const fs::path lock = game / ".unm-roster-import.lock";
-        handle_ = CreateFileW(lock.c_str(), GENERIC_WRITE | DELETE, 0, nullptr, CREATE_NEW,
-            FILE_ATTRIBUTE_HIDDEN | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
-        if (handle_ == INVALID_HANDLE_VALUE)
-            fail("The importer could not lock this installation (Windows error %lu).", GetLastError());
-    }
-    ~InstallationLock() { CloseHandle(handle_); }
-    InstallationLock(const InstallationLock&) = delete;
-    InstallationLock& operator=(const InstallationLock&) = delete;
-private:
-    HANDLE handle_ = INVALID_HANDLE_VALUE;
-};
+using detail::installation;
+using detail::InstallationLock;
 
 class StagedFolder {
 public:
@@ -259,7 +241,7 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     ojson results = ojson::array();
     std::set<std::pair<std::string, std::string>> pages;
     size_t done = 0;
-    bool cancelled = false;
+    bool cancelled = false, imported_saturday_night = false;
     for (const auto& [adapter, wrestler] : jobs) {
         ojson result = { { "id", wrestler.id }, { "name", wrestler.name }, { "role", wrestler.role } };
         try {
@@ -276,6 +258,7 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
                 StagedFolder stage(collection);
                 const auto report = adapter->write(wrestler.id, stage.path());
                 stage.publish(output);
+                if (wrestler.source == SATURDAY_NIGHT_TITLE) imported_saturday_night = true;
                 taken.reserve(wrestler.id);
                 result["status"] = partial(report) ? "partial" : "success";
                 result["message"] = "Wrestler folder created.";
@@ -296,7 +279,13 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
         try { page_result = add_select_pages(root, pages); }
         catch (const std::exception& e) { page_result = { { "status", "failed" }, { "message", e.what() } }; }
     }
-    return { { "wrestlers", std::move(results) }, { "select_pages", page_result }, { "cancelled", cancelled } };
+    ojson rivalry = {{"status", "skipped"}};
+    if (imported_saturday_night) {
+        try { rivalry = detail::add_saturday_night_rivals(root, roms); }
+        catch (const std::exception& e) { rivalry = {{"status", "failed"}, {"message", e.what()}}; }
+    }
+    return { { "wrestlers", std::move(results) }, { "select_pages", page_result },
+        { "relationships", std::move(rivalry) }, { "cancelled", cancelled } };
 }
 
 } // namespace importer

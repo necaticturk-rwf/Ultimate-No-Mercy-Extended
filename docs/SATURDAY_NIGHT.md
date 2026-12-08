@@ -20,9 +20,23 @@ WCW Saturday Night Remastered USA v1.0 kadrosunu ekler. Aktarılan güreşçiler
 Aktarım klasörleri `wrestlers/Other/SATURDAY NIGHT/` altında oluşturulur. Brian Pillman’ın kimliği
 `saturday_night_usa_1_0_0503_brian_pillman` olarak devam eder. Oyundaki adı kaynakla aynı şekilde `FLYIN' BRIAN`’dır.
 Diğer kimliklerin son dört hanesi kaynaktaki kodu gösterir. Çakışma denetimi klasör taşınmış olsa da ID üzerinden yapılır.
-Aktarım yalnızca yeni klasörleri ve `select_pages.json` içindeki bir grup girişini yazar. Var olan sayfa dosyası güncellendiğinde
-özgün içerik `select_pages.json.backup-*` olarak saklanır. Kayıtlar, ROM’lar, arena, hikâye ve mevcut güreşçi dosyaları korunur.
+Normal aktarımda kurulu güreşçiler atlanır. Yeni güreşçiler eklenirse araç seçim grubunu ve çözümlenebilen rakip eşleşmelerini
+ekleyebilir. Var olan sayfa dosyası güncellendiğinde özgün içerik `select_pages.json.backup-*` olarak saklanır.
 İptal isteği geçerli güreşçinin dönüşümü bitince uygulanır. Sorunlu bir sayfa dosyası düzeltilip aktarım yeniden çalıştırılabilir.
+
+## Kurulu güreşçilere rötuş uygulama
+
+1. Oyunu kapatın ve importer’da oyun klasörünü seçin. **Saturday Night rötuşlarını uygula** düğmesine basın.
+2. Raporda alanların eski ve önerilen değerlerini inceleyin. **Korundu** satırları kullanıcının düzenlediği veya
+   kaynağı doğrulanamayan alanları gösterir. İsterseniz önizlemeyi **Raporu kaydet** ile dışarı alın.
+3. **Önizlemeyi uygula** düğmesini seçin. Importer önce yedekleri oyun klasöründeki
+   `.unm-saturday-night-backups` dizinine yazar. Bir işlem yarıda kalırsa sonraki önizleme
+   **Yarım kalan güncellemeyi geri al** seçeneğini gösterir.
+
+Araç güreşçileri kalıcı kimlikle bulur. Rötuş; paketlenmiş hareketleri, ilgili maç yuvalarını ve dönüşüm raporlarını
+alan bazında karşılaştırır. `wrestler.override.json` ile tanımlanan hareket paketi kullanıcının düzenlemesi olarak
+korunur. Yedekteki `journal.json` göreli dosya yollarını, numaralı `.before` dosyaları da önceki içeriği gösterir.
+Oyun kayıtları, hikâyeler, seçim sayfaları, modeller, portreler, temalar ve kostümler bu güncellemenin dışındadır.
 
 ## Dönüşüm kapsamı
 
@@ -48,13 +62,14 @@ yükledi. Ayrı Battle Royal akışı ve Edit Mode’da yapılan bir değişikli
 doğrulanmayı bekliyor.
 
 - Arayüz **Kısmi** gösterdiğinde klasör kurulmuştur ve `conversion.json` etkilenen kaynak alanlarını listeler.
-  Stok paketleme düzeninde karşılığı bulunmayan yuvalar 455 dolu girişe denk gelir. Bu gruba Arn Anderson’ın
-  102. yuvadaki special işaretli Spinebuster’ı dahildir. Diğer 438 special işareti maç listesine aktarıldı.
-  Ricky Steamboat’ın 36. yuvasındaki türetilmiş hareket için uyumlu hedef kaydı bulunamadı.
-- Kaynak yetenek alanları 31–34 ve 43 için eşdeğer dönüşüm kurulamadı. Pillman’da bunlardan yalnızca 43 doludur.
-  Kaynak değeri `0x0101`, kaynak kadroda Sid Vicious’ın kimliğidir. Hedefte aynı sayıyı kullanmak başka bir güreşçiye
-  işaret edebilir. Eşleşen yetenek ve CPU ayarları hedefin paketleme ve açma yordamlarıyla denetlenir.
-  Missy Hyatt’ın iki alanına stok paketleyici farklı değer yazdı. İstenen ve okunan değerler raporda yer alır.
+  Arn Anderson’ın Spinebuster special’ı İrlanda kamçısı yuvası 90’daki Back Toss’un yerine geçer. Eski hareketin
+  91. yuvadaki türevi de yer değiştirir. Steamboat’ın Arm Dragon Screw’ü ve karşı hamlesi, Rev 1’deki
+  eş animasyonlu yerel hareket kayıtlarını kullanır.
+- Kaynak yetenek 43, CPU’nun ikinci tercih hareketinin yuvasıdır. Importer bu alanı son maç yuvasına çevirip
+  hedef 48’e paketler. Pillman’da `0x0101` hareket yuvası 257’yi ve Flying body press’i gösterir.
+- Rakip ilişkileri stok oyunun `rivals.json` desteğiyle kalıcı kimliklerden çözülür. Eşlikçi ilişkileri ve
+  kadroda karşılığı bulunamayan kaynak kimlikleri karakter raporunda yer alır. Missy Hyatt’ın iki normalizasyonu
+  da raporlanır.
 - Edit Mode’un stok paketi özel animasyonları kaydedemez. Düzenleyicideki kopyalar paketlenebilir No Mercy hareketlerini
   kullanır. Maça özgü 48 yuvanın stok kayda nasıl sığdırıldığı `target_required_defaults` altında görülür.
 

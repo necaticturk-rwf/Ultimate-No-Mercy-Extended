@@ -1479,6 +1479,7 @@ struct SaturdayNightMoveConverter::State {
     std::map<uint32_t, Bytes> source_files;
     Bytes source_ram;
     std::map<int, std::vector<std::array<int, 3>>> source_steps, target_steps;
+    std::map<int, std::string> stable_ids;
     int layout = -1;
 
     State(Roms& roms, const fs::path& data, const SaturdayNightRom& src)
@@ -1507,6 +1508,8 @@ struct SaturdayNightMoveConverter::State {
         I.record_map();
         source_steps = I.steps_of(I.derived_table(source.bytes()));
         target_steps = I.steps_of(I.derived_table(I.N->rom()));
+        for (const auto& wrestler : source.roster())
+            if (wrestler.moves && wrestler.abilities) stable_ids.emplace(wrestler.id, saturday_night_id(wrestler));
     }
 };
 
@@ -1515,7 +1518,7 @@ SaturdayNightMoveConverter::SaturdayNightMoveConverter(Roms& roms, const fs::pat
 
 SaturdayNightMoveConverter::~SaturdayNightMoveConverter() = default;
 
-SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler) {
+SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler, unsigned fixes) {
     auto& I = state_->index;
     const auto* target = I.N;
 
@@ -1531,6 +1534,11 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
     constexpr int ABILITY_PAIRS[][2] = { {39,35}, {40,36}, {42,37}, {43,38}, {44,39}, {45,40}, {46,41},
         {47,42}, {49,44}, {50,45}, {51,46}, {52,47}, {53,48}, {54,49} };
     for (const auto& pair : ABILITY_PAIRS) abilities[pair[0]] = source_abilities[pair[1]];
+    if ((fixes & SN_STANCE) && abilities[1] == 4) {
+        switch (wrestler.id) {
+        case 0x0101: case 0x0109: case 0x0506: case 0x0507: abilities[1] = 0;
+        }
+    }
 
     SaturdayNightMoves out;
     out.own_moves = ojson::object();
@@ -1582,13 +1590,15 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
         return order;
     };
     std::map<std::string, std::string> animation_names;
+    bool polishing = false;
     const auto animation_data = [&](const std::vector<int>& files) {
         ojson names = ojson::array(), metadata = ojson::array();
         for (const int file : files) {
             const int key = I.get(file);
             const auto& [bytes, rec] = I.contents.at(key);
-            auto [entry, added] = animation_names.try_emplace(sha256_hex(*bytes),
-                strf("anim_%04zu.bin", out.animations.size()));
+            const auto hash = sha256_hex(*bytes);
+            auto [entry, added] = animation_names.try_emplace(hash,
+                polishing ? "sn_polish_" + hash.substr(0, 24) + ".bin" : strf("anim_%04zu.bin", out.animations.size()));
             if (added) out.animations.emplace(entry->second, *bytes);
             names.push_back(entry->second);
             metadata.push_back(hex_of(rec));
@@ -1602,9 +1612,9 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
         }
         return true;
     };
-    const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category) {
+    const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category, bool native_variant = false) {
         const int move = slot.m;
-        if (on <= 0 || on == 0xFFFF || !compatible(move, on)) return false;
+        if (on <= 0 || on == 0xFFFF || (!native_variant && !compatible(move, on))) return false;
         constexpr uint32_t slot_flags = 0xE000;
         ojson id = on;
         const char* conversion = "target_engine_move";
@@ -1621,6 +1631,11 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
                 std::any_of(then.begin(), then.end(), [&](int f) { return !I.ok(f); })) return false;
             const bool same = same_files(pair, I.NM1[on] + 0x3322) &&
                 (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322));
+            // This specific counter had type 80 in the source. Rev 1 has no
+            // animated type 80 record, and supplies its own exact-motion +2
+            // Arm Dragon Screw counter with type 0 and no continuation.
+            if (native_variant && (!same || continues || I.nm_shape(on).first ||
+                (I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags))) return false;
             conversion = same ? "identical_motion" : "source_animation";
             if (!same) {
                 // Aerial splashes can have a continuation record with no continuation animation
@@ -1640,8 +1655,11 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
             // The engines can store the slot's three flags on the base record as well.
             if ((I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
         }
-        const auto changes = I.records(move, on);
-        if (!changes.empty()) records[std::to_string(dst)] = rec_json(changes);
+        auto changes = I.records(move, on);
+        if (native_variant) std::erase_if(changes, [](const auto& edit) { return edit.first == 3; });
+        const auto key = std::to_string(dst);
+        if (changes.empty()) records.erase(key);
+        else records[key] = rec_json(changes);
         match_ids[dst] = id;
         match_bases[dst] = on;
         counts[std::string(category) + "_" + conversion]++;
@@ -1733,9 +1751,97 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
                 { "reason", "derived_variant_needs_a_compatible_record" } });
         }
     }
+    // Apply corrections after the baseline is built. Unrelated move names,
+    // animation files, and report rows keep their original identities.
+    polishing = true;
+    ojson fixes_report = ojson::array();
+    const auto legal = [&](int slot, int move) {
+        if (!I.in_can(slot, move)) return false;
+        auto trial = packed_slots;
+        trial[slot].m = move;
+        const auto bytes = I.nm_pack(trial, abilities);
+        const auto unpacked = I.nm_unpack(bytes.data(), bytes.data() + 0xB8);
+        return std::all_of(I.LAYOUT.begin(), I.LAYOUT.end(), [&](const auto& row) {
+            return unpacked.first[row.first] == trial[row.first];
+        });
+    };
+    const auto step_is = [](const auto& table, int base, int child) {
+        const auto it = table.find(base);
+        return it != table.end() && !it->second.empty() && it->second.front() == std::array{child, 1, 2};
+    };
+    const auto drop_row = [&](int slot) {
+        for (auto it = slot_rows.begin(); it != slot_rows.end(); ++it) {
+            if (it->at("target_slot") != slot) continue;
+            const auto key = it->at("category").get<std::string>() + "_" + it->at("conversion").get<std::string>();
+            if (--counts.at(key) == 0) counts.erase(key);
+            slot_rows.erase(it);
+            return;
+        }
+    };
+    const auto drop_missing = [&](int slot) {
+        for (auto it = unsupported.begin(); it != unsupported.end(); ++it) {
+            if (it->at("source_slot") != slot) continue;
+            unsupported.erase(it);
+            return;
+        }
+    };
+    bool arn = false;
+    if ((fixes & SN_SIGNATURE_MOVES) && wrestler.id == 0x0301 && source_slots[102] == Slot{3280, 0, 0, 1} &&
+        !source_slots[94].f4 && match_bases[90] == 3150 && match_bases[91] == 3152 && legal(90, 3390) &&
+        step_is(source_steps, 102, 103) && step_is(state_->target_steps, 90, 91) &&
+        compatible(3280, 3390) && compatible(3282, 3392)) {
+        drop_row(90);
+        drop_row(91);
+        if (!append_move(102, 90, source_slots[102], 3390, "primary") ||
+            !append_move(103, 91, {3282, 0, 0, 0}, 3392, "derived"))
+            fail("Saturday Night: the verified Spinebuster pair is incomplete");
+        packed_slots[90] = {3390, 0, 0, 1};
+        drop_missing(102);
+        unsupported.push_back({ { "source_slot", 94 }, { "source_move", source_slots[94].m }, { "source_special", false },
+            { "reason", "slot_used_for_spinebuster_special" } });
+        const auto& old_variant = source_steps.at(94).front();
+        unsupported.push_back({ { "source_slot", old_variant[0] },
+            { "source_move", source_slots[94].m + old_variant[1] * old_variant[2] },
+            { "reason", "derived_variant_replaced_by_spinebuster" } });
+        fixes_report.push_back({ { "change", "spinebuster" }, { "source_slots", {102,103} },
+            { "target_slots", {90,91} }, { "target_moves", {3390,3392} },
+            { "displaced_source_slots", {94,95} }, { "displaced_target_moves", {3150,3152} } });
+        arn = true;
+    }
+    if ((fixes & SN_SIGNATURE_MOVES) && wrestler.id == 0x0201 && source_slots[35].m == 340 &&
+        match_bases[35] == 340 && !match_bases[36] && legal(35, 16220) &&
+        step_is(source_steps, 35, 36) && step_is(state_->target_steps, 35, 36) &&
+        I.wm_rec(342) && I.wm_rec(342)[3] == 80 && I.nm_rec(16222) && I.nm_rec(16222)[3] == 0 &&
+        compatible(340, 16220) && same_files({I.WM1[340] + 0x19DB, I.WM1[340] + 0x19DC}, I.NM1[16220] + 0x3322)) {
+        // Slot 36's native arm-screw record has the same animation, role and
+        // no next step. Keep the target record type rather than installing 80.
+        if (append_move(36, 36, {342, 0, 0, 0}, 16222, "derived", true)) {
+            drop_row(35);
+            if (!append_move(35, 35, source_slots[35], 16220, "primary"))
+                fail("Saturday Night: the verified Arm Dragon Screw parent is incomplete");
+            packed_slots[35].m = 16220;
+            drop_missing(36);
+            fixes_report.push_back({ { "change", "arm_dragon_screw" }, { "source_slots", {35,36} },
+                { "target_slots", {35,36} }, { "target_moves", {16220,16222} },
+                { "source_variant_type", 80 }, { "native_variant_type", 0 } });
+        }
+    }
+    const int secondary = source_abilities[43];
+    const bool cpu_fix = (fixes & SN_CPU) != 0;
+    if (cpu_fix && secondary > 0 && secondary < 292) {
+        for (const auto& row : slot_rows) {
+            if (row["source_slot"] != secondary || row["category"] == "derived") continue;
+            const int dest = row["target_slot"];
+            if (dest > 0 && dest < 292 && present(match_bases[dest])) abilities[48] = dest;
+            break;
+        }
+    }
     const Bytes packed = I.nm_pack(packed_slots, abilities);
     const auto [roundtrip_slots, roundtrip_abilities] = I.nm_unpack(packed.data(), packed.data() + 0xB8);
     if (roundtrip_abilities[0] != abilities[0]) fail("Saturday Night: target moveset changed the slot layout");
+    if ((abilities[1] != source_abilities[1] && roundtrip_abilities[1] != abilities[1]) ||
+        (cpu_fix && roundtrip_abilities[48] != abilities[48]))
+        fail("Saturday Night: target packer rejected a corrected ability");
     for (const auto& [slot, categories] : I.LAYOUT)
         if (!(roundtrip_slots[slot] == packed_slots[slot]))
             fail("Saturday Night: target pack/unpack changes slot %d (move %d -> %d, flags %d%d%d -> %d%d%d)", slot,
@@ -1749,19 +1855,84 @@ SaturdayNightMoves SaturdayNightMoveConverter::convert(const WmRecord& wrestler)
     ojson slots = ojson::array();
     for (int j = 0; j < 292; j++) {
         Slot flags = packed_slots[j];
-        if (match_bases[j] && I.CAN.count(j)) flags = source_slots[wm_slot_inv(j)];
+        if (match_bases[j] && I.CAN.count(j)) flags = source_slots[arn && j == 90 ? 102 : wm_slot_inv(j)];
         slots.push_back(ojson::array({ match_ids[j], flags.f2, flags.f3, flags.f4 }));
     }
     ojson unmapped_values = ojson::array();
-    for (const int field : {31, 32, 33, 34, 43})
+    std::vector<int> unmapped_fields{31, 32, 33, 34};
+    if (!cpu_fix || (secondary && !abilities[48])) unmapped_fields.push_back(43);
+    for (const int field : unmapped_fields)
         if (source_abilities[field]) unmapped_values.push_back({ { "source_field", field }, { "value", source_abilities[field] } });
     out.slots = { { "slots", slots }, { "records", records } };
     out.report = { { "counts", counts }, { "slots", slot_rows }, { "unconverted", unsupported },
         { "target_required_defaults", edit_only }, { "packed_slot_roundtrip", true },
-        { "target_roundtrip_adjustments", normalized }, { "unmapped_source_ability_fields", {31,32,33,34,43} },
+        { "target_roundtrip_adjustments", normalized }, { "unmapped_source_ability_fields", unmapped_fields },
         { "unmapped_nonzero_source_abilities", unmapped_values },
         { "edit_mode_uses_stock_carriers_for_source_animations", true } };
+    out.review = { { "schema", 1 }, { "moves", fixes_report },
+        { "stance", { { "source", source_abilities[1] }, { "target", roundtrip_abilities[1] } } },
+        { "entry", { { "source", source_abilities[8] }, { "target", roundtrip_abilities[8] } } },
+        { "cpu_secondary", { { "source_slot", secondary }, { "target_slot", roundtrip_abilities[48] },
+            { "primary_preserved", roundtrip_abilities[45] } } },
+        { "relations", saturday_night_relations(source_abilities, state_->stable_ids) } };
+    std::set<int> mapped_derived, reported_derived;
+    ojson taunts = ojson::array();
+    for (const auto& row : slot_rows) {
+        const int from = row["source_slot"];
+        if (row["category"] == "derived") mapped_derived.insert(from);
+        if (from >= 224 && from <= 235) taunts.push_back(row);
+    }
+    for (const auto& row : unsupported) {
+        const auto reason = row["reason"].get<std::string>();
+        if (reason.starts_with("derived_")) reported_derived.insert(row["source_slot"].get<int>());
+    }
+    unsigned other_derived = 0;
+    for (const auto& [parent, variants] : source_steps) {
+        if (!present(source_slots[parent].m)) continue;
+        for (const auto& [slot, count, step] : variants) {
+            const int move = source_slots[parent].m + count * step;
+            if (move <= 0 || move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
+            if (!mapped_derived.contains(slot) && !reported_derived.contains(slot)) ++other_derived;
+        }
+    }
+    out.review["reported_missing_derived"] = reported_derived.size();
+    out.review["additional_missing_derived"] = other_derived;
+    out.review["entry_and_taunt_slots"] = taunts;
+    if (fixes) out.report["polish"] = out.review;
     return out;
+}
+
+namespace {
+Bytes saturday_night_packed_bytes(std::string_view text) {
+    if (text.size() != 0xD8 * 2) fail("Saturday Night: invalid packed moveset length");
+    const auto hex = [](char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        fail("Saturday Night: packed moveset contains a non-hex digit");
+    };
+    Bytes bytes(0xD8);
+    for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = uint8_t(hex(text[2*i]) * 16 + hex(text[2*i+1]));
+    return bytes;
+}
+}
+
+MovesetUnpacked SaturdayNightMoveConverter::unpack(std::string_view hex) {
+    const auto bytes = saturday_night_packed_bytes(hex);
+    return state_->index.nm_unpack(bytes.data(), bytes.data() + 0xB8);
+}
+
+std::string SaturdayNightMoveConverter::patch(std::string_view hex, const MovesetUnpacked& current,
+                                             const MovesetUnpacked& desired) {
+    if (current == desired) return std::string(hex);
+    auto bytes = saturday_night_packed_bytes(hex);
+    auto& index = state_->index;
+    const auto old = index.nm_pack(current.first, current.second);
+    const auto next = index.nm_pack(desired.first, desired.second);
+    for (size_t i = 0; i < bytes.size(); ++i) bytes[i] ^= old[i] ^ next[i];
+    if (index.nm_unpack(bytes.data(), bytes.data() + 0xB8) != desired)
+        fail("The packed correction would change another field; the user's moveset was kept.");
+    return hex_of(bytes);
 }
 
 // ---- MkRosterBase: the facade over the same machinery (ri_wmmoves.h) ---------------------------------------------------------

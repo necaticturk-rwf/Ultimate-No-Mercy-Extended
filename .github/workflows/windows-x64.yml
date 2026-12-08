@@ -44,6 +44,7 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'unm-importer-build'
           ./tools/romimport/native/build_ri.ps1 -WindowsPortable -Out $out
+          ./tools/romimport/native/test_polish_recovery.ps1 -Importer "$out/ri_cli.exe"
           $empty = Join-Path $out 'no-roms'
           New-Item -ItemType Directory -Path $empty | Out-Null
           $errorLog = Join-Path $out 'missing-rom.txt'

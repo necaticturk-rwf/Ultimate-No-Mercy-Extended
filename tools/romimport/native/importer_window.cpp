@@ -18,7 +18,7 @@ using ri::fs::path;
 using ri::ojson;
 
 constexpr UINT WORK_EVENT = WM_APP + 1;
-constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106;
+constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106, POLISH = 107;
 constexpr wchar_t CLASS_NAME[] = L"UltimateNoMercyImporter";
 
 std::wstring wide(const std::string& value) {
@@ -39,6 +39,9 @@ std::wstring label(const std::string& value) {
     if (value == "success") return L"Aktarıldı";
     if (value == "existing") return L"Önceden kurulu";
     if (value == "failed") return L"Başarısız";
+    if (value == "conflict") return L"Korundu";
+    if (value == "change") return L"Önerilen";
+    if (value == "already") return L"Zaten uygulanmış";
     return wide(value);
 }
 
@@ -72,8 +75,9 @@ path file_dialog(HWND owner, bool save) {
 }
 
 struct Event {
-    enum Kind { scanned, progress, finished, error } kind;
+    enum Kind { scanned, progress, finished, error, polish_preview, polish_finished, polish_error } kind;
     importer::Scan scan;
+    importer::PolishPreview preview;
     ojson data;
     std::string message;
     size_t done = 0, total = 0;
@@ -188,6 +192,7 @@ private:
         bar_ = control(PROGRESS_CLASSW, L"", PBS_SMOOTH);
         report_label_ = control(L"STATIC", L"Aktarım raporu", SS_LEFT);
         save_ = control(L"BUTTON", L"&Raporu kaydet", BS_PUSHBUTTON | WS_TABSTOP, SAVE);
+        polish_ = control(L"BUTTON", L"Saturday Night rötuşlarını uygula", BS_PUSHBUTTON | WS_TABSTOP, POLISH);
         report_ = control(L"EDIT", L"", ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP,
             0, WS_EX_CLIENTEDGE);
         SendMessageW(report_, EM_SETLIMITTEXT, 500000, 0);
@@ -202,17 +207,18 @@ private:
         MoveWindow(choose_, width - margin - 253, 93, 121, 32, TRUE);
         MoveWindow(rescan_, width - margin - 123, 93, 123, 32, TRUE);
         MoveWindow(status_, margin, 138, width - 2 * margin, 43, TRUE);
-        MoveWindow(list_, margin, 183, width - 2 * margin, height - 416, TRUE);
+        MoveWindow(list_, margin, 183, width - 2 * margin, height - 459, TRUE);
         ListView_SetColumnWidth(list_, 0, width - 2 * margin - 330);
         ListView_SetColumnWidth(list_, 1, 146);
         ListView_SetColumnWidth(list_, 2, 153);
-        MoveWindow(all_, margin, height - 221, 128, 32, TRUE);
-        MoveWindow(clear_, margin + 138, height - 221, 142, 32, TRUE);
-        MoveWindow(import_, width - margin - 150, height - 221, 150, 32, TRUE);
-        MoveWindow(bar_, margin, height - 177, width - 2 * margin, 11, TRUE);
-        MoveWindow(report_label_, margin, height - 151, 205, 24, TRUE);
-        MoveWindow(save_, width - margin - 150, height - 154, 150, 30, TRUE);
-        MoveWindow(report_, margin, height - 113, width - 2 * margin, 94, TRUE);
+        MoveWindow(all_, margin, height - 264, 128, 32, TRUE);
+        MoveWindow(clear_, margin + 138, height - 264, 142, 32, TRUE);
+        MoveWindow(import_, width - margin - 150, height - 264, 150, 32, TRUE);
+        MoveWindow(bar_, margin, height - 222, width - 2 * margin, 11, TRUE);
+        MoveWindow(report_label_, margin, height - 193, 168, 24, TRUE);
+        MoveWindow(polish_, margin + 178, height - 197, std::min(320, width - 2 * margin - 338), 31, TRUE);
+        MoveWindow(save_, width - margin - 150, height - 197, 150, 30, TRUE);
+        MoveWindow(report_, margin, height - 155, width - 2 * margin, 136, TRUE);
     }
 
     void enable() const {
@@ -222,6 +228,7 @@ private:
         EnableWindow(all_, !busy_ && ready_);
         EnableWindow(clear_, !busy_ && ready_);
         EnableWindow(import_, importing_ || (!busy_ && ready_));
+        EnableWindow(polish_, !busy_ && !game_.empty());
         EnableWindow(save_, !busy_ && !batch_.is_null());
     }
 
@@ -241,6 +248,7 @@ private:
     }
 
     void run_work(const std::vector<std::string>& selected = {}) {
+        reset_preview();
         busy_ = true;
         importing_ = !selected.empty();
         cancel_ = false;
@@ -281,6 +289,54 @@ private:
                 post(std::move(result));
             }
         });
+    }
+
+    void reset_preview() {
+        preview_ = {};
+        SetWindowTextW(polish_, L"Saturday Night rötuşlarını uygula");
+    }
+
+    void run_polish(bool apply) {
+        busy_ = true;
+        SetWindowTextW(status_, apply ? L"Yedekler ve rötuşlar işleniyor…" : L"Kurulu güreşçiler karşılaştırılıyor…");
+        enable();
+        worker_ = std::thread([this, apply, game = game_, preview = preview_] {
+            try {
+                Event event{ apply ? Event::polish_finished : Event::polish_preview };
+                if (apply) event.data = importer::apply_saturday_night_polish(preview);
+                else event.preview = importer::preview_saturday_night_polish(game);
+                post(std::move(event));
+            } catch (const std::exception& e) {
+                Event event{ Event::polish_error };
+                event.message = e.what();
+                post(std::move(event));
+            }
+        });
+    }
+
+    void show_preview(const ojson& review) const {
+        SetWindowTextW(report_, L"");
+        if (review["status"] == "recovery_required") {
+            log(L"Yarım kalmış güncelleme. Yedek: " + wide(review.at("backup").get<std::string>()) + L"\r\n");
+            return;
+        }
+        log(L"Saturday Night rötuş önizlemesi · " + std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
+        for (const auto& wrestler : review.at("wrestlers")) {
+            const auto& fields = wrestler.at("fields");
+            if (fields.empty() && !wrestler.contains("conflict")) continue;
+            log(L"\r\n" + wide(wrestler.at("name").get<std::string>()) + L"\r\n");
+            if (wrestler.contains("conflict")) log(L"  Korundu · " + wide(wrestler.at("conflict").get<std::string>()) + L"\r\n");
+            for (const auto& field : fields)
+                log(L"  " + label(field.at("status").get<std::string>()) + L" · " + wide(field.at("field").get<std::string>()) +
+                    L"  " + wide(field.at("old").dump(-1, ' ', false)) + L" → " + wide(field.at("new").dump(-1, ' ', false)) + L"\r\n");
+        }
+        const auto& rivals = review.at("relationships");
+        log(L"\r\nRakip eşleştirmeleri\r\n");
+        if (rivals.contains("conflict")) log(L"  Korundu · " + wide(rivals.at("conflict").get<std::string>()) + L"\r\n");
+        for (const auto& row : rivals.at("pairs"))
+            log(L"  " + label(row.at("status").get<std::string>()) + L" · " + wide(row.at("pair").dump()) + L"\r\n");
+        SendMessageW(report_, EM_SETSEL, 0, 0);
+        SendMessageW(report_, EM_SCROLLCARET, 0, 0);
     }
 
     void receive(Event& event) {
@@ -335,14 +391,43 @@ private:
             const auto& pages = batch_.at("select_pages");
             if (pages.at("status") == "failed") log(L"Kadro sayfaları — " + wide(pages.at("message").get<std::string>()) + L"\r\n");
             if (pages.at("status") == "updated") log(L"Saturday Night seçim sayfaları eklendi.\r\n");
+            const auto& relations = batch_.at("relationships");
+            if (relations.contains("conflict")) log(L"Rakip eşleştirmeleri · " + wide(relations.at("conflict").get<std::string>()) + L"\r\n");
+            if (relations.contains("message")) log(L"Rakip eşleştirmeleri · " + wide(relations.at("message").get<std::string>()) + L"\r\n");
             std::map<std::string, int> counts;
             for (const auto& row : batch_.at("wrestlers")) ++counts[row.at("status").get<std::string>()];
             if (batch_.at("cancelled").get<bool>()) log(L"Aktarım durduruldu.\r\n");
             const auto summary = std::to_wstring(counts["success"]) + L" tam · " + std::to_wstring(counts["partial"]) +
                 L" kısmi · " + std::to_wstring(counts["existing"]) + L" mevcut · " + std::to_wstring(counts["failed"]) + L" başarısız";
             SetWindowTextW(status_, summary.c_str());
+        } else if (event.kind == Event::polish_preview) {
+            batch_ = event.preview.report;
+            show_preview(batch_);
+            if (batch_["status"] == "unchanged") {
+                reset_preview();
+                SetWindowTextW(status_, L"Uygulanabilir değişiklik yok. Ayrıntılar önizlemede.");
+            } else {
+                preview_ = std::move(event.preview);
+                const bool recover = batch_["status"] == "recovery_required";
+                SetWindowTextW(polish_, recover ? L"Yarım kalan güncellemeyi geri al" : L"Önizlemeyi uygula");
+                SetWindowTextW(status_, recover ? L"Devam etmek için önce yarım kalan güncellemeyi geri alın."
+                    : L"Önizleme hazır. Alanları inceleyip uygulamayı onaylayın.");
+            }
+        } else if (event.kind == Event::polish_finished) {
+            reset_preview();
+            batch_ = std::move(event.data);
+            const auto& result = batch_.at("status");
+            if (result == "applied") SetWindowTextW(status_, L"Saturday Night rötuşları uygulandı.");
+            else if (result == "rolled_back") SetWindowTextW(status_, L"Yedekten geri alındı. Yeni önizleme oluşturabilirsiniz.");
+            else if (result == "recovery_conflict") SetWindowTextW(status_, L"Bazı dosyalar korunarak atlandı. Yedek ve ayrıntılar raporda.");
+            else SetWindowTextW(status_, L"Uygulanabilir değişiklik yok.");
+            if (batch_.contains("backup")) log(L"\r\nYedek · " + wide(batch_.at("backup").get<std::string>()) + L"\r\n");
+            if (batch_.contains("conflicts")) for (const auto& row : batch_["conflicts"])
+                log(wide(row.at("path").get<std::string>()) + L" · " + wide(row.at("message").get<std::string>()) + L"\r\n");
+            if (batch_.contains("error")) log(wide(batch_.at("error").get<std::string>()) + L"\r\n");
         } else {
-            if (!was_importing) ready_ = false;
+            if (event.kind == Event::polish_error) reset_preview();
+            if (event.kind == Event::error && !was_importing) ready_ = false;
             log(wide(event.message) + L"\r\n");
             SetWindowTextW(status_, L"İşlem tamamlanamadı. Ayrıntılar raporda.");
         }
@@ -378,6 +463,12 @@ private:
                 if (ListView_GetCheckState(list_, i)) selected.push_back(roster_[i].id);
             if (selected.empty()) SetWindowTextW(status_, L"İçe aktarmak için en az bir güreşçi seçin.");
             else run_work(selected);
+        } else if (id == POLISH && !game_.empty()) {
+            if (!preview_.files) { run_polish(false); return; }
+            const bool recover = preview_.report["status"] == "recovery_required";
+            if (MessageBoxW(hwnd_, recover ? L"Yarım kalmış güncelleme yedekten geri alınsın mı?"
+                : L"Önizlemedeki değişiklikler yedek alındıktan sonra uygulansın mı?",
+                L"Saturday Night rötuşları", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) run_polish(true);
         } else if (id == SAVE && !batch_.is_null()) {
             if (const auto dest = file_dialog(hwnd_, true); !dest.empty()) {
                 try {
@@ -392,7 +483,7 @@ private:
 
     HINSTANCE instance_;
     HWND hwnd_{}, title_{}, path_label_{}, path_{}, choose_{}, rescan_{}, status_{}, list_{};
-    HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, report_{};
+    HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, polish_{}, report_{};
     HFONT body_font_{}, title_font_{};
     bool busy_ = false, importing_ = false, ready_ = false, closing_ = false;
     std::atomic_bool cancel_ = false;
@@ -400,6 +491,7 @@ private:
     path game_;
     std::vector<importer::Wrestler> roster_;
     ojson batch_;
+    importer::PolishPreview preview_;
 };
 } // namespace
 

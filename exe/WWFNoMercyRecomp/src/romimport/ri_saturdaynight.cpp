@@ -150,6 +150,21 @@ std::string saturday_night_text(const std::string& latin1) {
     return utf8;
 }
 
+ojson saturday_night_relations(const std::vector<int>& abilities, const std::map<int, std::string>& stable_ids) {
+    auto relations = ojson::array();
+    for (int field = 31; field <= 34; ++field) {
+        const int code = abilities.at(field);
+        if (!code) continue;
+        const auto id = stable_ids.find(code);
+        relations.push_back({ { "source_field", field }, { "source_code", strf("0x%04X", code) },
+            { "target_id", id == stable_ids.end() ? ojson(nullptr) : ojson(id->second) },
+            { "setting", field == 34 ? "accompaniment" : "rival" },
+            { "stock_support", id == stable_ids.end() ? "unknown_source_id" :
+                (field == 34 ? "metadata_only" : "rivals_json_stable_id") } });
+    }
+    return relations;
+}
+
 Bytes SaturdayNightRom::ram_image() const {
     Bytes ram(Emu::SIZE);
     for (const auto& segment : SEGMENTS)

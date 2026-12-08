@@ -73,6 +73,8 @@ int main(int argc, char** argv) {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
              "  ri_cli roster-scan <game-directory>\n"
              "  ri_cli roster-import <game-directory> [wrestler-ID ...]\n"
+             "  ri_cli roster-polish-preview <game-directory>\n"
+             "  ri_cli roster-polish-apply <game-directory> <preview-id>\n"
              "  ri_cli saturday-night-install-pilot <game-directory>\n"
              "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
              "  ri_cli saturday-night-model <rom-directory> <new-output-directory>\n"
@@ -105,6 +107,17 @@ int main(int argc, char** argv) {
             for (const auto& row : batch.at("wrestlers"))
                 if (row.at("status") == "failed") return 1;
             return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
+        }
+        if (cmd == "roster-polish-preview" && argc == 3) {
+            puts(importer::preview_saturday_night_polish(fs::u8path(argv[2])).report.dump(2).c_str());
+            return 0;
+        }
+        if (cmd == "roster-polish-apply" && argc == 4) {
+            const auto preview = importer::preview_saturday_night_polish(fs::u8path(argv[2]));
+            if (preview.report.at("preview_id") != argv[3]) fail("Preview expired. Review a new preview before applying.");
+            const auto result = importer::apply_saturday_night_polish(preview);
+            puts(result.dump(2).c_str());
+            return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
         }
         if (cmd == "hdrfill" && argc >= 5) {
             // (no ROMs: the text and the layouts only)

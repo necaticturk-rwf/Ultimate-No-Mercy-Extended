@@ -39,4 +39,12 @@ using Progress = std::function<bool(size_t done, size_t total, const ri::ojson& 
 ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& selected, const Progress& progress = {},
                      bool update_pages = true);
 
+struct PolishFiles;
+struct PolishPreview {
+    ri::ojson report;
+    std::shared_ptr<const PolishFiles> files;
+};
+PolishPreview preview_saturday_night_polish(const ri::fs::path& game);
+ri::ojson apply_saturday_night_polish(const PolishPreview& preview);
+
 } // namespace importer

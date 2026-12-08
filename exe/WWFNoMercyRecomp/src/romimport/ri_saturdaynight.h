@@ -30,6 +30,7 @@ SaturdayNightRole saturday_night_role(const WmRecord& record);
 const char* saturday_night_role_name(SaturdayNightRole role);
 std::string saturday_night_id(const WmRecord& record);
 std::string saturday_night_text(const std::string& latin1);
+ojson saturday_night_relations(const std::vector<int>& abilities, const std::map<int, std::string>& stable_ids);
 
 // Source bytecode is only reached through this entry point, after Roms verifies the exact normalized fingerprint.
 // Null means no matching ROM or recognizable unsupported revision. All other results are diagnostic manifests.
@@ -45,6 +46,12 @@ struct SaturdayNightMoves {
     ojson own_moves;
     std::map<std::string, Bytes> animations;
     ojson report;
+    ojson review;
+};
+
+enum SaturdayNightFix : unsigned {
+    SN_STANCE = 1, SN_SIGNATURE_MOVES = 2, SN_CPU = 4,
+    SN_ALL_FIXES = SN_STANCE | SN_SIGNATURE_MOVES | SN_CPU,
 };
 
 // Reuse the ROM animation indices, move records and packing state for a whole conversion session.
@@ -52,7 +59,10 @@ class SaturdayNightMoveConverter {
 public:
     SaturdayNightMoveConverter(Roms& roms, const fs::path& importer_data, const SaturdayNightRom& source);
     ~SaturdayNightMoveConverter();
-    SaturdayNightMoves convert(const WmRecord& record);
+    SaturdayNightMoves convert(const WmRecord& record, unsigned fixes = SN_ALL_FIXES);
+    MovesetUnpacked unpack(std::string_view hex);
+    // Apply only the bits needed by the requested decoded changes, retaining opaque user data.
+    std::string patch(std::string_view hex, const MovesetUnpacked& current, const MovesetUnpacked& desired);
 private:
     struct State;
     std::unique_ptr<State> state_;
