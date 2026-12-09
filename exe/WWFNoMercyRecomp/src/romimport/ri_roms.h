@@ -28,6 +28,7 @@ struct GameInfo {
 };
 inline constexpr char SATURDAY_NIGHT_GAME[] = "saturday_night_usa_1_0";
 inline constexpr char MONDAY_NIGHT_RAW_GAME[] = "monday_night_raw_1_1";
+inline constexpr char ECW_HOUSE_PARTY_GAME[] = "ecw_house_party_sk_1_2";
 const GameInfo* game_info(const std::string& name);
 extern const char* const ALL_GAMES[];        // every name game_info knows, null-terminated
 

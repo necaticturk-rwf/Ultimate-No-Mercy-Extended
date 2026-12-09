@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
              "  ri_cli roster-scan <game-directory>\n"
-             "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [wrestler-ID ...]\n"
+             "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [--ecw profile] [--no-pages] [wrestler-ID ...]\n"
              "  ri_cli roster-polish-preview <game-directory> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-apply <game-directory> <preview-id> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-rollback-preview <game-directory>\n"
@@ -121,20 +121,26 @@ int main(int argc, char** argv) {
         }
         if (cmd == "roster-import") {
             importer::ImportProfiles profiles;
+            bool update_pages = true;
+            std::set<std::string_view> options;
             int first_id = 3;
-            while (first_id < argc && std::string_view(argv[first_id]).starts_with("--")) first_id += 2;
-            if (first_id > argc) fail("Missing import profile.");
-            if (first_id > 3) {
-                const auto options = polish_options(3, first_id, argv);
-                if (options.saturday) profiles.saturday = *options.saturday;
-                if (options.monday) profiles.monday = *options.monday;
+            while (first_id < argc && std::string_view(argv[first_id]).starts_with("--")) {
+                const std::string_view flag = argv[first_id++];
+                if (!options.insert(flag).second) fail("Specify each import option once.");
+                if (flag == "--no-pages") { update_pages = false; continue; }
+                if (first_id == argc) fail("Missing import profile.");
+                const auto profile = parse_profile(argv[first_id++]);
+                if (flag == "--saturday") profiles.saturday = profile;
+                else if (flag == "--monday") profiles.monday = profile;
+                else if (flag == "--ecw") profiles.ecw = profile;
+                else fail("Unknown import option.");
             }
             const std::vector<std::string> selected(argv + first_id, argv + argc);
             const auto batch = importer::import_game(argv[2], selected, [](size_t done, size_t total, const ojson& row) {
                 fprintf(stderr, "%zu/%zu %s - %s\n", done, total, row.at("name").get<std::string>().c_str(),
                     row.at("status").get<std::string>().c_str());
                 return true;
-            }, true, profiles);
+            }, update_pages, profiles);
             puts(batch.dump(2).c_str());
             for (const auto& row : batch.at("wrestlers"))
                 if (row.at("status") == "failed") return 1;

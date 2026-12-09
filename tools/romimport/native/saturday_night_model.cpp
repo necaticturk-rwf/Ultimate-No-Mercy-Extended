@@ -1,4 +1,5 @@
 #include "roster_import.h"
+#include "ecw_house_party_rom.h"
 #include "monday_night_raw_rom.h"
 #include "ri_images.h"
 #include "ri_mips.h"
@@ -13,7 +14,7 @@
 namespace {
 using namespace ri;
 
-// Both verified WM2000 builds load these overlays. Only Saturday Night relocates the roster and attires.
+// These WM2000 builds load the same Select and match overlay ranges. Saturday Night also relocates roster data.
 constexpr uint32_t SELECT_VRAM = 0x800E1BB0, MATCH_VRAM = 0x800E1BA0;
 constexpr uint32_t RECORDS = 0x80294A10;
 constexpr uint32_t HAND_KINDS = 0x80041CC4, MODEL_SCALE = 0x8005B138;
@@ -220,14 +221,21 @@ void write_moves(const fs::path& stage, const SaturdayNightMoves& moves) {
 class WmHackSource final : public importer::SourceAdapter {
 public:
     WmHackSource(Roms& roms, const fs::path& data, std::shared_ptr<const Bytes> image, std::unique_ptr<WmHackRom> source)
-        : roms_(roms), data_(data), image_(std::move(image)), source_(std::move(source)), saturday_(is_saturday_night(*source_)) {}
+        : roms_(roms), data_(data), image_(std::move(image)), source_(std::move(source)),
+          saturday_(is_saturday_night(*source_)), ecw_(std::string_view(source_->game()) == ECW_HOUSE_PARTY_GAME) {}
 
     const char* title() const override { return source_->title(); }
-    const char* page_name() const override { return saturday_ ? "SATURDAY NIGHT" : "MONDAY NIGHT RAW"; }
-    const char* collection_name() const override { return saturday_ ? page_name() : "Monday Night Raw"; }
+    const char* page_name() const override {
+        if (ecw_) return "ECW HOUSE PARTY";
+        return saturday_ ? "SATURDAY NIGHT" : "MONDAY NIGHT RAW";
+    }
+    const char* collection_name() const override {
+        if (ecw_) return "ECW House Party";
+        return saturday_ ? page_name() : "Monday Night Raw";
+    }
 
     std::string directory(const importer::Wrestler& wrestler) const override {
-        if (saturday_) return wrestler.id;
+        if (saturday_ || ecw_) return wrestler.id;
         std::string slug;
         bool separate = false;
         for (char c : wrestler.name) {
@@ -316,12 +324,18 @@ public:
             report["name"] = saturday_night_text(name);
             report["moveset"] = moves.report;
             report["move_dependencies_validated"] = true;
-            report["combined_polish_v2"] = {{"schema", 1}, {"profile", importer::profile_name(profile)},
-                {"source_review", moves.review}};
+            if (ecw_) {
+                report["ecw_profile"] = {{"selected", importer::profile_name(profile)},
+                    {"effective", importer::profile_name(importer::PolishProfile::original)},
+                    {"additional_verified_rules", 0}};
+            } else {
+                report["combined_polish_v2"] = {{"schema", 1}, {"profile", importer::profile_name(profile)},
+                    {"source_review", moves.review}};
+            }
             if (!saturday_) {
                 report["source_code"] = strf("0x%04X", wrestler.id);
                 report["source_roster_index"] = wrestler.k;
-                report["source_repurposed_edit_slot"] = wrestler.k >= 51 && wrestler.k <= 58;
+                report["source_repurposed_edit_slot"] = wrestler.k >= 51 && wrestler.k <= (ecw_ ? 56 : 58);
                 report["nickname"] = "no_independent_source_field";
             }
         }
@@ -387,7 +401,7 @@ private:
     fs::path data_;
     std::shared_ptr<const Bytes> image_;
     std::unique_ptr<WmHackRom> source_;
-    bool saturday_;
+    bool saturday_, ecw_;
     std::unique_ptr<SelectImage> select_;
     std::unique_ptr<WmHackMoveConverter> moves_;
     Bytes music_ram_;
@@ -406,6 +420,13 @@ std::unique_ptr<importer::SourceAdapter> importer::monday_night_raw_source(Roms&
     auto image = roms.rom(MONDAY_NIGHT_RAW_GAME);
     if (!image) return {};
     auto source = std::make_unique<MondayNightRawRom>(*image);
+    return std::make_unique<WmHackSource>(roms, importer_data, std::move(image), std::move(source));
+}
+
+std::unique_ptr<importer::SourceAdapter> importer::ecw_house_party_source(Roms& roms, const fs::path& importer_data) {
+    auto image = roms.rom(ECW_HOUSE_PARTY_GAME);
+    if (!image) return {};
+    auto source = std::make_unique<EcwHousePartyRom>(*image);
     return std::make_unique<WmHackSource>(roms, importer_data, std::move(image), std::move(source));
 }
 

@@ -59,6 +59,7 @@ static const BankInfo BANKS[] = {
     { "baddblood", 0x140045C, 0x1400EAC, 0x140350C, 0x80362B50, 0x803635B0 },
     { SATURDAY_NIGHT_GAME, 0x12D9048, 0x12D9A98, 0x12DC0F8, 0x80362B50, 0x803635B0 },
     { MONDAY_NIGHT_RAW_GAME, 0x1349758, 0x134A1A8, 0x134C808, 0x80362B50, 0x803635B0 },
+    { ECW_HOUSE_PARTY_GAME, 0x1404B74, 0x14055C4, 0x1407C24, 0x80362B50, 0x803635B0 },
 };
 
 BankAt bank_place(Bytes& img, const Bytes& rom, const std::string& game) {
@@ -68,7 +69,7 @@ BankAt bank_place(Bytes& img, const Bytes& rom, const std::string& game) {
     const uint32_t B = b->B, C = b->C, hl = b->ctl - b->hdr, cl = b->smp - b->ctl;
     if (b->smp > rom.size() || (B & 0x7FFFFF) + hl > img.size() || (C & 0x7FFFFF) + cl > img.size())
         fail("%s music bank lies outside its ROM or RAM image", game.c_str());
-    if ((game == SATURDAY_NIGHT_GAME || game == MONDAY_NIGHT_RAW_GAME) &&
+    if ((game == SATURDAY_NIGHT_GAME || game == MONDAY_NIGHT_RAW_GAME || game == ECW_HOUSE_PARTY_GAME) &&
         (std::memcmp(rom.data() + b->ctl, "N64 PtrTablesV2", 15) ||
          b->smp + 14 > rom.size() || std::memcmp(rom.data() + b->smp, "N64 WaveTables", 14)))
         fail("%s: unexpected relocated entrance bank headers", game.c_str());

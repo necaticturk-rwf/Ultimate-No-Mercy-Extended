@@ -132,10 +132,11 @@ making a clone build from your ROMs alone is open work. The developer guide is `
 
 ## Ultimate No Mercy Extended
 
-The portable Windows x64 importer adds 58 WCW Saturday Night Remastered USA v1.0 roster entries to stock Ultimate
-No Mercy 0.87.0 from local ROMs. The graphical importer lets you choose individual wrestlers or the entire roster.
-See the [installation and compatibility guide](docs/SATURDAY_NIGHT.md), [development status](importer-research/DEVELOPMENT_STATUS.md)
-and [Windows Actions build](docs/WINDOWS_CI.md).
+The portable Windows x64 importer adds 64 ECW House Party Mixtape SK Edition v1.2, 67 Monday Night Raw 1.1, and
+58 WCW Saturday Night Remastered USA v1.0 roster entries to stock Ultimate No Mercy 0.87.0 from local ROMs.
+Choose individual wrestlers or all missing wrestlers from a collection in the graphical importer.
+[ECW installation](docs/ECW_HOUSE_PARTY.md) · [Monday Night Raw installation](docs/MONDAY_NIGHT_RAW.md) ·
+[Saturday Night installation](docs/SATURDAY_NIGHT.md) · [Windows Actions build](docs/WINDOWS_CI.md)
 
 ## Repository layout
 

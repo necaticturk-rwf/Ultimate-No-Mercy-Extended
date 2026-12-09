@@ -2,13 +2,14 @@ name: Windows x64
 
 on:
   push:
-    branches: [feature/saturday-night-roster, feature/monday-night-raw-roster, feature/combined-mnr-sn-polish-v2, main]
+    branches: [feature/saturday-night-roster, feature/monday-night-raw-roster, feature/combined-mnr-sn-polish-v2, feature/ecw-house-party-sk-v1-2-roster, main]
     paths:
       - '.github/workflows/windows-x64.yml'
       - 'exe/WWFNoMercyRecomp/src/romimport/**'
       - 'tools/romimport/native/**'
       - 'docs/MONDAY_NIGHT_RAW.md'
       - 'docs/COMBINED_POLISH.md'
+      - 'docs/ECW_HOUSE_PARTY.md'
   workflow_dispatch:
     inputs:
       target:
@@ -62,7 +63,7 @@ jobs:
           New-Item -ItemType Directory -Path $artifact | Out-Null
           Copy-Item -LiteralPath @(
             "$out/Ultimate No Mercy Importer.exe", "$out/ri_cli.exe", './LICENSE',
-            './docs/SATURDAY_NIGHT.md', './docs/MONDAY_NIGHT_RAW.md', './docs/COMBINED_POLISH.md'
+            './docs/SATURDAY_NIGHT.md', './docs/MONDAY_NIGHT_RAW.md', './docs/COMBINED_POLISH.md', './docs/ECW_HOUSE_PARTY.md'
           ) -Destination $artifact
           $licenses = Join-Path $artifact 'licenses'
           New-Item -ItemType Directory -Path $licenses | Out-Null
@@ -83,10 +84,11 @@ jobs:
             ${{ runner.temp }}/unm-importer/SATURDAY_NIGHT.md
             ${{ runner.temp }}/unm-importer/MONDAY_NIGHT_RAW.md
             ${{ runner.temp }}/unm-importer/COMBINED_POLISH.md
+            ${{ runner.temp }}/unm-importer/ECW_HOUSE_PARTY.md
             ${{ runner.temp }}/unm-importer/licenses/*.txt
           if-no-files-found: error
-      - name: Publish the combined importer ZIP
-        if: ${{ github.ref == 'refs/heads/feature/combined-mnr-sn-polish-v2' && github.event_name == 'push' }}
+      - name: Publish the versioned importer ZIP
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feature/combined-mnr-sn-polish-v2' || github.ref == 'refs/heads/feature/ecw-house-party-sk-v1-2-roster') }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,9 +98,14 @@ jobs:
           Compress-Archive -Path "$stage/*" -DestinationPath $zip
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $tag = "combined-polish-v2-$($env:GITHUB_SHA.Substring(0,12))"
+          $title = 'Combined MNR and Saturday Night Polish v2'
+          if ($env:GITHUB_REF_NAME -eq 'feature/ecw-house-party-sk-v1-2-roster') {
+            $tag = "ecw-house-party-sk-v1.2-$($env:GITHUB_SHA.Substring(0,12))"
+            $title = 'ECW House Party Mixtape SK Edition v1.2 Roster Importer'
+          }
           $notes = "Ultimate No Mercy 0.87.0 için Windows x64 bağımsız importer. SHA-256: $hash"
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
-            --title 'Combined MNR and Saturday Night Polish v2' --notes $notes --prerelease --latest=false
+            --title $title --notes $notes --prerelease --latest=false
           if ($LASTEXITCODE) { throw 'The portable ZIP could not be published.' }
           "ZIP SHA-256: $hash" >> $env:GITHUB_STEP_SUMMARY
 

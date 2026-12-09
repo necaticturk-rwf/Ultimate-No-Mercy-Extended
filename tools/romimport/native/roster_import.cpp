@@ -3,6 +3,7 @@
 
 #include "roster_import.h"
 #include "importer_install.h"
+#include "ecw_house_party_rom.h"
 #include "monday_night_raw_rom.h"
 #include "ri_place.h"
 #include "ri_saturdaynight.h"
@@ -29,7 +30,7 @@ std::string stamp() {
 
 Adapters find_sources(Roms& roms, const fs::path& importer_data) {
     using Factory = std::unique_ptr<SourceAdapter> (*)(Roms&, const fs::path&);
-    constexpr Factory registry[] = { saturday_night_source, monday_night_raw_source };
+    constexpr Factory registry[] = { saturday_night_source, monday_night_raw_source, ecw_house_party_source };
     Adapters active;
     for (const auto& make : registry)
         if (auto source = make(roms, importer_data)) active.push_back(std::move(source));
@@ -305,7 +306,9 @@ Scan scan_game(const ri::fs::path& game) {
         }
     }
     if (result.wrestlers.empty()) {
-        if (roms.has_unsupported_version(MONDAY_NIGHT_RAW_GAME))
+        if (roms.has_unsupported_version(ECW_HOUSE_PARTY_GAME))
+            result.message = "ECW House Party SK ROM bulundu. Aktarım için doğrulanmış USA v1.2 parmak izi gerekiyor.";
+        else if (roms.has_unsupported_version(MONDAY_NIGHT_RAW_GAME))
             result.message = "Monday Night Raw ROM bulundu, ancak parmak izi desteklenen tam 1.1 sürümüyle eşleşmiyor.";
         else if (roms.has_unsupported_version(SATURDAY_NIGHT_GAME))
             result.message = "Saturday Night ROM bulundu, ancak parmak izi desteklenen tam USA v1.0 sürümüyle eşleşmiyor.";
@@ -331,7 +334,7 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     detail::check_no_pending_polish(root);
     Roms roms(root / "roms");
     auto adapters = find_sources(roms, data);
-    if (adapters.empty()) fail("Desteklenen kaynak ROM bulunamadı. Tam Monday Night Raw 1.1 veya Saturday Night USA v1.0 gerekli.");
+    if (adapters.empty()) fail("Tam ECW House Party SK v1.2, Monday Night Raw 1.1 veya Saturday Night USA v1.0 ROM'u gerekli.");
     if (!roms.rom("nomercy") || !fs::is_regular_file(data / "loadmaps" / "van_sel.json"))
         fail("The stock 0.87.0 load map and No Mercy USA Rev 1 ROM are required.");
     const fs::path root_wrestlers = root / "wrestlers";
@@ -343,12 +346,12 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
         for (const auto& wrestler : adapter->wrestlers())
             if (selected.empty() || wanted.erase(wrestler.id)) jobs.push_back({ adapter.get(), wrestler });
     if (!wanted.empty()) fail("The selection contains an unknown wrestler ID.");
-    const bool monday_job = std::any_of(jobs.begin(), jobs.end(), [&](const Job& job) {
-        return job.wrestler.source == MONDAY_NIGHT_RAW_TITLE && !disk.ids.holds(job.wrestler.id);
+    const bool expanded_roster_job = std::any_of(jobs.begin(), jobs.end(), [&](const Job& job) {
+        return job.wrestler.source != SATURDAY_NIGHT_TITLE && !disk.ids.holds(job.wrestler.id);
     });
     constexpr size_t NUMBER_CAPACITY = 7 * 255;
     size_t available_numbers = NUMBER_CAPACITY;
-    if (monday_job) {
+    if (expanded_roster_job) {
         const size_t used = stock_numbers(root) + disk.nonstock;
         available_numbers = NUMBER_CAPACITY - std::min(used, NUMBER_CAPACITY);
     }
@@ -356,7 +359,7 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     ojson results = ojson::array();
     std::set<std::pair<std::string, std::string>> pages;
     size_t done = 0;
-    bool cancelled = false, imported_saturday_night = false, selected_monday = false;
+    bool cancelled = false, imported_saturday_night = false, selected_monday = false, imported_ecw = false;
     for (const auto& [adapter, wrestler] : jobs) {
         ojson result = { { "id", wrestler.id }, { "name", wrestler.name }, { "role", wrestler.role },
             { "source", wrestler.source } };
@@ -373,10 +376,13 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
                 if (fs::exists(output)) fail("That folder is already occupied by another wrestler.");
                 fs::create_directories(collection);
                 StagedFolder stage(collection);
-                const auto profile = wrestler.source == SATURDAY_NIGHT_TITLE ? profiles.saturday : profiles.monday;
+                auto profile = profiles.monday;
+                if (wrestler.source == SATURDAY_NIGHT_TITLE) profile = profiles.saturday;
+                if (wrestler.source == ECW_HOUSE_PARTY_TITLE) profile = profiles.ecw;
                 const auto report = adapter->write(wrestler.id, stage.path(), profile);
                 stage.publish(output);
                 if (wrestler.source == SATURDAY_NIGHT_TITLE) imported_saturday_night = true;
+                if (wrestler.source == ECW_HOUSE_PARTY_TITLE) imported_ecw = true;
                 disk.ids.reserve(wrestler.id);
                 --available_numbers;
                 result["status"] = partial(report) ? "partial" : "success";
@@ -416,6 +422,10 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     if (selected_monday) {
         try { rivalry["monday_night_raw"] = detail::add_monday_night_raw_rivals(root, roms); }
         catch (const std::exception& e) { rivalry["monday_night_raw"] = {{"status", "failed"}, {"message", e.what()}}; }
+    }
+    if (imported_ecw) {
+        try { rivalry["ecw_house_party"] = detail::add_ecw_house_party_rivals(root, roms); }
+        catch (const std::exception& e) { rivalry["ecw_house_party"] = {{"status", "failed"}, {"message", e.what()}}; }
     }
     return { { "wrestlers", std::move(results) }, { "select_pages", page_result },
         { "relationships", std::move(rivalry) }, { "cancelled", cancelled } };

@@ -21,6 +21,7 @@ constexpr unsigned move_fixes(PolishProfile profile) {
 struct ImportProfiles {
     PolishProfile saturday = PolishProfile::original;
     PolishProfile monday = PolishProfile::original;
+    PolishProfile ecw = PolishProfile::original;
 };
 
 struct PolishOptions {
@@ -55,6 +56,7 @@ public:
 
 std::unique_ptr<SourceAdapter> saturday_night_source(ri::Roms& roms, const ri::fs::path& importer_data);
 std::unique_ptr<SourceAdapter> monday_night_raw_source(ri::Roms& roms, const ri::fs::path& importer_data);
+std::unique_ptr<SourceAdapter> ecw_house_party_source(ri::Roms& roms, const ri::fs::path& importer_data);
 
 Scan scan_game(const ri::fs::path& game);
 using Progress = std::function<bool(size_t done, size_t total, const ri::ojson& result)>;

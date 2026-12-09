@@ -30,6 +30,7 @@ private:
 
 ri::ojson add_saturday_night_rivals(const ri::fs::path& root, ri::Roms& roms);
 ri::ojson add_monday_night_raw_rivals(const ri::fs::path& root, ri::Roms& roms);
+ri::ojson add_ecw_house_party_rivals(const ri::fs::path& root, ri::Roms& roms);
 void check_game_closed(const ri::fs::path& root);
 void check_no_pending_polish(const ri::fs::path& root);
 

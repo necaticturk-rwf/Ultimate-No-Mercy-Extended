@@ -18,7 +18,16 @@ try {
         throw 'The roster scanner accepted a Monday Night Raw header without the exact fingerprint.'
     }
     if (Test-Path (Join-Path $fixture 'wrestlers')) { throw 'A scan wrote to the roster.' }
-    'A matching header with the wrong fingerprint is rejected.'
+    [Array]::Clear($header, 0x20, 20)
+    [Text.Encoding]::ASCII.GetBytes('ECW House Party SK').CopyTo($header, 0x20)
+    [IO.File]::WriteAllBytes((Join-Path $roms 'wrong-version.z64'), $header)
+    $result = & $Importer roster-scan $fixture | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $result.ready -or $result.sources.Count -ne 0 -or
+        $result.wrestlers.Count -ne 0 -or $result.message -notlike '*ECW House Party SK*v1.2*') {
+        throw 'The roster scanner accepted a matching ECW header with the wrong fingerprint.'
+    }
+    if (Test-Path (Join-Path $fixture 'wrestlers')) { throw 'An ECW scan wrote to the roster.' }
+    'Both matching headers with the wrong fingerprints were rejected.'
 } finally {
     Remove-Item -LiteralPath $fixture -Recurse -Force
 }

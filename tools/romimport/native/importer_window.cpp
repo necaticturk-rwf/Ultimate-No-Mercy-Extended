@@ -20,7 +20,7 @@ using ri::ojson;
 constexpr UINT WORK_EVENT = WM_APP + 1;
 constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106, POLISH = 107,
               SOURCE_FILTER = 108, SATURDAY_PROFILE = 109, MONDAY_PROFILE = 110, PREVIEW_SATURDAY = 111,
-              PREVIEW_MONDAY = 112, PREVIEW_BOTH = 113, RESTORE = 114;
+              PREVIEW_MONDAY = 112, PREVIEW_BOTH = 113, RESTORE = 114, ECW_PROFILE = 115, SELECT_PAGES = 116;
 constexpr wchar_t CLASS_NAME[] = L"UltimateNoMercyImporter";
 
 std::wstring wide(const std::string& value) {
@@ -202,11 +202,15 @@ private:
         all_ = control(L"BUTTON", L"&Tümünü seç", BS_PUSHBUTTON | WS_TABSTOP, SELECT_ALL);
         clear_ = control(L"BUTTON", L"Seçimi &temizle", BS_PUSHBUTTON | WS_TABSTOP, CLEAR);
         import_ = control(L"BUTTON", L"&İçe aktar", BS_DEFPUSHBUTTON | WS_TABSTOP, IMPORT);
+        select_pages_ = control(L"BUTTON", L"Seçim grubu ekle", BS_AUTOCHECKBOX | WS_TABSTOP, SELECT_PAGES);
+        SendMessageW(select_pages_, BM_SETCHECK, BST_CHECKED, 0);
         bar_ = control(PROGRESS_CLASSW, L"", PBS_SMOOTH);
         saturday_label_ = control(L"STATIC", L"Saturday Night", SS_LEFT);
         monday_label_ = control(L"STATIC", L"Monday Night Raw", SS_LEFT);
         saturday_profile_ = profile_box(SATURDAY_PROFILE);
         monday_profile_ = profile_box(MONDAY_PROFILE);
+        ecw_label_ = control(L"STATIC", L"ECW House Party", SS_LEFT);
+        ecw_profile_ = profile_box(ECW_PROFILE);
         preview_saturday_ = control(L"BUTTON", L"SN rötuşlarını önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_SATURDAY);
         preview_monday_ = control(L"BUTTON", L"MNR rötuşlarını önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_MONDAY);
         preview_both_ = control(L"BUTTON", L"İkisini birlikte önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_BOTH);
@@ -227,6 +231,7 @@ private:
             SendMessageW(window, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(name.c_str()));
         }
         SendMessageW(window, CB_SETCURSEL, 0, 0);
+        SendMessageW(window, CB_SETDROPPEDWIDTH, 280, 0);
         return window;
     }
 
@@ -235,7 +240,7 @@ private:
             return SendMessageW(box, CB_GETCURSEL, 0, 0) == 1 ? importer::PolishProfile::enhanced :
                 importer::PolishProfile::original;
         };
-        return {profile(saturday_profile_), profile(monday_profile_)};
+        return {profile(saturday_profile_), profile(monday_profile_), profile(ecw_profile_)};
     }
 
     void layout(int width, int height) const {
@@ -255,12 +260,16 @@ private:
         MoveWindow(all_, margin, height - 351, 128, 32, TRUE);
         MoveWindow(clear_, margin + 138, height - 351, 142, 32, TRUE);
         MoveWindow(import_, width - margin - 150, height - 351, 150, 32, TRUE);
+        MoveWindow(select_pages_, margin + 298, height - 351, 200, 32, TRUE);
         MoveWindow(bar_, margin, height - 312, width - 2 * margin, 9, TRUE);
-        const int mid = width / 2;
-        MoveWindow(saturday_label_, margin, height - 295, 150, 24, TRUE);
-        MoveWindow(monday_label_, mid + 4, height - 295, 175, 24, TRUE);
-        MoveWindow(saturday_profile_, margin, height - 274, mid - margin - 4, 120, TRUE);
-        MoveWindow(monday_profile_, mid + 4, height - 274, width - margin - mid - 4, 120, TRUE);
+        const int profile_width = (width - 2 * margin - 16) / 3;
+        int x = margin;
+        const HWND labels[] = {saturday_label_, monday_label_, ecw_label_};
+        const HWND boxes[] = {saturday_profile_, monday_profile_, ecw_profile_};
+        for (int i = 0; i < 3; ++i, x += profile_width + 8) {
+            MoveWindow(labels[i], x, height - 295, profile_width, 24, TRUE);
+            MoveWindow(boxes[i], x, height - 274, profile_width, 120, TRUE);
+        }
         const int button = (width - 2 * margin - 24) / 4;
         MoveWindow(preview_saturday_, margin, height - 239, button, 31, TRUE);
         MoveWindow(preview_monday_, margin + button + 8, height - 239, button, 31, TRUE);
@@ -280,7 +289,8 @@ private:
         EnableWindow(all_, !busy_ && ready_);
         EnableWindow(clear_, !busy_ && ready_);
         EnableWindow(import_, importing_ || (!busy_ && ready_));
-        for (auto control : {saturday_profile_, monday_profile_, preview_saturday_, preview_monday_, preview_both_, restore_})
+        for (auto control : {saturday_profile_, monday_profile_, ecw_profile_, select_pages_,
+            preview_saturday_, preview_monday_, preview_both_, restore_})
             EnableWindow(control, !busy_ && !game_.empty());
         EnableWindow(polish_, !busy_ && bool(preview_.files));
         EnableWindow(save_, !busy_ && !batch_.is_null());
@@ -346,7 +356,8 @@ private:
         SetWindowTextW(status_, importing_ ? L"Yerel ROM verileri dönüştürülüyor…" : L"Oyun klasöründeki ROM’lar taranıyor…");
         SetWindowTextW(import_, importing_ ? L"Durdur" : L"İçe aktar");
         enable();
-        worker_ = std::thread([this, game = game_, selected, selected_profiles = profiles()] {
+        const bool add_pages = SendMessageW(select_pages_, BM_GETCHECK, 0, 0) == BST_CHECKED;
+        worker_ = std::thread([this, game = game_, selected, selected_profiles = profiles(), add_pages] {
             try {
                 if (selected.empty()) {
                     Event result{ Event::scanned };
@@ -367,7 +378,7 @@ private:
                         }
                         post(std::move(result));
                         return !cancel_.load();
-                    }, true, selected_profiles);
+                    }, add_pages, selected_profiles);
                     Event result{ Event::finished };
                     result.data = std::move(batch);
                     post(std::move(result));
@@ -495,6 +506,7 @@ private:
             };
             log_relations(relations);
             if (relations.contains("monday_night_raw")) log_relations(relations.at("monday_night_raw"));
+            if (relations.contains("ecw_house_party")) log_relations(relations.at("ecw_house_party"));
             std::map<std::string, int> counts;
             for (const auto& row : batch_.at("wrestlers")) {
                 const auto& id = row.at("id").get_ref<const std::string&>();
@@ -590,7 +602,10 @@ private:
             else {
                 const auto p = profiles();
                 const bool enhanced = std::any_of(selected.begin(), selected.end(), [&](const auto& key) {
-                    return (key.starts_with("saturday_night_") ? p.saturday : p.monday) == importer::PolishProfile::enhanced;
+                    auto choice = p.monday;
+                    if (key.starts_with("saturday_night_")) choice = p.saturday;
+                    if (key.starts_with("ecw_house_party_")) choice = p.ecw;
+                    return choice == importer::PolishProfile::enhanced;
                 });
                 if (!enhanced || MessageBoxW(hwnd_, L"Seçili kadroları belirtilen Enhanced profilleriyle içe aktarmak istiyor musunuz?",
                     L"İçe aktarma profilleri", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) run_work(selected);
@@ -623,6 +638,7 @@ private:
     HWND hwnd_{}, title_{}, path_label_{}, path_{}, choose_{}, rescan_{}, status_{}, list_{}, source_filter_{};
     HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, polish_{}, report_{};
     HWND saturday_label_{}, monday_label_{}, saturday_profile_{}, monday_profile_{};
+    HWND ecw_label_{}, ecw_profile_{}, select_pages_{};
     HWND preview_saturday_{}, preview_monday_{}, preview_both_{}, restore_{};
     HFONT body_font_{}, title_font_{};
     bool busy_ = false, importing_ = false, ready_ = false, closing_ = false;

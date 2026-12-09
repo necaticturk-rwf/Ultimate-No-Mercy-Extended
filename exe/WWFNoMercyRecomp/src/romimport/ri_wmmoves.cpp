@@ -162,6 +162,36 @@ const int FRAME_AT[] = { 15, 16, 18, 20, 22, 24, 26, 28, 30, 32 };
 const int SOUND_AT[] = { 20, 22, 24, 26, 28, 30 };
 constexpr uint32_t WM_ANIM0 = 0x1609, WM_ANIM_END = 0x2848, WM_ANIM_RECS = 0x435, WM_MOVE_RECS = 0x3AD, WM_REC_BYTES = 32;
 constexpr uint32_t NM_ANIM0 = 0x2DD9, NM_ANIM_N = 0x169B, NM_ANIM_RECS = 0x2BF, NM_MOVE_RECS = 0x1EF;
+constexpr uint32_t MOVE_SLOT_FLAGS = 0xE000;
+
+// AKI animation streams contain a four-byte header followed by 49 halfwords
+// per key. This comparison is deliberately useful for near twins only.
+int near_pose_keys(const Bytes& source, const Bytes& target) {
+    constexpr size_t key_size = 0x62, header_size = 4, samples = 9;
+    if (source.size() <= header_size || target.size() <= header_size ||
+        (source.size() - header_size) % key_size || (target.size() - header_size) % key_size)
+        return 0;
+    const auto source_end = be16(source, 0), target_end = be16(target, 0);
+    if (source_end != target_end) return 0;
+    const unsigned source_frames = be16(source, 2), target_frames = be16(target, 2);
+    if (!source_frames || !target_frames ||
+        5 * std::min(source_frames, target_frames) < 4 * std::max(source_frames, target_frames)) return 0;
+    const size_t a = (source.size() - header_size) / key_size;
+    const size_t b = (target.size() - header_size) / key_size;
+    size_t equal = 0;
+    for (size_t i = 0; i < samples; ++i) {
+        const size_t x = header_size + (i * (a - 1) / (samples - 1)) * key_size;
+        const size_t y = header_size + (i * (b - 1) / (samples - 1)) * key_size;
+        for (size_t j = 0; j < key_size; ++j) equal += source[x + j] == target[y + j];
+    }
+    return int(100 * equal / (samples * key_size));
+}
+
+std::string technique_label(std::string name) {
+    for (size_t at = name.find('@'); at != std::string::npos; at = name.find('@', at))
+        name.erase(at, 2);
+    return norm(stem(name));
+}
 // mkroster.py: WrestleMania 2000's grapples 86, 90, 94, 98 are No Mercy's 86, 88, 90, 92 (the rest of 86..101 not mapped)
 const std::map<int, int> WM_SLOT = { { 86, 86 }, { 90, 88 }, { 94, 90 }, { 98, 92 } };
 const std::map<int, int> WM_SLOT_INV = { { 86, 86 }, { 88, 90 }, { 90, 94 }, { 92, 98 } };
@@ -1480,6 +1510,7 @@ struct WmHackMoveConverter::State {
     Bytes source_ram;
     std::map<int, std::vector<std::array<int, 3>>> source_steps, target_steps;
     std::map<int, std::string> stable_ids;
+    std::map<std::tuple<int, int, int, int, int, int>, bool> slot_roundtrips;
     int layout = -1;
 
     State(Roms& roms, const fs::path& data, const WmHackRom& src)
@@ -1523,6 +1554,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     const auto* target = I.N;
     const auto& source = state_->source;
     const bool saturday = std::string_view(source.game()) == SATURDAY_NIGHT_GAME;
+    const bool ecw = std::string_view(source.game()) == ECW_HOUSE_PARTY_GAME;
 
     Emu original(state_->source_ram, true);
     auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(wrestler.moves), I.wfile(wrestler.abilities), 2'000'000);
@@ -1541,7 +1573,16 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     // respectively from their packed stance choices. Rev 1 cannot select styles 3/5
     // from a wrestler folder's packed abilities. Its choice 4 selects the women's style.
     constexpr std::array MNR_STANCE{0, 1, 2, 0, 3, 0};
-    if (!saturday) {
+    if (ecw) {
+        // The verified ECW roster uses source styles 0, 4 and 6. Its style
+        // 6 stand file is identical to Rev 1's file for packed choice 4.
+        switch (source_stance) {
+        case 0: abilities[1] = 0; break;
+        case 4: abilities[1] = 3; break;
+        case 6: abilities[1] = 4; break;
+        default: fail("ECW House Party: unexpected source stance %d", source_stance);
+        }
+    } else if (!saturday) {
         if (source_stance < 0 || source_stance >= int(MNR_STANCE.size()))
             fail("Monday Night Raw: unexpected stance %d", source_stance);
         abilities[1] = MNR_STANCE[source_stance];
@@ -1619,16 +1660,20 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     };
     const auto same_files = [&](const std::vector<int>& files, int nm_file) {
         for (const int file : files) {
-            const Bytes* target_file = target->get(nm_file++);
-            if (!target_file || I.wfile(file) != *target_file) return false;
+            const Bytes* target_file = target->get(nm_file);
+            if (!target_file || I.wfile(file) != *target_file || (ecw &&
+                (I.wa_rec(file)[0] & 15) != (I.na_rec(nm_file)[0] & 15))) return false;
+            ++nm_file;
         }
         return true;
     };
+    enum class NativeFit { source, exact, close, stock_chain };
     const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category,
-                                 bool native_variant = false, uint32_t native_variant_flags = 0) {
+                                 bool native_variant = false, uint32_t native_variant_flags = 0,
+                                 NativeFit native = NativeFit::source) {
         const int move = slot.m;
-        if (on <= 0 || on == 0xFFFF || (!native_variant && !compatible(move, on))) return false;
-        constexpr uint32_t slot_flags = 0xE000;
+        if (on <= 0 || on == 0xFFFF || (!native_variant && native != NativeFit::stock_chain && !compatible(move, on)))
+            return false;
         ojson id = on;
         const char* conversion = "target_engine_move";
         if (I.WM1[move] > 0) {
@@ -1640,20 +1685,21 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 const int start = I.WM1[move + 1] + 0x19DB;
                 for (int j = 0; j < 8; j++) then.push_back(start + j);
             }
-            if (std::any_of(pair.begin(), pair.end(), [&](int f) { return !I.ok(f); }) ||
+            if ((native == NativeFit::source && std::any_of(pair.begin(), pair.end(), [&](int f) { return !I.ok(f); })) ||
                 std::any_of(then.begin(), then.end(), [&](int f) { return !I.ok(f); })) return false;
-            const bool same = same_files(pair, I.NM1[on] + 0x3322) &&
-                (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322));
+            const bool same = native == NativeFit::exact || (native == NativeFit::source &&
+                same_files(pair, I.NM1[on] + 0x3322) && (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322)));
             // An explicitly verified native child may use Rev 1's record type.
             // Its motion, continuation and non-slot flags still have to match.
             if (native_variant && (!same || continues || I.nm_shape(on).first ||
-                ((I.wm_flags(move) ^ I.nm_flags(on)) & ~slot_flags) != native_variant_flags)) return false;
-            conversion = same ? "identical_motion" : "source_animation";
-            if (!same) {
+                ((I.wm_flags(move) ^ I.nm_flags(on)) & ~MOVE_SLOT_FLAGS) != native_variant_flags)) return false;
+            conversion = native == NativeFit::close || native == NativeFit::stock_chain ? "closest_native_motion" :
+                (same || native == NativeFit::exact ? "identical_motion" : "source_animation");
+            if (!same && native == NativeFit::source) {
                 // Aerial splashes can have a continuation record with no continuation animation
                 // in either game. Keep that engine path only when its non-slot flags agree.
                 if (continues && then.empty() &&
-                    (I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
+                    (I.wm_flags(move) & ~MOVE_SLOT_FLAGS) != (I.nm_flags(on) & ~MOVE_SLOT_FLAGS)) return false;
                 const std::string name = strf("%s_%d_on_%d", saturday ? "saturday_night" : source.game(), move, on);
                 if (!out.own_moves.contains(name)) {
                     ojson value = animation_data(pair);
@@ -1665,7 +1711,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             }
         } else {
             // The engines can store the slot's three flags on the base record as well.
-            if ((I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags)) return false;
+            if ((I.wm_flags(move) & ~MOVE_SLOT_FLAGS) != (I.nm_flags(on) & ~MOVE_SLOT_FLAGS)) return false;
         }
         auto changes = I.records(move, on);
         if (native_variant) std::erase_if(changes, [](const auto& edit) { return edit.first == 3; });
@@ -1683,7 +1729,65 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             row["target_name"] = latin1_to_utf8(I.get_name(I.NM_NAMES, on - on % 10));
             if (native_variant) row["native_record_type"] = I.nm_rec(on)[3];
         }
+        if (ecw) {
+            auto& row = slot_rows.back();
+            row["selection"] = conversion == std::string_view("closest_native_motion") ? "CLOSEST_NATIVE_MATCH" :
+                conversion == std::string_view("source_animation") ? "CHARACTER_AUTHENTIC_FALLBACK" : "EXACT_NATIVE_MATCH";
+            row["source_record_type"] = I.wm_rec(move)[3];
+            row["target_record_type"] = I.nm_rec(on)[3];
+            row["source_record_flags"] = I.wm_flags(move);
+            row["target_record_flags"] = I.nm_flags(on);
+            row["record_overrides"] = changes.size();
+        }
         return true;
+    };
+
+    const auto actor_only = [](int slot) {
+        return slot == 225 || (slot >= 227 && slot <= 230) || slot == 235;
+    };
+    const auto native_exact = [&](int slot, int from, int on) {
+        if (!compatible(from, on) || from % 10 != on % 10 || I.WM1[from] <= 0 ||
+            (((I.wm_flags(from) ^ I.nm_flags(on)) & ~MOVE_SLOT_FLAGS) && !(from == 340 && on == 16220))) return false;
+        const int first = I.WM1[from] + 0x19DB, target_first = I.NM1[on] + 0x3322;
+        if (!I.ok(first) || !same_files({first}, target_first)) return false;
+        if (actor_only(slot) && !I.wm_shape(from).first) return true;
+        if (!I.ok(first + 1) || !same_files({first + 1}, target_first + 1)) return false;
+        if (!I.wm_shape(from).first) return true;
+        const int next = I.WM1[from + 1], target_next = I.NM1[on + 1];
+        if (next <= 0 || target_next <= 0) return next <= 0 && target_next <= 0;
+        std::vector<int> then;
+        for (int i = 0; i < 8; ++i) {
+            const int file = 0x19DB + next + i;
+            if (!I.ok(file)) return false;
+            then.push_back(file);
+        }
+        return same_files(then, 0x3322 + target_next);
+    };
+    const auto near_native = [&](int slot, int from, int on) {
+        if (!compatible(from, on) || from % 10 != on % 10 || I.WM1[from] <= 0 || I.wm_shape(from).first ||
+            ((I.wm_flags(from) ^ I.nm_flags(on)) & ~MOVE_SLOT_FLAGS)) return 0;
+        const auto name = technique_label(I.get_name(I.WM_NAMES, from - from % 10));
+        if (name.empty() || name == "none" || name != technique_label(I.get_name(I.NM_NAMES, on - on % 10))) return 0;
+        const int first = I.WM1[from] + 0x19DB, target_first = I.NM1[on] + 0x3322;
+        int score = 100;
+        for (int role = 0; role < (actor_only(slot) ? 1 : 2); ++role) {
+            const int file = first + role;
+            const Bytes* other = target->get(target_first + role);
+            if (!I.ok(file) || !other || (I.wa_rec(file)[0] & 15) != (I.na_rec(target_first + role)[0] & 15)) return 0;
+            score = std::min(score, near_pose_keys(I.wfile(file), *other));
+        }
+        return score >= 85 ? score : 0;
+    };
+    const auto stock_packs = [&](int entry, Slot candidate) {
+        const auto key = std::tuple{state_->layout, entry, candidate.m, candidate.f2, candidate.f3, candidate.f4};
+        auto [it, probe] = state_->slot_roundtrips.try_emplace(key, false);
+        if (probe) {
+            std::vector<Slot> trial(292);
+            trial[entry] = candidate;
+            const auto bytes = I.nm_pack(trial, abilities);
+            it->second = I.nm_unpack(bytes.data(), bytes.data() + 0xB8).first[entry] == candidate;
+        }
+        return it->second;
     };
 
     for (const auto& [dst, categories] : I.LAYOUT) {
@@ -1706,6 +1810,92 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             continue;
         }
         const auto exact_pack = ranked(source_slot.m, options);
+        if (ecw) {
+            int runtime_exact = 0;
+            for (int on : I.CAN_kind.at(dst)) {
+                if (!native_exact(from, source_slot.m, on)) continue;
+                Slot choice{on, source_slot.f2, source_slot.f3, source_slot.f4};
+                if ((encodable(on, categories) || stock_packs(dst, choice)) &&
+                    append_move(from, dst, source_slot, on, "primary", false, 0, NativeFit::exact)) {
+                    edit = choice;
+                    break;
+                }
+                if (!runtime_exact) runtime_exact = on;
+            }
+            if (match_bases[dst]) continue;
+            if (runtime_exact && append_move(from, dst, source_slot, runtime_exact, "match_only_primary",
+                                            false, 0, NativeFit::exact)) {
+                // A native move can be legal at runtime but absent from the
+                // packer's signed range. Keep a mechanically compatible editor carrier.
+                int carrier = encodable(0, categories) ? 0 : 0xFFFF;
+                for (int option : exact_pack) {
+                    // Related variants have motion in common, even where their display names differ.
+                    if (I.same_steps(source_slot.m - source_slot.m % 10, option) < 2 &&
+                        !near_native(from, source_slot.m, option)) continue;
+                    carrier = option;
+                    break;
+                }
+                if (!encodable(carrier, categories) && !exact_pack.empty()) carrier = exact_pack.front();
+                if (encodable(carrier, categories)) {
+                    edit = carrier == 0 || carrier == 0xFFFF ? Slot{carrier, 0, 0, 0} :
+                        Slot{carrier, source_slot.f2, source_slot.f3, source_slot.f4};
+                    edit_only.push_back({{"slot", dst}, {"match_move", runtime_exact}, {"packed_move", carrier},
+                        {"reason", "exact_native_move_not_encodable"}});
+                    continue;
+                }
+                fail("ECW House Party: no editor representation at slot %d", dst);
+            }
+            // The original Dragonsteiner uses the native motion but leaves
+            // the opponent at level 0. Use the stock mat landing and record.
+            if ((dst == 128 || dst == 129) && source_slot.m == 3660 && I.in_can(dst, 4060) &&
+                ((I.wm_flags(3660) ^ I.nm_flags(4060)) & ~MOVE_SLOT_FLAGS) == 0x04000000u &&
+                stock_packs(dst, {4060, source_slot.f2, source_slot.f3, source_slot.f4})) {
+                const int file = I.WM1[3660] + 0x19DB, native_file = I.NM1[4060] + 0x3322;
+                const auto* partner = target->get(native_file + 1);
+                if (I.ok(file) && I.ok(file + 1) && same_files({file}, native_file) && partner &&
+                    I.wfile(file + 1) == *partner && (I.wa_rec(file + 1)[0] & 15) == 0 &&
+                    (I.na_rec(native_file + 1)[0] & 15) == 1 &&
+                    append_move(from, dst, source_slot, 4060, "primary", false, 0, NativeFit::close)) {
+                    edit = {4060, source_slot.f2, source_slot.f3, source_slot.f4};
+                    slot_rows.back()["reason"] = "identical_motion_with_stock_mat_landing";
+                    continue;
+                }
+            }
+            // Francine's corner Bronco Buster uses the same actor/partner
+            // choreography for all four phases. Keep Rev 1's corner loop
+            // records, since the source and target continuation flags differ.
+            if ((dst == 128 || dst == 129) && source_slot.m == 3650 && I.in_can(dst, 4030) &&
+                ((I.wm_flags(3650) ^ I.nm_flags(4030)) & ~MOVE_SLOT_FLAGS) == 0 &&
+                stock_packs(dst, {4030, source_slot.f2, source_slot.f3, source_slot.f4})) {
+                bool same_chain = true;
+                for (int i = 0; i < 4; ++i) {
+                    const int file = I.WM1[3650 + i] + 0x19DB;
+                    same_chain = same_chain && I.wm_rec(3650 + i) && I.nm_rec(4030 + i) &&
+                        I.wm_rec(3650 + i)[3] == I.nm_rec(4030 + i)[3] && I.ok(file + 1) &&
+                        same_files({file, file + 1}, I.NM1[4030 + i] + 0x3322);
+                }
+                if (same_chain && append_move(from, dst, source_slot, 4030, "primary", false, 0, NativeFit::stock_chain)) {
+                    edit = {4030, source_slot.f2, source_slot.f3, source_slot.f4};
+                    slot_rows.back()["reason"] = "identical_four_phase_motion_with_stock_corner_continuation";
+                    continue;
+                }
+            }
+            std::vector<std::pair<int, int>> near;
+            for (int on : exact_pack)
+                if (const int score = near_native(from, source_slot.m, on)) near.emplace_back(-score, on);
+            std::sort(near.begin(), near.end());
+            for (const auto& [score, on] : near) {
+                if (!append_move(from, dst, source_slot, on, "primary", false, 0, NativeFit::close)) continue;
+                edit = {on, source_slot.f2, source_slot.f3, source_slot.f4};
+                auto& row = slot_rows.back();
+                row["pose_key_similarity_percent"] = -score;
+                row["alternatives"] = ojson::array();
+                for (const auto& [other_score, other] : near)
+                    if (on != other) row["alternatives"].push_back({{"target_move", other}, {"score", -other_score}});
+                break;
+            }
+            if (match_bases[dst]) continue;
+        }
         for (const int on : exact_pack)
             if (append_move(from, dst, source_slot, on, "primary")) { edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 }; break; }
         if (match_bases[dst]) continue;
@@ -1759,6 +1949,11 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             if (move <= 0 || move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
             const int on = match_bases[dst] + count * step;
             const Slot variant{ move, 0, 0, 0 };
+            // These two reversal pairs use the stock type 0 instead of WM's
+            // type 80. append_move still requires both files and all non-slot flags.
+            if (ecw && ((move == 342 && on == 16222) || (move == 622 && on == 552)) &&
+                I.wm_rec(move) && I.nm_rec(on) && I.wm_rec(move)[3] == 80 && I.nm_rec(on)[3] == 0 &&
+                append_move(source_entry, entry, variant, on, "derived", true)) continue;
             if (append_move(source_entry, entry, variant, on, "derived")) continue;
             std::vector<int> alternatives;
             for (const int base : I.CAN_kind.at(dst)) alternatives.push_back(base + count * step);
@@ -1825,7 +2020,11 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         step_is(source_steps, 102, 103) && step_is(state_->target_steps, 94, 95)) {
         const Slot base = source_slots[102];
         const Slot variant{base.m + 2, 0, 0, 0};
-        for (const int carrier : ranked(base.m, I.CAN_kind.at(94))) {
+        auto choices = ranked(base.m, I.CAN_kind.at(94));
+        if (ecw) std::stable_partition(choices.begin(), choices.end(), [&](int carrier) {
+            return native_exact(102, base.m, carrier) && native_exact(103, variant.m, carrier + 2);
+        });
+        for (const int carrier : choices) {
             // Raw's 3352 uses type 100. The stock 3510/3512 whip-special pair
             // provides both exact motions. Its catch uses the stock type 0.
             const bool native_child = base.m == 3350 && carrier == 3510 && I.wm_rec(3352) && I.nm_rec(3512) &&
@@ -1833,7 +2032,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 same_files({I.WM1[3350] + 0x19DB, I.WM1[3350] + 0x19DC}, I.NM1[3510] + 0x3322);
             // Rev 1's Boss Man catch keeps the native type and flag 0x04000000.
             // Both catch animations must match; the opening stays on the source pair.
-            const bool bossman = (fixes & WM_HACK_POLISH_V2) && base.m == 3330 && carrier == 3460 &&
+            const bool bossman = !ecw && (fixes & WM_HACK_POLISH_V2) && base.m == 3330 && carrier == 3460 &&
                 I.wm_rec(3332) && I.nm_rec(3462) && I.wm_rec(3332)[3] == 100 && I.nm_rec(3462)[3] == 0;
             if (!legal(94, carrier) || !append_move(103, 95, variant, carrier + 2, "derived",
                 native_child || bossman, bossman ? 0x04000000u : 0)) continue;
@@ -1909,7 +2108,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     const int source_cpu_target = cpu_fix ? cpu_slot(secondary) : 0;
     if (cpu_fix) abilities[48] = source_cpu_target;
     if (!saturday) abilities[45] = cpu_slot(source_abilities[40]);
-    const bool typhoon_avalanche = !saturday && (fixes & WM_HACK_ENHANCED) && wrestler.id == 0x0902 &&
+    const bool typhoon_avalanche = !saturday && !ecw && (fixes & WM_HACK_ENHANCED) && wrestler.id == 0x0902 &&
         secondary == 262 && !abilities[48] && source_slots[196].m == 6350 && source_slots[196].f4 &&
         match_bases[196] == 6870 && packed_slots[196].m == 6870 &&
         match_ids[196] == "own:monday_night_raw_1_1_6350_on_6870";
@@ -1984,7 +2183,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     if (!saturday) {
         constexpr std::array SOURCE_STYLE{0, 2, 1, 3, 4, 5};
         constexpr std::array TARGET_STYLE{0, 2, 1, 4, 6};
-        const int source_style = SOURCE_STYLE.at(source_stance);
+        const int source_style = ecw ? source_stance : SOURCE_STYLE.at(source_stance);
         const int target_style = TARGET_STYLE.at(roundtrip_abilities[1]);
         out.review["stance"]["source_movement_style"] = source_style;
         out.review["stance"]["target_movement_style"] = target_style;
@@ -1997,6 +2196,11 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         out.report["source_special_slots"] = std::count_if(source_slots.begin(), source_slots.end(),
             [&](const Slot& slot) { return present(slot.m) && slot.f4; });
         out.report["review"] = out.review;
+    }
+    if (ecw) {
+        for (auto& missing : out.report["unconverted"])
+            missing["selection"] = "UNRESOLVED_NO_SAFE_MATCH";
+        out.report["native_compatibility_source"] = "normalized No Mercy USA Rev 1 records and both ROM packing layouts";
     }
     return out;
 }

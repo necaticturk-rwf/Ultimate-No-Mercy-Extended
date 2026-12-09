@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "importer_install.h"
+#include "ecw_house_party_rom.h"
 #include "monday_night_raw_rom.h"
 #include <tlhelp32.h>
 
@@ -958,6 +959,13 @@ ojson detail::add_monday_night_raw_rivals(const fs::path& root, Roms& roms) {
     if (!image) return {{"status", "skipped"}};
     return add_wm_hack_rivals(root, MondayNightRawRom(*image), "wrestlers/Monday Night Raw Rivalries/rivals.json",
                              "monday_night_raw_importer");
+}
+
+ojson detail::add_ecw_house_party_rivals(const fs::path& root, Roms& roms) {
+    const auto image = roms.rom(ECW_HOUSE_PARTY_GAME);
+    if (!image) return {{"status", "skipped"}};
+    return add_wm_hack_rivals(root, EcwHousePartyRom(*image), "wrestlers/ECW House Party Rivalries/rivals.json",
+                             "ecw_house_party_importer");
 }
 
 } // namespace importer
