@@ -19,7 +19,8 @@ using ri::ojson;
 
 constexpr UINT WORK_EVENT = WM_APP + 1;
 constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 104, SAVE = 105, ROSTER = 106, POLISH = 107,
-              SOURCE_FILTER = 108;
+              SOURCE_FILTER = 108, SATURDAY_PROFILE = 109, MONDAY_PROFILE = 110, PREVIEW_SATURDAY = 111,
+              PREVIEW_MONDAY = 112, PREVIEW_BOTH = 113, RESTORE = 114;
 constexpr wchar_t CLASS_NAME[] = L"UltimateNoMercyImporter";
 
 std::wstring wide(const std::string& value) {
@@ -56,7 +57,7 @@ path file_dialog(HWND owner, bool save) {
     dialog->SetOptions(options | FOS_FORCEFILESYSTEM | (save ? FOS_OVERWRITEPROMPT : FOS_PICKFOLDERS));
     if (save) {
         dialog->SetTitle(L"Aktarım raporunu kaydet");
-        dialog->SetFileName(L"Saturday-Night-import-report.json");
+        dialog->SetFileName(L"Ultimate-No-Mercy-import-report.json");
         dialog->SetDefaultExtension(L"json");
     } else dialog->SetTitle(L"Ultimate No Mercy 0.87.0 klasörünü seçin");
     path result;
@@ -136,11 +137,16 @@ private:
         case WM_SIZE: if (list_ && w != SIZE_MINIMIZED) layout(LOWORD(l), HIWORD(l)); return 0;
         case WM_GETMINMAXINFO: {
             auto* info = reinterpret_cast<MINMAXINFO*>(l);
-            info->ptMinTrackSize = { 710, 640 };
+            info->ptMinTrackSize = { 780, 700 };
             return 0;
         }
         case WM_COMMAND:
             if (LOWORD(w) == SOURCE_FILTER && HIWORD(w) == CBN_SELCHANGE) show_roster();
+            else if ((LOWORD(w) == SATURDAY_PROFILE || LOWORD(w) == MONDAY_PROFILE) && HIWORD(w) == CBN_SELCHANGE && preview_.files) {
+                reset_preview();
+                SetWindowTextW(status_, L"Profil değişti. Yeni bir önizleme oluşturun.");
+                enable();
+            }
             else if (HIWORD(w) == BN_CLICKED) command(LOWORD(w));
             return 0;
         case WORK_EVENT: {
@@ -197,13 +203,39 @@ private:
         clear_ = control(L"BUTTON", L"Seçimi &temizle", BS_PUSHBUTTON | WS_TABSTOP, CLEAR);
         import_ = control(L"BUTTON", L"&İçe aktar", BS_DEFPUSHBUTTON | WS_TABSTOP, IMPORT);
         bar_ = control(PROGRESS_CLASSW, L"", PBS_SMOOTH);
+        saturday_label_ = control(L"STATIC", L"Saturday Night", SS_LEFT);
+        monday_label_ = control(L"STATIC", L"Monday Night Raw", SS_LEFT);
+        saturday_profile_ = profile_box(SATURDAY_PROFILE);
+        monday_profile_ = profile_box(MONDAY_PROFILE);
+        preview_saturday_ = control(L"BUTTON", L"SN rötuşlarını önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_SATURDAY);
+        preview_monday_ = control(L"BUTTON", L"MNR rötuşlarını önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_MONDAY);
+        preview_both_ = control(L"BUTTON", L"İkisini birlikte önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_BOTH);
+        restore_ = control(L"BUTTON", L"Son rötuşu geri al", BS_PUSHBUTTON | WS_TABSTOP, RESTORE);
         report_label_ = control(L"STATIC", L"Aktarım raporu", SS_LEFT);
         save_ = control(L"BUTTON", L"&Raporu kaydet", BS_PUSHBUTTON | WS_TABSTOP, SAVE);
-        polish_ = control(L"BUTTON", L"Saturday Night rötuşlarını uygula", BS_PUSHBUTTON | WS_TABSTOP, POLISH);
+        polish_ = control(L"BUTTON", L"Önizlemeyi uygula", BS_PUSHBUTTON | WS_TABSTOP, POLISH);
         report_ = control(L"EDIT", L"", ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP,
             0, WS_EX_CLIENTEDGE);
         SendMessageW(report_, EM_SETLIMITTEXT, 500000, 0);
         enable();
+    }
+
+    HWND profile_box(int id) {
+        const auto window = control(WC_COMBOBOXW, L"", CBS_DROPDOWNLIST | WS_TABSTOP, id);
+        for (const auto profile : {importer::PolishProfile::original, importer::PolishProfile::enhanced}) {
+            const auto name = wide(importer::profile_name(profile));
+            SendMessageW(window, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(name.c_str()));
+        }
+        SendMessageW(window, CB_SETCURSEL, 0, 0);
+        return window;
+    }
+
+    importer::ImportProfiles profiles() const {
+        const auto profile = [](HWND box) {
+            return SendMessageW(box, CB_GETCURSEL, 0, 0) == 1 ? importer::PolishProfile::enhanced :
+                importer::PolishProfile::original;
+        };
+        return {profile(saturday_profile_), profile(monday_profile_)};
     }
 
     void layout(int width, int height) const {
@@ -215,15 +247,25 @@ private:
         MoveWindow(rescan_, width - margin - 123, 93, 123, 32, TRUE);
         MoveWindow(status_, margin, 138, width - 2 * margin - 263, 43, TRUE);
         MoveWindow(source_filter_, width - margin - 253, 133, 253, 170, TRUE);
-        MoveWindow(list_, margin, 183, width - 2 * margin, height - 459, TRUE);
+        MoveWindow(list_, margin, 183, width - 2 * margin, height - 544, TRUE);
         ListView_SetColumnWidth(list_, 0, width - 2 * margin - 432);
         ListView_SetColumnWidth(list_, 1, 126);
         ListView_SetColumnWidth(list_, 2, 130);
         ListView_SetColumnWidth(list_, 3, 155);
-        MoveWindow(all_, margin, height - 264, 128, 32, TRUE);
-        MoveWindow(clear_, margin + 138, height - 264, 142, 32, TRUE);
-        MoveWindow(import_, width - margin - 150, height - 264, 150, 32, TRUE);
-        MoveWindow(bar_, margin, height - 222, width - 2 * margin, 11, TRUE);
+        MoveWindow(all_, margin, height - 351, 128, 32, TRUE);
+        MoveWindow(clear_, margin + 138, height - 351, 142, 32, TRUE);
+        MoveWindow(import_, width - margin - 150, height - 351, 150, 32, TRUE);
+        MoveWindow(bar_, margin, height - 312, width - 2 * margin, 9, TRUE);
+        const int mid = width / 2;
+        MoveWindow(saturday_label_, margin, height - 295, 150, 24, TRUE);
+        MoveWindow(monday_label_, mid + 4, height - 295, 175, 24, TRUE);
+        MoveWindow(saturday_profile_, margin, height - 274, mid - margin - 4, 120, TRUE);
+        MoveWindow(monday_profile_, mid + 4, height - 274, width - margin - mid - 4, 120, TRUE);
+        const int button = (width - 2 * margin - 24) / 4;
+        MoveWindow(preview_saturday_, margin, height - 239, button, 31, TRUE);
+        MoveWindow(preview_monday_, margin + button + 8, height - 239, button, 31, TRUE);
+        MoveWindow(preview_both_, margin + 2 * (button + 8), height - 239, button, 31, TRUE);
+        MoveWindow(restore_, margin + 3 * (button + 8), height - 239, button, 31, TRUE);
         MoveWindow(report_label_, margin, height - 193, 168, 24, TRUE);
         MoveWindow(polish_, margin + 178, height - 197, std::min(320, width - 2 * margin - 338), 31, TRUE);
         MoveWindow(save_, width - margin - 150, height - 197, 150, 30, TRUE);
@@ -238,7 +280,9 @@ private:
         EnableWindow(all_, !busy_ && ready_);
         EnableWindow(clear_, !busy_ && ready_);
         EnableWindow(import_, importing_ || (!busy_ && ready_));
-        EnableWindow(polish_, !busy_ && !game_.empty());
+        for (auto control : {saturday_profile_, monday_profile_, preview_saturday_, preview_monday_, preview_both_, restore_})
+            EnableWindow(control, !busy_ && !game_.empty());
+        EnableWindow(polish_, !busy_ && bool(preview_.files));
         EnableWindow(save_, !busy_ && !batch_.is_null());
     }
 
@@ -302,7 +346,7 @@ private:
         SetWindowTextW(status_, importing_ ? L"Yerel ROM verileri dönüştürülüyor…" : L"Oyun klasöründeki ROM’lar taranıyor…");
         SetWindowTextW(import_, importing_ ? L"Durdur" : L"İçe aktar");
         enable();
-        worker_ = std::thread([this, game = game_, selected] {
+        worker_ = std::thread([this, game = game_, selected, selected_profiles = profiles()] {
             try {
                 if (selected.empty()) {
                     Event result{ Event::scanned };
@@ -323,7 +367,7 @@ private:
                         }
                         post(std::move(result));
                         return !cancel_.load();
-                    });
+                    }, true, selected_profiles);
                     Event result{ Event::finished };
                     result.data = std::move(batch);
                     post(std::move(result));
@@ -338,18 +382,23 @@ private:
 
     void reset_preview() {
         preview_ = {};
-        SetWindowTextW(polish_, L"Saturday Night rötuşlarını uygula");
+        SetWindowTextW(polish_, L"Önizlemeyi uygula");
     }
 
-    void run_polish(bool apply) {
+    void run_polish(bool apply, importer::PolishOptions options = {}, bool restore = false) {
         busy_ = true;
         SetWindowTextW(status_, apply ? L"Yedekler ve rötuşlar işleniyor…" : L"Kurulu güreşçiler karşılaştırılıyor…");
         enable();
-        worker_ = std::thread([this, apply, game = game_, preview = preview_] {
+        worker_ = std::thread([this, apply, restore, options, game = game_, preview = preview_] {
             try {
                 Event event{ apply ? Event::polish_finished : Event::polish_preview };
-                if (apply) event.data = importer::apply_saturday_night_polish(preview);
-                else event.preview = importer::preview_saturday_night_polish(game);
+                if (apply) {
+                    event.data = importer::apply_roster_polish(preview);
+                    try { event.scan = importer::scan_game(game); }
+                    catch (const std::exception& e) { event.data["scan_message"] = e.what(); }
+                } else {
+                    event.preview = restore ? importer::preview_polish_rollback(game) : importer::preview_roster_polish(game, options);
+                }
                 post(std::move(event));
             } catch (const std::exception& e) {
                 Event event{ Event::polish_error };
@@ -365,21 +414,31 @@ private:
             log(L"Yarım kalmış güncelleme. Yedek: " + wide(review.at("backup").get<std::string>()) + L"\r\n");
             return;
         }
-        log(L"Saturday Night rötuş önizlemesi · " + std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
+        if (review["status"] == "rollback_preview") {
+            log(L"Yedek · " + wide(review.at("backup").get<std::string>()) + L"\r\n");
+            for (const auto& file : review.at("paths"))
+                log(label(file.at("status").get<std::string>()) + L" · " + wide(file.at("path").get<std::string>()) + L"\r\n");
+            return;
+        }
+        if (!review.contains("packs")) {
+            log(L"Geri alınabilecek bir rötuş yedeği bulunamadı.\r\n");
+            return;
+        }
+        log(L"Rötuş önizlemesi · " + std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
+        for (const auto& group : review.at("packs"))
+            log(wide(group.at("source").get<std::string>()) + L" · " + wide(group.at("profile").get<std::string>()) +
+                L" · " + std::to_wstring(group.at("installed").get<size_t>()) + L" kurulu güreşçi\r\n");
         for (const auto& wrestler : review.at("wrestlers")) {
             const auto& fields = wrestler.at("fields");
-            if (fields.empty() && !wrestler.contains("conflict")) continue;
+            if (fields.empty() && !wrestler.contains("conflict") && !wrestler.contains("report_conflict")) continue;
             log(L"\r\n" + wide(wrestler.at("name").get<std::string>()) + L"\r\n");
             if (wrestler.contains("conflict")) log(L"  Korundu · " + wide(wrestler.at("conflict").get<std::string>()) + L"\r\n");
+            if (wrestler.contains("report_conflict"))
+                log(L"  " + wide(wrestler.at("report_conflict").get<std::string>()) + L"\r\n");
             for (const auto& field : fields)
                 log(L"  " + label(field.at("status").get<std::string>()) + L" · " + wide(field.at("field").get<std::string>()) +
                     L"  " + wide(field.at("old").dump(-1, ' ', false)) + L" → " + wide(field.at("new").dump(-1, ' ', false)) + L"\r\n");
         }
-        const auto& rivals = review.at("relationships");
-        log(L"\r\nRakip eşleştirmeleri\r\n");
-        if (rivals.contains("conflict")) log(L"  Korundu · " + wide(rivals.at("conflict").get<std::string>()) + L"\r\n");
-        for (const auto& row : rivals.at("pairs"))
-            log(L"  " + label(row.at("status").get<std::string>()) + L" · " + wide(row.at("pair").dump()) + L"\r\n");
         SendMessageW(report_, EM_SETSEL, 0, 0);
         SendMessageW(report_, EM_SCROLLCARET, 0, 0);
     }
@@ -462,7 +521,8 @@ private:
             } else {
                 preview_ = std::move(event.preview);
                 const bool recover = batch_["status"] == "recovery_required";
-                SetWindowTextW(polish_, recover ? L"Yarım kalan güncellemeyi geri al" : L"Önizlemeyi uygula");
+                const bool restore = batch_["status"] == "rollback_preview";
+                SetWindowTextW(polish_, recover || restore ? L"Geri almayı onayla" : L"Önizlemeyi uygula");
                 SetWindowTextW(status_, recover ? L"Devam etmek için önce yarım kalan güncellemeyi geri alın."
                     : L"Önizleme hazır. Alanları inceleyip uygulamayı onaylayın.");
             }
@@ -470,7 +530,14 @@ private:
             reset_preview();
             batch_ = std::move(event.data);
             const auto& result = batch_.at("status");
-            if (result == "applied") SetWindowTextW(status_, L"Saturday Night rötuşları uygulandı.");
+            if (event.scan.ready) {
+                ready_ = true;
+                roster_ = std::move(event.scan.wrestlers);
+                outcomes_.clear();
+                set_sources(std::move(event.scan.sources));
+                show_roster();
+            }
+            if (result == "applied") SetWindowTextW(status_, L"Rötuşlar uygulandı ve dosyalar yeniden okundu.");
             else if (result == "rolled_back") SetWindowTextW(status_, L"Yedekten geri alındı. Yeni önizleme oluşturabilirsiniz.");
             else if (result == "recovery_conflict") SetWindowTextW(status_, L"Bazı dosyalar korunarak atlandı. Yedek ve ayrıntılar raporda.");
             else SetWindowTextW(status_, L"Uygulanabilir değişiklik yok.");
@@ -478,6 +545,7 @@ private:
             if (batch_.contains("conflicts")) for (const auto& row : batch_["conflicts"])
                 log(wide(row.at("path").get<std::string>()) + L" · " + wide(row.at("message").get<std::string>()) + L"\r\n");
             if (batch_.contains("error")) log(wide(batch_.at("error").get<std::string>()) + L"\r\n");
+            if (batch_.contains("scan_message")) log(wide(batch_.at("scan_message").get<std::string>()) + L"\r\n");
         } else {
             if (event.kind == Event::polish_error) reset_preview();
             if (event.kind == Event::error && !was_importing) ready_ = false;
@@ -519,13 +587,26 @@ private:
             for (int i = 0; i < int(visible_.size()); ++i)
                 if (ListView_GetCheckState(list_, i)) selected.push_back(roster_[visible_[i]].id);
             if (selected.empty()) SetWindowTextW(status_, L"İçe aktarmak için en az bir güreşçi seçin.");
-            else run_work(selected);
-        } else if (id == POLISH && !game_.empty()) {
-            if (!preview_.files) { run_polish(false); return; }
-            const bool recover = preview_.report["status"] == "recovery_required";
-            if (MessageBoxW(hwnd_, recover ? L"Yarım kalmış güncelleme yedekten geri alınsın mı?"
+            else {
+                const auto p = profiles();
+                const bool enhanced = std::any_of(selected.begin(), selected.end(), [&](const auto& key) {
+                    return (key.starts_with("saturday_night_") ? p.saturday : p.monday) == importer::PolishProfile::enhanced;
+                });
+                if (!enhanced || MessageBoxW(hwnd_, L"Seçili kadroları belirtilen Enhanced profilleriyle içe aktarmak istiyor musunuz?",
+                    L"İçe aktarma profilleri", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) run_work(selected);
+            }
+        } else if (!game_.empty() && (id == PREVIEW_SATURDAY || id == PREVIEW_MONDAY || id == PREVIEW_BOTH || id == RESTORE)) {
+            const auto p = profiles();
+            importer::PolishOptions options{std::nullopt, std::nullopt};
+            if (id == PREVIEW_SATURDAY || id == PREVIEW_BOTH) options.saturday = p.saturday;
+            if (id == PREVIEW_MONDAY || id == PREVIEW_BOTH) options.monday = p.monday;
+            reset_preview();
+            run_polish(false, options, id == RESTORE);
+        } else if (id == POLISH && preview_.files) {
+            const bool recover = preview_.report["status"] == "recovery_required" || preview_.report["status"] == "rollback_preview";
+            if (MessageBoxW(hwnd_, recover ? L"Önizlemedeki güncelleme yedekten geri alınsın mı?"
                 : L"Önizlemedeki değişiklikler yedek alındıktan sonra uygulansın mı?",
-                L"Saturday Night rötuşları", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) run_polish(true);
+                L"Kadro rötuşları", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) run_polish(true);
         } else if (id == SAVE && !batch_.is_null()) {
             if (const auto dest = file_dialog(hwnd_, true); !dest.empty()) {
                 try {
@@ -541,6 +622,8 @@ private:
     HINSTANCE instance_;
     HWND hwnd_{}, title_{}, path_label_{}, path_{}, choose_{}, rescan_{}, status_{}, list_{}, source_filter_{};
     HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, polish_{}, report_{};
+    HWND saturday_label_{}, monday_label_{}, saturday_profile_{}, monday_profile_{};
+    HWND preview_saturday_{}, preview_monday_{}, preview_both_{}, restore_{};
     HFONT body_font_{}, title_font_{};
     bool busy_ = false, importing_ = false, ready_ = false, closing_ = false;
     std::atomic_bool cancel_ = false;

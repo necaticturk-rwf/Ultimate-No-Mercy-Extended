@@ -11,7 +11,7 @@ Karakterler `wrestlers/Other/Monday Night Raw/` altına yerleşir. Her birinin k
 
 Aktarım, mevcut karakter klasörlerini ve üzerinde yaptığınız değişiklikleri korur. Seçim yapılandırması değişecekse importer önceki `select_pages.json` dosyasının yedeğini aynı dizinde bırakır. Adlandırılmış `MONDAY NIGHT RAW` grubunun metnini oyun 15 karaktere kısaltır. Kurulum 32 adlandırılmış sayfayı aşarsa stok oyun devamını `MORE` altında gösterebilir. Mevcut `unlisted: hide` ayarı kullanılıyorsa aktarıcı sınırı raporlar.
 
-Maç, klasördeki `moves.json` ve karaktere ait animasyonları kullanır. Stok Edit Mode yalnızca kendi hareket kataloğundaki eşleşme veya taşıyıcı hareketi gösterir. Özgün animasyonları taşımak için Edit Mode üzerinden hareket listesini kopyalayıp kaydetmek yerine karakterin klasörünü ve `moves` dizinini birlikte saklayın. Saturday Night rötuşları aynı araçta önizleme ve ayrı onay üzerinden uygulanır.
+Maç, klasördeki `moves.json` ve karaktere ait animasyonları kullanır. Stok Edit Mode kendi hareket kataloğundaki eşleşme veya taşıyıcı hareketi gösterir. Özgün animasyonları saklamak için karakterin klasörünü ve `moves` dizinini birlikte yedekleyin. Kurulu kadronuzu **MNR rötuşlarını önizle** düğmesinden güncelleyebilirsiniz. [Birleşik rötuş kılavuzu](COMBINED_POLISH.md)
 
 `ri_cli.exe roster-scan <oyun-klasörü>` kurulu karakterleri ve tanınan kaynakları JSON olarak listeler. `ri_cli.exe roster-import <oyun-klasörü> <karakter-kimliği>` seçilen karakteri aktarır. Kimlik verilmediğinde CLI tüm tanınan kaynakları işler.
 

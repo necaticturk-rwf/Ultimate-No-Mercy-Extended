@@ -323,11 +323,12 @@ Scan scan_game(const ri::fs::path& game) {
 }
 
 ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& selected, const Progress& progress,
-                     bool update_pages) {
+                     bool update_pages, const ImportProfiles& profiles) {
     const auto root = installation(game);
     const auto data = root / "firstrun" / "romimport";
     InstallationLock lock(root);
     detail::check_game_closed(root);
+    detail::check_no_pending_polish(root);
     Roms roms(root / "roms");
     auto adapters = find_sources(roms, data);
     if (adapters.empty()) fail("Desteklenen kaynak ROM bulunamadı. Tam Monday Night Raw 1.1 veya Saturday Night USA v1.0 gerekli.");
@@ -372,7 +373,8 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
                 if (fs::exists(output)) fail("That folder is already occupied by another wrestler.");
                 fs::create_directories(collection);
                 StagedFolder stage(collection);
-                const auto report = adapter->write(wrestler.id, stage.path());
+                const auto profile = wrestler.source == SATURDAY_NIGHT_TITLE ? profiles.saturday : profiles.monday;
+                const auto report = adapter->write(wrestler.id, stage.path(), profile);
                 stage.publish(output);
                 if (wrestler.source == SATURDAY_NIGHT_TITLE) imported_saturday_night = true;
                 disk.ids.reserve(wrestler.id);

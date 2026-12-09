@@ -18,7 +18,8 @@ namespace {
 using namespace ri;
 using Snapshot = std::optional<Bytes>;
 constexpr size_t FILE_LIMIT = 16u << 20;
-const fs::path backups = ".unm-saturday-night-backups";
+const fs::path legacy_backups = ".unm-saturday-night-backups";
+const fs::path backups = ".unm-roster-polish-backups";
 const fs::path rival_path = "wrestlers/Saturday Night Rivalries/rivals.json";
 
 std::string utf8(const fs::path& path) {
@@ -126,19 +127,32 @@ Inventory inventory(const fs::path& root) {
     return found;
 }
 
-std::optional<fs::path> pending(const fs::path& root) {
-    auto dir = root / backups;
-    if (!fs::exists(dir)) return {};
-    if (GetFileAttributesW(dir.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT)
+std::vector<fs::path> journals(const fs::path& root, const fs::path& location) {
+    const auto dir = root / location;
+    const DWORD flags = GetFileAttributesW(dir.c_str());
+    if (flags == INVALID_FILE_ATTRIBUTES && GetLastError() == ERROR_FILE_NOT_FOUND) return {};
+    if (flags == INVALID_FILE_ATTRIBUTES || !(flags & FILE_ATTRIBUTE_DIRECTORY))
+        fail("Yedek dizini okunamadı.");
+    if (flags & FILE_ATTRIBUTE_REPARSE_POINT)
         fail("Yedek dizini başka bir konuma yönlendiriliyor.");
-    std::optional<fs::path> result;
+    std::vector<fs::path> result;
     for (const auto& entry : fs::directory_iterator(dir)) {
         const auto folder = entry.path().lexically_relative(root);
         if (!entry.is_directory() || (GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT)) continue;
-        if (!fs::exists(entry.path() / "journal.json") || fs::exists(entry.path() / "complete") ||
-            fs::exists(entry.path() / "rolled-back")) continue;
-        if (result) fail("Birden fazla yarım kalmış güncelleme bulundu.");
-        result = folder;
+        if (read_snapshot(root, folder / "journal.json") && !read_snapshot(root, folder / "rolled-back"))
+            result.push_back(folder);
+    }
+    return result;
+}
+
+std::optional<fs::path> pending(const fs::path& root) {
+    std::optional<fs::path> result;
+    for (const auto& location : {backups, legacy_backups}) {
+        for (const auto& folder : journals(root, location)) {
+            if (read_snapshot(root, folder / "complete") && !read_snapshot(root, folder / "rollback-requested")) continue;
+            if (result) fail("Birden fazla yarım kalmış güncelleme bulundu.");
+            result = folder;
+        }
     }
     return result;
 }
@@ -180,6 +194,8 @@ struct PolishFiles {
     fs::path root;
     Inventory items;
     std::optional<fs::path> recovery;
+    std::optional<fs::path> restore;
+    ojson profiles = ojson::object();
     std::map<fs::path, Snapshot> seen;
     std::vector<Change> changes;
 
@@ -191,7 +207,10 @@ struct PolishFiles {
     ojson json(const fs::path& p) { return json_of(observe(p), p); }
     void stage(const fs::path& p, Bytes bytes) {
         const auto& old = observe(p);
-        if (!old || bytes != *old) changes.push_back({p, std::move(bytes)});
+        if (old && bytes == *old) return;
+        if (std::any_of(changes.begin(), changes.end(), [&](const Change& c) { return c.path == p; }))
+            fail("Dosya aynı işlemde iki kez değiştirilemez: %s", utf8(p).c_str());
+        changes.push_back({p, std::move(bytes)});
     }
     void stage_json(const fs::path& p, const ojson& value, const ojson& original) {
         if (!same_json(value, original)) stage(p, json_bytes(value));
@@ -208,6 +227,7 @@ void publish_file(const fs::path& root, const fs::path& relative, const fs::path
     }
     fs::create_directories((root / relative).parent_path());
     durable_new(scratch, *next);
+    if (read_snapshot(root, relative) != old) fail("Dosya yazım sırasında değişti: %s", utf8(relative).c_str());
     if (!MoveFileExW(scratch.c_str(), (root / relative).c_str(), MOVEFILE_WRITE_THROUGH |
         (old ? MOVEFILE_REPLACE_EXISTING : 0))) fail("Dosya güncellenemedi: %s (%lu)", utf8(relative).c_str(), GetLastError());
 }
@@ -217,16 +237,48 @@ fs::path tx_scratch(const fs::path& tx) {
     return tx / strf("write-%lu-%lld.tmp", GetCurrentProcessId(), static_cast<long long>(ticks));
 }
 
+fs::path change_group(const fs::path& path) {
+    auto parent = path.parent_path();
+    return parent.filename() == "moves" ? parent.parent_path() : parent;
+}
+
+ojson journal_status(const Snapshot& bytes, const ojson& row) {
+    const auto actual = bytes ? ojson(sha256_hex(*bytes)) : ojson(nullptr);
+    return actual == row.at("after") ? "change" : (actual == row.at("before") ? "already" : "conflict");
+}
+
+fs::path journal_path(const ojson& row) {
+    const auto path = fs::u8path(row.at("path").get<std::string>());
+    if (path.empty() || *path.begin() != "wrestlers") fail("Yedek günlüğü desteklenmeyen bir yolu içeriyor.");
+    return path;
+}
+
 ojson rollback(const fs::path& root, const fs::path& relative) {
     const auto tx = root / relative;
     const auto journal = json_of(read_snapshot(root, relative / "journal.json"), relative / "journal.json");
     if (journal.at("version") != 1 || !journal.at("files").is_array()) fail("Yedek günlüğü geçersiz.");
     ojson conflicts = ojson::array();
     const auto& entries = journal.at("files");
+    std::set<fs::path> blocked;
+    const auto kind = journal.find("kind");
+    if (kind != journal.end() && *kind == "polish") {
+        // A later edit to any file of a wrestler protects that wrestler's
+        // packed, match and animation files as a unit.
+        for (const auto& row : entries) {
+            const auto path = journal_path(row);
+            try {
+                if (journal_status(read_snapshot(root, path), row) != "conflict") continue;
+                fail("Dosya güncellemeden sonra düzenlenmiş.");
+            } catch (const std::exception& e) {
+                blocked.insert(change_group(path));
+                conflicts.push_back({{"path", utf8(path)}, {"message", e.what()}});
+            }
+        }
+    }
     for (size_t i = entries.size(); i-- > 0;) {
         const auto& row = entries[i];
-        const auto path = fs::u8path(row.at("path").get<std::string>());
-        if (path.empty() || *path.begin() != "wrestlers") fail("Yedek günlüğü desteklenmeyen bir yolu içeriyor.");
+        const auto path = journal_path(row);
+        if (blocked.contains(change_group(path))) continue;
         const auto get = [&](const char* direction) -> Snapshot {
             if (row.at(direction).is_null()) return {};
             const auto bytes = read_snapshot(root, relative / (std::to_string(i) + "." + direction));
@@ -240,6 +292,7 @@ ojson rollback(const fs::path& root, const fs::path& relative) {
             if (current != after) fail("Dosya güncellemeden sonra düzenlenmiş.");
             publish_file(root, path, tx_scratch(tx), after, before);
         } catch (const std::exception& e) {
+            if (kind != journal.end() && *kind == "polish") blocked.insert(change_group(path));
             conflicts.push_back({ {"path", utf8(path)}, {"message", e.what()} });
         }
     }
@@ -248,7 +301,7 @@ ojson rollback(const fs::path& root, const fs::path& relative) {
         {"backup", utf8(relative)}, {"conflicts", conflicts} };
 }
 
-ojson write_transaction(const PolishFiles& plan) {
+ojson write_transaction(const PolishFiles& plan, const char* kind) {
     if (plan.changes.empty()) return {{"status", "unchanged"}};
     if (inventory(plan.root) != plan.items) fail("Kadro dosyaları değişti. Önizlemeyi yeniden oluşturun.");
     for (const auto& [path, before] : plan.seen)
@@ -268,12 +321,15 @@ ojson write_transaction(const PolishFiles& plan) {
         entries.push_back({{"path", utf8(change.path)}, {"before", before ? ojson(sha256_hex(*before)) : ojson(nullptr)},
             {"after", sha256_hex(change.bytes)}});
     }
-    durable_new(tx / "journal.tmp", json_bytes({{"version", 1}, {"files", entries}}));
+    durable_new(tx / "journal.tmp", json_bytes({{"version", 1}, {"kind", kind}, {"files", entries}}));
     if (!MoveFileExW((tx / "journal.tmp").c_str(), (tx / "journal.json").c_str(), MOVEFILE_WRITE_THROUGH))
         fail("Yedek günlüğü etkinleştirilemedi.");
     try {
         for (const auto& change : plan.changes)
             publish_file(plan.root, change.path, tx_scratch(tx), plan.seen.at(change.path), change.bytes);
+        for (const auto& change : plan.changes)
+            if (read_snapshot(plan.root, change.path) != Snapshot(change.bytes))
+                fail("Güncelleme yeniden okunamadı: %s", utf8(change.path).c_str());
         durable_new(tx / "complete.tmp", Bytes{'1'});
         if (!MoveFileExW((tx / "complete.tmp").c_str(), (tx / "complete").c_str(), MOVEFILE_WRITE_THROUGH))
             fail("Güncelleme tamamlandı işareti kaydedilemedi.");
@@ -363,6 +419,11 @@ public:
         return dependencies(after_.slots.at("slots")[slot], after_, true);
     }
 
+    bool differs(int slot) const {
+        return !same_json(before_.slots.at("slots")[slot], after_.slots.at("slots")[slot]) ||
+            !same_json(record(before_.slots, slot), record(after_.slots, slot));
+    }
+
     void replace(int slot) {
         auto& current = current_["slots"][slot];
         const auto& next = after_.slots.at("slots")[slot];
@@ -445,98 +506,124 @@ ojson coverage(const SaturdayNightMoves& moves) {
         {"unmapped_nonzero_abilities", moves.report.at("unmapped_nonzero_source_abilities").size()}};
 }
 
-void plan_wrestler(PolishFiles& plan, const fs::path& folder, const WmRecord& record, SaturdayNightMoveConverter& codec,
-                   const SaturdayNightMoves& before, const SaturdayNightMoves& after, ojson& row) {
+void plan_wrestler(PolishFiles& plan, const fs::path& folder, WmHackMoveConverter& codec,
+                   const SaturdayNightMoves& before, const SaturdayNightMoves& after, PolishProfile profile,
+                   const std::string& id, const char* fingerprint, ojson& row) {
     const auto wrestler_path = folder / "wrestler.json";
     auto wrestler = plan.json(wrestler_path);
     const auto original = wrestler;
     const auto override = plan.json(folder / "wrestler.override.json");
+    const auto report_path = folder / "conversion.json";
+    ojson report;
+    try { report = plan.json(report_path); }
+    catch (const Error&) {
+        row["report_conflict"] = "Mevcut conversion.json korundu.";
+    }
+    const auto prior = value_at(report, "combined_polish_v2");
+    const bool report_origin = report.is_object() && value_at(report, "id") == id &&
+        value_at(report, "source_sha256") == fingerprint && report.contains("moveset");
+    const bool owns_prior_profile = report_origin && prior.is_object() && value_at(prior, "schema") == 1;
+    const auto prior_review = value_at(prior, "source_review");
+    const auto prior_enhanced = value_at(prior_review, "enhanced_cpu");
+
     const auto hex = wrestler.at("moveset").get<std::string>();
-    const auto old_unpacked = codec.unpack(before.packed_hex);
-    const auto new_unpacked = codec.unpack(after.packed_hex);
+    const auto base = codec.unpack(before.packed_hex);
+    const auto target = codec.unpack(after.packed_hex);
     const auto current = codec.unpack(hex);
     auto desired = current;
-    const bool packed_owned = !override.contains("moveset") && current.second[0] == old_unpacked.second[0];
-    auto& changes = row["fields"];
-
-    unsigned fixes = 0;
-    const auto ability = [&](int field, const char* label, unsigned bit, bool dependencies) {
-        if (old_unpacked.second[field] == new_unpacked.second[field]) return;
-        if (three_way(old_unpacked.second[field], new_unpacked.second[field], current.second[field], label, changes,
-            packed_owned && dependencies)) {
-            desired.second[field] = new_unpacked.second[field];
-            fixes |= bit;
-        }
+    const bool packed_owned = !override.contains("moveset") && !override.contains("source") &&
+        !override.contains("replaces") && current.second[0] == base.second[0];
+    ojson changes = ojson::array();
+    row["baseline_coverage"] = coverage(before);
+    row["proposed_coverage"] = coverage(after);
+    MoveFiles moves(plan, folder, before, after);
+    auto ability = [&](int field, const char* label, bool dependencies, int from) {
+        if (from != target.second[field] && three_way(from, target.second[field], current.second[field], label, changes,
+            packed_owned && dependencies))
+            desired.second[field] = target.second[field];
     };
-    ability(1, "Stance / yetenek 1", SN_STANCE, true);
 
-    const auto& signature = after.review.at("moves");
-    const int secondary = new_unpacked.second[48];
-    if (!signature.empty() || secondary) {
-        MoveFiles moves(plan, folder, before, after);
-        if (!signature.empty()) {
-            const auto main = signature[0].at("target_slots")[0].get<int>();
-            const auto variant = signature[0].at("target_slots")[1].get<int>();
-            const bool slot_owned = packed_owned &&
-                (current.first[main] == old_unpacked.first[main] || current.first[main] == new_unpacked.first[main]) &&
-                moves.safe_to_replace(main) && moves.safe_to_replace(variant);
-            const auto disposition = !slot_owned ? "conflict" :
-                (moves.matches(main, after) && moves.matches(variant, after) && current.first[main] == new_unpacked.first[main]
-                    ? "already" : "change");
-            const std::string name = record.id == 0x0301 ? "Spinebuster" : "Arm Dragon Screw";
-            changes.push_back(origin_edit(name + " / maç yuvaları " + std::to_string(main) + "/" + std::to_string(variant),
-                ojson::array({moves.slot(main), moves.slot(variant)}),
-                ojson::array({after.slots.at("slots")[main], after.slots.at("slots")[variant]}), disposition));
-            changes.push_back(origin_edit(name + " / Edit Mode yuvası " + std::to_string(main),
-                slot_json(current.first[main]), slot_json(new_unpacked.first[main]), disposition));
-            if (slot_owned) {
-                moves.replace(main);
-                moves.replace(variant);
-                desired.first[main] = new_unpacked.first[main];
-                fixes |= SN_SIGNATURE_MOVES;
-            }
+    for (const auto& signature : after.review.at("moves")) {
+        const auto slots = signature.at("target_slots").get<std::vector<int>>();
+        const int main = slots.front();
+        if (base.first[main] == target.first[main] &&
+            std::none_of(slots.begin(), slots.end(), [&](int slot) { return moves.differs(slot); })) continue;
+        const bool safe = packed_owned && (current.first[main] == base.first[main] || current.first[main] == target.first[main]) &&
+            std::all_of(slots.begin(), slots.end(), [&](int slot) { return moves.safe_to_replace(slot); });
+        const bool already = current.first[main] == target.first[main] &&
+            std::all_of(slots.begin(), slots.end(), [&](int slot) { return moves.matches(slot, after); });
+        const char* status = !safe ? "conflict" : (already ? "already" : "change");
+        auto match_before = ojson::array(), match_after = ojson::array();
+        for (const int slot : slots) {
+            match_before.push_back(moves.slot(slot));
+            match_after.push_back(after.slots.at("slots")[slot]);
         }
-        const bool cpu_dependencies = secondary > 0 && moves.matches(secondary, after) &&
-            desired.first[secondary] == new_unpacked.first[secondary];
-        ability(48, "CPU ikinci tercih / yetenek 48", SN_CPU, cpu_dependencies);
-        moves.stage();
+        auto field = origin_edit(signature.at("change").get<std::string>(), match_before, match_after, status);
+        field["slots"] = slots;
+        field["packed_before"] = slot_json(current.first[main]);
+        field["packed_after"] = slot_json(target.first[main]);
+        field["evidence"] = signature;
+        changes.push_back(std::move(field));
+        if (safe && !already) {
+            for (const int slot : slots) moves.replace(slot);
+            desired.first[main] = target.first[main];
+        }
+    }
+    const auto editor = value_at(after.review, "edit_mode_carriers");
+    for (const auto& item : editor) {
+        const int slot = item.at("slot");
+        if (three_way(slot_json(base.first[slot]), slot_json(target.first[slot]), slot_json(current.first[slot]),
+            "Edit Mode / " + std::to_string(slot), changes, packed_owned && moves.matches(slot, after)))
+            desired.first[slot] = target.first[slot];
+        changes.back()["evidence"] = item;
     }
 
+    ability(1, "Stance / yetenek 1", true, base.second[1]);
+    const auto preference = [&](int field, const char* label, int from, int dependency) {
+        if (from == target.second[field]) return;
+        ability(field, label, dependency > 0 && moves.matches(dependency, after) &&
+            desired.first[dependency] == target.first[dependency], from);
+    };
+    preference(45, "CPU birinci tercih / yetenek 45", base.second[45], target.second[45]);
+    int old_secondary = base.second[48], cpu_dependency = target.second[48];
+    if (profile == PolishProfile::original && owns_prior_profile && value_at(prior, "profile") == profile_name(PolishProfile::enhanced) &&
+        id == "monday_night_raw_1_1_0902" && value_at(prior_enhanced, "enhanced") == 196 &&
+        value_at(prior_enhanced, "original") == 0 && !cpu_dependency) {
+        old_secondary = cpu_dependency = 196;
+    }
+    const bool selecting_enhanced_cpu = profile == PolishProfile::enhanced && after.review.contains("enhanced_cpu");
+    if (selecting_enhanced_cpu && (!report_origin || (!prior.is_null() && !owns_prior_profile))) {
+        changes.push_back(origin_edit("CPU ikinci tercih / yetenek 48", current.second[48], target.second[48], "conflict"));
+        row["report_conflict"] = "Profil geri dönüşü için mevcut kaynak raporu doğrulanamadı.";
+    } else {
+        preference(48, "CPU ikinci tercih / yetenek 48", old_secondary, cpu_dependency);
+    }
+    row["installed_before"] = {{"stance", current.second[1]}, {"cpu_primary", current.second[45]}, {"cpu_secondary", current.second[48]}};
+    row["proposed_after"] = {{"stance", desired.second[1]}, {"cpu_primary", desired.second[45]}, {"cpu_secondary", desired.second[48]}};
+    if (override.contains("moveset")) row["user_moveset_override"] = true;
     wrestler["moveset"] = codec.patch(hex, current, desired);
+    moves.stage();
     plan.stage_json(wrestler_path, wrestler, original);
 
-    const auto actual_subset = (fixes != 0 && fixes != SN_ALL_FIXES) ? std::optional(codec.convert(record, fixes)) : std::nullopt;
-    const auto& effective = fixes == 0 && old_unpacked != new_unpacked ? before : (actual_subset ? *actual_subset : after);
-    row["before"] = coverage(before);
-    row["after"] = coverage(effective);
-
-    const auto report_path = folder / "conversion.json";
-    auto report = plan.json(report_path);
+    ojson written_fields = ojson::array();
+    for (const auto& field : changes) if (field.at("status") == "change") written_fields.push_back(field);
+    row["fields"] = std::move(changes);
+    if (written_fields.empty()) return;
+    if (!report_origin || (!prior.is_null() && !owns_prior_profile)) {
+        row["report_conflict"] = "Önceki conversion.json saklandı. Uygulanan alanlar işlem raporunda.";
+        return;
+    }
+    // Keep the original source report and any unknown metadata, including the
+    // pilot's legacy report. The receipt describes only fields written here.
     const auto original_report = report;
-    if (!report.is_object() || report.value("id", "") != saturday_night_id(record) ||
-        report.value("source_sha256", "") != game_info(SATURDAY_NIGHT_GAME)->sha256 || !report.contains("moveset")) {
-        row["fields"].push_back(origin_edit("conversion.json", nullptr, nullptr, "conflict"));
-        return;
-    }
-    const auto history = value_at(report, "saturday_night_polish");
-    const auto report_hash = sha256_hex(json_bytes(report["moveset"]));
-    const bool known_report = same_json(report["moveset"], before.report) || same_json(report["moveset"], after.report) ||
-        (history.is_object() && history.value("report_sha256", "") == report_hash);
-    if (!known_report || (!history.is_null() && (!history.is_object() || history.value("schema", 0) != 1))) {
-        row["fields"].push_back(origin_edit("conversion.json", nullptr, nullptr, "conflict"));
-        return;
-    }
-    report["moveset"] = effective.report;
-    report["saturday_night_polish"] = {
-        {"schema", 1}, {"source_review", effective.review}, {"baseline", row["before"]}, {"converted", row["after"]},
-        {"installed_stance", desired.second[1]}, {"installed_cpu_secondary", desired.second[48]},
-        {"report_sha256", sha256_hex(json_bytes(report["moveset"]))}
-    };
+    auto receipt = prior.is_object() ? prior : ojson::object();
+    receipt["schema"] = 1;
+    receipt["profile"] = profile_name(profile);
+    receipt["source_review"] = after.review;
+    receipt["fields"] = written_fields;
+    receipt["installed"] = row["proposed_after"];
+    report["combined_polish_v2"] = std::move(receipt);
     plan.stage_json(report_path, report, original_report);
-    if (!same_json(original_report, report))
-        row["fields"].push_back(origin_edit("conversion.json / kapsam", value_at(original_report, "saturday_night_polish").is_null() ?
-            ojson("478e1a5") : value_at(value_at(original_report, "saturday_night_polish"), "converted"),
-            row["after"], "change"));
 }
 
 std::optional<std::string> stable_member(const ojson& member, const RosterFiles& roster, const fs::path& collection) {
@@ -653,11 +740,14 @@ bool verified_origin(const ojson& record, const WmRecord& source, const char* ga
 
 std::string preview_hash(const PolishFiles& plan) {
     ojson items = ojson::array();
-    if (plan.recovery) {
-        const auto journal = read_snapshot(plan.root, *plan.recovery / "journal.json");
+    items.push_back({utf8(plan.root), plan.profiles});
+    if (plan.recovery || plan.restore) {
+        const auto& path = plan.recovery ? *plan.recovery : *plan.restore;
+        const auto journal = read_snapshot(plan.root, path / "journal.json");
         if (!journal) fail("Yedek günlüğü artık yerinde değil.");
-        items.push_back({utf8(*plan.recovery), sha256_hex(*journal)});
-    } else {
+        items.push_back({utf8(path), sha256_hex(*journal), bool(plan.restore)});
+    }
+    if (!plan.recovery) {
         for (const auto& [path, bytes] : plan.seen)
             items.push_back({utf8(path), bytes ? ojson(sha256_hex(*bytes)) : ojson(nullptr)});
         for (const auto& change : plan.changes) items.push_back({utf8(change.path), sha256_hex(change.bytes)});
@@ -666,74 +756,167 @@ std::string preview_hash(const PolishFiles& plan) {
 }
 } // namespace
 
-PolishPreview preview_saturday_night_polish(const fs::path& game) {
+const char* profile_name(PolishProfile profile) {
+    return profile == PolishProfile::enhanced ? "Enhanced Wrestler Authenticity" : "Original ROM Accurate";
+}
+
+namespace {
+std::shared_ptr<PolishFiles> start_preview(const fs::path& game) {
     auto plan = std::make_shared<PolishFiles>();
     plan->root = fs::canonical(detail::installation(game));
     ensure_game_closed(plan->root);
-    if ((plan->recovery = pending(plan->root)))
-        return {{{"status", "recovery_required"}, {"backup", utf8(*plan->recovery)}, {"preview_id", preview_hash(*plan)}}, plan};
+    plan->recovery = pending(plan->root);
+    return plan;
+}
 
-    Roms roms(plan->root / "roms");
-    const auto image = roms.rom(SATURDAY_NIGHT_GAME);
-    if (!image || !roms.rom("nomercy"))
-        fail("Rötuş önizlemesi için yerel Saturday Night USA v1.0 ve No Mercy USA Rev 1 ROM'ları gerekiyor.");
-    const SaturdayNightRom source(*image);
-    SaturdayNightMoveConverter codec(roms, plan->root / "firstrun/romimport", source);
-    plan->items = inventory(plan->root);
-    const auto roster = discover(*plan);
-    ojson rows = ojson::array();
-    std::map<std::string, ojson> relations;
+PolishPreview recovery_preview(const std::shared_ptr<PolishFiles>& plan) {
+    return {{{"status", "recovery_required"}, {"backup", utf8(*plan->recovery)},
+        {"preview_id", preview_hash(*plan)}}, plan};
+}
+
+ojson plan_collection(PolishFiles& plan, const RosterFiles& roster, Roms& roms, const WmHackRom& source,
+                      PolishProfile profile, ojson& rows) {
+    const bool saturday = std::string_view(source.game()) == SATURDAY_NIGHT_GAME;
+    const auto* fingerprint = game_info(source.game())->sha256;
+    WmHackMoveConverter codec(roms, plan.root / "firstrun/romimport", source);
+    size_t reviewed = 0, installed = 0;
     for (const auto& record : source.roster()) {
-        if (!record.moves || !record.abilities) continue;
-        const auto id = saturday_night_id(record);
+        if (!record.moves || !record.abilities || !installable(source.role(record))) continue;
+        ++reviewed;
+        const auto id = source.id(record);
         const auto location = roster.by_id.find(roster_id(id));
         if (location == roster.by_id.end()) continue;
+        ++installed;
         std::string name, short_name;
         wm_names(record.raw_name, name, short_name);
-        ojson row = {{"id", id}, {"name", saturday_night_text(name)}, {"fields", ojson::array()}};
-        const auto checkpoint = plan->changes.size();
+        ojson row = {{"id", id}, {"name", saturday_night_text(name)}, {"pack", source.game()},
+            {"profile", profile_name(profile)}, {"fields", ojson::array()}};
+        const auto checkpoint = plan.changes.size();
         try {
             if (location->second.size() != 1) fail("Kalıcı güreşçi kimliği birden fazla klasörde var.");
             const auto& folder = location->second.front();
-            if (!verified_origin(plan->json(folder / "wrestler.json"), record)) fail("Kaynak ROM ve güreşçi kimliği doğrulanamadı.");
-            const auto before = codec.convert(record, 0);
-            const auto after = codec.convert(record);
-            relations.emplace(id, after.review.at("relations"));
+            if (!verified_origin(plan.json(folder / "wrestler.json"), record, source.game(), source.title()))
+                fail("Kaynak ROM ve güreşçi kimliği doğrulanamadı.");
+            const auto before = codec.convert(record, saturday ? 0u : unsigned(SN_ALL_FIXES));
+            const auto after = codec.convert(record, move_fixes(profile));
             row["path"] = utf8(folder);
-            plan_wrestler(*plan, folder, record, codec, before, after, row);
+            plan_wrestler(plan, folder, codec, before, after, profile, id, fingerprint, row);
         } catch (const std::exception& e) {
-            plan->changes.resize(checkpoint);
+            plan.changes.resize(checkpoint);
+            row["fields"] = ojson::array();
             row["conflict"] = e.what();
         }
         rows.push_back(std::move(row));
     }
-    ojson rivalry;
-    try { rivalry = plan_rivals(*plan, roster, relations); }
-    catch (const std::exception& e) { rivalry = {{"conflict", e.what()}, {"pairs", ojson::array()}}; }
-    return {{{"status", plan->changes.empty() ? "unchanged" : "preview"},
-        {"preview_id", preview_hash(*plan)}, {"files", plan->changes.size()},
-        {"wrestlers", std::move(rows)}, {"relationships", std::move(rivalry)}}, plan};
+    return {{"source", source.title()}, {"profile", profile_name(profile)}, {"source_roster", reviewed}, {"installed", installed}};
 }
 
-ojson apply_saturday_night_polish(const PolishPreview& preview) {
+std::optional<fs::path> last_completed(const fs::path& root) {
+    std::optional<fs::path> latest;
+    for (const auto& folder : journals(root, backups)) {
+        if (!read_snapshot(root, folder / "complete")) continue;
+        const auto journal = json_of(read_snapshot(root, folder / "journal.json"), folder / "journal.json");
+        if (value_at(journal, "kind") == "polish" && (!latest || folder > *latest)) latest = folder;
+    }
+    return latest;
+}
+} // namespace
+
+PolishPreview preview_roster_polish(const fs::path& game, const PolishOptions& options) {
+    auto plan = start_preview(game);
+    if (plan->recovery) return recovery_preview(plan);
+    if (!options.saturday && !options.monday) fail("Rötuş için en az bir koleksiyon seçin.");
+    plan->items = inventory(plan->root);
+    const auto roster = discover(*plan);
+    Roms roms(plan->root / "roms");
+    ojson packs = ojson::array(), rows = ojson::array();
+    const auto add = [&](const auto& make_source, const char* game_id, const char* title, PolishProfile profile) {
+        plan->profiles[game_id] = profile_name(profile);
+        const auto has_imported_id = std::any_of(roster.by_id.begin(), roster.by_id.end(), [&](const auto& entry) {
+            return entry.first.starts_with(std::string(game_id) + "_");
+        });
+        if (!has_imported_id) {
+            packs.push_back({{"source", title}, {"profile", profile_name(profile)}, {"installed", 0}});
+            return;
+        }
+        const auto image = roms.rom(game_id);
+        if (!image) fail("Kurulu kadronun kaynağını doğrulamak için şu yerel ROM gerekli: %s.", title);
+        if (!roms.rom("nomercy")) fail("Yerel WWF No Mercy USA Rev 1 ROM'u gerekli.");
+        packs.push_back(plan_collection(*plan, roster, roms, make_source(*image), profile, rows));
+    };
+    if (options.saturday)
+        add([](const Bytes& rom) { return SaturdayNightRom(rom); }, SATURDAY_NIGHT_GAME, SATURDAY_NIGHT_TITLE, *options.saturday);
+    if (options.monday)
+        add([](const Bytes& rom) { return MondayNightRawRom(rom); }, MONDAY_NIGHT_RAW_GAME, MONDAY_NIGHT_RAW_TITLE, *options.monday);
+    ojson files = ojson::array();
+    for (const auto& change : plan->changes) files.push_back(utf8(change.path));
+    return {{{"status", plan->changes.empty() ? "unchanged" : "preview"},
+        {"preview_id", preview_hash(*plan)}, {"files", plan->changes.size()}, {"paths", std::move(files)},
+        {"packs", std::move(packs)}, {"wrestlers", std::move(rows)},
+        {"relationships", {{"status", "preserved"}, {"pairs", ojson::array()}}}}, plan};
+}
+
+PolishPreview preview_polish_rollback(const fs::path& game) {
+    auto plan = start_preview(game);
+    if (plan->recovery) return recovery_preview(plan);
+    plan->restore = last_completed(plan->root);
+    if (!plan->restore) return {{{"status", "unchanged"}, {"files", 0}}, plan};
+    const auto path = *plan->restore / "journal.json";
+    const auto journal = json_of(plan->observe(path), path);
+    ojson files = ojson::array();
+    std::set<fs::path> blocked;
+    for (const auto& row : journal.at("files")) {
+        const auto relative = journal_path(row);
+        const auto status = journal_status(plan->observe(relative), row);
+        if (status == "conflict") blocked.insert(change_group(relative));
+        files.push_back({{"path", utf8(relative)}, {"status", status}});
+    }
+    for (auto& file : files)
+        if (blocked.contains(change_group(journal_path(file)))) file["status"] = "conflict";
+    return {{{"status", "rollback_preview"}, {"backup", utf8(*plan->restore)}, {"paths", std::move(files)},
+        {"preview_id", preview_hash(*plan)}}, plan};
+}
+
+ojson apply_roster_polish(const PolishPreview& preview) {
     if (!preview.files) fail("Önizleme oluşturulmadı.");
     const auto& plan = *preview.files;
     detail::InstallationLock lock(plan.root);
     ensure_game_closed(plan.root);
-    // Keep the executable closed throughout the file transaction. Windows will
-    // refuse a new process that needs a conflicting open of this executable.
     const Handle game(CreateFileW((plan.root / "Ultimate No Mercy.exe").c_str(), GENERIC_READ, 0, nullptr,
         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
     if (game.h == INVALID_HANDLE_VALUE) fail("Oyun kapatılamadı veya çalışıyor. Güncelleme durduruldu.");
     if (pending(plan.root) != plan.recovery || preview_hash(plan) != preview.report.at("preview_id"))
         fail("Yedek durumu değişti. Önizlemeyi yeniden oluşturun.");
     if (plan.recovery) return rollback(plan.root, *plan.recovery);
-    auto result = write_transaction(plan);
+    if (plan.restore) {
+        if (last_completed(plan.root) != plan.restore) fail("Son yedek değişti. Geri alma önizlemesini yenileyin.");
+        for (const auto& [path, bytes] : plan.seen)
+            if (read_snapshot(plan.root, path) != bytes) fail("Geri alma önizlemesinden sonra dosya değişti: %s", utf8(path).c_str());
+        durable_new(plan.root / *plan.restore / "rollback-requested", Bytes{'1'});
+        return rollback(plan.root, *plan.restore);
+    }
+    auto result = write_transaction(plan, "polish");
     result["preview"] = preview.report;
+    if (result.at("status") == "applied") {
+        ojson written = ojson::array();
+        for (const auto& row : preview.report.at("wrestlers")) {
+            for (auto field : row.at("fields")) {
+                if (field.at("status") != "change") continue;
+                field["id"] = row.at("id");
+                field["status"] = "applied";
+                written.push_back(std::move(field));
+            }
+        }
+        result["applied_fields"] = std::move(written);
+        result["readback_verified"] = true;
+    }
     return result;
 }
 
 void detail::check_game_closed(const fs::path& root) { ensure_game_closed(root); }
+void detail::check_no_pending_polish(const fs::path& root) {
+    if (pending(root)) fail("İçe aktarmadan önce yarım kalmış rötuş işlemini geri alın.");
+}
 
 namespace {
 ojson add_wm_hack_rivals(const fs::path& root, const WmHackRom& source, const fs::path& file, const char* owner) {
@@ -759,7 +942,7 @@ ojson add_wm_hack_rivals(const fs::path& root, const WmHackRom& source, const fs
         relations.emplace(id->second, saturday_night_relations(decoded.second, ids));
     }
     auto report = plan_rivals(plan, installed, relations, file, owner, source.game());
-    report["write"] = write_transaction(plan);
+    report["write"] = write_transaction(plan, "relationships");
     return report;
 }
 } // namespace

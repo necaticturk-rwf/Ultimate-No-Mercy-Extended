@@ -68,13 +68,36 @@ int saturday_night_install_command(const fs::path& game);
 #include "ri_cli_ports.inc"       // ri_cli ports <roms> <ri data> <out> [step ...]
 #include "ri_cli_photos.inc"      // ri_cli photos <roms> <ri data> <out> [ports | nm]
 
+static importer::PolishProfile parse_profile(std::string_view profile) {
+    if (profile == "original") return importer::PolishProfile::original;
+    if (profile == "enhanced") return importer::PolishProfile::enhanced;
+    fail("Use original or enhanced for each selected collection.");
+}
+
+static importer::PolishOptions polish_options(int first, int argc, char** argv) {
+    if (first == argc) return {};
+    importer::PolishOptions options{std::nullopt, std::nullopt};
+    for (int i = first; i < argc; i += 2) {
+        const std::string_view flag = argv[i];
+        if (i + 1 >= argc || (flag != "--saturday" && flag != "--monday"))
+            fail("Use --saturday <profile> and/or --monday <profile>.");
+        auto& profile = flag == "--saturday" ? options.saturday : options.monday;
+        if (profile) fail("Choose a profile only once per collection.");
+        profile = parse_profile(argv[i + 1]);
+    }
+    return options;
+}
+
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
              "  ri_cli roster-scan <game-directory>\n"
-             "  ri_cli roster-import <game-directory> [wrestler-ID ...]\n"
-             "  ri_cli roster-polish-preview <game-directory>\n"
-             "  ri_cli roster-polish-apply <game-directory> <preview-id>\n"
+             "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [wrestler-ID ...]\n"
+             "  ri_cli roster-polish-preview <game-directory> [--saturday profile] [--monday profile]\n"
+             "  ri_cli roster-polish-apply <game-directory> <preview-id> [--saturday profile] [--monday profile]\n"
+             "  ri_cli roster-polish-rollback-preview <game-directory>\n"
+             "  ri_cli roster-polish-rollback-apply <game-directory> <preview-id>\n"
+             "  Profiles: original (default), enhanced. Omitting both polish flags selects Saturday Night.\n"
              "  ri_cli saturday-night-install-pilot <game-directory>\n"
              "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
              "  ri_cli saturday-night-model <rom-directory> <new-output-directory>\n"
@@ -97,25 +120,42 @@ int main(int argc, char** argv) {
             return scan.ready ? 0 : 1;
         }
         if (cmd == "roster-import") {
-            const std::vector<std::string> selected(argv + 3, argv + argc);
+            importer::ImportProfiles profiles;
+            int first_id = 3;
+            while (first_id < argc && std::string_view(argv[first_id]).starts_with("--")) first_id += 2;
+            if (first_id > argc) fail("Missing import profile.");
+            if (first_id > 3) {
+                const auto options = polish_options(3, first_id, argv);
+                if (options.saturday) profiles.saturday = *options.saturday;
+                if (options.monday) profiles.monday = *options.monday;
+            }
+            const std::vector<std::string> selected(argv + first_id, argv + argc);
             const auto batch = importer::import_game(argv[2], selected, [](size_t done, size_t total, const ojson& row) {
                 fprintf(stderr, "%zu/%zu %s - %s\n", done, total, row.at("name").get<std::string>().c_str(),
                     row.at("status").get<std::string>().c_str());
                 return true;
-            });
+            }, true, profiles);
             puts(batch.dump(2).c_str());
             for (const auto& row : batch.at("wrestlers"))
                 if (row.at("status") == "failed") return 1;
             return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
         }
-        if (cmd == "roster-polish-preview" && argc == 3) {
-            puts(importer::preview_saturday_night_polish(fs::u8path(argv[2])).report.dump(2).c_str());
-            return 0;
-        }
-        if (cmd == "roster-polish-apply" && argc == 4) {
-            const auto preview = importer::preview_saturday_night_polish(fs::u8path(argv[2]));
-            if (preview.report.at("preview_id") != argv[3]) fail("Preview expired. Review a new preview before applying.");
-            const auto result = importer::apply_saturday_night_polish(preview);
+        if (cmd == "roster-polish-preview" || cmd == "roster-polish-apply" ||
+            cmd == "roster-polish-rollback-preview" || cmd == "roster-polish-rollback-apply") {
+            const bool apply = cmd.ends_with("-apply");
+            const bool rollback = cmd.starts_with("roster-polish-rollback-");
+            const int first_option = apply ? 4 : 3;
+            if (argc < first_option || (rollback && argc != first_option)) fail("Missing preview ID or unexpected arguments.");
+            const auto root = fs::u8path(argv[2]);
+            const auto preview = rollback ? importer::preview_polish_rollback(root) :
+                importer::preview_roster_polish(root, polish_options(first_option, argc, argv));
+            if (!apply) {
+                puts(preview.report.dump(2).c_str());
+                return 0;
+            }
+            if (!preview.report.contains("preview_id") || preview.report.at("preview_id") != argv[3])
+                fail("Preview expired. Review a new preview before applying.");
+            const auto result = importer::apply_roster_polish(preview);
             puts(result.dump(2).c_str());
             return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
         }

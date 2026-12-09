@@ -256,15 +256,16 @@ public:
         return out;
     }
 
-    ojson write(const std::string& id, const fs::path& stage) override {
+    ojson write(const std::string& id, const fs::path& stage, importer::PolishProfile profile) override {
         for (const auto& record : source_->roster()) {
             if (source_->id(record) == id && installable(source_->role(record)))
-                return write_wrestler(record, stage, true);
+                return write_wrestler(record, stage, true, profile);
         }
         fail("%s: unknown or excluded wrestler ID", title());
     }
 
-    ojson write_wrestler(const WmRecord& wrestler, const fs::path& stage, bool full) {
+    ojson write_wrestler(const WmRecord& wrestler, const fs::path& stage, bool full,
+                       importer::PolishProfile profile = importer::PolishProfile::original) {
         if (!select_) select_ = std::make_unique<SelectImage>(prepare_select(*source_));
         Captures captures = capture(*source_, *select_, wrestler);
         auto& report = captures.report;
@@ -287,7 +288,7 @@ public:
         report["status"] = "model_component";
         if (full) {
             if (!moves_) moves_ = std::make_unique<WmHackMoveConverter>(roms_, data_, *source_);
-            const auto moves = moves_->convert(wrestler);
+            const auto moves = moves_->convert(wrestler, importer::move_fixes(profile));
             write_moves(stage, moves);
 
             ojson looks = ojson::array();
@@ -315,6 +316,8 @@ public:
             report["name"] = saturday_night_text(name);
             report["moveset"] = moves.report;
             report["move_dependencies_validated"] = true;
+            report["combined_polish_v2"] = {{"schema", 1}, {"profile", importer::profile_name(profile)},
+                {"source_review", moves.review}};
             if (!saturday_) {
                 report["source_code"] = strf("0x%04X", wrestler.id);
                 report["source_roster_index"] = wrestler.k;

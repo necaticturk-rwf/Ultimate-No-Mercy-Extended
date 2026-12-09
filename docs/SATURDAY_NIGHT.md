@@ -26,12 +26,13 @@ ekleyebilir. Var olan sayfa dosyası güncellendiğinde özgün içerik `select_
 
 ## Kurulu güreşçilere rötuş uygulama
 
-1. Oyunu kapatın ve importer’da oyun klasörünü seçin. **Saturday Night rötuşlarını uygula** düğmesine basın.
+1. Oyunu kapatın ve importer’da oyun klasörünü seçin. Saturday Night profilini seçip **SN rötuşlarını önizle** düğmesine basın.
 2. Raporda alanların eski ve önerilen değerlerini inceleyin. **Korundu** satırları kullanıcının düzenlediği veya
    kaynağı doğrulanamayan alanları gösterir. İsterseniz önizlemeyi **Raporu kaydet** ile dışarı alın.
 3. **Önizlemeyi uygula** düğmesini seçin. Importer önce yedekleri oyun klasöründeki
-   `.unm-saturday-night-backups` dizinine yazar. Bir işlem yarıda kalırsa sonraki önizleme
-   **Yarım kalan güncellemeyi geri al** seçeneğini gösterir.
+   `.unm-roster-polish-backups` dizinine yazar. Yarım kalan işlem sonraki önizlemede geri alınabilir.
+
+İki kadroyu birlikte güncelleme ve profil değiştirme adımları birleşik kılavuzda bulunur. [Birleşik rötuş kılavuzu](COMBINED_POLISH.md)
 
 Araç güreşçileri kalıcı kimlikle bulur. Rötuş; paketlenmiş hareketleri, ilgili maç yuvalarını ve dönüşüm raporlarını
 alan bazında karşılaştırır. `wrestler.override.json` ile tanımlanan hareket paketi kullanıcının düzenlemesi olarak

@@ -59,6 +59,8 @@ struct SaturdayNightMoves {
 enum SaturdayNightFix : unsigned {
     SN_STANCE = 1, SN_SIGNATURE_MOVES = 2, SN_CPU = 4,
     SN_ALL_FIXES = SN_STANCE | SN_SIGNATURE_MOVES | SN_CPU,
+    WM_HACK_POLISH_V2 = 8,
+    WM_HACK_ENHANCED = 16,
 };
 
 // Reuse the ROM animation indices, move records and packing state for a whole conversion session.

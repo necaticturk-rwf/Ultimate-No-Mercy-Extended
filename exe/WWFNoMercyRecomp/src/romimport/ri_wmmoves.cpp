@@ -1624,7 +1624,8 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         }
         return true;
     };
-    const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category, bool native_variant = false) {
+    const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category,
+                                 bool native_variant = false, uint32_t native_variant_flags = 0) {
         const int move = slot.m;
         if (on <= 0 || on == 0xFFFF || (!native_variant && !compatible(move, on))) return false;
         constexpr uint32_t slot_flags = 0xE000;
@@ -1646,7 +1647,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             // An explicitly verified native child may use Rev 1's record type.
             // Its motion, continuation and non-slot flags still have to match.
             if (native_variant && (!same || continues || I.nm_shape(on).first ||
-                (I.wm_flags(move) & ~slot_flags) != (I.nm_flags(on) & ~slot_flags))) return false;
+                ((I.wm_flags(move) ^ I.nm_flags(on)) & ~slot_flags) != native_variant_flags)) return false;
             conversion = same ? "identical_motion" : "source_animation";
             if (!same) {
                 // Aerial splashes can have a continuation record with no continuation animation
@@ -1830,7 +1831,12 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             const bool native_child = base.m == 3350 && carrier == 3510 && I.wm_rec(3352) && I.nm_rec(3512) &&
                 I.wm_rec(3352)[3] == 100 && I.nm_rec(3512)[3] == 0 &&
                 same_files({I.WM1[3350] + 0x19DB, I.WM1[3350] + 0x19DC}, I.NM1[3510] + 0x3322);
-            if (!legal(94, carrier) || !append_move(103, 95, variant, carrier + 2, "derived", native_child)) continue;
+            // Rev 1's Boss Man catch keeps the native type and flag 0x04000000.
+            // Both catch animations must match; the opening stays on the source pair.
+            const bool bossman = (fixes & WM_HACK_POLISH_V2) && base.m == 3330 && carrier == 3460 &&
+                I.wm_rec(3332) && I.nm_rec(3462) && I.wm_rec(3332)[3] == 100 && I.nm_rec(3462)[3] == 0;
+            if (!legal(94, carrier) || !append_move(103, 95, variant, carrier + 2, "derived",
+                native_child || bossman, bossman ? 0x04000000u : 0)) continue;
             if (!append_move(102, 94, base, carrier, "primary")) {
                 drop_row(95);
                 match_ids[95] = 0;
@@ -1842,6 +1848,8 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             drop_missing(102);
             fixes_report.push_back({ { "change", "irish_whip_special" }, { "source_slots", {102,103} },
                 { "target_slots", {94,95} }, { "target_moves", {carrier,carrier + 2} }, { "stock_special_dispatch_bit", 4 } });
+            if (bossman) fixes_report.back()["native_catch"] = {
+                {"source_type", 100}, {"target_type", 0}, {"flag_difference", 0x04000000u}, {"pair_identical", true}};
             whip_special = true;
             break;
         }
@@ -1864,6 +1872,29 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 { "source_variant_type", 80 }, { "native_variant_type", 0 } });
         }
     }
+    ojson editor_fixes = ojson::array();
+    if (saturday && (fixes & WM_HACK_POLISH_V2) && wrestler.id == 0x0101) {
+        for (const int slot : {70, 72}) {
+            // Only the stock Edit Mode representation changes. The match keeps
+            // Sid's original Jackknife on its existing source animation pair.
+            if (source_slots[slot].m != 1780 || packed_slots[slot].m != 1280 ||
+                match_ids[slot] != "own:saturday_night_1780_on_1280" || !legal(slot, 1570)) continue;
+            packed_slots[slot].m = 1570;
+            editor_fixes.push_back({{"slot", slot}, {"old", 1280}, {"new", 1570}});
+        }
+    }
+    if (saturday && (fixes & WM_HACK_POLISH_V2) && wrestler.id == 0x0902) {
+        // Cactus Jack's solo gesture has the same actor frames in the ROMs.
+        // Match playback keeps the source record, sound cues and both files.
+        for (const int slot : {228, 235}) {
+            if (source_slots[slot] != Slot{11810, 0, 0, 0} || packed_slots[slot].m != 14160 ||
+                match_ids[slot] != "own:saturday_night_11810_on_14160" || !compatible(11810, 14240) ||
+                I.nm_flags(14240) != I.nm_flags(14160) ||
+                !same_files({I.WM1[11810] + 0x19DB}, I.NM1[14240] + 0x3322) || !legal(slot, 14240)) continue;
+            packed_slots[slot].m = 14240;
+            editor_fixes.push_back({{"slot", slot}, {"old", 14160}, {"new", 14240}, {"same_actor_frames", true}});
+        }
+    }
     const auto cpu_slot = [&](int preferred) {
         if (preferred <= 0 || preferred >= 292) return 0;
         for (const auto& row : slot_rows) {
@@ -1875,8 +1906,14 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     };
     const int secondary = source_abilities[43];
     const bool cpu_fix = !saturday || (fixes & SN_CPU) != 0;
-    if (cpu_fix) abilities[48] = cpu_slot(secondary);
+    const int source_cpu_target = cpu_fix ? cpu_slot(secondary) : 0;
+    if (cpu_fix) abilities[48] = source_cpu_target;
     if (!saturday) abilities[45] = cpu_slot(source_abilities[40]);
+    const bool typhoon_avalanche = !saturday && (fixes & WM_HACK_ENHANCED) && wrestler.id == 0x0902 &&
+        secondary == 262 && !abilities[48] && source_slots[196].m == 6350 && source_slots[196].f4 &&
+        match_bases[196] == 6870 && packed_slots[196].m == 6870 &&
+        match_ids[196] == "own:monday_night_raw_1_1_6350_on_6870";
+    if (typhoon_avalanche) abilities[48] = 196;
     const Bytes packed = I.nm_pack(packed_slots, abilities);
     const auto [roundtrip_slots, roundtrip_abilities] = I.nm_unpack(packed.data(), packed.data() + 0xB8);
     if (roundtrip_abilities[0] != abilities[0]) fail("Saturday Night: target moveset changed the slot layout");
@@ -1903,7 +1940,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     ojson unmapped_values = ojson::array();
     std::vector<int> unmapped_fields{31, 32, 33, 34};
     if (!saturday && source_abilities[40] && !abilities[45]) unmapped_fields.push_back(40);
-    if (!cpu_fix || (secondary && !abilities[48])) unmapped_fields.push_back(43);
+    if (!cpu_fix || (secondary && !source_cpu_target)) unmapped_fields.push_back(43);
     for (const int field : unmapped_fields)
         if (source_abilities[field]) unmapped_values.push_back({ { "source_field", field }, { "value", source_abilities[field] } });
     out.slots = { { "slots", slots }, { "records", records } };
@@ -1941,6 +1978,8 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     out.review["reported_missing_derived"] = reported_derived.size();
     out.review["additional_missing_derived"] = other_derived;
     out.review["entry_and_taunt_slots"] = taunts;
+    if (!editor_fixes.empty()) out.review["edit_mode_carriers"] = std::move(editor_fixes);
+    if (typhoon_avalanche) out.review["enhanced_cpu"] = {{"field", 48}, {"original", 0}, {"enhanced", 196}};
     if (saturday && fixes) out.report["polish"] = out.review;
     if (!saturday) {
         constexpr std::array SOURCE_STYLE{0, 2, 1, 3, 4, 5};
