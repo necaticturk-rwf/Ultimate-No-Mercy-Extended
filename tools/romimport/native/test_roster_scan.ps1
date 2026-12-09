@@ -21,8 +21,10 @@ try {
     [Array]::Clear($header, 0x20, 20)
     [Text.Encoding]::ASCII.GetBytes('ECW House Party SK').CopyTo($header, 0x20)
     [IO.File]::WriteAllBytes((Join-Path $roms 'wrong-version.z64'), $header)
-    $result = & $Importer roster-scan $fixture | ConvertFrom-Json
-    if ($LASTEXITCODE -ne 1 -or $result.ready -or $result.sources.Count -ne 0 -or
+    $scan = Start-Process -FilePath $Importer -ArgumentList 'roster-scan', ('"' + $fixture + '"') -Wait -PassThru `
+        -NoNewWindow -RedirectStandardOutput (Join-Path $fixture 'scan.json')
+    $result = Get-Content -Raw (Join-Path $fixture 'scan.json') | ConvertFrom-Json
+    if ($scan.ExitCode -ne 1 -or $result.ready -or $result.sources.Count -ne 0 -or
         $result.wrestlers.Count -ne 0 -or $result.message -notlike '*ECW House Party SK*v1.2*') {
         throw 'The roster scanner accepted a matching ECW header with the wrong fingerprint.'
     }
