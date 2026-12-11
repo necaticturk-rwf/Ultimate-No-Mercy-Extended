@@ -1,0 +1,29 @@
+NMU CUTSCENE LAB - LOCATION AND INTERACTION LAB (LAB L01 ... L14)
+================================================================
+Tests the documented scene spots (marks), their facing, the doors, walks through several marks, timed
+attacks and reactions, objects in hands, and how Superstars appear and leave.
+
+THE STORIES
+  L01-L07  every documented spot of the hall, locker room, boiler room, pool hall, parking lot, stage
+           and ring. Steve Austin stands on each spot: a wide shot, then the compiler's close shot.
+           Record where he stands and which way he faces. (The snapshot report's section 3 has every
+           mark's numbers; this shows what they look like.)
+  L08-L09  every door of the hall and the parking lot, walking then running, with the door shot.
+  L10      the waypoint walk (TEST_PLAN T-WLK-01): two raw actor commands in a row (20FF460A, then
+           2000490A) should make one walk through every mark between. Then the same running.
+  L11-L12  timed attacks and reactions (TEST_PLAN T-INT-01) in the hall and in the ring: the attacker
+           on spot 1, the receiver on spot 2; both started on the same frame, then with a 12-frame
+           delay. Does the reaction line up with the hit?
+  L13      objects in hands (TEST_PLAN T-INT-03): microphone (3), interview (7), hold out mic (27),
+           drink (13), in the hall and in the ring.
+  L14      appearing, moving and leaving: up to four Superstars appear one by one in the parking lot;
+           one is cut to another spot; one walks out through door 3; the place is cut again without him.
+
+  Cast: Steve Austin ({lead}), The Rock ({foil}); in L14 also Chyna and Kurt Angle.
+
+WHAT TO RECORD
+  Spots: a screenshot of each, where the Superstar stands, which way he faces. Walks: the path, where
+  it stops, any stop or turn at a mark in between. Hits: does the reaction match the hit, with no delay
+  and with the 12-frame delay?
+
+@@STORY LIST@@

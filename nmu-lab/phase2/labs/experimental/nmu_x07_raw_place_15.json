@@ -1,0 +1,100 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Raw place 15",
+ "menu": "LAB X07 RAW PLACE 15",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "EXPERIMENT X07: RAW PLACE 15 (1F000002)\nExpected: Armageddon's stage set\nThis one may crash. A: go"
+    },
+    {
+     "raw": "1F000002"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 33
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 34
+    },
+    {
+     "raw": "6000004A"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "X07-01  RAW PLACE 15, shot 74 locked\nWhich set is this?\nA: the other stage shots"
+    },
+    {
+     "raw": "60000049"
+    },
+    {
+     "say": "X07-02  RAW PLACE 15, shot 73 locked\nA: next"
+    },
+    {
+     "raw": "6000004B"
+    },
+    {
+     "say": "X07-03  RAW PLACE 15, shot 75 locked\nA: next"
+    },
+    {
+     "raw": "6000004C"
+    },
+    {
+     "say": "X07-04  RAW PLACE 15, shot 76 locked\nA: next"
+    },
+    {
+     "say": "End of X07. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

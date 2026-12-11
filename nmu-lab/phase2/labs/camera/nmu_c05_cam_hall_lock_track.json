@@ -1,0 +1,295 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera hall, locked vs tracking",
+ "menu": "LAB C05 HALL LOCK+TRK",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C05: HALL, LOCKED vs TRACKING\n9 shots, each locked then tracking.\nEach: read the label, A, look 2 s. A: start"
+    },
+    {
+     "raw": "6000004F"
+    },
+    {
+     "say": "C05-01  CAM 79  HALL  LOCKED\nFor: close m59, close m56\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 79,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-02  CAM 79  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 59
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 60
+    },
+    {
+     "raw": "60000051"
+    },
+    {
+     "say": "C05-03  CAM 81  HALL  LOCKED\nFor: close m60\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 81,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-04  CAM 81  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 62
+    },
+    {
+     "raw": "60000054"
+    },
+    {
+     "say": "C05-05  CAM 84  HALL  LOCKED\nFor: close m62\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 84,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-06  CAM 84  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 64
+    },
+    {
+     "raw": "6000006B"
+    },
+    {
+     "say": "C05-07  CAM 107  HALL  LOCKED\nFor: close m64\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 107,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-08  CAM 107  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 65
+    },
+    {
+     "raw": "6000006A"
+    },
+    {
+     "say": "C05-09  CAM 106  HALL  LOCKED\nFor: close m65, pair m64+m65\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 106,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-10  CAM 106  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 59
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 60
+    },
+    {
+     "raw": "6000004E"
+    },
+    {
+     "say": "C05-11  CAM 78  HALL  LOCKED\nFor: pair m59+m60, pair m56+m60\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 78,
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "C05-12  CAM 78  HALL  TRACKING\nTracks: {lead} + {foil}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "raw": "60000052"
+    },
+    {
+     "say": "C05-13  CAM 82  HALL  LOCKED\nFor: one, two, wide\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 82,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-14  CAM 82  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 55
+    },
+    {
+     "raw": "6000004D"
+    },
+    {
+     "say": "C05-15  CAM 77  HALL  LOCKED\nFor: door m55\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 77,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-16  CAM 77  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 57
+    },
+    {
+     "raw": "60000053"
+    },
+    {
+     "say": "C05-17  CAM 83  HALL  LOCKED\nFor: door m57\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 83,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C05-18  CAM 83  HALL  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "say": "End of C05. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

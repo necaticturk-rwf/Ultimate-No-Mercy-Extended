@@ -1,0 +1,213 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera hall, glide waits",
+ "menu": "LAB C06 HALL GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C06: HALL, GLIDE-WAIT\n9 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C06-01  NEXT: CAM 79  HALL  GLIDE-WAIT\nFor: close m59, close m56\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004F"
+    },
+    {
+     "say": "C06-01  CAM 79 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 59
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 60
+    },
+    {
+     "say": "C06-02  NEXT: CAM 81  HALL  GLIDE-WAIT\nFor: close m60\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0051"
+    },
+    {
+     "say": "C06-02  CAM 81 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 62
+    },
+    {
+     "say": "C06-03  NEXT: CAM 84  HALL  GLIDE-WAIT\nFor: close m62\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0054"
+    },
+    {
+     "say": "C06-03  CAM 84 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 64
+    },
+    {
+     "say": "C06-04  NEXT: CAM 107  HALL  GLIDE-WAIT\nFor: close m64\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF006B"
+    },
+    {
+     "say": "C06-04  CAM 107 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 65
+    },
+    {
+     "say": "C06-05  NEXT: CAM 106  HALL  GLIDE-WAIT\nFor: close m65, pair m64+m65\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF006A"
+    },
+    {
+     "say": "C06-05  CAM 106 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 59
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 60
+    },
+    {
+     "say": "C06-06  NEXT: CAM 78  HALL  GLIDE-WAIT\nFor: pair m59+m60, pair m56+m60\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004E"
+    },
+    {
+     "say": "C06-06  CAM 78 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "C06-07  NEXT: CAM 82  HALL  GLIDE-WAIT\nFor: one, two, wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0052"
+    },
+    {
+     "say": "C06-07  CAM 82 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 55
+    },
+    {
+     "say": "C06-08  NEXT: CAM 77  HALL  GLIDE-WAIT\nFor: door m55\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004D"
+    },
+    {
+     "say": "C06-08  CAM 77 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 57
+    },
+    {
+     "say": "C06-09  NEXT: CAM 83  HALL  GLIDE-WAIT\nFor: door m57\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0053"
+    },
+    {
+     "say": "C06-09  CAM 83 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C06. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

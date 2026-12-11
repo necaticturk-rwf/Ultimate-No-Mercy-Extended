@@ -1,0 +1,128 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera stage, glide waits",
+ "menu": "LAB C04 STAGE GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C04: STAGE, GLIDE-WAIT\n4 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C04-01  NEXT: CAM 73  STAGE  GLIDE-WAIT\nFor: close m33, close m0\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0049"
+    },
+    {
+     "say": "C04-01  CAM 73 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 33
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 34
+    },
+    {
+     "say": "C04-02  NEXT: CAM 75  STAGE  GLIDE-WAIT\nFor: close m34, close m37\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004B"
+    },
+    {
+     "say": "C04-02  CAM 75 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 33
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 34
+    },
+    {
+     "say": "C04-03  NEXT: CAM 76  STAGE  GLIDE-WAIT\nFor: pair m33+m34, two\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004C"
+    },
+    {
+     "say": "C04-03  CAM 76 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "C04-04  NEXT: CAM 74  STAGE  GLIDE-WAIT\nFor: one, wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF004A"
+    },
+    {
+     "say": "C04-04  CAM 74 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C04. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

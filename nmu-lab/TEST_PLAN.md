@@ -11,11 +11,15 @@ Tags: see [README.md](README.md#classification-legend).
    from a RAM snapshot first; test visually only what the dump shows exists. No opcode is brute-forced; the only
    number ranges tested are the ones the compiler already accepts (animations 0–60, marks 0–98, places 1–8) plus
    places 9–15, which the source shows to be plain scene indices.
-2. **RAM snapshots without code changes.** A QA run with `WCW_QA_STATE` set writes the game's 8 MB of RAM to
-   `state.rdram.bin` when it ends (`exe/WWFNoMercyRecomp/src/main/crash_report.cpp:467`; `qa.ps1:181`). End the run
-   **during** a story scene (the scenario's `"seconds"`), so ovl_b's tables are resident and story.c's taunt
-   redirect is active. Read the snapshot with a small Python script (offset = address − `0x80000000`; big-endian).
-   **[SOURCE VERIFIED]** (snapshot facility)
+2. **RAM snapshots without code changes.** A run with `WCW_QUIT_AFTER=<seconds>` and `WCW_QA_STATE=<x.csv>` set
+   writes the game's memory to `<x>.rdram.bin` just before it closes itself
+   (`exe/WWFNoMercyRecomp/src/main/main.cpp:1531-1560`, `crash_report.cpp:466-468`; `qa.ps1:181`): 8 MB of N64 RAM,
+   then 48 MB of the mods' memory. End the run **during** a story scene, so ovl_b's tables are resident and story.c's
+   taunt redirect is active. The RAM is stored as 32-bit words in the PC's (little-endian) byte order: the byte at
+   N64 address A is at file offset `(A − 0x80000000) XOR 3` (as `qa/pages_dump.py` reads it); a 16- or 32-bit value
+   is then put together big-endian from those bytes. **[SOURCE VERIFIED]** (snapshot facility)
+   *Erratum (Phase 2): the Phase 1 text said the file was simply big-endian; it is not. Phase 2's
+   `1 - Take a snapshot.bat` and `nmu_extract.exe` implement this rule; see `phase2/README.md`.*
 3. **Record everything** at 60 fps with the game's own frame counter visible if possible; note game version,
    build, ROM, story file and step.
 4. **Back up the save** before any test that uses raw `0x80`, `0x90` or `0xA0` (they change story save data).
@@ -58,12 +62,12 @@ Expected from source: every table at the addresses in `exe/WWFNoMercyRecomp/src/
 
 | ID | Question | Procedure | Expected | Record |
 |---|---|---|---|---|
-| T-LOC-02 | Raw places 9–15 | A story in a ring venue; scene: `raw` `19000002` (then `1A` … `1F` in separate runs), cast on marks 33 and 34 by `raw` `2A`, camera shot 74 by `raw` | The stage set of venue P − 6 | Screenshot per P |
+| T-LOC-02 | Raw places 9–15 | A story in a ring venue; scene: `raw` `19000002` (then `1A` … `1F` in separate runs), cast on marks 33 and 34 by actor commands, camera shot 74 by `raw` | The stage set of venue P − 6 | Screenshot per P |
 | T-LOC-03 | Unattributed marks | Only after T-LOC-01: put an actor on each unattributed mark whose coordinates fall inside a set's bounds | He stands in that set | Screenshot table |
 | T-INT-01 | Punch reach between spots 1 and 2 | Each place: `punch` on spot 1, `hurt` then `fall` on spot 2, waits 0 and 12 frames | Contact depends on mark distance | Video |
 | T-INT-02 | A belt carried in a scene | Needs a pack whose scene cast part has `+0xA = belt + 1`: hex-edit a compiled pack (scene cast parts are 12 bytes: five u16 codes, then the u16 at +0xA), or wait for a Phase 2 compiler option | `set_belt_carrier` → belt model on the actor | Video per pose |
 | T-INT-03 | Objects in hands | Play `mic`, `interview`, `hold out mic` in the hall and in the ring; compare with T-ANI-01 flag bits 0–4 | Object kind = bits − 1 | Screenshots |
-| T-WLK-01 | Waypoint walk | Parking lot: `raw` `2A FF 460A` then `2A 00 490A` (marks 70 → 73) | Walk 70 → 71 → 72 → 73 | Video |
+| T-WLK-01 | Waypoint walk | Parking lot: `raw` `20 FF 460A` then `20 00 490A` (actor 0, marks 70 → 73; erratum: Phase 1 wrote `2A`, see RAW_COMMAND_REFERENCE §1, Notation) | Walk 70 → 71 → 72 → 73 | Video |
 | T-FX-01 | Effects 5, 6, 9, 10 | Each effect with `wait` 240 on the stage, in the ring and in the hall | Pyro / light cues on stage; unknown backstage; effect 9: song 0x3E after 40 frames | Video with sound |
 | T-FX-02 | Place transitions 0–3 | Hall → locker room with `"fade": 0`, `1`, `2`, `3` | Different fade directions / speeds | Video |
 | T-FX-03 | Songs and sounds | Effects 0, 1, 2, 4, 9; `"wait"` backstage | Identify sounds `0x15`, `0x49`, `0x4A`, crowd cue `0x4F`, songs `0x37`, `0x3E` | Audio clips |
@@ -93,3 +97,45 @@ Expected from source: every table at the addresses in `exe/WWFNoMercyRecomp/src/
 | A story changes save data | Back up the save; avoid `0x80` / `0x90` / `0xA0` except in a dedicated test |
 | The unexplained 2026-11-01 bubble freeze | Note any freeze with its crash report (`qa\game\crash_reports\`) |
 | Misreading relative animations | Always test on at least three character types |
+
+## 8. Phase 2 lab coverage
+
+Phase 2 (`phase2/`, branch `nmu/cutscene-lab-phase2`) turns this plan into ready-to-run test stories and a
+snapshot tool. Each test step in a lab story has a code (for example `C01-03`) that is shown on screen and has a
+row in the results forms (`phase2/labs/results/`). The table lists which lab stories carry each test of this
+plan; the codes per story are in `phase2/labs/manifest.json`. All of it is **statically validated only**: no
+lab result exists until the tests are run in the game.
+
+| Test | Lab stories (number of test codes) | Note |
+|---|---|---|
+| T-ANI-01 | 00 (1) | `1 - Take a snapshot.bat` + `nmu_extract.exe`, report sections 1 and 0 |
+| T-ANI-01b | 00 (1) | report section 6 (own tables of all four scene actors, entry 14 side by side) |
+| T-CAM-01 | 00 (1) | report section 2 |
+| T-LOC-01 | 00, A18, A28, A38, L01–L09, L14 (74) | report sections 3 (numbers) and the spot stories (looks) |
+| T-VIC-01 | 00 (1) | report section 5 |
+| T-ANI-03 | A01–A03 (19) | the laugh: hall, ring, the McMahons |
+| T-ANI-02 | A10–A39 (198) | IDs 0–60 on Vince McMahon (A10–A19), Steve Austin (A20–A29), Chyna (A30–A39) |
+| T-ANI-04 | A12, A22, A32 (15) | IDs 18–21, 24 on each of the three |
+| T-CAM-02 | C01, C03, C05, C07, C09, C11, C13, X01–X07 (65) | locked shots (raw `6000SSSS`); X01–X07 use the stage shots after a raw place |
+| T-CAM-03 | C01, C03, C05, C07, C09, C11, C13 (44) | tracking (the compiler's camera step) |
+| T-CAM-04 | C15 (6) | F6 during a bubble, a hold, a cut; ring and hall |
+| T-CAM-05 | C02, C04, C06, C08, C10, C12, C14 (44) | glide waits (raw `60FFSSSS`) |
+| T-CAM-06 | — | Not in Phase 2. Needs the snapshot first: only shot numbers that the T-CAM-01 report lists outside the 44 documented ones may be tried. Phase 3. |
+| T-LOC-02 | X01–X07 (28) | raw places 9–15, one story each |
+| T-LOC-03 | — | Not in Phase 2. Needs the T-LOC-01 report first (mark coordinates). Phase 3. |
+| T-INT-01 | L11–L12 (16) | hall and ring, same frame and 12-frame delay |
+| T-INT-02 | — | Not in Phase 2. Needs a hex-edited compiled pack or a compiler change; both are outside Phase 2's "no engine change" scope. |
+| T-INT-03 | L13 (10) |  |
+| T-WLK-01 | L10 (3) | raw `20FF460A` + `2000490A`, then the run version |
+| T-FX-01 | X08–X13 (10) | X11–X13 (hall) are high risk: last |
+| T-FX-02 | X08, X14 (5) |  |
+| T-FX-03 | X08 (6) |  |
+| T-TXT-01 | X15 (1) | raw `30B4TTTT`, TTTT = the compiler's own text ID |
+| T-LIM-01 | — | Not in Phase 2. Not needed for the Phase 2 labs (the largest lab story compiles to under 2.4 KB). Phase 3. |
+| T-LIM-02 | — | Not in Phase 2. As T-LIM-01. Phase 3. |
+| T-DIR-01 | A01 (1) | every lab story ends this way; recorded once (A01-08) |
+| T-DIR-02 | — | Not in Phase 2. No story needed: win an exhibition match with a Superstar from the T-VIC-01 report. After the snapshot. |
+
+The T-ANI-01 row above also asks for a second snapshot **outside** a custom story (the originals of 18–21 and
+24). `1 - Take a snapshot.bat` can do that: start it, then play a scene of the game's own Story Mode instead of
+LAB 00 and wait there; the report's section 0 then says "taunt redirect not active". This is optional.

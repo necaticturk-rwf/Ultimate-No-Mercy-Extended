@@ -1,0 +1,269 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera parking lot, locked vs tracking",
+ "menu": "LAB C13 PARKING LOCK+TRK",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C13: PARKING LOT, LOCKED vs TRACKING\n8 shots, each locked then tracking.\nEach: read the label, A, look 2 s. A: start"
+    },
+    {
+     "raw": "6000006F"
+    },
+    {
+     "say": "C13-01  CAM 111  PARKING LOT  LOCKED\nFor: close m66, close m71\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 111,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-02  CAM 111  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 66
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 67
+    },
+    {
+     "raw": "6000006D"
+    },
+    {
+     "say": "C13-03  CAM 109  PARKING LOT  LOCKED\nFor: close m67\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 109,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-04  CAM 109  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 70
+    },
+    {
+     "raw": "60000073"
+    },
+    {
+     "say": "C13-05  CAM 115  PARKING LOT  LOCKED\nFor: close m70\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 115,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-06  CAM 115  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 66
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 67
+    },
+    {
+     "raw": "60000075"
+    },
+    {
+     "say": "C13-07  CAM 117  PARKING LOT  LOCKED\nFor: pair m66+m67, pair m67+m71\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 117,
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "C13-08  CAM 117  PARKING LOT  TRACKING\nTracks: {lead} + {foil}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "raw": "6000006C"
+    },
+    {
+     "say": "C13-09  CAM 108  PARKING LOT  LOCKED\nFor: one, two, wide\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 108,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-10  CAM 108  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 70
+    },
+    {
+     "raw": "60000070"
+    },
+    {
+     "say": "C13-11  CAM 112  PARKING LOT  LOCKED\nFor: door m70\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 112,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-12  CAM 112  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 72
+    },
+    {
+     "raw": "60000072"
+    },
+    {
+     "say": "C13-13  CAM 114  PARKING LOT  LOCKED\nFor: door m72\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 114,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-14  CAM 114  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 74
+    },
+    {
+     "raw": "60000071"
+    },
+    {
+     "say": "C13-15  CAM 113  PARKING LOT  LOCKED\nFor: door m74\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 113,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C13-16  CAM 113  PARKING LOT  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "say": "End of C13. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

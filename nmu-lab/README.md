@@ -1,10 +1,16 @@
-# NMU Cutscene Lab — Phase 1: Engine Research
+# NMU Cutscene Lab — Engine Research and Verification
 
 Research archive for **NMU Cutscene Lab**, the No Mercy Universe project that aims to turn Ultimate No Mercy's
 Story Mode scene engine into a cutscene production tool for weekly shows and PPV segments.
 
 Phase 1 is **research only**. Nothing in the game, the mod, the compilers or the tools was changed. Every file in
-this directory is documentation.
+this directory (outside `phase2/`) is documentation.
+
+**Phase 2** (`phase2/`, branch `nmu/cutscene-lab-phase2`) adds a Windows **verification toolkit** built on this
+research: a memory snapshot tool that needs no game change, and 78 test stories (Camera, Animation, Location and
+Interaction, Experimental labs) with results forms, packaged as ZIP downloads by GitHub Actions. It is
+statically validated against the game's 0.87.0 story compilers; **it has not been run in the game yet.** Start
+with [phase2/README.md](phase2/README.md).
 
 ## Baseline
 
@@ -51,6 +57,8 @@ game. Test results quoted from the repository are the original developer's, and 
 | [TEST_PLAN.md](TEST_PLAN.md) | The in-game tests that settle the open questions, in priority order |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Phase status, open questions, risks, decisions needed |
 | [SESSION_HANDOVER.md](SESSION_HANDOVER.md) | How to continue this work in a new session |
+| [phase2/README.md](phase2/README.md) | **Phase 2:** the verification toolkit (snapshot tool, labs, packages, static validation) |
+| [phase2/windows/START HERE.txt](phase2/windows/START%20HERE.txt) | Phase 2: the Windows instructions the tester reads |
 
 ## Headline findings
 

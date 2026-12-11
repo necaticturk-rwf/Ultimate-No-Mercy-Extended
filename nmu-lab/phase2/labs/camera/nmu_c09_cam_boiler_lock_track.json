@@ -1,0 +1,143 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera boiler room, locked vs tracking",
+ "menu": "LAB C09 BOILER LOCK+TRK",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "boiler room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C09: BOILER ROOM, LOCKED vs TRACKING\n3 shots, each locked then tracking.\nEach: read the label, A, look 2 s. A: start"
+    },
+    {
+     "raw": "60000077"
+    },
+    {
+     "say": "C09-01  CAM 119  BOILER ROOM  LOCKED\nFor: close m77\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 119,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C09-02  CAM 119  BOILER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 77
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 79
+    },
+    {
+     "raw": "60000076"
+    },
+    {
+     "say": "C09-03  CAM 118  BOILER ROOM  LOCKED\nFor: close m79, pair m77+m79, two\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 118,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C09-04  CAM 118  BOILER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 77
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 79
+    },
+    {
+     "raw": "60000078"
+    },
+    {
+     "say": "C09-05  CAM 120  BOILER ROOM  LOCKED\nFor: one, wide\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 120,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C09-06  CAM 120  BOILER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "say": "End of C09. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

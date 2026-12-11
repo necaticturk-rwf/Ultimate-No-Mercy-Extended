@@ -1,0 +1,64 @@
+NMU CUTSCENE LAB - RUNTIME TABLE EXTRACTION (SNAPSHOT TOOLKIT)
+==============================================================
+Answers TEST_PLAN.md T-ANI-01, T-ANI-01b, T-CAM-01, T-LOC-01 and T-VIC-01 from the game's own memory,
+without changing the game and without recompiling it.
+
+HOW IT WORKS
+  The released Ultimate No Mercy 0.87.0 program already has two test switches (source: exe/WWFNoMercyRecomp/
+  src/main/main.cpp, "WCW_QUIT_AFTER", and crash_report.cpp, crash_report_qa_snapshot):
+    WCW_QUIT_AFTER=<seconds>   the game closes itself that many seconds after its first frame
+    WCW_QA_STATE=<file.csv>    just before it closes, it writes its memory to <file>.rdram.bin
+  "1 - Take a snapshot.bat" sets both for one start of the game, waits for the game to close, and runs
+  tools\nmu_extract.exe on the memory file. The switches are not saved anywhere: the next normal start of
+  the game is exactly as before.
+
+WHAT YOU DO
+  1. Double-click "1 - Take a snapshot.bat". Choose 3, 5 or 8 minutes (5 the first time).
+  2. The game starts. Story Mode - "LAB 00 SNAPSHOT" - pick KANE.
+  3. The scene shows Steve Austin, Vince McMahon, Chyna and The Rock in the ring with the bubble
+     "LAB 00 SNAPSHOT SCENE". Do not press anything. Wait.
+  4. The game closes by itself. The .bat makes the report and opens it in Notepad.
+  Closing the game yourself saves nothing: let the timer close it. If the time ran out before you were
+  in the scene, the report's section 0 says the scene tables were not loaded: run it again with more time.
+
+THE REPORT (reports\snapshot_<date>_<time>\report.txt, and one CSV file per table for Excel)
+  0. CHECKS              was a scene running, is the camera table where the source says, do the
+                         animation values look right, warnings
+  1. SCENE ANIMATIONS    all 61 entries (ID 0-60): value, flags, what the flags mean (entrance,
+                         walk, object in hand, ...) and which lab test plays each one     (T-ANI-01)
+                         animations.csv
+  2. CAMERA MOVES        every camera move in memory, the 44 documented shots with their paths
+                         (cut, straight glide or curved glide), and any shot numbers in the table
+                         that the documents do not list                                    (T-CAM-01)
+                         camera_moves.csv, camera_paths.csv
+  3. CHARACTER MARKS     all 99 marks: x, y, z and facing                                 (T-LOC-01)
+                         marks.csv
+  4. SCENE STAGE LOOKUP  the 28-byte list that turns a scene place into a set              (T-LOC-02)
+                         stage_lookup.csv
+  5. VICTORY SCENES      the 6 victory scene entries: Superstar, scene, song               (T-VIC-01)
+                         victory_scenes.csv
+  6. SCENE ACTORS        the four Superstars in the scene, their positions, and their OWN animation
+                         tables: what IDs 1-60 really play for each of them, with entry 14 ("laugh")
+                         side by side for Vince, Austin, Chyna and The Rock               (T-ANI-01b)
+                         scene_actors.csv, actor_animations.csv, own_tables.csv
+  7. THE SCENE           the scene being played and its first commands
+
+  The numbers are raw game values. Section 6 is the first real evidence for the Vince laugh problem:
+  if Vince's entry 14 differs from the wrestlers', hypothesis H1 (ANIMATION_REFERENCE.md) is confirmed by
+  data; the Animation Lab's A01-A03 then show what it looks like.
+
+OPTIONAL: A SECOND SNAPSHOT OUTSIDE A LAB STORY (T-ANI-01, second part)
+  While a custom story runs, IDs 18-21 and 24 are pointed at the Superstars' own taunts. To see the game's
+  original values for those five, run "1 - Take a snapshot.bat" again (8 minutes), but play a scene of the
+  game's OWN Story Mode instead of LAB 00, and wait in it. Section 0 of that report then says "taunt redirect
+  not active".
+
+CRASH AND FREEZE SNAPSHOTS
+  When the game crashes or freezes it writes its own snapshot (crash_reports\crash_..._rdram.bin or
+  freeze_..._rdram.bin). "2 - Read a snapshot.bat" reads the newest one when the lab's snapshots folder
+  is empty, or any file you drag onto it. If the crash happened during a lab scene, the report shows that
+  scene's state.
+
+SEND BACK
+  The "reports" folder only. Never the .rdram.bin files (56 MB copies of the game's memory, which hold
+  the game's own data).

@@ -1,0 +1,312 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Vince McMahon laugh investigation, ring",
+ "menu": "LAB A02 LAUGH RING",
+ "championship": "world",
+ "cast": {
+  "vin": [
+   "vince_mcmahon",
+   "shane_mcmahon"
+  ],
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "chy": [
+   "chyna",
+   "lita"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "vin",
+       "at": 1
+      },
+      {
+       "who": "stv",
+       "at": 2
+      },
+      {
+       "who": "chy",
+       "at": 3
+      },
+      {
+       "who": "rck",
+       "at": 4
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "ANIMATION LAB A02: THE LAUGH (ID 14), RING\nOne by one, then all four at once.\nA: start"
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "say": "A02-01  {vin}  \"laugh\" (ID 14)\nring, close shot\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "vin",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "A02-02  {stv}  \"laugh\" (ID 14)\nring, close shot\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "stv",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "close",
+     "on": [
+      "chy"
+     ]
+    },
+    {
+     "say": "A02-03  {chy}  \"laugh\" (ID 14)\nring, close shot\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "chy",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rck"
+     ]
+    },
+    {
+     "say": "A02-04  {rck}  \"laugh\" (ID 14)\nring, close shot\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "rck",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "vin",
+      "stv",
+      "chy",
+      "rck"
+     ]
+    },
+    {
+     "say": "A02-05  ALL FOUR laugh at once (ID 14)\nCompare Vince with the others.\nA: play"
+    },
+    {
+     "who": "stv",
+     "do": "laugh"
+    },
+    {
+     "who": "chy",
+     "do": "laugh"
+    },
+    {
+     "who": "rck",
+     "do": "laugh"
+    },
+    {
+     "who": "vin",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "say": "A02-06  {vince} with the NUMBER 14\n(same bytes as \"laugh\": checked by the\ncompilers). A: play"
+    },
+    {
+     "who": "vin",
+     "do": 14,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "A02-07  NEXT: a speech step with do \"laugh\":\nthe camera goes close and the bubble\ncomes up while he laughs. A: go"
+    },
+    {
+     "say": "A02-07  {vince} speaking with \"do\": \"laugh\".\nA: next",
+     "who": "vin",
+     "do": "laugh"
+    },
+    {
+     "say": "End of A02. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Spawning, repositioning, removing",
+ "menu": "LAB L14 SPAWN+REMOVE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ],
+  "third": [
+   "chyna",
+   "lita"
+  ],
+  "fourth": [
+   "kurt_angle",
+   "x_pac"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L14: SPAWN, MOVE, REMOVE\nParking lot. A: start"
+    },
+    {
+     "say": "L14-01  {foil} appears on spot 2\nA: go"
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "L14-02  {third} appears on spot 3\nA: go"
+    },
+    {
+     "who": "third",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil",
+      "third"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "L14-03  {fourth} appears on spot 4\nA: go"
+    },
+    {
+     "who": "fourth",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil",
+      "third",
+      "fourth"
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "L14-04  {lead} cuts from spot 1 to spot 5\nA: go"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 5
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "L14-05  {fourth} walks out through door 3\nA: go"
+    },
+    {
+     "who": "fourth",
+     "do": "walk",
+     "door": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L14-06  The place again, without {fourth}\nA: go"
+    },
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      },
+      {
+       "who": "third",
+       "at": 3
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "End of L14. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

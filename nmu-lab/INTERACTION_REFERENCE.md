@@ -39,10 +39,12 @@ The engine has **no contact, hit or reaction logic** in scenes. Actors play inde
 
 How to synchronize:
 
-* Commands with **wait 0** run in the **same frame**. `2A 00 060F` (actor A punches) followed by `2B FF 0717` (actor
-  B doubles over, wait until done) starts both together. **[SOURCE VERIFIED]**
-* A delayed reaction: give the first command a wait in frames. `2A 0C 060F` then `2B 00 071D` starts the fall
+* Commands with **wait 0** run in the **same frame**. `20 00 060F` (actor 0 punches) followed by `21 FF 0717` (actor
+  1 doubles over, wait until done) starts both together. **[SOURCE VERIFIED]**
+* A delayed reaction: give the first command a wait in frames. `20 0C 060F` then `21 00 071D` starts the fall
   12 frames after the punch. **[SOURCE VERIFIED]**
+* *Erratum (Phase 2): Phase 1 wrote these as `2A …` / `2B …` for "actor A / actor B". Byte 0 is `0x20 + actor`
+  with the actor 0–3, so the real bytes are `20`–`23`; `2A` would name actor 10. See RAW_COMMAND_REFERENCE §1, Notation.*
 * Facing: spots 1 and 2 of each place face each other (**[DOCUMENTED]**), which is what a punch / reaction pair needs.
 * Distance: fixed by the marks. A punch that does not reach is a placement problem, and the marks cannot be moved
   from JSON. **[REQUIRES IN-GAME TEST]** per place.

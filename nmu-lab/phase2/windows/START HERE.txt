@@ -1,0 +1,137 @@
+NMU CUTSCENE LAB - PHASE 2 VERIFICATION TOOLKIT
+================================================
+For Ultimate No Mercy 0.87.0 on Windows. Version: @@VERSION@@
+
+This toolkit checks, in the real game, what the Phase 1 research found in the source code: the scene
+cameras, the scene animations (including the Vince McMahon "laugh" problem), the scene places and doors,
+and a few experiments. You only download, unzip and double-click. Nothing to install, no Python, no
+PowerShell, no command line.
+
+WHAT IT DOES NOT DO
+  * It does not change the game, its program, its settings or your saves.
+  * It adds test stories (files named nmu_*.json) to the game's "stories" folder. It never replaces a
+    story of yours. "9 - Remove all lab stories.bat" takes the lab's stories out again.
+  * It holds no ROM and no game files.
+
+
+1. INSTALL (once)
+-----------------
+  a. Download the ZIP from GitHub.
+  b. Right-click the ZIP - Properties. If there is an "Unblock" box at the bottom, tick it - OK.
+     (Without this, Windows may show a warning for every .bat file.)
+  c. Right-click the ZIP - "Extract All..." - Browse - choose your Ultimate No Mercy folder (the folder
+     that holds "Ultimate No Mercy.exe") - Extract.
+     You now have a folder "NMU Cutscene Lab" there (it may be one folder deeper, which is fine).
+  d. Open the "NMU Cutscene Lab" folder. Everything is started from there by double-clicking.
+
+  If a .bat file cannot find the game, it asks you to drag "Ultimate No Mercy.exe" into its window
+  once; it remembers the folder after that.
+
+  If Windows shows "Windows protected your PC": click "More info" - "Run anyway". The files are plain
+  text .bat files and one small program (tools\nmu_extract.exe) that GitHub built from the source in the
+  project's repository (nmu-lab/phase2/extractor/nmu_extract.c).
+
+  You can unzip several lab packages into the same game folder: they all go into the same
+  "NMU Cutscene Lab" folder. If Windows asks whether to replace files, answer "Replace".
+
+
+2. THE FILES
+------------
+  1 - Take a snapshot.bat           starts the game so that it saves its memory during a lab scene,
+                                    then makes the table report (no clicking in the report needed)
+  2 - Read a snapshot.bat           makes a report from a snapshot again, or from a crash snapshot
+  3 - Install Camera Lab.bat        adds the Camera Lab stories       (LAB C01 ... C15)
+  4 - Install Animation Lab.bat     adds the Animation Lab stories    (LAB A01 ... A39)
+  5 - Install Location Lab.bat      adds the Location Lab stories     (LAB L01 ... L14)
+  6 - Install Experimental Lab.bat  adds the experimental stories     (LAB X01 ... X15)
+  9 - Remove all lab stories.bat    removes every lab story from the game again
+  guides\                           one guide per lab: what each story shows, what to look for
+  results\                          the forms for your results (see 5.)
+  snapshots\, reports\              made by the snapshot tools
+
+  (A package that holds only one lab has only that lab's files.)
+
+
+3. HOW A LAB STORY WORKS
+------------------------
+  * Start the game normally. Main menu - Story Mode. The lab's stories are in the list as
+    "LAB 00", "LAB C01", "LAB A01", ... (8 a page, in file-name order).
+  * At the Superstar select, pick KANE. (The labs never use Kane, so he never takes a part the test
+    needs. Any other Superstar also works, but then the lab may use a stand-in for that part.)
+  * Every test step shows a speech bubble with its CODE (for example C01-03) and what is on screen
+    (the camera number, the animation number, the spot, ...). Press A to go on.
+  * "Hands off" steps: some steps hold the picture for a fixed time and ignore A on purpose. Just wait.
+  * If an animation keeps looping and the story does not go on, press A once: that ends the loop.
+  * After the last step, a short match starts. It ends by itself after about 2 seconds of match
+    time (you win). If entrances play, skip them as usual. Then the story is finished.
+  * Recording is the best way to keep results: OBS, or Windows' Xbox Game Bar (Win + Alt + R starts
+    and stops a recording). Write the video time next to each code in your results.
+  * A story can crash the game (most of all the experimental ones). Each story is small and stands
+    alone, so a crash only stops that one story: write CRASH (or FREEZE) for the code on screen,
+    run "2 - Read a snapshot.bat" (it reads the game's own crash snapshot), restart the game and go
+    on with the next story.
+
+  F6 FREE CAMERA (the game's own AkiMods free camera)
+  * While F6 is ON, the game ignores the keyboard's game keys: with a keyboard, press F6 again (OFF)
+    before you press A. A controller's A button still works.
+  * Story LAB C15 tests F6 during scenes. In every other story you may use F6 to look around, but
+    turn it off before you go on.
+
+
+4. RECOMMENDED ORDER
+--------------------
+  Step 1  "1 - Take a snapshot.bat"                          about 10 minutes, no risk
+          It answers T-ANI-01, T-ANI-01b, T-CAM-01, T-LOC-01 and T-VIC-01 from the game's memory:
+          the 61 scene animations and their flags, the camera moves, the 99 marks and their facing,
+          the stage list, the victory scenes, and Vince's, Austin's and Chyna's own animation tables.
+  Step 2  Animation Lab: LAB A01, A02, A03 (the laugh problem)  about 10 minutes
+  Step 3  Camera Lab: LAB C01 and C02 (the ring) first, then C03 ... C14, then C15 (F6)
+  Step 4  Animation Lab: LAB A10 ... A19 (Vince), A20 ... A29 (Austin), A30 ... A39 (Chyna)
+  Step 5  Location Lab: LAB L01 ... L14
+  Step 6  Experimental Lab: LAB X01 ... X10, X14, X15; and LAB X11, X12, X13 at the very end
+          (those three may crash the game)
+  You can stop after any story and go on another day: no story needs another one first.
+
+
+5. YOUR RESULTS
+---------------
+  results\results_all.csv      every test code, one row each. Opens in Excel or LibreOffice.
+                               Fill in "Result" (OK / DIFFERENT / CRASH / FREEZE / NOT RUN),
+                               "What you saw", "Video time" and "Notes".
+  results\results_<lab>.csv    the same, one lab at a time
+  results\results_sheet.txt    the same as a list to print or fill in with Notepad
+
+  "OK" means the game did what the "Expected" column says. "DIFFERENT" means it did something
+  else: say what in "What you saw". Many rows say "Unknown": then just describe what you see.
+
+
+6. SENDING THE RESULTS BACK
+---------------------------
+  Put these into one ZIP (right-click - Send to - Compressed (zipped) folder):
+    * the "reports" folder (the snapshot reports: text and CSV files, small)
+    * your filled-in results CSV or sheet
+    * screenshots or video links, if you have them
+  Attach the ZIP to a comment on the Phase 2 pull request on GitHub (or send it however you prefer).
+
+  Do NOT send or upload the files in "snapshots" or "crash_reports" that end in .rdram.bin: they are
+  copies of the game's memory (56 MB each) and contain the game's own data. The reports hold
+  everything needed. You can delete the "snapshots" folder once its report is made.
+
+
+7. REMOVING THE LAB
+-------------------
+  Double-click "9 - Remove all lab stories.bat" and answer Y. It deletes only the lab's own stories
+  (nmu_*.json files that contain "NMU Cutscene Lab P2"). Then delete the "NMU Cutscene Lab" folder
+  if you no longer need it.
+
+
+WHAT HAS AND HAS NOT BEEN CHECKED
+---------------------------------
+  Checked before release (automatically, on GitHub): every lab story compiles with both of the
+  game's 0.87.0 story compilers (the Python one the developers use and the C++ one inside the game's
+  program) to the same bytes, and uses only documented camera numbers, marks, animations and raw
+  commands. The report program was tested against a made-up memory snapshot. The .bat files were
+  tested with a stand-in program in place of the game.
+  NOT checked: anything in the real game. No camera shot, animation or experiment in this toolkit has
+  been seen working in the game yet. That is what your test run finds out.
+  See STATIC_VALIDATION.txt for the exact checks.

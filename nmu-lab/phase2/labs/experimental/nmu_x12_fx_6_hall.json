@@ -1,0 +1,70 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Entrance effects 6, hall",
+ "menu": "LAB X12 FX 6 HALL",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "EXPERIMENT X12: EFFECTS 6, HALL\nSound ON. THIS ONE MAY CRASH THE GAME.\nA: start"
+    },
+    {
+     "say": "X12-01  EFFECT 6, 240 frames (raw 56F00000)\nA ignored while it runs. A: play"
+    },
+    {
+     "raw": "56F00000"
+    },
+    {
+     "say": "X12-01  What did effect 6 show or play?\nA: next"
+    },
+    {
+     "say": "End of X12. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

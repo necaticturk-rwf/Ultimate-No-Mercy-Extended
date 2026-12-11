@@ -1,0 +1,105 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Doors, hall",
+ "menu": "LAB L08 DOORS HALL",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L08: HALL DOORS\nWalk, then run, through each door.\nA: start"
+    },
+    {
+     "say": "L08-01  HALL door 1 (mark 55 -> 56), WALK\n{lead}, door shot 77\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L08-02  HALL door 1 (mark 55 -> 56), RUN\n{lead}, door shot 77\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "run",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L08-03  HALL door 2 (mark 57 -> 58), WALK\n{lead}, door shot 83\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L08-04  HALL door 2 (mark 57 -> 58), RUN\n{lead}, door shot 83\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "run",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of L08. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

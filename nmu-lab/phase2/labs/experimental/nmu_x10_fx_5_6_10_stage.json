@@ -1,0 +1,88 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Entrance effects 5+6+10, stage",
+ "menu": "LAB X10 FX 5+6+10 STAGE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "EXPERIMENT X10: EFFECTS 5+6+10, STAGE\nSound ON. Look at the whole set.\nA: start"
+    },
+    {
+     "say": "X10-01  EFFECT 5, 240 frames (raw 55F00000)\nA ignored while it runs. A: play"
+    },
+    {
+     "raw": "55F00000"
+    },
+    {
+     "say": "X10-01  What did effect 5 show or play?\nA: next"
+    },
+    {
+     "say": "X10-02  EFFECT 6, 240 frames (raw 56F00000)\nA ignored while it runs. A: play"
+    },
+    {
+     "raw": "56F00000"
+    },
+    {
+     "say": "X10-02  What did effect 6 show or play?\nA: next"
+    },
+    {
+     "say": "X10-03  EFFECT 10, 240 frames (raw 5AF00000)\nA ignored while it runs. A: play"
+    },
+    {
+     "raw": "5AF00000"
+    },
+    {
+     "say": "X10-03  What did effect 10 show or play?\nA: next"
+    },
+    {
+     "say": "End of X10. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

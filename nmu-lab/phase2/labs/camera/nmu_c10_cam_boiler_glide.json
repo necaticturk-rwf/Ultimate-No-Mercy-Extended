@@ -1,0 +1,116 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera boiler room, glide waits",
+ "menu": "LAB C10 BOILER GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "boiler room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C10: BOILER ROOM, GLIDE-WAIT\n3 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C10-01  NEXT: CAM 119  BOILER ROOM  GLIDE-WAIT\nFor: close m77\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0077"
+    },
+    {
+     "say": "C10-01  CAM 119 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 77
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 79
+    },
+    {
+     "say": "C10-02  NEXT: CAM 118  BOILER ROOM  GLIDE-WAIT\nFor: close m79, pair m77+m79, two\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0076"
+    },
+    {
+     "say": "C10-02  CAM 118 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 77
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 79
+    },
+    {
+     "say": "C10-03  NEXT: CAM 120  BOILER ROOM  GLIDE-WAIT\nFor: one, wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0078"
+    },
+    {
+     "say": "C10-03  CAM 120 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C10. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

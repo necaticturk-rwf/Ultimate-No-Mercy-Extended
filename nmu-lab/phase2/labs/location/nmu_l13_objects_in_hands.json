@@ -1,0 +1,260 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Objects held by animations",
+ "menu": "LAB L13 OBJECTS IN HAND",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-01  MIC (ID 3), hall\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "mic",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-02  INTERVIEW (ID 7), hall\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "interview",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-03  HOLD OUT MIC (ID 27), hall\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "hold out mic",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-04  DRINK (ID 13), hall\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "drink",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-05  STAND (ID 2), hall\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "wait": 150
+    },
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-06  MIC (ID 3), ring\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "mic",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-07  INTERVIEW (ID 7), ring\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "interview",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-08  HOLD OUT MIC (ID 27), ring\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "hold out mic",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-09  DRINK (ID 13), ring\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "drink",
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L13-10  STAND (ID 2), ring\n{lead}: what is in his hands?\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "wait": 150
+    },
+    {
+     "say": "End of L13. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

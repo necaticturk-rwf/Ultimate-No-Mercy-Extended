@@ -1,0 +1,234 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera locker room, locked vs tracking",
+ "menu": "LAB C07 LOCKER LOCK+TRK",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C07: LOCKER ROOM, LOCKED vs TRACKING\n6 shots, each locked then tracking.\nEach: read the label, A, look 2 s. A: start"
+    },
+    {
+     "raw": "60000059"
+    },
+    {
+     "say": "C07-01  CAM 89  LOCKER ROOM  LOCKED\nFor: close m38\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 89,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C07-02  CAM 89  LOCKER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "raw": "6000005D"
+    },
+    {
+     "say": "C07-03  CAM 93  LOCKER ROOM  LOCKED\nFor: close m39, close m42\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 93,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C07-04  CAM 93  LOCKER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 44
+    },
+    {
+     "raw": "6000005E"
+    },
+    {
+     "say": "C07-05  CAM 94  LOCKER ROOM  LOCKED\nFor: close m44, one, wide\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 94,
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "C07-06  CAM 94  LOCKER ROOM  TRACKING\nTracks: {lead}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "raw": "60000057"
+    },
+    {
+     "say": "C07-07  CAM 87  LOCKER ROOM  LOCKED\nFor: pair m38+m39\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 87,
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "C07-08  CAM 87  LOCKER ROOM  TRACKING\nTracks: {lead} + {foil}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 45
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 47
+    },
+    {
+     "raw": "60000060"
+    },
+    {
+     "say": "C07-09  CAM 96  LOCKER ROOM  LOCKED\nFor: pair m45+m47\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 96,
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "C07-10  CAM 96  LOCKER ROOM  TRACKING\nTracks: {lead} + {foil}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "raw": "60000056"
+    },
+    {
+     "say": "C07-11  CAM 86  LOCKER ROOM  LOCKED\nFor: two\nA: look 1.5 s, then the tracking version"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "camera": 86,
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "C07-12  CAM 86  LOCKER ROOM  TRACKING\nTracks: {lead} + {foil}\nA: look 2.5 s, then the next shot"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "say": "End of C07. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}
