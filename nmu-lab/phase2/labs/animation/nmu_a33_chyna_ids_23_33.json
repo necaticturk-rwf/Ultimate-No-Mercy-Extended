@@ -1,0 +1,261 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Chyna animations 23, 25, 27, 28, 29, 30, 31, 32, 33",
+ "menu": "LAB A33 CHYNA 23-33",
+ "championship": "world",
+ "cast": {
+  "subj": [
+   "chyna",
+   "lita"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": 63
+    },
+    {
+     "camera": 63,
+     "on": [
+      "subj"
+     ]
+    },
+    {
+     "say": "ANIMATION LAB A33: {subj}, IDs 23-33\nEach: label, A, the move plays to its end.\nIf one keeps looping, press A once more."
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-01  ANIM 23  HURT\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 23,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-02  ANIM 25  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 25,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-03  ANIM 27  HOLD OUT MIC\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 27,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-04  ANIM 28  SWING\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 28,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-05  ANIM 29  FALL\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 29,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-06  ANIM 30  DOWN\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 30,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-07  ANIM 31  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 31,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-08  ANIM 32  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 32,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A33-09  ANIM 33  GET UP\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 33,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "End of A33. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

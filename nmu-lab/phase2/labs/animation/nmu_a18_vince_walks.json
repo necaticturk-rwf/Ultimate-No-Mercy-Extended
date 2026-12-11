@@ -1,0 +1,185 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Vince animations 10, 22",
+ "menu": "LAB A18 VINCE WALKS",
+ "championship": "world",
+ "cast": {
+  "subj": [
+   "vince_mcmahon",
+   "shane_mcmahon"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 3
+      }
+     ],
+     "camera": 63
+    },
+    {
+     "say": "ANIM LAB A18: {subj}, WALK 10, RUN 22\nRing marks 3 -> 4, then doors. A: start"
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": 63,
+     "on": [
+      "subj"
+     ]
+    },
+    {
+     "say": "A18-01  ANIM 10  WALK, ring mark 3 -> mark 4\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 10,
+     "mark": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": 63,
+     "on": [
+      "subj"
+     ]
+    },
+    {
+     "say": "A18-02  ANIM 22  RUN, ring mark 3 -> mark 4\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 22,
+     "mark": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "A18-03  ANIM 10  WALK through HALL door 1\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": "walk",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "A18-04  ANIM 22  RUN through HALL door 1\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": "run",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "A18-05  ANIM 10  WALK through HALL door 2\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": "walk",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "A18-06  ANIM 22  RUN through HALL door 2\n{subj}\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": "run",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "A18-07  ANIM 10  WALK through PARKING door 3\n{subj} walks OUT (door 3, mark 74 -> 75)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": "walk",
+     "door": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of A18. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

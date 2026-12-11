@@ -1,0 +1,196 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera parking lot, glide waits",
+ "menu": "LAB C14 PARKING GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C14: PARKING LOT, GLIDE-WAIT\n8 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C14-01  NEXT: CAM 111  PARKING LOT  GLIDE-WAIT\nFor: close m66, close m71\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF006F"
+    },
+    {
+     "say": "C14-01  CAM 111 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 66
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 67
+    },
+    {
+     "say": "C14-02  NEXT: CAM 109  PARKING LOT  GLIDE-WAIT\nFor: close m67\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF006D"
+    },
+    {
+     "say": "C14-02  CAM 109 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 70
+    },
+    {
+     "say": "C14-03  NEXT: CAM 115  PARKING LOT  GLIDE-WAIT\nFor: close m70\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0073"
+    },
+    {
+     "say": "C14-03  CAM 115 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 66
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 67
+    },
+    {
+     "say": "C14-04  NEXT: CAM 117  PARKING LOT  GLIDE-WAIT\nFor: pair m66+m67, pair m67+m71\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0075"
+    },
+    {
+     "say": "C14-04  CAM 117 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "C14-05  NEXT: CAM 108  PARKING LOT  GLIDE-WAIT\nFor: one, two, wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF006C"
+    },
+    {
+     "say": "C14-05  CAM 108 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 70
+    },
+    {
+     "say": "C14-06  NEXT: CAM 112  PARKING LOT  GLIDE-WAIT\nFor: door m70\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0070"
+    },
+    {
+     "say": "C14-06  CAM 112 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 72
+    },
+    {
+     "say": "C14-07  NEXT: CAM 114  PARKING LOT  GLIDE-WAIT\nFor: door m72\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0072"
+    },
+    {
+     "say": "C14-07  CAM 114 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 74
+    },
+    {
+     "say": "C14-08  NEXT: CAM 113  PARKING LOT  GLIDE-WAIT\nFor: door m74\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0071"
+    },
+    {
+     "say": "C14-08  CAM 113 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C14. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

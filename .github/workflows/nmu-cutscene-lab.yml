@@ -1,0 +1,154 @@
+# NMU Cutscene Lab, Phase 2: checks every lab story against the game's 0.87.0 story compilers, builds and tests the
+# snapshot reader (nmu_extract.exe), tests the Windows .bat files with a stand-in for the game, and packages the
+# ZIP downloads. On a push to the Phase 2 branch the ZIPs are also published as the pre-release
+# "nmu-cutscene-lab-phase2" (stable download links; never marked "latest", never a game release).
+# Nothing here builds or changes the game. No ROM or game data is used.
+name: NMU Cutscene Lab
+
+on:
+  push:
+    branches: [nmu/cutscene-lab-phase2]
+    paths: ["nmu-lab/**", "mod/gen/storyc.py", "mod/gen/story_test.cpp", "mod/stories/_voices.json",
+            "exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp", ".github/workflows/nmu-cutscene-lab.yml"]
+  pull_request:
+    paths: ["nmu-lab/**", "mod/gen/storyc.py", "mod/gen/story_test.cpp", "mod/stories/_voices.json",
+            "exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp", ".github/workflows/nmu-cutscene-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nmu-cutscene-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static validation (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Lab stories and tables are up to date with their generators
+        run: |
+          python3 nmu-lab/phase2/tools/labgen.py --check
+          python3 nmu-lab/phase2/tools/gen_labdata.py --check
+
+      - name: Every story through both 0.87.0 compilers (same bytes) and the lab rules
+        run: |
+          mkdir -p validation
+          python3 nmu-lab/phase2/tools/storycheck.py --out "$RUNNER_TEMP/storycheck" --report validation/1-storycheck.txt
+
+      - name: Snapshot reader, Linux build, synthetic snapshot test
+        run: |
+          gcc -std=c99 -O2 -Wall -Wextra -Werror -o "$RUNNER_TEMP/nmu_extract" nmu-lab/phase2/extractor/nmu_extract.c
+          {
+            echo "NMU Cutscene Lab Phase 2: snapshot reader test on Linux (gcc -std=c99 -Wall -Wextra -Werror), synthetic snapshot"
+            python3 nmu-lab/phase2/extractor/test_extract.py "$RUNNER_TEMP/nmu_extract" "$RUNNER_TEMP/xt"
+          } | tee validation/2-extractor-linux.txt
+          test "${PIPESTATUS[0]}" = 0
+
+      - name: Windows builds (MinGW-w64, static, no DLLs beyond Windows' own)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mingw-w64-x86-64 >/dev/null
+          mkdir -p build
+          x86_64-w64-mingw32-gcc -std=c99 -O2 -Wall -Wextra -Werror -municode -static -s \
+            -o build/nmu_extract.exe nmu-lab/phase2/extractor/nmu_extract.c
+          x86_64-w64-mingw32-gcc -std=c99 -O2 -Wall -Wextra -Werror -static -s \
+            -o build/fake_game.exe nmu-lab/phase2/extractor/fake_game.c
+          x86_64-w64-mingw32-objdump -p build/nmu_extract.exe | grep "DLL Name" | tee validation/2b-extractor-imports.txt
+          ls -l build
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nmu-lab-static
+          path: |
+            build/
+            validation/
+          retention-days: 7
+
+  windows:
+    name: Windows test and packages
+    needs: static
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: nmu-lab-static
+
+      - name: Snapshot reader, Windows exe, synthetic snapshot test
+        run: |
+          {
+            echo "NMU Cutscene Lab Phase 2: snapshot reader test on Windows (the packaged nmu_extract.exe), synthetic snapshot"
+            python nmu-lab/phase2/extractor/test_extract.py build/nmu_extract.exe "$RUNNER_TEMP/xt"
+          } | tee validation/3-extractor-windows.txt
+          test "${PIPESTATUS[0]}" = 0
+
+      - name: Packages for the .bat test
+        run: python nmu-lab/phase2/tools/package.py --exe build/nmu_extract.exe --out "$RUNNER_TEMP/pkgtest" --only NMU-Cutscene-Lab-Phase2-Complete
+
+      - name: The .bat files, end to end, with a stand-in for the game
+        run: |
+          python nmu-lab/phase2/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Cutscene-Lab-Phase2-Complete.zip" \
+            build/fake_game.exe "$RUNNER_TEMP/battest" validation/4-bat-test-windows.txt
+
+      - name: Final packages
+        run: |
+          python nmu-lab/phase2/tools/package.py --exe build/nmu_extract.exe --out dist \
+            --validation validation/1-storycheck.txt --validation validation/2-extractor-linux.txt \
+            --validation validation/2b-extractor-imports.txt --validation validation/3-extractor-windows.txt \
+            --validation validation/4-bat-test-windows.txt
+          cp validation/*.txt dist/ 2>/dev/null || true
+          ls -l dist
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NMU-Cutscene-Lab-Phase2
+          path: dist/
+          retention-days: 30
+
+      - name: Publish the pre-release (push to the Phase 2 branch only)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=nmu-cutscene-lab-phase2
+          short=$(echo "$GITHUB_SHA" | cut -c1-7)
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          **NMU Cutscene Lab, Phase 2 verification toolkit** for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
+
+          This is a test toolkit, not a game release: it holds no ROM, no game files and no game build.
+          Read **START-HERE.txt** first. Recommended download: **NMU-Cutscene-Lab-Phase2-Complete.zip**.
+
+          | File | What |
+          |---|---|
+          | NMU-Cutscene-Lab-Phase2-Complete.zip | everything below in one folder |
+          | NMU-Lab-1-Snapshot-Toolkit.zip | runtime table extraction: snapshot launcher + report reader |
+          | NMU-Lab-2-Camera-Lab.zip | 15 camera stories (44 documented shots, F6) |
+          | NMU-Lab-3-Animation-Lab.zip | 33 animation stories (IDs 0-60 on Vince, Austin, Chyna; the laugh) |
+          | NMU-Lab-4-Location-Interaction-Lab.zip | 14 location/interaction stories + 15 experimental stories |
+          | NMU-Lab-Results-Template.zip | the results forms (CSV for Excel, text sheet) |
+
+          Statically validated only (both 0.87.0 story compilers, synthetic snapshot, .bat test with a stand-in game).
+          Nothing has been verified in the game yet. Details: *-*.txt validation logs below.
+          EOF
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          for i in 1 2 3 4; do
+            if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+                 --title "NMU Cutscene Lab - Phase 2 toolkit (test build $short)" \
+                 --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          exit 1

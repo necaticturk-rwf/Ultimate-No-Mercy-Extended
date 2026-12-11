@@ -1,0 +1,132 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Waypoint walk (raw)",
+ "menu": "LAB L10 WAYPOINT WALK",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 3
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L10: WAYPOINT WALK (raw)\nParking lot, marks 70 -> 71 -> 72 -> 73.\nA: start"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L10-01  WALK 70 -> 73 in one go (raw)\n20FF460A + 2000490A\nA: play it"
+    },
+    {
+     "raw": "20FF460A"
+    },
+    {
+     "raw": "2000490A"
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L10-02  RUN 70 -> 73 in one go (raw)\n20FF4616 + 20004916\nA: play it"
+    },
+    {
+     "raw": "20FF4616"
+    },
+    {
+     "raw": "20004916"
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "L10-03  COMPARE: door 1 then door 2, compiled\n(two separate walks). A: play"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of L10. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

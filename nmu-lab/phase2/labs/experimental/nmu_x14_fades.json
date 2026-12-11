@@ -1,0 +1,204 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Place transitions 0-3",
+ "menu": "LAB X14 FADES 0-3",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "EXPERIMENT X14: FADES 0-3 between places\nHall -> locker room, four times. A: start"
+    },
+    {
+     "say": "X14-01  NEXT: cut to the locker room, fade 0\nA: go"
+    },
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "fade": 0
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "X14-01  That was fade 0. A: back to the hall"
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "X14-02  NEXT: cut to the locker room, fade 1\nA: go"
+    },
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "fade": 1
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "X14-02  That was fade 1. A: back to the hall"
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "X14-03  NEXT: cut to the locker room, fade 2\nA: go"
+    },
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "fade": 2
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "X14-03  That was fade 2. A: back to the hall"
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "X14-04  NEXT: cut to the locker room, fade 3\nA: go"
+    },
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "fade": 3
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "X14-04  That was fade 3. A: back to the hall"
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "End of X14. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

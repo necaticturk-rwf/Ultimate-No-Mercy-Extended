@@ -1,0 +1,197 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Laugh on the McMahons",
+ "menu": "LAB A03 LAUGH McMAHONS",
+ "championship": "world",
+ "cast": {
+  "vin": [
+   "vince_mcmahon",
+   "triple_h"
+  ],
+  "shn": [
+   "shane_mcmahon",
+   "x_pac"
+  ],
+  "stp": [
+   "stephanie_mcmahon",
+   "lita"
+  ],
+  "stv": [
+   "steve_austin",
+   "the_rock"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "vin",
+       "at": 1
+      },
+      {
+       "who": "shn",
+       "at": 2
+      },
+      {
+       "who": "stp",
+       "at": 3
+      },
+      {
+       "who": "stv",
+       "at": 4
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "ANIMATION LAB A03: LAUGH (ID 14) ON THE McMAHONS\nOne by one, then all at once. A: start"
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "say": "A03-01  {vin}  \"laugh\" (ID 14), hall\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "vin",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "shn",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "close",
+     "on": [
+      "shn"
+     ]
+    },
+    {
+     "say": "A03-02  {shn}  \"laugh\" (ID 14), hall\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "shn",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stp",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stp"
+     ]
+    },
+    {
+     "say": "A03-03  {stp}  \"laugh\" (ID 14), hall\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "stp",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "A03-04  {stv}  \"laugh\" (ID 14), hall\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "stv",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "vin",
+      "shn",
+      "stp",
+      "stv"
+     ]
+    },
+    {
+     "say": "A03-05  ALL FOUR laugh at once\nA: play"
+    },
+    {
+     "who": "shn",
+     "do": "laugh"
+    },
+    {
+     "who": "stp",
+     "do": "laugh"
+    },
+    {
+     "who": "stv",
+     "do": "laugh"
+    },
+    {
+     "who": "vin",
+     "do": "laugh",
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "End of A03. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "shn",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

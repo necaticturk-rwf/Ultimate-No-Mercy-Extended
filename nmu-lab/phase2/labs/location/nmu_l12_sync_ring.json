@@ -1,0 +1,365 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Synchronized attacks and reactions, ring",
+ "menu": "LAB L12 SYNC HITS RING",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "LOCATION LAB L12: SYNC HITS, RING\n{lead} attacks, {foil} reacts.\nA: start"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-01  PUNCH -> HURT, same frame\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "punch",
+     "wait": 0
+    },
+    {
+     "who": "foil",
+     "do": "hurt",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-02  PUNCH -> HURT, 12 frames later\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "punch",
+     "wait": 12
+    },
+    {
+     "who": "foil",
+     "do": "hurt",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-03  PUNCH -> FALL, same frame\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "punch",
+     "wait": 0
+    },
+    {
+     "who": "foil",
+     "do": "fall",
+     "wait": true
+    },
+    {
+     "who": "foil",
+     "do": "down",
+     "wait": 40
+    },
+    {
+     "who": "foil",
+     "do": "get up",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-04  PUNCH -> FALL, 12 frames later\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "punch",
+     "wait": 12
+    },
+    {
+     "who": "foil",
+     "do": "fall",
+     "wait": true
+    },
+    {
+     "who": "foil",
+     "do": "down",
+     "wait": 40
+    },
+    {
+     "who": "foil",
+     "do": "get up",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-05  SWING -> FALL, same frame\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "swing",
+     "wait": 0
+    },
+    {
+     "who": "foil",
+     "do": "fall",
+     "wait": true
+    },
+    {
+     "who": "foil",
+     "do": "down",
+     "wait": 40
+    },
+    {
+     "who": "foil",
+     "do": "get up",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-06  SWING -> FALL, 12 frames later\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "swing",
+     "wait": 12
+    },
+    {
+     "who": "foil",
+     "do": "fall",
+     "wait": true
+    },
+    {
+     "who": "foil",
+     "do": "down",
+     "wait": 40
+    },
+    {
+     "who": "foil",
+     "do": "get up",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-07  BRING IT -> SHOUT, same frame\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "bring it",
+     "wait": 0
+    },
+    {
+     "who": "foil",
+     "do": "shout",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L12-08  HOLD OUT MIC -> INTERVIEW, same frame\n{lead} -> {foil}, ring\nA: play"
+    },
+    {
+     "who": "lead",
+     "do": "hold out mic",
+     "wait": 0
+    },
+    {
+     "who": "foil",
+     "do": "interview",
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of L12. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

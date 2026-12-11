@@ -1,0 +1,27 @@
+NMU CUTSCENE LAB - EXPERIMENTAL LAB (LAB X01 ... X15)
+====================================================
+Experiments with commands the source shows but nobody has tried in a story yet. Some may crash the game.
+Nothing in a story writes to your saves, so a crash costs only a restart. Run this lab last, and
+X11, X12 and X13 at the very end.
+
+Never used, in any lab: the save-changing raw commands (0x80, 0x90, 0xA0), camera numbers outside the
+44 documented ones, and any unknown command.
+
+THE STORIES
+  X01-X07  raw place commands for places 9-15 (TEST_PLAN T-LOC-02). The source says place P is the
+           stage set of venue P-6 (King of the Ring ... Armageddon), whatever arena the match uses.
+           After the command the Superstars are put on the stage marks and the four stage shots are
+           shown. Record which set appears.
+  X08      sounds, music and fade to black (effects 0, 1, 2, 3, 7, 8, 9). Sound on.
+  X09      effects 5, 6 and 10 (the arena's entrance effects) in the ring.
+  X10      the same on the stage.
+  X11-X13  effects 5, 6 and 10 one at a time in the HALL: the effect code reads a per-arena table by
+           set number and may read past its end there. These may crash or freeze the game.
+  X14      the four transitions of the place command (fade 0, 1, 2, 3) from the hall to the locker room.
+  X15      a speech bubble that closes by itself after 3 seconds (raw 30B4....) and ignores A.
+
+WHAT TO RECORD
+  What you see and hear, and for any crash or freeze the code on screen. After a crash, run
+  "2 - Read a snapshot.bat": it reads the game's crash snapshot into a report.
+
+@@STORY LIST@@

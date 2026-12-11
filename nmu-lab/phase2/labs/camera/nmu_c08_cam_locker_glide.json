@@ -1,0 +1,177 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera locker room, glide waits",
+ "menu": "LAB C08 LOCKER GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C08: LOCKER ROOM, GLIDE-WAIT\n6 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C08-01  NEXT: CAM 89  LOCKER ROOM  GLIDE-WAIT\nFor: close m38\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0059"
+    },
+    {
+     "say": "C08-01  CAM 89 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "say": "C08-02  NEXT: CAM 93  LOCKER ROOM  GLIDE-WAIT\nFor: close m39, close m42\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF005D"
+    },
+    {
+     "say": "C08-02  CAM 93 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 44
+    },
+    {
+     "say": "C08-03  NEXT: CAM 94  LOCKER ROOM  GLIDE-WAIT\nFor: close m44, one, wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF005E"
+    },
+    {
+     "say": "C08-03  CAM 94 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "say": "C08-04  NEXT: CAM 87  LOCKER ROOM  GLIDE-WAIT\nFor: pair m38+m39\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0057"
+    },
+    {
+     "say": "C08-04  CAM 87 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 45
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 47
+    },
+    {
+     "say": "C08-05  NEXT: CAM 96  LOCKER ROOM  GLIDE-WAIT\nFor: pair m45+m47\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0060"
+    },
+    {
+     "say": "C08-05  CAM 96 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 38
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 39
+    },
+    {
+     "say": "C08-06  NEXT: CAM 86  LOCKER ROOM  GLIDE-WAIT\nFor: two\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0056"
+    },
+    {
+     "say": "C08-06  CAM 86 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C08. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

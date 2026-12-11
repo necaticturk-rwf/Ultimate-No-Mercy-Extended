@@ -1,0 +1,109 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Austin animations 0, 26",
+ "menu": "LAB A29 AUSTIN ENTRANCES",
+ "championship": "world",
+ "cast": {
+  "subj": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "ANIMATION LAB A29: {subj}, ENTRANCES (stage)\n0 alone, then 26 with {foil}.\nA ends one early. A: start"
+    },
+    {
+     "say": "A29-01  ANIM 0  ENTRANCE  {subj}\nmusic and all. A: play it"
+    },
+    {
+     "who": "subj",
+     "do": "entrance",
+     "wait": true
+    },
+    {
+     "wait": 30
+    },
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "A29-02  ANIM 26  TAG ENTRANCE\n{subj} with {foil}. A: play it"
+    },
+    {
+     "who": "subj",
+     "do": "tag entrance",
+     "with": "foil",
+     "wait": true
+    },
+    {
+     "wait": 30
+    },
+    {
+     "place": "stage",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "End of A29. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

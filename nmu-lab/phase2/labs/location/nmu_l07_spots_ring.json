@@ -1,0 +1,311 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Spots and facing, ring",
+ "menu": "LAB L07 SPOTS RING",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L07: RING, 10 SPOTS\nNote where {lead} stands and faces.\nA: start"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-01  RING spot 1 = mark 3 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-01  spot 1, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-02  RING spot 2 = mark 4 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-02  spot 2, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-03  RING spot 3 = mark 9 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-03  spot 3, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-04  RING spot 4 = mark 1 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-04  spot 4, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 5
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-05  RING spot 5 = mark 2 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-05  spot 5, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 6
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-06  RING spot 6 = mark 5 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-06  spot 6, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 7
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-07  RING spot 7 = mark 6 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-07  spot 7, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 8
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-08  RING spot 8 = mark 7 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-08  spot 8, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 9
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-09  RING spot 9 = mark 8 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-09  spot 9, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 10
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L07-10  RING spot 10 = mark 10 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L07-10  spot 10, the compiler's close shot\nA: next spot"
+    },
+    {
+     "say": "End of L07. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

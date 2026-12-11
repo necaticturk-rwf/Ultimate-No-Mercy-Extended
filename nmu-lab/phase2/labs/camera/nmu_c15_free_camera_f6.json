@@ -1,0 +1,124 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: F6 free camera in scenes",
+ "menu": "LAB C15 F6 FREE CAMERA",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "C15-01  F6 TEST, RING, bubble up:\nF6, fly (mouse, W A S D), F6 again.\nThen A. (Keyboard A works only with F6 off.)"
+    },
+    {
+     "say": "C15-02  NEXT: 12 s with no bubble.\nPress F6 during it and fly around.\nA: start the hold"
+    },
+    {
+     "wait": 254
+    },
+    {
+     "wait": 254
+    },
+    {
+     "wait": 254
+    },
+    {
+     "say": "C15-03  F6 ON now, keep it on, then A:\nthe scene cuts to another shot.\nDid the cut take the camera back?"
+    },
+    {
+     "raw": "60000039"
+    },
+    {
+     "wait": 120
+    },
+    {
+     "say": "C15-03  Turn F6 OFF now. Then A."
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "C15-04  F6 TEST, HALL, bubble up:\nF6, fly (mouse, W A S D), F6 again.\nThen A. (Keyboard A works only with F6 off.)"
+    },
+    {
+     "say": "C15-05  NEXT: 12 s with no bubble.\nPress F6 during it and fly around.\nA: start the hold"
+    },
+    {
+     "wait": 254
+    },
+    {
+     "wait": 254
+    },
+    {
+     "wait": 254
+    },
+    {
+     "say": "C15-06  F6 ON now, keep it on, then A:\nthe scene cuts to another shot.\nDid the cut take the camera back?"
+    },
+    {
+     "raw": "60000052"
+    },
+    {
+     "wait": 120
+    },
+    {
+     "say": "C15-06  Turn F6 OFF now. Then A."
+    },
+    {
+     "say": "End of C15. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

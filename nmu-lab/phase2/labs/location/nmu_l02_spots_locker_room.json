@@ -1,0 +1,263 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Spots and facing, locker room",
+ "menu": "LAB L02 SPOTS LOCKER",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L02: LOCKER ROOM, 8 SPOTS\nNote where {lead} stands and faces.\nA: start"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-01  LOCKER ROOM spot 1 = mark 38 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-01  spot 1, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-02  LOCKER ROOM spot 2 = mark 39 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-02  spot 2, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-03  LOCKER ROOM spot 3 = mark 40 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-03  spot 3, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-04  LOCKER ROOM spot 4 = mark 44 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-04  spot 4, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 5
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-05  LOCKER ROOM spot 5 = mark 45 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-05  spot 5, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 6
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-06  LOCKER ROOM spot 6 = mark 46 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-06  spot 6, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 7
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-07  LOCKER ROOM spot 7 = mark 47 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-07  spot 7, the compiler's close shot\nA: next spot"
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "at": 8
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "lead",
+      "foil"
+     ]
+    },
+    {
+     "say": "L02-08  LOCKER ROOM spot 8 = mark 48 (wide)\nWhere is {lead}? Which way does he face?\nA: close shot"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "lead"
+     ]
+    },
+    {
+     "say": "L02-08  spot 8, the compiler's close shot\nA: next spot"
+    },
+    {
+     "say": "End of L02. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

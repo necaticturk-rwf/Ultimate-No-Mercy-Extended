@@ -1,0 +1,198 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Austin animations 49, 50, 51, 52, 53, 54",
+ "menu": "LAB A26 AUSTIN 49-54",
+ "championship": "world",
+ "cast": {
+  "subj": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": 63
+    },
+    {
+     "camera": 63,
+     "on": [
+      "subj"
+     ]
+    },
+    {
+     "say": "ANIMATION LAB A26: {subj}, IDs 49-54\nEach: label, A, the move plays to its end.\nIf one keeps looping, press A once more."
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-01  ANIM 49  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 49,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-02  ANIM 50  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 50,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-03  ANIM 51  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 51,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-04  ANIM 52  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 52,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-05  ANIM 53  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 53,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "A26-06  ANIM 54  unnamed\n{subj}, ring spot 1 (mark 3)\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 54,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "End of A26. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

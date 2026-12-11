@@ -1,0 +1,677 @@
+NMU Cutscene Lab Phase 2 - test results (phase2-1)
+
+Fill in one line per code. Result: OK / DIFFERENT / CRASH / FREEZE / NOT RUN.
+Game version: Ultimate No Mercy 0.87.0    Date:            Tester:
+
+==============================================================================
+Runtime Table Extraction (snapshot)
+==============================================================================
+
+LAB 00 SNAPSHOT  RAM snapshot scene  (nmu_00_snapshot.json)
+  00-01   Snapshot scene reached before the timer                      Result: ______  Notes:
+
+==============================================================================
+Camera Lab
+==============================================================================
+
+LAB C01 RING LOCK+TRK  Camera ring, locked vs tracking  (nmu_c01_cam_ring_lock_track.json)
+  C01-01  Shot 67, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-02  Shot 67, ring, tracking lead                                 Result: ______  Notes:
+  C01-03  Shot 65, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-04  Shot 65, ring, tracking lead                                 Result: ______  Notes:
+  C01-05  Shot 59, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-06  Shot 59, ring, tracking lead                                 Result: ______  Notes:
+  C01-07  Shot 60, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-08  Shot 60, ring, tracking lead                                 Result: ______  Notes:
+  C01-09  Shot 71, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-10  Shot 71, ring, tracking lead                                 Result: ______  Notes:
+  C01-11  Shot 61, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-12  Shot 61, ring, tracking lead                                 Result: ______  Notes:
+  C01-13  Shot 58, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-14  Shot 58, ring, tracking lead+foil                            Result: ______  Notes:
+  C01-15  Shot 63, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-16  Shot 63, ring, tracking lead                                 Result: ______  Notes:
+  C01-17  Shot 57, ring, locked (mask 0)                               Result: ______  Notes:
+  C01-18  Shot 57, ring, tracking lead+foil                            Result: ______  Notes:
+
+LAB C02 RING GLIDE  Camera ring, glide waits  (nmu_c02_cam_ring_glide.json)
+  C02-01  Shot 67, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-02  Shot 65, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-03  Shot 59, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-04  Shot 60, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-05  Shot 71, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-06  Shot 61, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-07  Shot 58, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-08  Shot 63, ring, glide-wait (60FF)                             Result: ______  Notes:
+  C02-09  Shot 57, ring, glide-wait (60FF)                             Result: ______  Notes:
+
+LAB C03 STAGE LOCK+TRK  Camera stage, locked vs tracking  (nmu_c03_cam_stage_lock_track.json)
+  C03-01  Shot 73, stage, locked (mask 0)                              Result: ______  Notes:
+  C03-02  Shot 73, stage, tracking lead                                Result: ______  Notes:
+  C03-03  Shot 75, stage, locked (mask 0)                              Result: ______  Notes:
+  C03-04  Shot 75, stage, tracking lead                                Result: ______  Notes:
+  C03-05  Shot 76, stage, locked (mask 0)                              Result: ______  Notes:
+  C03-06  Shot 76, stage, tracking lead+foil                           Result: ______  Notes:
+  C03-07  Shot 74, stage, locked (mask 0)                              Result: ______  Notes:
+  C03-08  Shot 74, stage, tracking lead                                Result: ______  Notes:
+
+LAB C04 STAGE GLIDE  Camera stage, glide waits  (nmu_c04_cam_stage_glide.json)
+  C04-01  Shot 73, stage, glide-wait (60FF)                            Result: ______  Notes:
+  C04-02  Shot 75, stage, glide-wait (60FF)                            Result: ______  Notes:
+  C04-03  Shot 76, stage, glide-wait (60FF)                            Result: ______  Notes:
+  C04-04  Shot 74, stage, glide-wait (60FF)                            Result: ______  Notes:
+
+LAB C05 HALL LOCK+TRK  Camera hall, locked vs tracking  (nmu_c05_cam_hall_lock_track.json)
+  C05-01  Shot 79, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-02  Shot 79, hall, tracking lead                                 Result: ______  Notes:
+  C05-03  Shot 81, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-04  Shot 81, hall, tracking lead                                 Result: ______  Notes:
+  C05-05  Shot 84, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-06  Shot 84, hall, tracking lead                                 Result: ______  Notes:
+  C05-07  Shot 107, hall, locked (mask 0)                              Result: ______  Notes:
+  C05-08  Shot 107, hall, tracking lead                                Result: ______  Notes:
+  C05-09  Shot 106, hall, locked (mask 0)                              Result: ______  Notes:
+  C05-10  Shot 106, hall, tracking lead                                Result: ______  Notes:
+  C05-11  Shot 78, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-12  Shot 78, hall, tracking lead+foil                            Result: ______  Notes:
+  C05-13  Shot 82, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-14  Shot 82, hall, tracking lead                                 Result: ______  Notes:
+  C05-15  Shot 77, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-16  Shot 77, hall, tracking lead                                 Result: ______  Notes:
+  C05-17  Shot 83, hall, locked (mask 0)                               Result: ______  Notes:
+  C05-18  Shot 83, hall, tracking lead                                 Result: ______  Notes:
+
+LAB C06 HALL GLIDE  Camera hall, glide waits  (nmu_c06_cam_hall_glide.json)
+  C06-01  Shot 79, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-02  Shot 81, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-03  Shot 84, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-04  Shot 107, hall, glide-wait (60FF)                            Result: ______  Notes:
+  C06-05  Shot 106, hall, glide-wait (60FF)                            Result: ______  Notes:
+  C06-06  Shot 78, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-07  Shot 82, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-08  Shot 77, hall, glide-wait (60FF)                             Result: ______  Notes:
+  C06-09  Shot 83, hall, glide-wait (60FF)                             Result: ______  Notes:
+
+LAB C07 LOCKER LOCK+TRK  Camera locker room, locked vs tracking  (nmu_c07_cam_locker_lock_track.json)
+  C07-01  Shot 89, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-02  Shot 89, locker room, tracking lead                          Result: ______  Notes:
+  C07-03  Shot 93, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-04  Shot 93, locker room, tracking lead                          Result: ______  Notes:
+  C07-05  Shot 94, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-06  Shot 94, locker room, tracking lead                          Result: ______  Notes:
+  C07-07  Shot 87, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-08  Shot 87, locker room, tracking lead+foil                     Result: ______  Notes:
+  C07-09  Shot 96, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-10  Shot 96, locker room, tracking lead+foil                     Result: ______  Notes:
+  C07-11  Shot 86, locker room, locked (mask 0)                        Result: ______  Notes:
+  C07-12  Shot 86, locker room, tracking lead+foil                     Result: ______  Notes:
+
+LAB C08 LOCKER GLIDE  Camera locker room, glide waits  (nmu_c08_cam_locker_glide.json)
+  C08-01  Shot 89, locker room, glide-wait (60FF)                      Result: ______  Notes:
+  C08-02  Shot 93, locker room, glide-wait (60FF)                      Result: ______  Notes:
+  C08-03  Shot 94, locker room, glide-wait (60FF)                      Result: ______  Notes:
+  C08-04  Shot 87, locker room, glide-wait (60FF)                      Result: ______  Notes:
+  C08-05  Shot 96, locker room, glide-wait (60FF)                      Result: ______  Notes:
+  C08-06  Shot 86, locker room, glide-wait (60FF)                      Result: ______  Notes:
+
+LAB C09 BOILER LOCK+TRK  Camera boiler room, locked vs tracking  (nmu_c09_cam_boiler_lock_track.json)
+  C09-01  Shot 119, boiler room, locked (mask 0)                       Result: ______  Notes:
+  C09-02  Shot 119, boiler room, tracking lead                         Result: ______  Notes:
+  C09-03  Shot 118, boiler room, locked (mask 0)                       Result: ______  Notes:
+  C09-04  Shot 118, boiler room, tracking lead                         Result: ______  Notes:
+  C09-05  Shot 120, boiler room, locked (mask 0)                       Result: ______  Notes:
+  C09-06  Shot 120, boiler room, tracking lead                         Result: ______  Notes:
+
+LAB C10 BOILER GLIDE  Camera boiler room, glide waits  (nmu_c10_cam_boiler_glide.json)
+  C10-01  Shot 119, boiler room, glide-wait (60FF)                     Result: ______  Notes:
+  C10-02  Shot 118, boiler room, glide-wait (60FF)                     Result: ______  Notes:
+  C10-03  Shot 120, boiler room, glide-wait (60FF)                     Result: ______  Notes:
+
+LAB C11 POOL LOCK+TRK  Camera pool hall, locked vs tracking  (nmu_c11_cam_pool_lock_track.json)
+  C11-01  Shot 99, pool hall, locked (mask 0)                          Result: ______  Notes:
+  C11-02  Shot 99, pool hall, tracking lead                            Result: ______  Notes:
+  C11-03  Shot 101, pool hall, locked (mask 0)                         Result: ______  Notes:
+  C11-04  Shot 101, pool hall, tracking lead                           Result: ______  Notes:
+  C11-05  Shot 97, pool hall, locked (mask 0)                          Result: ______  Notes:
+  C11-06  Shot 97, pool hall, tracking lead                            Result: ______  Notes:
+  C11-07  Shot 103, pool hall, locked (mask 0)                         Result: ______  Notes:
+  C11-08  Shot 103, pool hall, tracking lead                           Result: ______  Notes:
+  C11-09  Shot 98, pool hall, locked (mask 0)                          Result: ______  Notes:
+  C11-10  Shot 98, pool hall, tracking lead+foil                       Result: ______  Notes:
+
+LAB C12 POOL GLIDE  Camera pool hall, glide waits  (nmu_c12_cam_pool_glide.json)
+  C12-01  Shot 99, pool hall, glide-wait (60FF)                        Result: ______  Notes:
+  C12-02  Shot 101, pool hall, glide-wait (60FF)                       Result: ______  Notes:
+  C12-03  Shot 97, pool hall, glide-wait (60FF)                        Result: ______  Notes:
+  C12-04  Shot 103, pool hall, glide-wait (60FF)                       Result: ______  Notes:
+  C12-05  Shot 98, pool hall, glide-wait (60FF)                        Result: ______  Notes:
+
+LAB C13 PARKING LOCK+TRK  Camera parking lot, locked vs tracking  (nmu_c13_cam_parking_lock_track.json)
+  C13-01  Shot 111, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-02  Shot 111, parking lot, tracking lead                         Result: ______  Notes:
+  C13-03  Shot 109, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-04  Shot 109, parking lot, tracking lead                         Result: ______  Notes:
+  C13-05  Shot 115, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-06  Shot 115, parking lot, tracking lead                         Result: ______  Notes:
+  C13-07  Shot 117, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-08  Shot 117, parking lot, tracking lead+foil                    Result: ______  Notes:
+  C13-09  Shot 108, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-10  Shot 108, parking lot, tracking lead                         Result: ______  Notes:
+  C13-11  Shot 112, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-12  Shot 112, parking lot, tracking lead                         Result: ______  Notes:
+  C13-13  Shot 114, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-14  Shot 114, parking lot, tracking lead                         Result: ______  Notes:
+  C13-15  Shot 113, parking lot, locked (mask 0)                       Result: ______  Notes:
+  C13-16  Shot 113, parking lot, tracking lead                         Result: ______  Notes:
+
+LAB C14 PARKING GLIDE  Camera parking lot, glide waits  (nmu_c14_cam_parking_glide.json)
+  C14-01  Shot 111, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-02  Shot 109, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-03  Shot 115, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-04  Shot 117, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-05  Shot 108, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-06  Shot 112, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-07  Shot 114, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+  C14-08  Shot 113, parking lot, glide-wait (60FF)                     Result: ______  Notes:
+
+LAB C15 F6 FREE CAMERA  F6 free camera in scenes  (nmu_c15_free_camera_f6.json)
+  C15-01  F6 while a bubble is up, ring                                Result: ______  Notes:
+  C15-02  F6 during a 12 s hold, ring                                  Result: ______  Notes:
+  C15-03  Scene cut while F6 is on, ring                               Result: ______  Notes:
+  C15-04  F6 while a bubble is up, hall                                Result: ______  Notes:
+  C15-05  F6 during a 12 s hold, hall                                  Result: ______  Notes:
+  C15-06  Scene cut while F6 is on, hall                               Result: ______  Notes:
+
+==============================================================================
+Animation Lab
+==============================================================================
+
+LAB A01 LAUGH HALL  Vince McMahon laugh investigation, hall  (nmu_a01_laugh_hall.json)
+  A01-01  laugh (14) on Vince McMahon, hall                            Result: ______  Notes:
+  A01-02  laugh (14) on Steve Austin, hall                             Result: ______  Notes:
+  A01-03  laugh (14) on Chyna, hall                                    Result: ______  Notes:
+  A01-04  laugh (14) on The Rock, hall                                 Result: ______  Notes:
+  A01-05  laugh (14) on all four at once, hall                         Result: ______  Notes:
+  A01-06  ID 14 by number on Vince McMahon, hall                       Result: ______  Notes:
+  A01-07  say + do laugh on Vince McMahon, hall                        Result: ______  Notes:
+  A01-08  The match after the scene ends by itself                     Result: ______  Notes:
+
+LAB A02 LAUGH RING  Vince McMahon laugh investigation, ring  (nmu_a02_laugh_ring.json)
+  A02-01  laugh (14) on Vince McMahon, ring                            Result: ______  Notes:
+  A02-02  laugh (14) on Steve Austin, ring                             Result: ______  Notes:
+  A02-03  laugh (14) on Chyna, ring                                    Result: ______  Notes:
+  A02-04  laugh (14) on The Rock, ring                                 Result: ______  Notes:
+  A02-05  laugh (14) on all four at once, ring                         Result: ______  Notes:
+  A02-06  ID 14 by number on Vince McMahon, ring                       Result: ______  Notes:
+  A02-07  say + do laugh on Vince McMahon, ring                        Result: ______  Notes:
+
+LAB A03 LAUGH McMAHONS  Laugh on the McMahons  (nmu_a03_laugh_mcmahons.json)
+  A03-01  laugh (14) on Vince McMahon, hall                            Result: ______  Notes:
+  A03-02  laugh (14) on Shane McMahon, hall                            Result: ______  Notes:
+  A03-03  laugh (14) on Stephanie McMahon, hall                        Result: ______  Notes:
+  A03-04  laugh (14) on Steve Austin, hall                             Result: ______  Notes:
+  A03-05  laugh (14) on all four McMahon test actors                   Result: ______  Notes:
+
+LAB A10 VINCE 1-9  Vince animations 1, 2, 3, 4, 5, 6, 7, 8, 9  (nmu_a10_vince_ids_1_9.json)
+  A10-01  ID 1 (unnamed) on Vince                                      Result: ______  Notes:
+  A10-02  ID 2 (STAND) on Vince                                        Result: ______  Notes:
+  A10-03  ID 3 (MIC) on Vince                                          Result: ______  Notes:
+  A10-04  ID 4 (TALK) on Vince                                         Result: ______  Notes:
+  A10-05  ID 5 (SHOUT) on Vince                                        Result: ______  Notes:
+  A10-06  ID 6 (POINT) on Vince                                        Result: ______  Notes:
+  A10-07  ID 7 (INTERVIEW) on Vince                                    Result: ______  Notes:
+  A10-08  ID 8 (SHRUG) on Vince                                        Result: ______  Notes:
+  A10-09  ID 9 (RUB FACE) on Vince                                     Result: ______  Notes:
+
+LAB A11 VINCE 11-17  Vince animations 11, 12, 13, 14, 15, 16, 17  (nmu_a11_vince_ids_11_17.json)
+  A11-01  ID 11 (TURN AWAY) on Vince                                   Result: ______  Notes:
+  A11-02  ID 12 (unnamed) on Vince                                     Result: ______  Notes:
+  A11-03  ID 13 (DRINK) on Vince                                       Result: ______  Notes:
+  A11-04  ID 14 (LAUGH) on Vince                                       Result: ______  Notes:
+  A11-05  ID 15 (PUNCH) on Vince                                       Result: ______  Notes:
+  A11-06  ID 16 (FIST UP) on Vince                                     Result: ______  Notes:
+  A11-07  ID 17 (ARMS UP) on Vince                                     Result: ______  Notes:
+
+LAB A12 VINCE TAUNTS  Vince animations 18, 19, 20, 21, 24  (nmu_a12_vince_taunts.json)
+  A12-01  ID 18 (TAUNT (own taunt)) on Vince                           Result: ______  Notes:
+  A12-02  ID 19 (TAUNT 2 (own taunt)) on Vince                         Result: ______  Notes:
+  A12-03  ID 20 (TAUNT 3 (own taunt)) on Vince                         Result: ______  Notes:
+  A12-04  ID 21 (TAUNT 4 (own taunt)) on Vince                         Result: ______  Notes:
+  A12-05  ID 24 (WIN TAUNT (own taunt)) on Vince                       Result: ______  Notes:
+
+LAB A13 VINCE 23-33  Vince animations 23, 25, 27, 28, 29, 30, 31, 32, 33  (nmu_a13_vince_ids_23_33.json)
+  A13-01  ID 23 (HURT) on Vince                                        Result: ______  Notes:
+  A13-02  ID 25 (unnamed) on Vince                                     Result: ______  Notes:
+  A13-03  ID 27 (HOLD OUT MIC) on Vince                                Result: ______  Notes:
+  A13-04  ID 28 (SWING) on Vince                                       Result: ______  Notes:
+  A13-05  ID 29 (FALL) on Vince                                        Result: ______  Notes:
+  A13-06  ID 30 (DOWN) on Vince                                        Result: ______  Notes:
+  A13-07  ID 31 (unnamed) on Vince                                     Result: ______  Notes:
+  A13-08  ID 32 (unnamed) on Vince                                     Result: ______  Notes:
+  A13-09  ID 33 (GET UP) on Vince                                      Result: ______  Notes:
+
+LAB A14 VINCE 34-41  Vince animations 34, 35, 36, 37, 38, 39, 40, 41  (nmu_a14_vince_ids_34_41.json)
+  A14-01  ID 34 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-02  ID 35 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-03  ID 36 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-04  ID 37 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-05  ID 38 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-06  ID 39 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-07  ID 40 (unnamed) on Vince                                     Result: ______  Notes:
+  A14-08  ID 41 (BRING IT) on Vince                                    Result: ______  Notes:
+
+LAB A15 VINCE 42-48  Vince animations 42, 43, 44, 45, 46, 47, 48  (nmu_a15_vince_ids_42_48.json)
+  A15-01  ID 42 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-02  ID 43 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-03  ID 44 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-04  ID 45 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-05  ID 46 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-06  ID 47 (unnamed) on Vince                                     Result: ______  Notes:
+  A15-07  ID 48 (unnamed) on Vince                                     Result: ______  Notes:
+
+LAB A16 VINCE 49-54  Vince animations 49, 50, 51, 52, 53, 54  (nmu_a16_vince_ids_49_54.json)
+  A16-01  ID 49 (unnamed) on Vince                                     Result: ______  Notes:
+  A16-02  ID 50 (unnamed) on Vince                                     Result: ______  Notes:
+  A16-03  ID 51 (unnamed) on Vince                                     Result: ______  Notes:
+  A16-04  ID 52 (unnamed) on Vince                                     Result: ______  Notes:
+  A16-05  ID 53 (unnamed) on Vince                                     Result: ______  Notes:
+  A16-06  ID 54 (unnamed) on Vince                                     Result: ______  Notes:
+
+LAB A17 VINCE 55-60  Vince animations 55, 56, 57, 58, 59, 60  (nmu_a17_vince_ids_55_60.json)
+  A17-01  ID 55 (unnamed) on Vince                                     Result: ______  Notes:
+  A17-02  ID 56 (unnamed) on Vince                                     Result: ______  Notes:
+  A17-03  ID 57 (unnamed) on Vince                                     Result: ______  Notes:
+  A17-04  ID 58 (unnamed) on Vince                                     Result: ______  Notes:
+  A17-05  ID 59 (unnamed) on Vince                                     Result: ______  Notes:
+  A17-06  ID 60 (unnamed) on Vince                                     Result: ______  Notes:
+
+LAB A18 VINCE WALKS  Vince animations 10, 22  (nmu_a18_vince_walks.json)
+  A18-01  ID 10 (WALK) ring mark 3 to 4, Vince                         Result: ______  Notes:
+  A18-02  ID 22 (RUN) ring mark 3 to 4, Vince                          Result: ______  Notes:
+  A18-03  ID 10 (WALK) hall door 1, Vince                              Result: ______  Notes:
+  A18-04  ID 22 (RUN) hall door 1, Vince                               Result: ______  Notes:
+  A18-05  ID 10 (WALK) hall door 2, Vince                              Result: ______  Notes:
+  A18-06  ID 22 (RUN) hall door 2, Vince                               Result: ______  Notes:
+  A18-07  ID 10 walk out, parking door 3, Vince                        Result: ______  Notes:
+
+LAB A19 VINCE ENTRANCES  Vince animations 0, 26  (nmu_a19_vince_entrances.json)
+  A19-01  ID 0 entrance, Vince                                         Result: ______  Notes:
+  A19-02  ID 26 tag entrance, Vince + The Rock                         Result: ______  Notes:
+
+LAB A20 AUSTIN 1-9  Austin animations 1, 2, 3, 4, 5, 6, 7, 8, 9  (nmu_a20_austin_ids_1_9.json)
+  A20-01  ID 1 (unnamed) on Austin                                     Result: ______  Notes:
+  A20-02  ID 2 (STAND) on Austin                                       Result: ______  Notes:
+  A20-03  ID 3 (MIC) on Austin                                         Result: ______  Notes:
+  A20-04  ID 4 (TALK) on Austin                                        Result: ______  Notes:
+  A20-05  ID 5 (SHOUT) on Austin                                       Result: ______  Notes:
+  A20-06  ID 6 (POINT) on Austin                                       Result: ______  Notes:
+  A20-07  ID 7 (INTERVIEW) on Austin                                   Result: ______  Notes:
+  A20-08  ID 8 (SHRUG) on Austin                                       Result: ______  Notes:
+  A20-09  ID 9 (RUB FACE) on Austin                                    Result: ______  Notes:
+
+LAB A21 AUSTIN 11-17  Austin animations 11, 12, 13, 14, 15, 16, 17  (nmu_a21_austin_ids_11_17.json)
+  A21-01  ID 11 (TURN AWAY) on Austin                                  Result: ______  Notes:
+  A21-02  ID 12 (unnamed) on Austin                                    Result: ______  Notes:
+  A21-03  ID 13 (DRINK) on Austin                                      Result: ______  Notes:
+  A21-04  ID 14 (LAUGH) on Austin                                      Result: ______  Notes:
+  A21-05  ID 15 (PUNCH) on Austin                                      Result: ______  Notes:
+  A21-06  ID 16 (FIST UP) on Austin                                    Result: ______  Notes:
+  A21-07  ID 17 (ARMS UP) on Austin                                    Result: ______  Notes:
+
+LAB A22 AUSTIN TAUNTS  Austin animations 18, 19, 20, 21, 24  (nmu_a22_austin_taunts.json)
+  A22-01  ID 18 (TAUNT (own taunt)) on Austin                          Result: ______  Notes:
+  A22-02  ID 19 (TAUNT 2 (own taunt)) on Austin                        Result: ______  Notes:
+  A22-03  ID 20 (TAUNT 3 (own taunt)) on Austin                        Result: ______  Notes:
+  A22-04  ID 21 (TAUNT 4 (own taunt)) on Austin                        Result: ______  Notes:
+  A22-05  ID 24 (WIN TAUNT (own taunt)) on Austin                      Result: ______  Notes:
+
+LAB A23 AUSTIN 23-33  Austin animations 23, 25, 27, 28, 29, 30, 31, 32, 33  (nmu_a23_austin_ids_23_33.json)
+  A23-01  ID 23 (HURT) on Austin                                       Result: ______  Notes:
+  A23-02  ID 25 (unnamed) on Austin                                    Result: ______  Notes:
+  A23-03  ID 27 (HOLD OUT MIC) on Austin                               Result: ______  Notes:
+  A23-04  ID 28 (SWING) on Austin                                      Result: ______  Notes:
+  A23-05  ID 29 (FALL) on Austin                                       Result: ______  Notes:
+  A23-06  ID 30 (DOWN) on Austin                                       Result: ______  Notes:
+  A23-07  ID 31 (unnamed) on Austin                                    Result: ______  Notes:
+  A23-08  ID 32 (unnamed) on Austin                                    Result: ______  Notes:
+  A23-09  ID 33 (GET UP) on Austin                                     Result: ______  Notes:
+
+LAB A24 AUSTIN 34-41  Austin animations 34, 35, 36, 37, 38, 39, 40, 41  (nmu_a24_austin_ids_34_41.json)
+  A24-01  ID 34 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-02  ID 35 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-03  ID 36 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-04  ID 37 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-05  ID 38 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-06  ID 39 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-07  ID 40 (unnamed) on Austin                                    Result: ______  Notes:
+  A24-08  ID 41 (BRING IT) on Austin                                   Result: ______  Notes:
+
+LAB A25 AUSTIN 42-48  Austin animations 42, 43, 44, 45, 46, 47, 48  (nmu_a25_austin_ids_42_48.json)
+  A25-01  ID 42 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-02  ID 43 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-03  ID 44 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-04  ID 45 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-05  ID 46 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-06  ID 47 (unnamed) on Austin                                    Result: ______  Notes:
+  A25-07  ID 48 (unnamed) on Austin                                    Result: ______  Notes:
+
+LAB A26 AUSTIN 49-54  Austin animations 49, 50, 51, 52, 53, 54  (nmu_a26_austin_ids_49_54.json)
+  A26-01  ID 49 (unnamed) on Austin                                    Result: ______  Notes:
+  A26-02  ID 50 (unnamed) on Austin                                    Result: ______  Notes:
+  A26-03  ID 51 (unnamed) on Austin                                    Result: ______  Notes:
+  A26-04  ID 52 (unnamed) on Austin                                    Result: ______  Notes:
+  A26-05  ID 53 (unnamed) on Austin                                    Result: ______  Notes:
+  A26-06  ID 54 (unnamed) on Austin                                    Result: ______  Notes:
+
+LAB A27 AUSTIN 55-60  Austin animations 55, 56, 57, 58, 59, 60  (nmu_a27_austin_ids_55_60.json)
+  A27-01  ID 55 (unnamed) on Austin                                    Result: ______  Notes:
+  A27-02  ID 56 (unnamed) on Austin                                    Result: ______  Notes:
+  A27-03  ID 57 (unnamed) on Austin                                    Result: ______  Notes:
+  A27-04  ID 58 (unnamed) on Austin                                    Result: ______  Notes:
+  A27-05  ID 59 (unnamed) on Austin                                    Result: ______  Notes:
+  A27-06  ID 60 (unnamed) on Austin                                    Result: ______  Notes:
+
+LAB A28 AUSTIN WALKS  Austin animations 10, 22  (nmu_a28_austin_walks.json)
+  A28-01  ID 10 (WALK) ring mark 3 to 4, Austin                        Result: ______  Notes:
+  A28-02  ID 22 (RUN) ring mark 3 to 4, Austin                         Result: ______  Notes:
+  A28-03  ID 10 (WALK) hall door 1, Austin                             Result: ______  Notes:
+  A28-04  ID 22 (RUN) hall door 1, Austin                              Result: ______  Notes:
+  A28-05  ID 10 (WALK) hall door 2, Austin                             Result: ______  Notes:
+  A28-06  ID 22 (RUN) hall door 2, Austin                              Result: ______  Notes:
+  A28-07  ID 10 walk out, parking door 3, Austin                       Result: ______  Notes:
+
+LAB A29 AUSTIN ENTRANCES  Austin animations 0, 26  (nmu_a29_austin_entrances.json)
+  A29-01  ID 0 entrance, Austin                                        Result: ______  Notes:
+  A29-02  ID 26 tag entrance, Austin + The Rock                        Result: ______  Notes:
+
+LAB A30 CHYNA 1-9  Chyna animations 1, 2, 3, 4, 5, 6, 7, 8, 9  (nmu_a30_chyna_ids_1_9.json)
+  A30-01  ID 1 (unnamed) on Chyna                                      Result: ______  Notes:
+  A30-02  ID 2 (STAND) on Chyna                                        Result: ______  Notes:
+  A30-03  ID 3 (MIC) on Chyna                                          Result: ______  Notes:
+  A30-04  ID 4 (TALK) on Chyna                                         Result: ______  Notes:
+  A30-05  ID 5 (SHOUT) on Chyna                                        Result: ______  Notes:
+  A30-06  ID 6 (POINT) on Chyna                                        Result: ______  Notes:
+  A30-07  ID 7 (INTERVIEW) on Chyna                                    Result: ______  Notes:
+  A30-08  ID 8 (SHRUG) on Chyna                                        Result: ______  Notes:
+  A30-09  ID 9 (RUB FACE) on Chyna                                     Result: ______  Notes:
+
+LAB A31 CHYNA 11-17  Chyna animations 11, 12, 13, 14, 15, 16, 17  (nmu_a31_chyna_ids_11_17.json)
+  A31-01  ID 11 (TURN AWAY) on Chyna                                   Result: ______  Notes:
+  A31-02  ID 12 (unnamed) on Chyna                                     Result: ______  Notes:
+  A31-03  ID 13 (DRINK) on Chyna                                       Result: ______  Notes:
+  A31-04  ID 14 (LAUGH) on Chyna                                       Result: ______  Notes:
+  A31-05  ID 15 (PUNCH) on Chyna                                       Result: ______  Notes:
+  A31-06  ID 16 (FIST UP) on Chyna                                     Result: ______  Notes:
+  A31-07  ID 17 (ARMS UP) on Chyna                                     Result: ______  Notes:
+
+LAB A32 CHYNA TAUNTS  Chyna animations 18, 19, 20, 21, 24  (nmu_a32_chyna_taunts.json)
+  A32-01  ID 18 (TAUNT (own taunt)) on Chyna                           Result: ______  Notes:
+  A32-02  ID 19 (TAUNT 2 (own taunt)) on Chyna                         Result: ______  Notes:
+  A32-03  ID 20 (TAUNT 3 (own taunt)) on Chyna                         Result: ______  Notes:
+  A32-04  ID 21 (TAUNT 4 (own taunt)) on Chyna                         Result: ______  Notes:
+  A32-05  ID 24 (WIN TAUNT (own taunt)) on Chyna                       Result: ______  Notes:
+
+LAB A33 CHYNA 23-33  Chyna animations 23, 25, 27, 28, 29, 30, 31, 32, 33  (nmu_a33_chyna_ids_23_33.json)
+  A33-01  ID 23 (HURT) on Chyna                                        Result: ______  Notes:
+  A33-02  ID 25 (unnamed) on Chyna                                     Result: ______  Notes:
+  A33-03  ID 27 (HOLD OUT MIC) on Chyna                                Result: ______  Notes:
+  A33-04  ID 28 (SWING) on Chyna                                       Result: ______  Notes:
+  A33-05  ID 29 (FALL) on Chyna                                        Result: ______  Notes:
+  A33-06  ID 30 (DOWN) on Chyna                                        Result: ______  Notes:
+  A33-07  ID 31 (unnamed) on Chyna                                     Result: ______  Notes:
+  A33-08  ID 32 (unnamed) on Chyna                                     Result: ______  Notes:
+  A33-09  ID 33 (GET UP) on Chyna                                      Result: ______  Notes:
+
+LAB A34 CHYNA 34-41  Chyna animations 34, 35, 36, 37, 38, 39, 40, 41  (nmu_a34_chyna_ids_34_41.json)
+  A34-01  ID 34 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-02  ID 35 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-03  ID 36 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-04  ID 37 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-05  ID 38 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-06  ID 39 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-07  ID 40 (unnamed) on Chyna                                     Result: ______  Notes:
+  A34-08  ID 41 (BRING IT) on Chyna                                    Result: ______  Notes:
+
+LAB A35 CHYNA 42-48  Chyna animations 42, 43, 44, 45, 46, 47, 48  (nmu_a35_chyna_ids_42_48.json)
+  A35-01  ID 42 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-02  ID 43 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-03  ID 44 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-04  ID 45 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-05  ID 46 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-06  ID 47 (unnamed) on Chyna                                     Result: ______  Notes:
+  A35-07  ID 48 (unnamed) on Chyna                                     Result: ______  Notes:
+
+LAB A36 CHYNA 49-54  Chyna animations 49, 50, 51, 52, 53, 54  (nmu_a36_chyna_ids_49_54.json)
+  A36-01  ID 49 (unnamed) on Chyna                                     Result: ______  Notes:
+  A36-02  ID 50 (unnamed) on Chyna                                     Result: ______  Notes:
+  A36-03  ID 51 (unnamed) on Chyna                                     Result: ______  Notes:
+  A36-04  ID 52 (unnamed) on Chyna                                     Result: ______  Notes:
+  A36-05  ID 53 (unnamed) on Chyna                                     Result: ______  Notes:
+  A36-06  ID 54 (unnamed) on Chyna                                     Result: ______  Notes:
+
+LAB A37 CHYNA 55-60  Chyna animations 55, 56, 57, 58, 59, 60  (nmu_a37_chyna_ids_55_60.json)
+  A37-01  ID 55 (unnamed) on Chyna                                     Result: ______  Notes:
+  A37-02  ID 56 (unnamed) on Chyna                                     Result: ______  Notes:
+  A37-03  ID 57 (unnamed) on Chyna                                     Result: ______  Notes:
+  A37-04  ID 58 (unnamed) on Chyna                                     Result: ______  Notes:
+  A37-05  ID 59 (unnamed) on Chyna                                     Result: ______  Notes:
+  A37-06  ID 60 (unnamed) on Chyna                                     Result: ______  Notes:
+
+LAB A38 CHYNA WALKS  Chyna animations 10, 22  (nmu_a38_chyna_walks.json)
+  A38-01  ID 10 (WALK) ring mark 3 to 4, Chyna                         Result: ______  Notes:
+  A38-02  ID 22 (RUN) ring mark 3 to 4, Chyna                          Result: ______  Notes:
+  A38-03  ID 10 (WALK) hall door 1, Chyna                              Result: ______  Notes:
+  A38-04  ID 22 (RUN) hall door 1, Chyna                               Result: ______  Notes:
+  A38-05  ID 10 (WALK) hall door 2, Chyna                              Result: ______  Notes:
+  A38-06  ID 22 (RUN) hall door 2, Chyna                               Result: ______  Notes:
+  A38-07  ID 10 walk out, parking door 3, Chyna                        Result: ______  Notes:
+
+LAB A39 CHYNA ENTRANCES  Chyna animations 0, 26  (nmu_a39_chyna_entrances.json)
+  A39-01  ID 0 entrance, Chyna                                         Result: ______  Notes:
+  A39-02  ID 26 tag entrance, Chyna + The Rock                         Result: ______  Notes:
+
+==============================================================================
+Location and Interaction Lab
+==============================================================================
+
+LAB L01 SPOTS HALL  Spots and facing, hall  (nmu_l01_spots_hall.json)
+  L01-01  hall spot 1 (mark 59)                                        Result: ______  Notes:
+  L01-02  hall spot 2 (mark 60)                                        Result: ______  Notes:
+  L01-03  hall spot 3 (mark 62)                                        Result: ______  Notes:
+  L01-04  hall spot 4 (mark 64)                                        Result: ______  Notes:
+  L01-05  hall spot 5 (mark 65)                                        Result: ______  Notes:
+  L01-06  hall spot 6 (mark 63)                                        Result: ______  Notes:
+
+LAB L02 SPOTS LOCKER  Spots and facing, locker room  (nmu_l02_spots_locker_room.json)
+  L02-01  locker room spot 1 (mark 38)                                 Result: ______  Notes:
+  L02-02  locker room spot 2 (mark 39)                                 Result: ______  Notes:
+  L02-03  locker room spot 3 (mark 40)                                 Result: ______  Notes:
+  L02-04  locker room spot 4 (mark 44)                                 Result: ______  Notes:
+  L02-05  locker room spot 5 (mark 45)                                 Result: ______  Notes:
+  L02-06  locker room spot 6 (mark 46)                                 Result: ______  Notes:
+  L02-07  locker room spot 7 (mark 47)                                 Result: ______  Notes:
+  L02-08  locker room spot 8 (mark 48)                                 Result: ______  Notes:
+
+LAB L03 SPOTS BOILER  Spots and facing, boiler room  (nmu_l03_spots_boiler_room.json)
+  L03-01  boiler room spot 1 (mark 77)                                 Result: ______  Notes:
+  L03-02  boiler room spot 2 (mark 79)                                 Result: ______  Notes:
+  L03-03  boiler room spot 3 (mark 76)                                 Result: ______  Notes:
+  L03-04  boiler room spot 4 (mark 78)                                 Result: ______  Notes:
+
+LAB L04 SPOTS POOL  Spots and facing, pool hall  (nmu_l04_spots_pool_hall.json)
+  L04-01  pool hall spot 1 (mark 51)                                   Result: ______  Notes:
+  L04-02  pool hall spot 2 (mark 52)                                   Result: ______  Notes:
+  L04-03  pool hall spot 3 (mark 49)                                   Result: ______  Notes:
+  L04-04  pool hall spot 4 (mark 50)                                   Result: ______  Notes:
+  L04-05  pool hall spot 5 (mark 53)                                   Result: ______  Notes:
+  L04-06  pool hall spot 6 (mark 54)                                   Result: ______  Notes:
+
+LAB L05 SPOTS PARKING  Spots and facing, parking lot  (nmu_l05_spots_parking_lot.json)
+  L05-01  parking lot spot 1 (mark 66)                                 Result: ______  Notes:
+  L05-02  parking lot spot 2 (mark 67)                                 Result: ______  Notes:
+  L05-03  parking lot spot 3 (mark 69)                                 Result: ______  Notes:
+  L05-04  parking lot spot 4 (mark 68)                                 Result: ______  Notes:
+  L05-05  parking lot spot 5 (mark 70)                                 Result: ______  Notes:
+  L05-06  parking lot spot 6 (mark 72)                                 Result: ______  Notes:
+
+LAB L06 SPOTS STAGE  Spots and facing, stage  (nmu_l06_spots_stage.json)
+  L06-01  stage spot 1 (mark 33)                                       Result: ______  Notes:
+  L06-02  stage spot 2 (mark 34)                                       Result: ______  Notes:
+  L06-03  stage spot 3 (mark 35)                                       Result: ______  Notes:
+  L06-04  stage spot 4 (mark 36)                                       Result: ______  Notes:
+  L06-05  stage spot 5 (mark 37)                                       Result: ______  Notes:
+
+LAB L07 SPOTS RING  Spots and facing, ring  (nmu_l07_spots_ring.json)
+  L07-01  ring spot 1 (mark 3)                                         Result: ______  Notes:
+  L07-02  ring spot 2 (mark 4)                                         Result: ______  Notes:
+  L07-03  ring spot 3 (mark 9)                                         Result: ______  Notes:
+  L07-04  ring spot 4 (mark 1)                                         Result: ______  Notes:
+  L07-05  ring spot 5 (mark 2)                                         Result: ______  Notes:
+  L07-06  ring spot 6 (mark 5)                                         Result: ______  Notes:
+  L07-07  ring spot 7 (mark 6)                                         Result: ______  Notes:
+  L07-08  ring spot 8 (mark 7)                                         Result: ______  Notes:
+  L07-09  ring spot 9 (mark 8)                                         Result: ______  Notes:
+  L07-10  ring spot 10 (mark 10)                                       Result: ______  Notes:
+
+LAB L08 DOORS HALL  Doors, hall  (nmu_l08_doors_hall.json)
+  L08-01  hall door 1 walk (mark 55 to 56)                             Result: ______  Notes:
+  L08-02  hall door 1 run (mark 55 to 56)                              Result: ______  Notes:
+  L08-03  hall door 2 walk (mark 57 to 58)                             Result: ______  Notes:
+  L08-04  hall door 2 run (mark 57 to 58)                              Result: ______  Notes:
+
+LAB L09 DOORS PARKING  Doors, parking lot  (nmu_l09_doors_parking_lot.json)
+  L09-01  parking lot door 1 walk (mark 70 to 71)                      Result: ______  Notes:
+  L09-02  parking lot door 1 run (mark 70 to 71)                       Result: ______  Notes:
+  L09-03  parking lot door 2 walk (mark 72 to 73)                      Result: ______  Notes:
+  L09-04  parking lot door 2 run (mark 72 to 73)                       Result: ______  Notes:
+  L09-05  parking lot door 3 walk (mark 74 to 75)                      Result: ______  Notes:
+  L09-06  parking lot door 3 run (mark 74 to 75)                       Result: ______  Notes:
+
+LAB L10 WAYPOINT WALK  Waypoint walk (raw)  (nmu_l10_waypoint_walk.json)
+  L10-01  Waypoint walk marks 70 to 73 (raw)                           Result: ______  Notes:
+  L10-02  Waypoint run marks 70 to 73 (raw)                            Result: ______  Notes:
+  L10-03  Two compiled walks, doors 1 and 2                            Result: ______  Notes:
+
+LAB L11 SYNC HITS HALL  Synchronized attacks and reactions, hall  (nmu_l11_sync_hall.json)
+  L11-01  punch -> hurt, delay 0, hall                                 Result: ______  Notes:
+  L11-02  punch -> hurt, delay 12, hall                                Result: ______  Notes:
+  L11-03  punch -> fall, delay 0, hall                                 Result: ______  Notes:
+  L11-04  punch -> fall, delay 12, hall                                Result: ______  Notes:
+  L11-05  swing -> fall, delay 0, hall                                 Result: ______  Notes:
+  L11-06  swing -> fall, delay 12, hall                                Result: ______  Notes:
+  L11-07  bring it -> shout, delay 0, hall                             Result: ______  Notes:
+  L11-08  hold out mic -> interview, delay 0, hall                     Result: ______  Notes:
+
+LAB L12 SYNC HITS RING  Synchronized attacks and reactions, ring  (nmu_l12_sync_ring.json)
+  L12-01  punch -> hurt, delay 0, ring                                 Result: ______  Notes:
+  L12-02  punch -> hurt, delay 12, ring                                Result: ______  Notes:
+  L12-03  punch -> fall, delay 0, ring                                 Result: ______  Notes:
+  L12-04  punch -> fall, delay 12, ring                                Result: ______  Notes:
+  L12-05  swing -> fall, delay 0, ring                                 Result: ______  Notes:
+  L12-06  swing -> fall, delay 12, ring                                Result: ______  Notes:
+  L12-07  bring it -> shout, delay 0, ring                             Result: ______  Notes:
+  L12-08  hold out mic -> interview, delay 0, ring                     Result: ______  Notes:
+
+LAB L13 OBJECTS IN HAND  Objects held by animations  (nmu_l13_objects_in_hands.json)
+  L13-01  mic (3), hall                                                Result: ______  Notes:
+  L13-02  interview (7), hall                                          Result: ______  Notes:
+  L13-03  hold out mic (27), hall                                      Result: ______  Notes:
+  L13-04  drink (13), hall                                             Result: ______  Notes:
+  L13-05  stand (2), hall                                              Result: ______  Notes:
+  L13-06  mic (3), ring                                                Result: ______  Notes:
+  L13-07  interview (7), ring                                          Result: ______  Notes:
+  L13-08  hold out mic (27), ring                                      Result: ______  Notes:
+  L13-09  drink (13), ring                                             Result: ______  Notes:
+  L13-10  stand (2), ring                                              Result: ______  Notes:
+
+LAB L14 SPAWN+REMOVE  Spawning, repositioning, removing  (nmu_l14_spawn_remove.json)
+  L14-01  foil appears on parking spot 2                               Result: ______  Notes:
+  L14-02  third appears on parking spot 3                              Result: ______  Notes:
+  L14-03  fourth appears on parking spot 4                             Result: ______  Notes:
+  L14-04  Reposition by a new mark (cut)                               Result: ______  Notes:
+  L14-05  Remove by walking out (door 3)                               Result: ______  Notes:
+  L14-06  Remove by re-cutting the place                               Result: ______  Notes:
+
+==============================================================================
+Experimental Lab
+==============================================================================
+
+LAB X01 RAW PLACE 9  Raw place 9  (nmu_x01_raw_place_9.json)
+  X01-01  Raw place 9 (expected King Of The Ring stage)                Result: ______  Notes:
+  X01-02  Raw place 9, stage shot 73                                   Result: ______  Notes:
+  X01-03  Raw place 9, stage shot 75                                   Result: ______  Notes:
+  X01-04  Raw place 9, stage shot 76                                   Result: ______  Notes:
+
+LAB X02 RAW PLACE 10  Raw place 10  (nmu_x02_raw_place_10.json)
+  X02-01  Raw place 10 (expected Summerslam stage)                     Result: ______  Notes:
+  X02-02  Raw place 10, stage shot 73                                  Result: ______  Notes:
+  X02-03  Raw place 10, stage shot 75                                  Result: ______  Notes:
+  X02-04  Raw place 10, stage shot 76                                  Result: ______  Notes:
+
+LAB X03 RAW PLACE 11  Raw place 11  (nmu_x03_raw_place_11.json)
+  X03-01  Raw place 11 (expected Survivor Series stage)                Result: ______  Notes:
+  X03-02  Raw place 11, stage shot 73                                  Result: ______  Notes:
+  X03-03  Raw place 11, stage shot 75                                  Result: ______  Notes:
+  X03-04  Raw place 11, stage shot 76                                  Result: ______  Notes:
+
+LAB X04 RAW PLACE 12  Raw place 12  (nmu_x04_raw_place_12.json)
+  X04-01  Raw place 12 (expected Royal Rumble stage)                   Result: ______  Notes:
+  X04-02  Raw place 12, stage shot 73                                  Result: ______  Notes:
+  X04-03  Raw place 12, stage shot 75                                  Result: ______  Notes:
+  X04-04  Raw place 12, stage shot 76                                  Result: ______  Notes:
+
+LAB X05 RAW PLACE 13  Raw place 13  (nmu_x05_raw_place_13.json)
+  X05-01  Raw place 13 (expected Wrestlemania stage)                   Result: ______  Notes:
+  X05-02  Raw place 13, stage shot 73                                  Result: ______  Notes:
+  X05-03  Raw place 13, stage shot 75                                  Result: ______  Notes:
+  X05-04  Raw place 13, stage shot 76                                  Result: ______  Notes:
+
+LAB X06 RAW PLACE 14  Raw place 14  (nmu_x06_raw_place_14.json)
+  X06-01  Raw place 14 (expected Backlash stage)                       Result: ______  Notes:
+  X06-02  Raw place 14, stage shot 73                                  Result: ______  Notes:
+  X06-03  Raw place 14, stage shot 75                                  Result: ______  Notes:
+  X06-04  Raw place 14, stage shot 76                                  Result: ______  Notes:
+
+LAB X07 RAW PLACE 15  Raw place 15  (nmu_x07_raw_place_15.json)
+  X07-01  Raw place 15 (expected Armageddon stage)                     Result: ______  Notes:
+  X07-02  Raw place 15, stage shot 73                                  Result: ______  Notes:
+  X07-03  Raw place 15, stage shot 75                                  Result: ______  Notes:
+  X07-04  Raw place 15, stage shot 76                                  Result: ______  Notes:
+
+LAB X08 FX SOUND+MUSIC  Effects 0, 1, 2, 3, 7, 8, 9  (nmu_x08_fx_sounds_music.json)
+  X08-01  Effect 1: EFFECT 1 (menu sound 0x4A)                         Result: ______  Notes:
+  X08-02  Effect 2: EFFECT 2 (menu sound 0x49)                         Result: ______  Notes:
+  X08-03  Effect 3: EFFECT 3 = the 'wait' step, 240 frames (crowd cue  Result: ______  Notes:
+  X08-04  Effect 7: MUSIC ON (effect 7, backstage song 7)              Result: ______  Notes:
+  X08-05  Effect 8: MUSIC OFF (effect 8)                               Result: ______  Notes:
+  X08-06  Effect 9: EFFECT 9 (raw 59F00000): music off, song 0x3E afte Result: ______  Notes:
+  X08-07  Effect 0 fade to black, then a place                         Result: ______  Notes:
+
+LAB X09 FX 5+6+10 RING  Entrance effects 5+6+10, ring  (nmu_x09_fx_5_6_10_ring.json)
+  X09-01  Effect 5, ring                                               Result: ______  Notes:
+  X09-02  Effect 6, ring                                               Result: ______  Notes:
+  X09-03  Effect 10, ring                                              Result: ______  Notes:
+
+LAB X10 FX 5+6+10 STAGE  Entrance effects 5+6+10, stage  (nmu_x10_fx_5_6_10_stage.json)
+  X10-01  Effect 5, stage                                              Result: ______  Notes:
+  X10-02  Effect 6, stage                                              Result: ______  Notes:
+  X10-03  Effect 10, stage                                             Result: ______  Notes:
+
+LAB X11 FX 5 HALL  Entrance effects 5, hall  (nmu_x11_fx_5_hall.json)
+  X11-01  Effect 5, hall                                               Result: ______  Notes:
+
+LAB X12 FX 6 HALL  Entrance effects 6, hall  (nmu_x12_fx_6_hall.json)
+  X12-01  Effect 6, hall                                               Result: ______  Notes:
+
+LAB X13 FX 10 HALL  Entrance effects 10, hall  (nmu_x13_fx_10_hall.json)
+  X13-01  Effect 10, hall                                              Result: ______  Notes:
+
+LAB X14 FADES 0-3  Place transitions 0-3  (nmu_x14_fades.json)
+  X14-01  Place transition 0 (hall to locker room)                     Result: ______  Notes:
+  X14-02  Place transition 1 (hall to locker room)                     Result: ______  Notes:
+  X14-03  Place transition 2 (hall to locker room)                     Result: ______  Notes:
+  X14-04  Place transition 3 (hall to locker room)                     Result: ______  Notes:
+
+LAB X15 AUTO BUBBLE  Self-closing speech bubble  (nmu_x15_auto_bubble.json)
+  X15-01  Raw 30B4 bubble (180 frames)                                 Result: ______  Notes:
+

@@ -1,0 +1,150 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera pool hall, glide waits",
+ "menu": "LAB C12 POOL GLIDE",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "pool hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "CAMERA LAB C12: POOL HALL, GLIDE-WAIT\n5 shots. After A, hands off until it stops.\nA: start"
+    },
+    {
+     "say": "C12-01  NEXT: CAM 99  POOL HALL  GLIDE-WAIT\nFor: close m51\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0063"
+    },
+    {
+     "say": "C12-01  CAM 99 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 51
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 52
+    },
+    {
+     "say": "C12-02  NEXT: CAM 101  POOL HALL  GLIDE-WAIT\nFor: close m52, pair m51+m52, one, two\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0065"
+    },
+    {
+     "say": "C12-02  CAM 101 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 50
+    },
+    {
+     "say": "C12-03  NEXT: CAM 97  POOL HALL  GLIDE-WAIT\nFor: close m50\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0061"
+    },
+    {
+     "say": "C12-03  CAM 97 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 53
+    },
+    {
+     "say": "C12-04  NEXT: CAM 103  POOL HALL  GLIDE-WAIT\nFor: close m53\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0067"
+    },
+    {
+     "say": "C12-04  CAM 103 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "who": "lead",
+     "do": "stand",
+     "mark": 51
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "mark": 52
+    },
+    {
+     "say": "C12-05  NEXT: CAM 98  POOL HALL  GLIDE-WAIT\nFor: wide\nA: start, then hands off until it stops"
+    },
+    {
+     "raw": "60FF0062"
+    },
+    {
+     "say": "C12-05  CAM 98 stopped. Glide or cut?\nHow many seconds did it move? (0 = cut)\nA: next shot"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "say": "End of C12. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

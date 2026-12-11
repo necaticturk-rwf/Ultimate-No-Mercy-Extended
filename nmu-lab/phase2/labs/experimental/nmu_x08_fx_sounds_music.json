@@ -1,0 +1,148 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Effects 0, 1, 2, 3, 7, 8, 9",
+ "menu": "LAB X08 FX SOUND+MUSIC",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "say": "EXPERIMENT X08: SOUNDS, MUSIC, FADE\nSound ON. Hall. A: start"
+    },
+    {
+     "say": "X08-01  EFFECT 1 (menu sound 0x4A)\nA: play"
+    },
+    {
+     "effect": 1
+    },
+    {
+     "say": "X08-01  What did you hear? A: next"
+    },
+    {
+     "say": "X08-02  EFFECT 2 (menu sound 0x49)\nA: play"
+    },
+    {
+     "effect": 2
+    },
+    {
+     "say": "X08-02  What did you hear? A: next"
+    },
+    {
+     "say": "X08-03  EFFECT 3 = the 'wait' step, 240 frames\n(crowd cue 0x4F every frame)\nA: play"
+    },
+    {
+     "wait": 240
+    },
+    {
+     "say": "X08-03  What did you hear? A: next"
+    },
+    {
+     "say": "X08-04  MUSIC ON (effect 7, backstage song 7)\nA: play"
+    },
+    {
+     "music": "on"
+    },
+    {
+     "wait": 180
+    },
+    {
+     "say": "X08-04  What did you hear? A: next"
+    },
+    {
+     "say": "X08-05  MUSIC OFF (effect 8)\nA: play"
+    },
+    {
+     "music": "off"
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "X08-05  What did you hear? A: next"
+    },
+    {
+     "say": "X08-06  EFFECT 9 (raw 59F00000): music off,\nsong 0x3E after 40 frames, 240 frames\nA: play"
+    },
+    {
+     "raw": "59F00000"
+    },
+    {
+     "say": "X08-06  What did you hear? A: next"
+    },
+    {
+     "music": "off"
+    },
+    {
+     "say": "X08-07  EFFECT 0: fade to black\nthen the hall cuts back in. A: play"
+    },
+    {
+     "effect": 0
+    },
+    {
+     "wait": 90
+    },
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "lead",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "End of X08. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

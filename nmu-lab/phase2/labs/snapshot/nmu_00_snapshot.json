@@ -1,0 +1,110 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: RAM snapshot scene",
+ "menu": "LAB 00 SNAPSHOT",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "vin": [
+   "vince_mcmahon",
+   "shane_mcmahon"
+  ],
+  "chy": [
+   "chyna",
+   "lita"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "vin",
+       "at": 2
+      },
+      {
+       "who": "chy",
+       "at": 3
+      },
+      {
+       "who": "rck",
+       "at": 4
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LAB 00 SNAPSHOT SCENE. Leave this bubble up.\nDo NOT press A. The game closes by itself\nwhen the launcher's timer ends."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    },
+    {
+     "say": "Still in the LAB 00 snapshot scene.\nPlease wait: do not press A."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

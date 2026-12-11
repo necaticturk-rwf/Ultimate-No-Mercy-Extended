@@ -1,0 +1,129 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-1). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Doors, parking lot",
+ "menu": "LAB L09 DOORS PARKING",
+ "championship": "world",
+ "cast": {
+  "lead": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "LOCATION LAB L09: PARKING LOT DOORS\nWalk, then run, through each door.\nA: start"
+    },
+    {
+     "say": "L09-01  PARKING LOT door 1 (mark 70 -> 71), WALK\n{lead}, door shot 112\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L09-02  PARKING LOT door 1 (mark 70 -> 71), RUN\n{lead}, door shot 112\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "run",
+     "door": 1,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L09-03  PARKING LOT door 2 (mark 72 -> 73), WALK\n{lead}, door shot 114\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L09-04  PARKING LOT door 2 (mark 72 -> 73), RUN\n{lead}, door shot 114\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "run",
+     "door": 2,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L09-05  PARKING LOT door 3 (mark 74 -> 75), WALK\n{lead}, door shot 113\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "walk",
+     "door": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "L09-06  PARKING LOT door 3 (mark 74 -> 75), RUN\n{lead}, door shot 113\nA: play it"
+    },
+    {
+     "who": "lead",
+     "do": "run",
+     "door": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of L09. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

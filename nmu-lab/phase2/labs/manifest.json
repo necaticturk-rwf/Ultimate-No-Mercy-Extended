@@ -1,0 +1,5381 @@
+{
+ "version": "phase2-1",
+ "marker": "NMU Cutscene Lab P2",
+ "stories": [
+  {
+   "id": "00",
+   "file": "nmu_00_snapshot.json",
+   "lab": "snapshot",
+   "menu": "LAB 00 SNAPSHOT",
+   "title": "RAM snapshot scene",
+   "about": "Holds a scene on screen with Steve Austin, Vince McMahon, Chyna and The Rock (scene actors 0-3) so the snapshot launcher can save the game's memory while the scene's tables are loaded.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "00-01",
+     "what": "Snapshot scene reached before the timer",
+     "tests": [
+      "T-ANI-01",
+      "T-ANI-01b",
+      "T-CAM-01",
+      "T-LOC-01",
+      "T-VIC-01"
+     ],
+     "expect": "The game closes by itself while this bubble is up; the launcher then writes the report.",
+     "record": "Did the report open? Its first section says whether the scene tables were loaded."
+    }
+   ]
+  },
+  {
+   "id": "C01",
+   "file": "nmu_c01_cam_ring_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C01 RING LOCK+TRK",
+   "title": "Camera ring, locked vs tracking",
+   "about": "Every known shot of the ring (67, 65, 59, 60, 71, 61, 58, 63, 57). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C01-01",
+     "what": "Shot 67, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m3, close m7)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-02",
+     "what": "Shot 67, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-03",
+     "what": "Shot 65, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m4)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-04",
+     "what": "Shot 65, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-05",
+     "what": "Shot 59, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m1)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-06",
+     "what": "Shot 59, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-07",
+     "what": "Shot 60, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m2)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-08",
+     "what": "Shot 60, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-09",
+     "what": "Shot 71, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m5)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-10",
+     "what": "Shot 71, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-11",
+     "what": "Shot 61, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m28)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-12",
+     "what": "Shot 61, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-13",
+     "what": "Shot 58, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m3+m4)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-14",
+     "what": "Shot 58, ring, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-15",
+     "what": "Shot 63, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (one, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-16",
+     "what": "Shot 63, ring, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C01-17",
+     "what": "Shot 57, ring, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (two)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C01-18",
+     "what": "Shot 57, ring, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "file": "nmu_c02_cam_ring_glide.json",
+   "lab": "camera",
+   "menu": "LAB C02 RING GLIDE",
+   "title": "Camera ring, glide waits",
+   "about": "Every known shot of the ring (67, 65, 59, 60, 71, 61, 58, 63, 57). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C02-01",
+     "what": "Shot 67, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-02",
+     "what": "Shot 65, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-03",
+     "what": "Shot 59, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-04",
+     "what": "Shot 60, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-05",
+     "what": "Shot 71, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-06",
+     "what": "Shot 61, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-07",
+     "what": "Shot 58, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-08",
+     "what": "Shot 63, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C02-09",
+     "what": "Shot 57, ring, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "file": "nmu_c03_cam_stage_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C03 STAGE LOCK+TRK",
+   "title": "Camera stage, locked vs tracking",
+   "about": "Every known shot of the stage (73, 75, 76, 74). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C03-01",
+     "what": "Shot 73, stage, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m33, close m0)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C03-02",
+     "what": "Shot 73, stage, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C03-03",
+     "what": "Shot 75, stage, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m34, close m37)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C03-04",
+     "what": "Shot 75, stage, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C03-05",
+     "what": "Shot 76, stage, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m33+m34, two)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C03-06",
+     "what": "Shot 76, stage, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C03-07",
+     "what": "Shot 74, stage, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (one, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C03-08",
+     "what": "Shot 74, stage, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "file": "nmu_c04_cam_stage_glide.json",
+   "lab": "camera",
+   "menu": "LAB C04 STAGE GLIDE",
+   "title": "Camera stage, glide waits",
+   "about": "Every known shot of the stage (73, 75, 76, 74). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C04-01",
+     "what": "Shot 73, stage, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C04-02",
+     "what": "Shot 75, stage, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C04-03",
+     "what": "Shot 76, stage, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C04-04",
+     "what": "Shot 74, stage, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "file": "nmu_c05_cam_hall_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C05 HALL LOCK+TRK",
+   "title": "Camera hall, locked vs tracking",
+   "about": "Every known shot of the hall (79, 81, 84, 107, 106, 78, 82, 77, 83). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C05-01",
+     "what": "Shot 79, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m59, close m56)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-02",
+     "what": "Shot 79, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-03",
+     "what": "Shot 81, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m60)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-04",
+     "what": "Shot 81, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-05",
+     "what": "Shot 84, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m62)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-06",
+     "what": "Shot 84, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-07",
+     "what": "Shot 107, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m64)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-08",
+     "what": "Shot 107, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-09",
+     "what": "Shot 106, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m65, pair m64+m65)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-10",
+     "what": "Shot 106, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-11",
+     "what": "Shot 78, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m59+m60, pair m56+m60)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-12",
+     "what": "Shot 78, hall, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-13",
+     "what": "Shot 82, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (one, two, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-14",
+     "what": "Shot 82, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-15",
+     "what": "Shot 77, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (door m55)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-16",
+     "what": "Shot 77, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C05-17",
+     "what": "Shot 83, hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (door m57)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C05-18",
+     "what": "Shot 83, hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "file": "nmu_c06_cam_hall_glide.json",
+   "lab": "camera",
+   "menu": "LAB C06 HALL GLIDE",
+   "title": "Camera hall, glide waits",
+   "about": "Every known shot of the hall (79, 81, 84, 107, 106, 78, 82, 77, 83). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C06-01",
+     "what": "Shot 79, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-02",
+     "what": "Shot 81, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-03",
+     "what": "Shot 84, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-04",
+     "what": "Shot 107, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-05",
+     "what": "Shot 106, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-06",
+     "what": "Shot 78, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-07",
+     "what": "Shot 82, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-08",
+     "what": "Shot 77, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C06-09",
+     "what": "Shot 83, hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "file": "nmu_c07_cam_locker_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C07 LOCKER LOCK+TRK",
+   "title": "Camera locker room, locked vs tracking",
+   "about": "Every known shot of the locker room (89, 93, 94, 87, 96, 86). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C07-01",
+     "what": "Shot 89, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m38)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-02",
+     "what": "Shot 89, locker room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C07-03",
+     "what": "Shot 93, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m39, close m42)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-04",
+     "what": "Shot 93, locker room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C07-05",
+     "what": "Shot 94, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m44, one, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-06",
+     "what": "Shot 94, locker room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C07-07",
+     "what": "Shot 87, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m38+m39)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-08",
+     "what": "Shot 87, locker room, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C07-09",
+     "what": "Shot 96, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m45+m47)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-10",
+     "what": "Shot 96, locker room, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C07-11",
+     "what": "Shot 86, locker room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (two)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C07-12",
+     "what": "Shot 86, locker room, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "file": "nmu_c08_cam_locker_glide.json",
+   "lab": "camera",
+   "menu": "LAB C08 LOCKER GLIDE",
+   "title": "Camera locker room, glide waits",
+   "about": "Every known shot of the locker room (89, 93, 94, 87, 96, 86). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C08-01",
+     "what": "Shot 89, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C08-02",
+     "what": "Shot 93, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C08-03",
+     "what": "Shot 94, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C08-04",
+     "what": "Shot 87, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C08-05",
+     "what": "Shot 96, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C08-06",
+     "what": "Shot 86, locker room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "file": "nmu_c09_cam_boiler_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C09 BOILER LOCK+TRK",
+   "title": "Camera boiler room, locked vs tracking",
+   "about": "Every known shot of the boiler room (119, 118, 120). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C09-01",
+     "what": "Shot 119, boiler room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m77)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C09-02",
+     "what": "Shot 119, boiler room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C09-03",
+     "what": "Shot 118, boiler room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m79, pair m77+m79, two)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C09-04",
+     "what": "Shot 118, boiler room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C09-05",
+     "what": "Shot 120, boiler room, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (one, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C09-06",
+     "what": "Shot 120, boiler room, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "file": "nmu_c10_cam_boiler_glide.json",
+   "lab": "camera",
+   "menu": "LAB C10 BOILER GLIDE",
+   "title": "Camera boiler room, glide waits",
+   "about": "Every known shot of the boiler room (119, 118, 120). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C10-01",
+     "what": "Shot 119, boiler room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C10-02",
+     "what": "Shot 118, boiler room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C10-03",
+     "what": "Shot 120, boiler room, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "file": "nmu_c11_cam_pool_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C11 POOL LOCK+TRK",
+   "title": "Camera pool hall, locked vs tracking",
+   "about": "Every known shot of the pool hall (99, 101, 97, 103, 98). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C11-01",
+     "what": "Shot 99, pool hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m51)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C11-02",
+     "what": "Shot 99, pool hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C11-03",
+     "what": "Shot 101, pool hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m52, pair m51+m52, one, two)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C11-04",
+     "what": "Shot 101, pool hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C11-05",
+     "what": "Shot 97, pool hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m50)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C11-06",
+     "what": "Shot 97, pool hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C11-07",
+     "what": "Shot 103, pool hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m53)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C11-08",
+     "what": "Shot 103, pool hall, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C11-09",
+     "what": "Shot 98, pool hall, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C11-10",
+     "what": "Shot 98, pool hall, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "file": "nmu_c12_cam_pool_glide.json",
+   "lab": "camera",
+   "menu": "LAB C12 POOL GLIDE",
+   "title": "Camera pool hall, glide waits",
+   "about": "Every known shot of the pool hall (99, 101, 97, 103, 98). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C12-01",
+     "what": "Shot 99, pool hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C12-02",
+     "what": "Shot 101, pool hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C12-03",
+     "what": "Shot 97, pool hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C12-04",
+     "what": "Shot 103, pool hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C12-05",
+     "what": "Shot 98, pool hall, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "file": "nmu_c13_cam_parking_lock_track.json",
+   "lab": "camera",
+   "menu": "LAB C13 PARKING LOCK+TRK",
+   "title": "Camera parking lot, locked vs tracking",
+   "about": "Every known shot of the parking lot (111, 109, 115, 117, 108, 112, 114, 113). Each shot twice: LOCKED (raw 6000SSSS, mask 0: no tracking) then TRACKING (the compiler's camera step, which follows the men named).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C13-01",
+     "what": "Shot 111, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m66, close m71)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-02",
+     "what": "Shot 111, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-03",
+     "what": "Shot 109, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m67)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-04",
+     "what": "Shot 109, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-05",
+     "what": "Shot 115, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (close m70)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-06",
+     "what": "Shot 115, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-07",
+     "what": "Shot 117, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (pair m66+m67, pair m67+m71)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-08",
+     "what": "Shot 117, parking lot, tracking lead+foil",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-09",
+     "what": "Shot 108, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (one, two, wide)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-10",
+     "what": "Shot 108, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-11",
+     "what": "Shot 112, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (door m70)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-12",
+     "what": "Shot 112, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-13",
+     "what": "Shot 114, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (door m72)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-14",
+     "what": "Shot 114, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    },
+    {
+     "code": "C13-15",
+     "what": "Shot 113, parking lot, locked (mask 0)",
+     "tests": [
+      "T-CAM-02"
+     ],
+     "expect": "A fixed framing (door m74)",
+     "record": "Screenshot. Who is in frame? Cut or glide?"
+    },
+    {
+     "code": "C13-16",
+     "what": "Shot 113, parking lot, tracking lead",
+     "tests": [
+      "T-CAM-03"
+     ],
+     "expect": "Same position as locked, the view re-aims at the men over a few seconds",
+     "record": "Different from locked? How?"
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "file": "nmu_c14_cam_parking_glide.json",
+   "lab": "camera",
+   "menu": "LAB C14 PARKING GLIDE",
+   "title": "Camera parking lot, glide waits",
+   "about": "Every known shot of the parking lot (111, 109, 115, 117, 108, 112, 114, 113). Each shot as a GLIDE-WAIT (raw 60FFSSSS, mask 0): the scene waits until the camera move ends, so a glide shows its whole path and a cut ends at once.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C14-01",
+     "what": "Shot 111, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-02",
+     "what": "Shot 109, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-03",
+     "what": "Shot 115, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-04",
+     "what": "Shot 117, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-05",
+     "what": "Shot 108, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-06",
+     "what": "Shot 112, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-07",
+     "what": "Shot 114, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    },
+    {
+     "code": "C14-08",
+     "what": "Shot 113, parking lot, glide-wait (60FF)",
+     "tests": [
+      "T-CAM-05"
+     ],
+     "expect": "A glide ends when the camera stops; a cut ends at once",
+     "record": "Glide or cut; seconds of movement"
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "file": "nmu_c15_free_camera_f6.json",
+   "lab": "camera",
+   "menu": "LAB C15 F6 FREE CAMERA",
+   "title": "F6 free camera in scenes",
+   "about": "Checks whether the bundled F6 free camera works during a scene: with a speech bubble up, during a hold with no bubble, and when the scene cuts to a new shot while F6 is on. Ring, then hall.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "C15-01",
+     "what": "F6 while a bubble is up, ring",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "Unknown: free camera works, or the picture goes black (mod/NOTES.md:2315)",
+     "record": "Free camera moved? Picture OK or black? Bubble still drawn?"
+    },
+    {
+     "code": "C15-02",
+     "what": "F6 during a 12 s hold, ring",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "As above",
+     "record": "As above"
+    },
+    {
+     "code": "C15-03",
+     "what": "Scene cut while F6 is on, ring",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "Unknown",
+     "record": "Did the free camera stay, or did the cut win?"
+    },
+    {
+     "code": "C15-04",
+     "what": "F6 while a bubble is up, hall",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "Unknown: free camera works, or the picture goes black (mod/NOTES.md:2315)",
+     "record": "Free camera moved? Picture OK or black? Bubble still drawn?"
+    },
+    {
+     "code": "C15-05",
+     "what": "F6 during a 12 s hold, hall",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "As above",
+     "record": "As above"
+    },
+    {
+     "code": "C15-06",
+     "what": "Scene cut while F6 is on, hall",
+     "tests": [
+      "T-CAM-04"
+     ],
+     "expect": "Unknown",
+     "record": "Did the free camera stay, or did the cut win?"
+    }
+   ]
+  },
+  {
+   "id": "A01",
+   "file": "nmu_a01_laugh_hall.json",
+   "lab": "animation",
+   "menu": "LAB A01 LAUGH HALL",
+   "title": "Vince McMahon laugh investigation, hall",
+   "about": "The reported problem: 'laugh' (ID 14) looks like a collapse on Vince McMahon. Vince, Austin, Chyna and The Rock laugh one by one, then all together, then Vince with the number 14 and inside a speech step (the two ways a story can ask for it). Hypothesis H1 (ANIMATION_REFERENCE.md): ID 14 is an index into each man's own animation table, and Vince's table holds a different move there.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A01-01",
+     "what": "laugh (14) on Vince McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A01-02",
+     "what": "laugh (14) on Steve Austin, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A01-03",
+     "what": "laugh (14) on Chyna, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A01-04",
+     "what": "laugh (14) on The Rock, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A01-05",
+     "what": "laugh (14) on all four at once, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "Same as one by one",
+     "record": "Who does something different?"
+    },
+    {
+     "code": "A01-06",
+     "what": "ID 14 by number on Vince McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "Identical to \"laugh\" (the compilers make the same bytes)",
+     "record": "Same as the laugh above?"
+    },
+    {
+     "code": "A01-07",
+     "what": "say + do laugh on Vince McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "The same move as above, under the bubble",
+     "record": "Same move?"
+    },
+    {
+     "code": "A01-08",
+     "what": "The match after the scene ends by itself",
+     "tests": [
+      "T-DIR-01"
+     ],
+     "expect": "Entrances (skippable), then the match ends after about 2 s of match time, the player winning (script \"time 0:02\", \"end\")",
+     "record": "Did it end by itself? After how long? Entrances played?"
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "file": "nmu_a02_laugh_ring.json",
+   "lab": "animation",
+   "menu": "LAB A02 LAUGH RING",
+   "title": "Vince McMahon laugh investigation, ring",
+   "about": "The reported problem: 'laugh' (ID 14) looks like a collapse on Vince McMahon. Vince, Austin, Chyna and The Rock laugh one by one, then all together, then Vince with the number 14 and inside a speech step (the two ways a story can ask for it). Hypothesis H1 (ANIMATION_REFERENCE.md): ID 14 is an index into each man's own animation table, and Vince's table holds a different move there.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A02-01",
+     "what": "laugh (14) on Vince McMahon, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A02-02",
+     "what": "laugh (14) on Steve Austin, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A02-03",
+     "what": "laugh (14) on Chyna, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A02-04",
+     "what": "laugh (14) on The Rock, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: a different move on Vince than on the wrestlers; H2: the same move on everyone",
+     "record": "Describe the move. Collapse? Laugh?"
+    },
+    {
+     "code": "A02-05",
+     "what": "laugh (14) on all four at once, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "Same as one by one",
+     "record": "Who does something different?"
+    },
+    {
+     "code": "A02-06",
+     "what": "ID 14 by number on Vince McMahon, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "Identical to \"laugh\" (the compilers make the same bytes)",
+     "record": "Same as the laugh above?"
+    },
+    {
+     "code": "A02-07",
+     "what": "say + do laugh on Vince McMahon, ring",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "The same move as above, under the bubble",
+     "record": "Same move?"
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "file": "nmu_a03_laugh_mcmahons.json",
+   "lab": "animation",
+   "menu": "LAB A03 LAUGH McMAHONS",
+   "title": "Laugh on the McMahons",
+   "about": "Is the laugh problem Vince's alone, or every non-wrestler's? Vince, Shane and Stephanie McMahon laugh next to Steve Austin (hall). H1 predicts each own table decides.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A03-01",
+     "what": "laugh (14) on Vince McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: per-person differences",
+     "record": "Describe the move"
+    },
+    {
+     "code": "A03-02",
+     "what": "laugh (14) on Shane McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: per-person differences",
+     "record": "Describe the move"
+    },
+    {
+     "code": "A03-03",
+     "what": "laugh (14) on Stephanie McMahon, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: per-person differences",
+     "record": "Describe the move"
+    },
+    {
+     "code": "A03-04",
+     "what": "laugh (14) on Steve Austin, hall",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "H1: per-person differences",
+     "record": "Describe the move"
+    },
+    {
+     "code": "A03-05",
+     "what": "laugh (14) on all four McMahon test actors",
+     "tests": [
+      "T-ANI-03"
+     ],
+     "expect": "",
+     "record": "Who differs?"
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "file": "nmu_a10_vince_ids_1_9.json",
+   "lab": "animation",
+   "menu": "LAB A10 VINCE 1-9",
+   "title": "Vince animations 1, 2, 3, 4, 5, 6, 7, 8, 9",
+   "about": "Vince: scene animation IDs 1, 2, 3, 4, 5, 6, 7, 8, 9. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A10-01",
+     "what": "ID 1 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-02",
+     "what": "ID 2 (STAND) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: STAND)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-03",
+     "what": "ID 3 (MIC) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-04",
+     "what": "ID 4 (TALK) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TALK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-05",
+     "what": "ID 5 (SHOUT) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHOUT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-06",
+     "what": "ID 6 (POINT) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: POINT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-07",
+     "what": "ID 7 (INTERVIEW) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: INTERVIEW)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-08",
+     "what": "ID 8 (SHRUG) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHRUG)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A10-09",
+     "what": "ID 9 (RUB FACE) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: RUB FACE)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A11",
+   "file": "nmu_a11_vince_ids_11_17.json",
+   "lab": "animation",
+   "menu": "LAB A11 VINCE 11-17",
+   "title": "Vince animations 11, 12, 13, 14, 15, 16, 17",
+   "about": "Vince: scene animation IDs 11, 12, 13, 14, 15, 16, 17. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A11-01",
+     "what": "ID 11 (TURN AWAY) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TURN AWAY)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-02",
+     "what": "ID 12 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-03",
+     "what": "ID 13 (DRINK) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DRINK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-04",
+     "what": "ID 14 (LAUGH) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: LAUGH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-05",
+     "what": "ID 15 (PUNCH) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: PUNCH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-06",
+     "what": "ID 16 (FIST UP) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FIST UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A11-07",
+     "what": "ID 17 (ARMS UP) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: ARMS UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A12",
+   "file": "nmu_a12_vince_taunts.json",
+   "lab": "animation",
+   "menu": "LAB A12 VINCE TAUNTS",
+   "title": "Vince animations 18, 19, 20, 21, 24",
+   "about": "Vince: scene animation IDs 18, 19, 20, 21, 24. IDs 18-21 and 24 are pointed at the Superstar's own moveset taunts while a custom story runs (story.c).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A12-01",
+     "what": "ID 18 (TAUNT (own taunt)) on Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A12-02",
+     "what": "ID 19 (TAUNT 2 (own taunt)) on Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 2 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A12-03",
+     "what": "ID 20 (TAUNT 3 (own taunt)) on Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 3 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A12-04",
+     "what": "ID 21 (TAUNT 4 (own taunt)) on Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 4 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A12-05",
+     "what": "ID 24 (WIN TAUNT (own taunt)) on Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: WIN TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A13",
+   "file": "nmu_a13_vince_ids_23_33.json",
+   "lab": "animation",
+   "menu": "LAB A13 VINCE 23-33",
+   "title": "Vince animations 23, 25, 27, 28, 29, 30, 31, 32, 33",
+   "about": "Vince: scene animation IDs 23, 25, 27, 28, 29, 30, 31, 32, 33. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A13-01",
+     "what": "ID 23 (HURT) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HURT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-02",
+     "what": "ID 25 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-03",
+     "what": "ID 27 (HOLD OUT MIC) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HOLD OUT MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-04",
+     "what": "ID 28 (SWING) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SWING)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-05",
+     "what": "ID 29 (FALL) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FALL)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-06",
+     "what": "ID 30 (DOWN) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DOWN)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-07",
+     "what": "ID 31 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-08",
+     "what": "ID 32 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A13-09",
+     "what": "ID 33 (GET UP) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: GET UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A14",
+   "file": "nmu_a14_vince_ids_34_41.json",
+   "lab": "animation",
+   "menu": "LAB A14 VINCE 34-41",
+   "title": "Vince animations 34, 35, 36, 37, 38, 39, 40, 41",
+   "about": "Vince: scene animation IDs 34, 35, 36, 37, 38, 39, 40, 41. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A14-01",
+     "what": "ID 34 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-02",
+     "what": "ID 35 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-03",
+     "what": "ID 36 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-04",
+     "what": "ID 37 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-05",
+     "what": "ID 38 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-06",
+     "what": "ID 39 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-07",
+     "what": "ID 40 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A14-08",
+     "what": "ID 41 (BRING IT) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: BRING IT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A15",
+   "file": "nmu_a15_vince_ids_42_48.json",
+   "lab": "animation",
+   "menu": "LAB A15 VINCE 42-48",
+   "title": "Vince animations 42, 43, 44, 45, 46, 47, 48",
+   "about": "Vince: scene animation IDs 42, 43, 44, 45, 46, 47, 48. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A15-01",
+     "what": "ID 42 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-02",
+     "what": "ID 43 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-03",
+     "what": "ID 44 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-04",
+     "what": "ID 45 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-05",
+     "what": "ID 46 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-06",
+     "what": "ID 47 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A15-07",
+     "what": "ID 48 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A16",
+   "file": "nmu_a16_vince_ids_49_54.json",
+   "lab": "animation",
+   "menu": "LAB A16 VINCE 49-54",
+   "title": "Vince animations 49, 50, 51, 52, 53, 54",
+   "about": "Vince: scene animation IDs 49, 50, 51, 52, 53, 54. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A16-01",
+     "what": "ID 49 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A16-02",
+     "what": "ID 50 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A16-03",
+     "what": "ID 51 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A16-04",
+     "what": "ID 52 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A16-05",
+     "what": "ID 53 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A16-06",
+     "what": "ID 54 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A17",
+   "file": "nmu_a17_vince_ids_55_60.json",
+   "lab": "animation",
+   "menu": "LAB A17 VINCE 55-60",
+   "title": "Vince animations 55, 56, 57, 58, 59, 60",
+   "about": "Vince: scene animation IDs 55, 56, 57, 58, 59, 60. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A17-01",
+     "what": "ID 55 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A17-02",
+     "what": "ID 56 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A17-03",
+     "what": "ID 57 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A17-04",
+     "what": "ID 58 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A17-05",
+     "what": "ID 59 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A17-06",
+     "what": "ID 60 (unnamed) on Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A18",
+   "file": "nmu_a18_vince_walks.json",
+   "lab": "animation",
+   "menu": "LAB A18 VINCE WALKS",
+   "title": "Vince animations 10, 22",
+   "about": "Vince: scene animation IDs 10, 22. Walks: through the ring from mark 3 to mark 4, then the hall's two doors, then the parking lot's door 3 (walks out).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A18-01",
+     "what": "ID 10 (WALK) ring mark 3 to 4, Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A18-02",
+     "what": "ID 22 (RUN) ring mark 3 to 4, Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A18-03",
+     "what": "ID 10 (WALK) hall door 1, Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A18-04",
+     "what": "ID 22 (RUN) hall door 1, Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A18-05",
+     "what": "ID 10 (WALK) hall door 2, Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A18-06",
+     "what": "ID 22 (RUN) hall door 2, Vince",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A18-07",
+     "what": "ID 10 walk out, parking door 3, Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Walks out of the set",
+     "record": "Out of sight?"
+    }
+   ]
+  },
+  {
+   "id": "A19",
+   "file": "nmu_a19_vince_entrances.json",
+   "lab": "animation",
+   "menu": "LAB A19 VINCE ENTRANCES",
+   "title": "Vince animations 0, 26",
+   "about": "Vince: scene animation IDs 0, 26. Entrances on the stage (music and all): 0 alone, 26 with The Rock as the partner.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A19-01",
+     "what": "ID 0 entrance, Vince",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "The Superstar's own entrance on the stage",
+     "record": "Music, Titantron, path"
+    },
+    {
+     "code": "A19-02",
+     "what": "ID 26 tag entrance, Vince + The Rock",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Both come out together",
+     "record": "Whose music? Both walk?"
+    }
+   ]
+  },
+  {
+   "id": "A20",
+   "file": "nmu_a20_austin_ids_1_9.json",
+   "lab": "animation",
+   "menu": "LAB A20 AUSTIN 1-9",
+   "title": "Austin animations 1, 2, 3, 4, 5, 6, 7, 8, 9",
+   "about": "Austin: scene animation IDs 1, 2, 3, 4, 5, 6, 7, 8, 9. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A20-01",
+     "what": "ID 1 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-02",
+     "what": "ID 2 (STAND) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: STAND)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-03",
+     "what": "ID 3 (MIC) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-04",
+     "what": "ID 4 (TALK) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TALK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-05",
+     "what": "ID 5 (SHOUT) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHOUT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-06",
+     "what": "ID 6 (POINT) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: POINT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-07",
+     "what": "ID 7 (INTERVIEW) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: INTERVIEW)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-08",
+     "what": "ID 8 (SHRUG) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHRUG)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A20-09",
+     "what": "ID 9 (RUB FACE) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: RUB FACE)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A21",
+   "file": "nmu_a21_austin_ids_11_17.json",
+   "lab": "animation",
+   "menu": "LAB A21 AUSTIN 11-17",
+   "title": "Austin animations 11, 12, 13, 14, 15, 16, 17",
+   "about": "Austin: scene animation IDs 11, 12, 13, 14, 15, 16, 17. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A21-01",
+     "what": "ID 11 (TURN AWAY) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TURN AWAY)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-02",
+     "what": "ID 12 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-03",
+     "what": "ID 13 (DRINK) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DRINK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-04",
+     "what": "ID 14 (LAUGH) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: LAUGH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-05",
+     "what": "ID 15 (PUNCH) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: PUNCH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-06",
+     "what": "ID 16 (FIST UP) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FIST UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A21-07",
+     "what": "ID 17 (ARMS UP) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: ARMS UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A22",
+   "file": "nmu_a22_austin_taunts.json",
+   "lab": "animation",
+   "menu": "LAB A22 AUSTIN TAUNTS",
+   "title": "Austin animations 18, 19, 20, 21, 24",
+   "about": "Austin: scene animation IDs 18, 19, 20, 21, 24. IDs 18-21 and 24 are pointed at the Superstar's own moveset taunts while a custom story runs (story.c).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A22-01",
+     "what": "ID 18 (TAUNT (own taunt)) on Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A22-02",
+     "what": "ID 19 (TAUNT 2 (own taunt)) on Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 2 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A22-03",
+     "what": "ID 20 (TAUNT 3 (own taunt)) on Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 3 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A22-04",
+     "what": "ID 21 (TAUNT 4 (own taunt)) on Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 4 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A22-05",
+     "what": "ID 24 (WIN TAUNT (own taunt)) on Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: WIN TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A23",
+   "file": "nmu_a23_austin_ids_23_33.json",
+   "lab": "animation",
+   "menu": "LAB A23 AUSTIN 23-33",
+   "title": "Austin animations 23, 25, 27, 28, 29, 30, 31, 32, 33",
+   "about": "Austin: scene animation IDs 23, 25, 27, 28, 29, 30, 31, 32, 33. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A23-01",
+     "what": "ID 23 (HURT) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HURT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-02",
+     "what": "ID 25 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-03",
+     "what": "ID 27 (HOLD OUT MIC) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HOLD OUT MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-04",
+     "what": "ID 28 (SWING) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SWING)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-05",
+     "what": "ID 29 (FALL) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FALL)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-06",
+     "what": "ID 30 (DOWN) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DOWN)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-07",
+     "what": "ID 31 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-08",
+     "what": "ID 32 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A23-09",
+     "what": "ID 33 (GET UP) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: GET UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A24",
+   "file": "nmu_a24_austin_ids_34_41.json",
+   "lab": "animation",
+   "menu": "LAB A24 AUSTIN 34-41",
+   "title": "Austin animations 34, 35, 36, 37, 38, 39, 40, 41",
+   "about": "Austin: scene animation IDs 34, 35, 36, 37, 38, 39, 40, 41. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A24-01",
+     "what": "ID 34 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-02",
+     "what": "ID 35 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-03",
+     "what": "ID 36 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-04",
+     "what": "ID 37 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-05",
+     "what": "ID 38 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-06",
+     "what": "ID 39 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-07",
+     "what": "ID 40 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A24-08",
+     "what": "ID 41 (BRING IT) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: BRING IT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A25",
+   "file": "nmu_a25_austin_ids_42_48.json",
+   "lab": "animation",
+   "menu": "LAB A25 AUSTIN 42-48",
+   "title": "Austin animations 42, 43, 44, 45, 46, 47, 48",
+   "about": "Austin: scene animation IDs 42, 43, 44, 45, 46, 47, 48. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A25-01",
+     "what": "ID 42 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-02",
+     "what": "ID 43 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-03",
+     "what": "ID 44 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-04",
+     "what": "ID 45 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-05",
+     "what": "ID 46 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-06",
+     "what": "ID 47 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A25-07",
+     "what": "ID 48 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A26",
+   "file": "nmu_a26_austin_ids_49_54.json",
+   "lab": "animation",
+   "menu": "LAB A26 AUSTIN 49-54",
+   "title": "Austin animations 49, 50, 51, 52, 53, 54",
+   "about": "Austin: scene animation IDs 49, 50, 51, 52, 53, 54. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A26-01",
+     "what": "ID 49 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A26-02",
+     "what": "ID 50 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A26-03",
+     "what": "ID 51 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A26-04",
+     "what": "ID 52 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A26-05",
+     "what": "ID 53 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A26-06",
+     "what": "ID 54 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A27",
+   "file": "nmu_a27_austin_ids_55_60.json",
+   "lab": "animation",
+   "menu": "LAB A27 AUSTIN 55-60",
+   "title": "Austin animations 55, 56, 57, 58, 59, 60",
+   "about": "Austin: scene animation IDs 55, 56, 57, 58, 59, 60. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A27-01",
+     "what": "ID 55 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A27-02",
+     "what": "ID 56 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A27-03",
+     "what": "ID 57 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A27-04",
+     "what": "ID 58 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A27-05",
+     "what": "ID 59 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A27-06",
+     "what": "ID 60 (unnamed) on Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A28",
+   "file": "nmu_a28_austin_walks.json",
+   "lab": "animation",
+   "menu": "LAB A28 AUSTIN WALKS",
+   "title": "Austin animations 10, 22",
+   "about": "Austin: scene animation IDs 10, 22. Walks: through the ring from mark 3 to mark 4, then the hall's two doors, then the parking lot's door 3 (walks out).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A28-01",
+     "what": "ID 10 (WALK) ring mark 3 to 4, Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A28-02",
+     "what": "ID 22 (RUN) ring mark 3 to 4, Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A28-03",
+     "what": "ID 10 (WALK) hall door 1, Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A28-04",
+     "what": "ID 22 (RUN) hall door 1, Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A28-05",
+     "what": "ID 10 (WALK) hall door 2, Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A28-06",
+     "what": "ID 22 (RUN) hall door 2, Austin",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A28-07",
+     "what": "ID 10 walk out, parking door 3, Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Walks out of the set",
+     "record": "Out of sight?"
+    }
+   ]
+  },
+  {
+   "id": "A29",
+   "file": "nmu_a29_austin_entrances.json",
+   "lab": "animation",
+   "menu": "LAB A29 AUSTIN ENTRANCES",
+   "title": "Austin animations 0, 26",
+   "about": "Austin: scene animation IDs 0, 26. Entrances on the stage (music and all): 0 alone, 26 with The Rock as the partner.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A29-01",
+     "what": "ID 0 entrance, Austin",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "The Superstar's own entrance on the stage",
+     "record": "Music, Titantron, path"
+    },
+    {
+     "code": "A29-02",
+     "what": "ID 26 tag entrance, Austin + The Rock",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Both come out together",
+     "record": "Whose music? Both walk?"
+    }
+   ]
+  },
+  {
+   "id": "A30",
+   "file": "nmu_a30_chyna_ids_1_9.json",
+   "lab": "animation",
+   "menu": "LAB A30 CHYNA 1-9",
+   "title": "Chyna animations 1, 2, 3, 4, 5, 6, 7, 8, 9",
+   "about": "Chyna: scene animation IDs 1, 2, 3, 4, 5, 6, 7, 8, 9. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A30-01",
+     "what": "ID 1 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-02",
+     "what": "ID 2 (STAND) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: STAND)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-03",
+     "what": "ID 3 (MIC) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-04",
+     "what": "ID 4 (TALK) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TALK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-05",
+     "what": "ID 5 (SHOUT) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHOUT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-06",
+     "what": "ID 6 (POINT) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: POINT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-07",
+     "what": "ID 7 (INTERVIEW) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: INTERVIEW)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-08",
+     "what": "ID 8 (SHRUG) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SHRUG)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A30-09",
+     "what": "ID 9 (RUB FACE) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: RUB FACE)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A31",
+   "file": "nmu_a31_chyna_ids_11_17.json",
+   "lab": "animation",
+   "menu": "LAB A31 CHYNA 11-17",
+   "title": "Chyna animations 11, 12, 13, 14, 15, 16, 17",
+   "about": "Chyna: scene animation IDs 11, 12, 13, 14, 15, 16, 17. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A31-01",
+     "what": "ID 11 (TURN AWAY) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: TURN AWAY)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-02",
+     "what": "ID 12 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-03",
+     "what": "ID 13 (DRINK) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DRINK)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-04",
+     "what": "ID 14 (LAUGH) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: LAUGH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-05",
+     "what": "ID 15 (PUNCH) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: PUNCH)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-06",
+     "what": "ID 16 (FIST UP) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FIST UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A31-07",
+     "what": "ID 17 (ARMS UP) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: ARMS UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A32",
+   "file": "nmu_a32_chyna_taunts.json",
+   "lab": "animation",
+   "menu": "LAB A32 CHYNA TAUNTS",
+   "title": "Chyna animations 18, 19, 20, 21, 24",
+   "about": "Chyna: scene animation IDs 18, 19, 20, 21, 24. IDs 18-21 and 24 are pointed at the Superstar's own moveset taunts while a custom story runs (story.c).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A32-01",
+     "what": "ID 18 (TAUNT (own taunt)) on Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A32-02",
+     "what": "ID 19 (TAUNT 2 (own taunt)) on Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 2 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A32-03",
+     "what": "ID 20 (TAUNT 3 (own taunt)) on Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 3 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A32-04",
+     "what": "ID 21 (TAUNT 4 (own taunt)) on Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: TAUNT 4 (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A32-05",
+     "what": "ID 24 (WIN TAUNT (own taunt)) on Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-ANI-04"
+     ],
+     "expect": "Unknown look (named: WIN TAUNT (own taunt))",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A33",
+   "file": "nmu_a33_chyna_ids_23_33.json",
+   "lab": "animation",
+   "menu": "LAB A33 CHYNA 23-33",
+   "title": "Chyna animations 23, 25, 27, 28, 29, 30, 31, 32, 33",
+   "about": "Chyna: scene animation IDs 23, 25, 27, 28, 29, 30, 31, 32, 33. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A33-01",
+     "what": "ID 23 (HURT) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HURT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-02",
+     "what": "ID 25 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-03",
+     "what": "ID 27 (HOLD OUT MIC) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: HOLD OUT MIC)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-04",
+     "what": "ID 28 (SWING) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: SWING)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-05",
+     "what": "ID 29 (FALL) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: FALL)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-06",
+     "what": "ID 30 (DOWN) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: DOWN)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-07",
+     "what": "ID 31 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-08",
+     "what": "ID 32 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A33-09",
+     "what": "ID 33 (GET UP) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: GET UP)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A34",
+   "file": "nmu_a34_chyna_ids_34_41.json",
+   "lab": "animation",
+   "menu": "LAB A34 CHYNA 34-41",
+   "title": "Chyna animations 34, 35, 36, 37, 38, 39, 40, 41",
+   "about": "Chyna: scene animation IDs 34, 35, 36, 37, 38, 39, 40, 41. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A34-01",
+     "what": "ID 34 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-02",
+     "what": "ID 35 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-03",
+     "what": "ID 36 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-04",
+     "what": "ID 37 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-05",
+     "what": "ID 38 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-06",
+     "what": "ID 39 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-07",
+     "what": "ID 40 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A34-08",
+     "what": "ID 41 (BRING IT) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown look (named: BRING IT)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A35",
+   "file": "nmu_a35_chyna_ids_42_48.json",
+   "lab": "animation",
+   "menu": "LAB A35 CHYNA 42-48",
+   "title": "Chyna animations 42, 43, 44, 45, 46, 47, 48",
+   "about": "Chyna: scene animation IDs 42, 43, 44, 45, 46, 47, 48. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A35-01",
+     "what": "ID 42 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-02",
+     "what": "ID 43 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-03",
+     "what": "ID 44 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-04",
+     "what": "ID 45 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-05",
+     "what": "ID 46 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-06",
+     "what": "ID 47 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A35-07",
+     "what": "ID 48 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A36",
+   "file": "nmu_a36_chyna_ids_49_54.json",
+   "lab": "animation",
+   "menu": "LAB A36 CHYNA 49-54",
+   "title": "Chyna animations 49, 50, 51, 52, 53, 54",
+   "about": "Chyna: scene animation IDs 49, 50, 51, 52, 53, 54. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A36-01",
+     "what": "ID 49 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A36-02",
+     "what": "ID 50 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A36-03",
+     "what": "ID 51 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A36-04",
+     "what": "ID 52 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A36-05",
+     "what": "ID 53 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A36-06",
+     "what": "ID 54 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A37",
+   "file": "nmu_a37_chyna_ids_55_60.json",
+   "lab": "animation",
+   "menu": "LAB A37 CHYNA 55-60",
+   "title": "Chyna animations 55, 56, 57, 58, 59, 60",
+   "about": "Chyna: scene animation IDs 55, 56, 57, 58, 59, 60. In the ring, The Rock standing opposite. Each ID: reset to stand, label, play to the end.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "A37-01",
+     "what": "ID 55 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A37-02",
+     "what": "ID 56 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A37-03",
+     "what": "ID 57 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A37-04",
+     "what": "ID 58 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A37-05",
+     "what": "ID 59 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    },
+    {
+     "code": "A37-06",
+     "what": "ID 60 (unnamed) on Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Unknown (unnamed ID)",
+     "record": "What the move looks like; object in hand?; loops?; ends where?"
+    }
+   ]
+  },
+  {
+   "id": "A38",
+   "file": "nmu_a38_chyna_walks.json",
+   "lab": "animation",
+   "menu": "LAB A38 CHYNA WALKS",
+   "title": "Chyna animations 10, 22",
+   "about": "Chyna: scene animation IDs 10, 22. Walks: through the ring from mark 3 to mark 4, then the hall's two doors, then the parking lot's door 3 (walks out).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A38-01",
+     "what": "ID 10 (WALK) ring mark 3 to 4, Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A38-02",
+     "what": "ID 22 (RUN) ring mark 3 to 4, Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Moves from mark 3 to mark 4",
+     "record": "Path, speed, where it stops, facing"
+    },
+    {
+     "code": "A38-03",
+     "what": "ID 10 (WALK) hall door 1, Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A38-04",
+     "what": "ID 22 (RUN) hall door 1, Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A38-05",
+     "what": "ID 10 (WALK) hall door 2, Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A38-06",
+     "what": "ID 22 (RUN) hall door 2, Chyna",
+     "tests": [
+      "T-ANI-02",
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to its walk end",
+     "record": "Where the walk stops"
+    },
+    {
+     "code": "A38-07",
+     "what": "ID 10 walk out, parking door 3, Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Walks out of the set",
+     "record": "Out of sight?"
+    }
+   ]
+  },
+  {
+   "id": "A39",
+   "file": "nmu_a39_chyna_entrances.json",
+   "lab": "animation",
+   "menu": "LAB A39 CHYNA ENTRANCES",
+   "title": "Chyna animations 0, 26",
+   "about": "Chyna: scene animation IDs 0, 26. Entrances on the stage (music and all): 0 alone, 26 with The Rock as the partner.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "A39-01",
+     "what": "ID 0 entrance, Chyna",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "The Superstar's own entrance on the stage",
+     "record": "Music, Titantron, path"
+    },
+    {
+     "code": "A39-02",
+     "what": "ID 26 tag entrance, Chyna + The Rock",
+     "tests": [
+      "T-ANI-02"
+     ],
+     "expect": "Both come out together",
+     "record": "Whose music? Both walk?"
+    }
+   ]
+  },
+  {
+   "id": "L01",
+   "file": "nmu_l01_spots_hall.json",
+   "lab": "location",
+   "menu": "LAB L01 SPOTS HALL",
+   "title": "Spots and facing, hall",
+   "about": "Every documented spot of the hall (1=m59, 2=m60, 3=m62, 4=m64, 5=m65, 6=m63): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L01-01",
+     "what": "hall spot 1 (mark 59)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L01-02",
+     "what": "hall spot 2 (mark 60)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L01-03",
+     "what": "hall spot 3 (mark 62)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L01-04",
+     "what": "hall spot 4 (mark 64)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L01-05",
+     "what": "hall spot 5 (mark 65)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L01-06",
+     "what": "hall spot 6 (mark 63)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L02",
+   "file": "nmu_l02_spots_locker_room.json",
+   "lab": "location",
+   "menu": "LAB L02 SPOTS LOCKER",
+   "title": "Spots and facing, locker room",
+   "about": "Every documented spot of the locker room (1=m38, 2=m39, 3=m40, 4=m44, 5=m45, 6=m46, 7=m47, 8=m48): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L02-01",
+     "what": "locker room spot 1 (mark 38)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-02",
+     "what": "locker room spot 2 (mark 39)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-03",
+     "what": "locker room spot 3 (mark 40)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-04",
+     "what": "locker room spot 4 (mark 44)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-05",
+     "what": "locker room spot 5 (mark 45)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-06",
+     "what": "locker room spot 6 (mark 46)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-07",
+     "what": "locker room spot 7 (mark 47)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L02-08",
+     "what": "locker room spot 8 (mark 48)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "file": "nmu_l03_spots_boiler_room.json",
+   "lab": "location",
+   "menu": "LAB L03 SPOTS BOILER",
+   "title": "Spots and facing, boiler room",
+   "about": "Every documented spot of the boiler room (1=m77, 2=m79, 3=m76, 4=m78): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L03-01",
+     "what": "boiler room spot 1 (mark 77)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L03-02",
+     "what": "boiler room spot 2 (mark 79)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L03-03",
+     "what": "boiler room spot 3 (mark 76)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L03-04",
+     "what": "boiler room spot 4 (mark 78)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "file": "nmu_l04_spots_pool_hall.json",
+   "lab": "location",
+   "menu": "LAB L04 SPOTS POOL",
+   "title": "Spots and facing, pool hall",
+   "about": "Every documented spot of the pool hall (1=m51, 2=m52, 3=m49, 4=m50, 5=m53, 6=m54): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L04-01",
+     "what": "pool hall spot 1 (mark 51)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L04-02",
+     "what": "pool hall spot 2 (mark 52)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L04-03",
+     "what": "pool hall spot 3 (mark 49)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L04-04",
+     "what": "pool hall spot 4 (mark 50)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L04-05",
+     "what": "pool hall spot 5 (mark 53)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L04-06",
+     "what": "pool hall spot 6 (mark 54)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "file": "nmu_l05_spots_parking_lot.json",
+   "lab": "location",
+   "menu": "LAB L05 SPOTS PARKING",
+   "title": "Spots and facing, parking lot",
+   "about": "Every documented spot of the parking lot (1=m66, 2=m67, 3=m69, 4=m68, 5=m70, 6=m72): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L05-01",
+     "what": "parking lot spot 1 (mark 66)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L05-02",
+     "what": "parking lot spot 2 (mark 67)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L05-03",
+     "what": "parking lot spot 3 (mark 69)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L05-04",
+     "what": "parking lot spot 4 (mark 68)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L05-05",
+     "what": "parking lot spot 5 (mark 70)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L05-06",
+     "what": "parking lot spot 6 (mark 72)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L06",
+   "file": "nmu_l06_spots_stage.json",
+   "lab": "location",
+   "menu": "LAB L06 SPOTS STAGE",
+   "title": "Spots and facing, stage",
+   "about": "Every documented spot of the stage (1=m33, 2=m34, 3=m35, 4=m36, 5=m37): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L06-01",
+     "what": "stage spot 1 (mark 33)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L06-02",
+     "what": "stage spot 2 (mark 34)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L06-03",
+     "what": "stage spot 3 (mark 35)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L06-04",
+     "what": "stage spot 4 (mark 36)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L06-05",
+     "what": "stage spot 5 (mark 37)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "file": "nmu_l07_spots_ring.json",
+   "lab": "location",
+   "menu": "LAB L07 SPOTS RING",
+   "title": "Spots and facing, ring",
+   "about": "Every documented spot of the ring (1=m3, 2=m4, 3=m9, 4=m1, 5=m2, 6=m5, 7=m6, 8=m7, 9=m8, 10=m10): Steve Austin stands on each, wide shot then the compiler's close shot, so his position and facing can be recorded. The Rock stays on spot 2 (spot 1 when Austin is on 2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L07-01",
+     "what": "ring spot 1 (mark 3)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-02",
+     "what": "ring spot 2 (mark 4)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-03",
+     "what": "ring spot 3 (mark 9)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-04",
+     "what": "ring spot 4 (mark 1)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-05",
+     "what": "ring spot 5 (mark 2)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-06",
+     "what": "ring spot 6 (mark 5)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-07",
+     "what": "ring spot 7 (mark 6)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-08",
+     "what": "ring spot 8 (mark 7)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-09",
+     "what": "ring spot 9 (mark 8)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    },
+    {
+     "code": "L07-10",
+     "what": "ring spot 10 (mark 10)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Spots 1 and 2 face each other (documented)",
+     "record": "Screenshot; facing (toward camera / away / left / right)"
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "file": "nmu_l08_doors_hall.json",
+   "lab": "location",
+   "menu": "LAB L08 DOORS HALL",
+   "title": "Doors, hall",
+   "about": "Each door of the hall (marks 55, 57), walking then running, with the compiler's door shot.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L08-01",
+     "what": "hall door 1 walk (mark 55 to 56)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 56",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L08-02",
+     "what": "hall door 1 run (mark 55 to 56)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 56",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L08-03",
+     "what": "hall door 2 walk (mark 57 to 58)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 58",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L08-04",
+     "what": "hall door 2 run (mark 57 to 58)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 58",
+     "record": "Where he stops; does the door shot frame it?"
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "file": "nmu_l09_doors_parking_lot.json",
+   "lab": "location",
+   "menu": "LAB L09 DOORS PARKING",
+   "title": "Doors, parking lot",
+   "about": "Each door of the parking lot (marks 70, 72, 74), walking then running, with the compiler's door shot.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L09-01",
+     "what": "parking lot door 1 walk (mark 70 to 71)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 71",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L09-02",
+     "what": "parking lot door 1 run (mark 70 to 71)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 71",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L09-03",
+     "what": "parking lot door 2 walk (mark 72 to 73)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 73",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L09-04",
+     "what": "parking lot door 2 run (mark 72 to 73)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 73",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L09-05",
+     "what": "parking lot door 3 walk (mark 74 to 75)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 75 (door 3 walks out)",
+     "record": "Where he stops; does the door shot frame it?"
+    },
+    {
+     "code": "L09-06",
+     "what": "parking lot door 3 run (mark 74 to 75)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "In through the door to mark 75 (door 3 walks out)",
+     "record": "Where he stops; does the door shot frame it?"
+    }
+   ]
+  },
+  {
+   "id": "L10",
+   "file": "nmu_l10_waypoint_walk.json",
+   "lab": "location",
+   "menu": "LAB L10 WAYPOINT WALK",
+   "title": "Waypoint walk (raw)",
+   "about": "TEST_PLAN T-WLK-01: two actor commands in a row for the same actor and the same walk animation make one walk through every mark between (RAW_COMMAND_REFERENCE section 5.1). Parking lot, actor 0: raw 20FF460A + 2000490A = walk from mark 70 through 71 and 72 to 73; then the run version (16 = 22).",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "L10-01",
+     "what": "Waypoint walk marks 70 to 73 (raw)",
+     "tests": [
+      "T-WLK-01"
+     ],
+     "expect": "One walk 70 -> 71 -> 72 -> 73 (source); the path between them is unknown",
+     "record": "Does he stop at 73? Path? Any hitch at 71/72?"
+    },
+    {
+     "code": "L10-02",
+     "what": "Waypoint run marks 70 to 73 (raw)",
+     "tests": [
+      "T-WLK-01"
+     ],
+     "expect": "One walk 70 -> 71 -> 72 -> 73 (source); the path between them is unknown",
+     "record": "Does he stop at 73? Path? Any hitch at 71/72?"
+    },
+    {
+     "code": "L10-03",
+     "what": "Two compiled walks, doors 1 and 2",
+     "tests": [
+      "T-WLK-01"
+     ],
+     "expect": "Two walks with a jump between",
+     "record": "Compare with the raw walk"
+    }
+   ]
+  },
+  {
+   "id": "L11",
+   "file": "nmu_l11_sync_hall.json",
+   "lab": "location",
+   "menu": "LAB L11 SYNC HITS HALL",
+   "title": "Synchronized attacks and reactions, hall",
+   "about": "TEST_PLAN T-INT-01: attacker on spot 1, receiver on spot 2. Same-frame starts (wait 0) and a 12-frame delay, for the named pairs in INTERACTION_REFERENCE section 3.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L11-01",
+     "what": "punch -> hurt, delay 0, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-02",
+     "what": "punch -> hurt, delay 12, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-03",
+     "what": "punch -> fall, delay 0, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-04",
+     "what": "punch -> fall, delay 12, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-05",
+     "what": "swing -> fall, delay 0, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-06",
+     "what": "swing -> fall, delay 12, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-07",
+     "what": "bring it -> shout, delay 0, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L11-08",
+     "what": "hold out mic -> interview, delay 0, hall",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "file": "nmu_l12_sync_ring.json",
+   "lab": "location",
+   "menu": "LAB L12 SYNC HITS RING",
+   "title": "Synchronized attacks and reactions, ring",
+   "about": "TEST_PLAN T-INT-01: attacker on spot 1, receiver on spot 2. Same-frame starts (wait 0) and a 12-frame delay, for the named pairs in INTERACTION_REFERENCE section 3.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L12-01",
+     "what": "punch -> hurt, delay 0, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-02",
+     "what": "punch -> hurt, delay 12, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-03",
+     "what": "punch -> fall, delay 0, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-04",
+     "what": "punch -> fall, delay 12, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-05",
+     "what": "swing -> fall, delay 0, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-06",
+     "what": "swing -> fall, delay 12, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 12 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-07",
+     "what": "bring it -> shout, delay 0, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    },
+    {
+     "code": "L12-08",
+     "what": "hold out mic -> interview, delay 0, ring",
+     "tests": [
+      "T-INT-01"
+     ],
+     "expect": "Starts together (or 0 frames apart); contact depends on the marks' distance",
+     "record": "Does the hit connect? Good timing? Best delay?"
+    }
+   ]
+  },
+  {
+   "id": "L13",
+   "file": "nmu_l13_objects_in_hands.json",
+   "lab": "location",
+   "menu": "LAB L13 OBJECTS IN HAND",
+   "title": "Objects held by animations",
+   "about": "TEST_PLAN T-INT-03: mic (3), interview (7), hold out mic (27) and drink (13), hall then ring. Each animation's flags pick the object in his hands (ANIMATION_REFERENCE section 1.2).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L13-01",
+     "what": "mic (3), hall",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-02",
+     "what": "interview (7), hall",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-03",
+     "what": "hold out mic (27), hall",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-04",
+     "what": "drink (13), hall",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-05",
+     "what": "stand (2), hall",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-06",
+     "what": "mic (3), ring",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-07",
+     "what": "interview (7), ring",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-08",
+     "what": "hold out mic (27), ring",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-09",
+     "what": "drink (13), ring",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    },
+    {
+     "code": "L13-10",
+     "what": "stand (2), ring",
+     "tests": [
+      "T-INT-03"
+     ],
+     "expect": "A microphone for mic / interview / hold out mic (likely); nothing for stand",
+     "record": "Object seen (mic / bottle / none / other)"
+    }
+   ]
+  },
+  {
+   "id": "L14",
+   "file": "nmu_l14_spawn_remove.json",
+   "lab": "location",
+   "menu": "LAB L14 SPAWN+REMOVE",
+   "title": "Spawning, repositioning, removing",
+   "about": "INTERACTION_REFERENCE section 2: one Superstar, then up to four appear one by one; a cut to another spot; one walked out through the parking lot's door 3; the place re-cut without them.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "L14-01",
+     "what": "foil appears on parking spot 2",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Appears at once",
+     "record": "Pop-in OK?"
+    },
+    {
+     "code": "L14-02",
+     "what": "third appears on parking spot 3",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Appears at once",
+     "record": "Pop-in OK?"
+    },
+    {
+     "code": "L14-03",
+     "what": "fourth appears on parking spot 4",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Appears at once",
+     "record": "Pop-in OK?"
+    },
+    {
+     "code": "L14-04",
+     "what": "Reposition by a new mark (cut)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Placed at once",
+     "record": "Instant?"
+    },
+    {
+     "code": "L14-05",
+     "what": "Remove by walking out (door 3)",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Leaves the set",
+     "record": "Gone from view?"
+    },
+    {
+     "code": "L14-06",
+     "what": "Remove by re-cutting the place",
+     "tests": [
+      "T-LOC-01"
+     ],
+     "expect": "Three Superstars; the fourth is gone",
+     "record": "Correct?"
+    }
+   ]
+  },
+  {
+   "id": "X01",
+   "file": "nmu_x01_raw_place_9.json",
+   "lab": "experimental",
+   "menu": "LAB X01 RAW PLACE 9",
+   "title": "Raw place 9",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 19000002 (place 9). The source makes it scene index 9, which should be the stage set of venue 3 (KING OF THE RING) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X01-01",
+     "what": "Raw place 9 (expected King Of The Ring stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 3 (King Of The Ring)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X01-02",
+     "what": "Raw place 9, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X01-03",
+     "what": "Raw place 9, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X01-04",
+     "what": "Raw place 9, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X02",
+   "file": "nmu_x02_raw_place_10.json",
+   "lab": "experimental",
+   "menu": "LAB X02 RAW PLACE 10",
+   "title": "Raw place 10",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1A000002 (place 10). The source makes it scene index 10, which should be the stage set of venue 4 (SUMMERSLAM) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X02-01",
+     "what": "Raw place 10 (expected Summerslam stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 4 (Summerslam)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X02-02",
+     "what": "Raw place 10, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X02-03",
+     "what": "Raw place 10, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X02-04",
+     "what": "Raw place 10, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X03",
+   "file": "nmu_x03_raw_place_11.json",
+   "lab": "experimental",
+   "menu": "LAB X03 RAW PLACE 11",
+   "title": "Raw place 11",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1B000002 (place 11). The source makes it scene index 11, which should be the stage set of venue 5 (SURVIVOR SERIES) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X03-01",
+     "what": "Raw place 11 (expected Survivor Series stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 5 (Survivor Series)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X03-02",
+     "what": "Raw place 11, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X03-03",
+     "what": "Raw place 11, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X03-04",
+     "what": "Raw place 11, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X04",
+   "file": "nmu_x04_raw_place_12.json",
+   "lab": "experimental",
+   "menu": "LAB X04 RAW PLACE 12",
+   "title": "Raw place 12",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1C000002 (place 12). The source makes it scene index 12, which should be the stage set of venue 6 (ROYAL RUMBLE) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X04-01",
+     "what": "Raw place 12 (expected Royal Rumble stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 6 (Royal Rumble)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X04-02",
+     "what": "Raw place 12, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X04-03",
+     "what": "Raw place 12, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X04-04",
+     "what": "Raw place 12, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X05",
+   "file": "nmu_x05_raw_place_13.json",
+   "lab": "experimental",
+   "menu": "LAB X05 RAW PLACE 13",
+   "title": "Raw place 13",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1D000002 (place 13). The source makes it scene index 13, which should be the stage set of venue 7 (WRESTLEMANIA) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X05-01",
+     "what": "Raw place 13 (expected Wrestlemania stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 7 (Wrestlemania)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X05-02",
+     "what": "Raw place 13, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X05-03",
+     "what": "Raw place 13, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X05-04",
+     "what": "Raw place 13, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X06",
+   "file": "nmu_x06_raw_place_14.json",
+   "lab": "experimental",
+   "menu": "LAB X06 RAW PLACE 14",
+   "title": "Raw place 14",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1E000002 (place 14). The source makes it scene index 14, which should be the stage set of venue 8 (BACKLASH) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X06-01",
+     "what": "Raw place 14 (expected Backlash stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 8 (Backlash)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X06-02",
+     "what": "Raw place 14, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X06-03",
+     "what": "Raw place 14, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X06-04",
+     "what": "Raw place 14, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X07",
+   "file": "nmu_x07_raw_place_15.json",
+   "lab": "experimental",
+   "menu": "LAB X07 RAW PLACE 15",
+   "title": "Raw place 15",
+   "about": "EXPERIMENTAL (TEST_PLAN T-LOC-02). Raw place command 1F000002 (place 15). The source makes it scene index 15, which should be the stage set of venue 9 (ARMAGEDDON) whatever the match's arena (RAW IS WAR here). The men are put back on the stage marks 33 and 34, then the four stage shots, locked.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X07-01",
+     "what": "Raw place 15 (expected Armageddon stage)",
+     "tests": [
+      "T-LOC-02"
+     ],
+     "expect": "The stage set of venue 9 (Armageddon)",
+     "record": "Which set? Men visible? Crash?"
+    },
+    {
+     "code": "X07-02",
+     "what": "Raw place 15, stage shot 73",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X07-03",
+     "what": "Raw place 15, stage shot 75",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    },
+    {
+     "code": "X07-04",
+     "what": "Raw place 15, stage shot 76",
+     "tests": [
+      "T-LOC-02",
+      "T-CAM-02"
+     ],
+     "expect": "A stage framing",
+     "record": "Screenshot"
+    }
+   ]
+  },
+  {
+   "id": "X08",
+   "file": "nmu_x08_fx_sounds_music.json",
+   "lab": "experimental",
+   "menu": "LAB X08 FX SOUND+MUSIC",
+   "title": "Effects 0, 1, 2, 3, 7, 8, 9",
+   "about": "EFFECTS_REFERENCE section 1, the effects that only play sounds, music or a fade: 1 and 2 (menu sounds 0x4A, 0x49), 3 (the 'wait' step's crowd cue), 7 / 8 (scene music on / off), 9 (raw 59F00000: music off, then song 0x3E after 40 frames), 0 (fade to black), in the hall.",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "X08-01",
+     "what": "Effect 1: EFFECT 1 (menu sound 0x4A)",
+     "tests": [
+      "T-FX-03"
+     ],
+     "expect": "A menu sound",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-02",
+     "what": "Effect 2: EFFECT 2 (menu sound 0x49)",
+     "tests": [
+      "T-FX-03"
+     ],
+     "expect": "A menu sound",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-03",
+     "what": "Effect 3: EFFECT 3 = the 'wait' step, 240 frames (crowd cue 0x4F every frame)",
+     "tests": [
+      "T-FX-03"
+     ],
+     "expect": "Crowd sound?",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-04",
+     "what": "Effect 7: MUSIC ON (effect 7, backstage song 7)",
+     "tests": [
+      "T-FX-03"
+     ],
+     "expect": "Backstage music",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-05",
+     "what": "Effect 8: MUSIC OFF (effect 8)",
+     "tests": [
+      "T-FX-03"
+     ],
+     "expect": "Music stops",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-06",
+     "what": "Effect 9: EFFECT 9 (raw 59F00000): music off, song 0x3E after 40 frames, 240 frames",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "A song starts after ~0.7 s",
+     "record": "Describe the sound"
+    },
+    {
+     "code": "X08-07",
+     "what": "Effect 0 fade to black, then a place",
+     "tests": [
+      "T-FX-03",
+      "T-FX-02"
+     ],
+     "expect": "Black, menu sound 0x15, then the hall",
+     "record": "Fade speed; sound"
+    }
+   ]
+  },
+  {
+   "id": "X09",
+   "file": "nmu_x09_fx_5_6_10_ring.json",
+   "lab": "experimental",
+   "menu": "LAB X09 FX 5+6+10 RING",
+   "title": "Entrance effects 5+6+10, ring",
+   "about": "EXPERIMENTAL (TEST_PLAN T-FX-01). Effects 5+6+10 start the arena entrance-effect system (set_up_entrance_effects, N64 func_8011D2F8) for the current set; each is run as a raw command with a 240-frame wait so its per-frame part runs. That function reads a per-arena table by set number (mod/src/arena.c:115), so a backstage set may read past it: ring and stage are the expected use.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X09-01",
+     "what": "Effect 5, ring",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    },
+    {
+     "code": "X09-02",
+     "what": "Effect 6, ring",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    },
+    {
+     "code": "X09-03",
+     "what": "Effect 10, ring",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    }
+   ]
+  },
+  {
+   "id": "X10",
+   "file": "nmu_x10_fx_5_6_10_stage.json",
+   "lab": "experimental",
+   "menu": "LAB X10 FX 5+6+10 STAGE",
+   "title": "Entrance effects 5+6+10, stage",
+   "about": "EXPERIMENTAL (TEST_PLAN T-FX-01). Effects 5+6+10 start the arena entrance-effect system (set_up_entrance_effects, N64 func_8011D2F8) for the current set; each is run as a raw command with a 240-frame wait so its per-frame part runs. That function reads a per-arena table by set number (mod/src/arena.c:115), so a backstage set may read past it: ring and stage are the expected use.",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X10-01",
+     "what": "Effect 5, stage",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    },
+    {
+     "code": "X10-02",
+     "what": "Effect 6, stage",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    },
+    {
+     "code": "X10-03",
+     "what": "Effect 10, stage",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    }
+   ]
+  },
+  {
+   "id": "X11",
+   "file": "nmu_x11_fx_5_hall.json",
+   "lab": "experimental",
+   "menu": "LAB X11 FX 5 HALL",
+   "title": "Entrance effects 5, hall",
+   "about": "EXPERIMENTAL (TEST_PLAN T-FX-01). Effects 5 start the arena entrance-effect system (set_up_entrance_effects, N64 func_8011D2F8) for the current set; each is run as a raw command with a 240-frame wait so its per-frame part runs. That function reads a per-arena table by set number (mod/src/arena.c:115), so a backstage set may read past it: THIS STORY MAY CRASH THE GAME.",
+   "risk": "high",
+   "tests": [
+    {
+     "code": "X11-01",
+     "what": "Effect 5, hall",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    }
+   ]
+  },
+  {
+   "id": "X12",
+   "file": "nmu_x12_fx_6_hall.json",
+   "lab": "experimental",
+   "menu": "LAB X12 FX 6 HALL",
+   "title": "Entrance effects 6, hall",
+   "about": "EXPERIMENTAL (TEST_PLAN T-FX-01). Effects 6 start the arena entrance-effect system (set_up_entrance_effects, N64 func_8011D2F8) for the current set; each is run as a raw command with a 240-frame wait so its per-frame part runs. That function reads a per-arena table by set number (mod/src/arena.c:115), so a backstage set may read past it: THIS STORY MAY CRASH THE GAME.",
+   "risk": "high",
+   "tests": [
+    {
+     "code": "X12-01",
+     "what": "Effect 6, hall",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    }
+   ]
+  },
+  {
+   "id": "X13",
+   "file": "nmu_x13_fx_10_hall.json",
+   "lab": "experimental",
+   "menu": "LAB X13 FX 10 HALL",
+   "title": "Entrance effects 10, hall",
+   "about": "EXPERIMENTAL (TEST_PLAN T-FX-01). Effects 10 start the arena entrance-effect system (set_up_entrance_effects, N64 func_8011D2F8) for the current set; each is run as a raw command with a 240-frame wait so its per-frame part runs. That function reads a per-arena table by set number (mod/src/arena.c:115), so a backstage set may read past it: THIS STORY MAY CRASH THE GAME.",
+   "risk": "high",
+   "tests": [
+    {
+     "code": "X13-01",
+     "what": "Effect 10, hall",
+     "tests": [
+      "T-FX-01"
+     ],
+     "expect": "Pyro / lights of the arena entrance (presumed); backstage unknown",
+     "record": "Describe; crash?"
+    }
+   ]
+  },
+  {
+   "id": "X14",
+   "file": "nmu_x14_fades.json",
+   "lab": "experimental",
+   "menu": "LAB X14 FADES 0-3",
+   "title": "Place transitions 0-3",
+   "about": "TEST_PLAN T-FX-02: hall -> locker room with each of the place command's four transitions (\"fade\": 0, 1, 2, 3; 2 is the default).",
+   "risk": "low",
+   "tests": [
+    {
+     "code": "X14-01",
+     "what": "Place transition 0 (hall to locker room)",
+     "tests": [
+      "T-FX-02"
+     ],
+     "expect": "A different fade per value",
+     "record": "Black / white? Speed?"
+    },
+    {
+     "code": "X14-02",
+     "what": "Place transition 1 (hall to locker room)",
+     "tests": [
+      "T-FX-02"
+     ],
+     "expect": "A different fade per value",
+     "record": "Black / white? Speed?"
+    },
+    {
+     "code": "X14-03",
+     "what": "Place transition 2 (hall to locker room)",
+     "tests": [
+      "T-FX-02"
+     ],
+     "expect": "A different fade per value",
+     "record": "Black / white? Speed?"
+    },
+    {
+     "code": "X14-04",
+     "what": "Place transition 3 (hall to locker room)",
+     "tests": [
+      "T-FX-02"
+     ],
+     "expect": "A different fade per value",
+     "record": "Black / white? Speed?"
+    }
+   ]
+  },
+  {
+   "id": "X15",
+   "file": "nmu_x15_auto_bubble.json",
+   "lab": "experimental",
+   "menu": "LAB X15 AUTO BUBBLE",
+   "title": "Self-closing speech bubble",
+   "about": "TEST_PLAN T-TXT-01: a bubble command with a frame count (raw 30B4TTTT, 180 frames) instead of 0xFF closes by itself and ignores A (wait_scene_command, op 0x30). TTTT is the text ID the compiler gave the same line in the step before it (labgen.py finds it with storyc.py, both compilers agree).",
+   "risk": "medium",
+   "tests": [
+    {
+     "code": "X15-01",
+     "what": "Raw 30B4 bubble (180 frames)",
+     "tests": [
+      "T-TXT-01"
+     ],
+     "expect": "Closes after 3 s without A",
+     "record": "Closed by itself? Text right?"
+    }
+   ]
+  }
+ ]
+}
