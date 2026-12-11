@@ -1,0 +1,95 @@
+# Test Plan (Phase 2 in-game verification)
+
+Every open question in the Phase 1 references, as a concrete test. **None of these tests has been run.** They
+need Windows, a lawful No Mercy ROM and an Ultimate No Mercy 0.87.0 build (or the QA harness).
+
+Tags: see [README.md](README.md#classification-legend).
+
+## 0. General rules
+
+1. **Dump before you sweep.** Most unknowns are ROM tables (animations, marks, camera moves, stage lookup). Read them
+   from a RAM snapshot first; test visually only what the dump shows exists. No opcode is brute-forced; the only
+   number ranges tested are the ones the compiler already accepts (animations 0–60, marks 0–98, places 1–8) plus
+   places 9–15, which the source shows to be plain scene indices.
+2. **RAM snapshots without code changes.** A QA run with `WCW_QA_STATE` set writes the game's 8 MB of RAM to
+   `state.rdram.bin` when it ends (`exe/WWFNoMercyRecomp/src/main/crash_report.cpp:467`; `qa.ps1:181`). End the run
+   **during** a story scene (the scenario's `"seconds"`), so ovl_b's tables are resident and story.c's taunt
+   redirect is active. Read the snapshot with a small Python script (offset = address − `0x80000000`; big-endian).
+   **[SOURCE VERIFIED]** (snapshot facility)
+3. **Record everything** at 60 fps with the game's own frame counter visible if possible; note game version,
+   build, ROM, story file and step.
+4. **Back up the save** before any test that uses raw `0x80`, `0x90` or `0xA0` (they change story save data).
+5. **Raw commands** go in `{ "raw": "XXXXXXXX" }` steps. Keep the actor nibble 0–3, animations 0–60, marks 0–98.
+6. Put test stories in `qa/stories_test/` style files, named `nmu_*.json` (outside the shipped `mod/stories/`).
+7. Each result goes back into the reference document as a new tag (DOCUMENTED → verified in-game, with the date and
+   recording).
+
+## 1. Priority 0 — table dumps (one session, no visuals needed)
+
+| ID | Question | Procedure | Read from the snapshot | Settles |
+|---|---|---|---|---|
+| **T-ANI-01** | The 61 scene animation entries | Run a story scene, stop the QA run inside it | `0x8012588C`, 61 × 4 bytes (u16 value, u16 flags). Entries 18–21 and 24 show the redirect (227–230, 235). Run a second time **outside** a custom story (the game's own Story Mode scene) for the originals of 18–21 and 24. | ANIMATION A1, A4 |
+| **T-CAM-01** | The scene camera move table | Same snapshot | Pointer at `0x80104470` (should be `0x80124148`); 8-byte entries until a 0 word: path pointer, from page, to page; for each, the six paths' point counts and values (4 bytes a point) | CAMERA C1, C2 |
+| **T-LOC-01** | Marks, stage lookup | Same snapshot | Marks `0x801259AC`, 99 × 8 (s16 x, y, z, u16 facing); `scene_stage_by_scene` `0x80125870`, 28 bytes | LOCATION L1, L2, L4, L5 |
+| T-ANI-01b | Vince McMahon's own animation table | A scene with Vince on screen | His scene actor record (`*0x80106128` + actor × `0x318`): the u16 at `+4 + 14 × 2`, and at `+4 + 227 × 2` … `235 × 2` | ANIMATION A3 (H1) |
+| T-VIC-01 | Victory-scene table | Any snapshot with ovl_b resident | `0x80125988`, 6 × 6 bytes (Superstar, scene, song) | DIRECTOR Path 2 |
+
+Expected from source: every table at the addresses in `exe/WWFNoMercyRecomp/src/game/lifted.cpp:12075-12095`.
+
+## 2. Priority 1 — the reported problem and the animation catalogue
+
+| ID | Question | Procedure | Expected (from source) | Record |
+|---|---|---|---|---|
+| **T-ANI-03** | Why `laugh` looks like a collapse on Vince McMahon | One hall scene, spots 1 and 2: Vince and Steve Austin, both `"do": "laugh"` (ID 14), `"wait": true`. Repeat with Vince and The Rock; repeat in the ring. Then Vince with `"do": 14` to rule out H4. | If entry 14's value (T-ANI-01) is 1–291: different animations on Vince and Austin (H1). If ≥ `0x2DD9`: the same animation on both (H2). | Side-by-side video; the values from T-ANI-01b |
+| **T-ANI-02** | What every ID 0–60 looks like, per character type | Generate test stories: one scene per 10 IDs, a bubble "ID nn" before each, three runs: a wrestler (Steve Austin), a non-wrestler (Vince McMahon), a woman (for example Chyna). IDs 0 and 26 are entrances: stage only. IDs 10 and 22 are walks: give them a door mark. | Relative IDs differ by character; absolute IDs do not. Flag bits 0–4 show an object in the hands. | Video; a table ID → name → relative/absolute → object → notes |
+| T-ANI-04 | Taunts on non-wrestlers | `"do": "taunt"` … `"win taunt"` on Vince McMahon and on a manager | Own-table entries 227–230 / 235; empty → a stance | Video |
+
+## 3. Priority 2 — camera
+
+| ID | Question | Procedure | Expected | Record |
+|---|---|---|---|---|
+| T-CAM-02 | Each known shot's position | For each place, cut to every known shot (CAMERA §3) with mask 0 (`raw` `60 00 00SS`), hold 60 frames; stop a QA run on each to read `0x80104540` (x, y, z, angles) | A fixed framing per shot | Screenshot + six values per shot |
+| T-CAM-03 | Tracking vs locked | Same shot with mask 0 and with the actors' mask; a speaker walking | Mask 0: no re-aim; mask ≠ 0: blends toward actors over up to 256 frames | Video |
+| T-CAM-04 | F6 free camera in a scene | During a bubble, press F6, move, press F6 again | Unknown: the look-at override once gave a black picture in scenes (`mod/NOTES.md:2315`) | Video; whether the bubble stays |
+| T-CAM-05 | Glide and wait | `raw` `60 FF 00SS` on a shot T-CAM-01 shows as a spline move | The next command starts when the glide ends; A skips | Video |
+| T-CAM-06 | Unknown shot IDs found by the dump | Only IDs T-CAM-01 lists with from or to = `0x37` | A framing per ID | Screenshot table |
+
+## 4. Priority 3 — locations, interactions, effects
+
+| ID | Question | Procedure | Expected | Record |
+|---|---|---|---|---|
+| T-LOC-02 | Raw places 9–15 | A story in a ring venue; scene: `raw` `19000002` (then `1A` … `1F` in separate runs), cast on marks 33 and 34 by `raw` `2A`, camera shot 74 by `raw` | The stage set of venue P − 6 | Screenshot per P |
+| T-LOC-03 | Unattributed marks | Only after T-LOC-01: put an actor on each unattributed mark whose coordinates fall inside a set's bounds | He stands in that set | Screenshot table |
+| T-INT-01 | Punch reach between spots 1 and 2 | Each place: `punch` on spot 1, `hurt` then `fall` on spot 2, waits 0 and 12 frames | Contact depends on mark distance | Video |
+| T-INT-02 | A belt carried in a scene | Needs a pack whose scene cast part has `+0xA = belt + 1`: hex-edit a compiled pack (scene cast parts are 12 bytes: five u16 codes, then the u16 at +0xA), or wait for a Phase 2 compiler option | `set_belt_carrier` → belt model on the actor | Video per pose |
+| T-INT-03 | Objects in hands | Play `mic`, `interview`, `hold out mic` in the hall and in the ring; compare with T-ANI-01 flag bits 0–4 | Object kind = bits − 1 | Screenshots |
+| T-WLK-01 | Waypoint walk | Parking lot: `raw` `2A FF 460A` then `2A 00 490A` (marks 70 → 73) | Walk 70 → 71 → 72 → 73 | Video |
+| T-FX-01 | Effects 5, 6, 9, 10 | Each effect with `wait` 240 on the stage, in the ring and in the hall | Pyro / light cues on stage; unknown backstage; effect 9: song 0x3E after 40 frames | Video with sound |
+| T-FX-02 | Place transitions 0–3 | Hall → locker room with `"fade": 0`, `1`, `2`, `3` | Different fade directions / speeds | Video |
+| T-FX-03 | Songs and sounds | Effects 0, 1, 2, 4, 9; `"wait"` backstage | Identify sounds `0x15`, `0x49`, `0x4A`, crowd cue `0x4F`, songs `0x37`, `0x3E` | Audio clips |
+| T-TXT-01 | Auto-advancing bubble | Compile a story, list its string IDs (`0xE000` + n in compile order, `storyc.py`), then `raw` `30 B4 E0nn` | The bubble closes after 180 frames without A | Video |
+
+## 5. Priority 4 — limits and Director Mode paths
+
+| ID | Question | Procedure | Expected | Record |
+|---|---|---|---|---|
+| T-LIM-01 | Command limit | Stories with 2,000 and 2,100 commands (generated waits) | 2,000 plays; above 2,048 the story does not start (`story.c:475`) | Result + log |
+| T-LIM-02 | Long scene | One scene of 30 minutes of chained waits | No cap expected | Result |
+| T-DIR-01 | Throw-away match | Node with `{ "when": "time 0:01", "do": "end", … }` | Match ends at once; entrances still play | Video, timings |
+| T-DIR-02 | Victory scene | Win an exhibition match with a Superstar from the T-VIC-01 table | The game's own victory scene plays | Video |
+
+## 6. Order of work
+
+1. T-ANI-01, T-CAM-01, T-LOC-01, T-ANI-01b, T-VIC-01 (one QA session, snapshots only).
+2. T-ANI-03 (the reported bug), then T-ANI-02.
+3. T-CAM-02 … T-CAM-06.
+4. The rest by production need.
+
+## 7. Risks during testing
+
+| Risk | Mitigation |
+|---|---|
+| A raw command corrupts scene state | Stay inside the ranges in rule 5; never use actor nibbles 4–15 |
+| A story changes save data | Back up the save; avoid `0x80` / `0x90` / `0xA0` except in a dedicated test |
+| The unexplained 2026-11-01 bubble freeze | Note any freeze with its crash report (`qa\game\crash_reports\`) |
+| Misreading relative animations | Always test on at least three character types |
