@@ -34,7 +34,7 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | Model capture probe | Cloud, real ROM | Blocked. Stops at hook 0x8041E9D0. |
 | Cross-compile `Ultimate No Mercy Importer.exe` and `ri_cli.exe` (llvm-mingw, x86_64-w64-mingw32) | Cloud | Build verified. The EXEs were not run (wine unavailable in the sandbox). |
 | Native `-Wall` compile of the new adapter files | Cloud | No warnings. |
-| Windows CI run (build + four test scripts + package) | GitHub Actions | See DEVELOPMENT_HISTORY for the run result. |
+| Windows CI run (build + four test scripts + package), commit b519d87 | GitHub Actions windows-2022 | **Pass.** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49142129156 — test_saturday_night, test_polish_recovery, test_roster_scan and test_hulkamania passed; the ZIP was published. The ZIP was listed: 13 files, no ROM data. |
 | GUI on Windows | — | Pending (user test). |
 | In-game test | — | Not applicable yet (nothing installable). |
 | Regression of SN / MNR / ECW import on a real installation | — | Pending. CI covers the ROM-free scripts only. No adapter code of these sources changed. |

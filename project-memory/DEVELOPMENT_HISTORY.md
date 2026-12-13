@@ -21,7 +21,7 @@ of the other branches are all contained in the ECW branch history.
 ## 2026-12-13 — Hulkamania 64 Beta 2 selective catalog (preview)
 
 - **Branch:** `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` @ 67828f5.
-- **Commit:** see the follow-up entry below (recorded after push).
+- **Commit:** `b519d87` (b519d8744417). Pull request: https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/3 (base `feature/ecw-house-party-sk-v1-2-roster`, not merged).
 - **Change:**
   - Analysed the real Hulkamania 64 Beta 2 ROM.
   - Added the versioned adapter.
@@ -37,11 +37,15 @@ of the other branches are all contained in the ECW branch history.
   - `.github/workflows/windows-x64.yml`
   - `docs/HULKAMANIA_64_BETA2.md`, `importer-research/hulkamania-beta2/ROM_ANALYSIS.md`, `CHANGELOG.md`
   - `CLAUDE.md`, `project-memory/*`
-- **Tests:** see TEST_HISTORY 2026-12-13. Real-ROM catalog and moveset pilot in the cloud. Cross-compile Build
-  verified. Windows GUI pending.
+- **Tests:**
+  - Real-ROM catalog and moveset pilot in the cloud.
+  - Windows CI run https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49142129156: success. Build and four ROM-free test scripts passed; the package was published.
+  - Windows GUI user test pending. See TEST_HISTORY.
 - **Open issues:** wrestler/arena install Blocked (Expansion Pak hooks); Sherri stance 6. See KNOWN_ISSUES.
 - **Last working version:** importer release `ecw-house-party-sk-v1.2-67828f5bef2f`.
-- **Release:** CI creates `hulkamania64-beta2-importer-<sha12>` on push.
+- **Release:** prerelease `hulkamania64-beta2-importer-b519d8744417`, https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-b519d8744417.
+  - ZIP `Ultimate-No-Mercy-Importer-Hulkamania64-Beta2-Windows-x64.zip`, SHA-256 `1be114f0…26b2`.
+  - It contains the importer, the CLI, docs and licences. No ROM data.
 - **Next task:** CURRENT_TASK step 1–2.
 
 ## 2026-12-09 — ECW House Party SK v1.2 roster (67828f5, 374bcc8)

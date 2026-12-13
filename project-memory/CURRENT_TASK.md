@@ -7,6 +7,7 @@
 | Started | 2026-12-13 |
 | Branch | `claude/nice-galileo-hjfu67` (suggested name: `feature/hulkamania64-beta2-selective-importer`; the session branch is used because the cloud session may push only there) |
 | Base | `feature/ecw-house-party-sk-v1-2-roster` @ 67828f5 |
+| Pull request | https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/3 (open, not merged) |
 | Source ROM | private release `hulkamania64-beta2`, asset `Hulkamania.64.-.Beta.2.Release.z64` |
 
 ## Phase status
@@ -19,7 +20,7 @@
 | 3 Wrestler pilot | Moveset: Experimental (81/82). Model/costume/portrait: Blocked. |
 | 4 Arena pilot | Blocked |
 | 5 Selective multi-import | Flow implemented. Hulkamania installs are refused until 3/4 are unblocked. |
-| 6 Windows build and release | CI package on push (see DEVELOPMENT_HISTORY) |
+| 6 Windows build and release | Build verified. CI run success; prerelease https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-b519d8744417 |
 
 ## Next steps (in order)
 

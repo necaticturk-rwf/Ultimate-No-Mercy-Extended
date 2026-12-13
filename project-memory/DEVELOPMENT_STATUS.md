@@ -37,7 +37,7 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | Combined polish preview/apply | In-game verified per reports | `roster_polish.cpp`, `reports/combined-polish-v2/` |
 | Persistent source IDs, already-imported detection | Implemented | `read_roster`, `conversion.json` |
 | Select page group append with backup | Implemented; tested in reports | `add_select_pages` |
-| Portable Windows x64 ZIP via Actions | Build verified (releases exist) | `windows-x64.yml` |
+| Portable Windows x64 ZIP via Actions | Build verified (releases exist; Hulkamania run 49142129156 success) | `windows-x64.yml` |
 | **Hulkamania 64 Beta 2: ROM fingerprint profile** | Source verified (real ROM) | `hulkamania_rom.cpp`, ROM_ANALYSIS.md |
 | **Hulkamania: wrestler catalog (82 named of 217)** | Source verified | `hulkamania-scan` |
 | **Hulkamania: arena catalog (16)** | Source verified (names); components Blocked | ROM_ANALYSIS.md §6 |
@@ -74,7 +74,7 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | 16 | Reports reflect the real state | Met (unsupported status, notes) |
 | 17 | Model and moveset compatibility verified | Partial: moveset pilot only; model Blocked |
 | 18 | Real arena scope stated | Met (Unsupported Arena for all 16, with reasons) |
-| 19 | Windows x64 portable importer | CI package (see DEVELOPMENT_HISTORY) |
+| 19 | Windows x64 portable importer | Met: Build verified. Prerelease `hulkamania64-beta2-importer-b519d8744417`. Windows run pending. |
 | 20 | No dev tools for the user | Met |
 | 21 | Project memory updated | Met |
 | 22 | Real vs pending tests separated | Met (TEST_HISTORY) |
