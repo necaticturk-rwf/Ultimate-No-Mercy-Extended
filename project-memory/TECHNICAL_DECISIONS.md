@@ -1,0 +1,80 @@
+# Technical decisions
+
+Each entry: date, decision, reason, consequences.
+
+## 2026-12-13 — Hulkamania 64 Beta 2 is a separate, versioned adapter
+
+**Decision.** `HulkamaniaBeta2Rom` implements `WmHackRom` from verified Hulkamania offsets. It is not a WrestleMania 2000
+or Monday Night Raw adapter with a different hash.
+
+**Reason.**
+- Hulkamania moves the primary file table to 0x03FA0000.
+- It adds two relocation tables and runtime routes.
+- It replaces the 0x4C-entry roster with a 0xD9-entry runtime table.
+
+## 2026-12-13 — Catalog-only until real models exist
+
+**Decision.** Hulkamania wrestlers and arenas are listed as `unsupported` / `importable=false`. `write()` refuses.
+
+**Reason.**
+- Model and costume capture needs Expansion Pak code that is not reconstructed.
+- The user's rules forbid placeholder models or movesets.
+- A moveset-only folder would show a wrong model.
+
+**Consequence.** Import review and reports work, but no folder is written. The moveset pilot exists only in staging
+(`ri_cli hulkamania-pilot`).
+
+## 2026-12-13 — Explicit-selection-only sources
+
+**Decision.** `SourceAdapter::explicit_selection_only()` is true for Hulkamania. Bulk CLI imports with no IDs skip it.
+
+**Reason.** Adding the ROM to `roms/` must never import a whole roster.
+
+## 2026-12-13 — Runtime roster table in the RAM image
+
+**Decision.** `ram_image()` builds the 0xD9-entry table at 0x80400000.
+- Entries 0–0x4B point at the static records. This is Inferred from the ordinals.
+- Entries 0x4C–0xD8 point at 0x80402004 + 0x40·i. This is verified from the boot loop.
+
+All other Expansion Pak words are MIPS `break`.
+
+**Reason.** Unreconstructed code must stop the emulation instead of producing wrong data.
+
+## 2026-12-13 — Persistent IDs from source ID, not name
+
+**Decision.** Wrestler IDs are `hulkamania64_beta2_<source id>`; arena IDs are `hulkamania64_beta2_arena_<slot>`.
+Same-name wrestlers from other collections are shown as variants and kept.
+
+## 2026-12-13 — Shared arena data model in the importer
+
+**Decision.**
+- `importer::Arena` and `Scan.arenas` were added to the existing `roster_import` layer.
+- Already-imported detection reads `arenas/*/arena.json` `id` fields.
+- No new arena engine was added.
+
+**Reason.** The UNM arena folder format is `arenas/<folder>/arena.json` + `label.bin` + `files/XXXX.bin`. Hulkamania
+cannot install arenas yet, so only catalog and detection are needed.
+
+## 2026-12-13 — Import review and per-import reports
+
+**Decision.** `review_import()` produces the summary shown before any write. `save_import_report()` writes
+`<game>/import-reports/import-<stamp>.json` and `.txt` after every GUI import.
+
+**Note on disk estimate.** The estimate averages existing imported folders that have a `conversion.json`. It is labelled
+as an estimate.
+
+## Earlier decisions (from previous branches, summarised)
+
+- Standalone importer writes folder wrestlers (`wrestlers/Other/<collection>/`).
+  - Each has `wrestler.json`, `moves.json`, models, portraits, entrance audio and `conversion.json`.
+  - The game EXE is unchanged.
+- Installation is transactional:
+  - `StagedFolder` + `MoveFileExW` publish;
+  - `.unm-roster-import.lock`;
+  - existing IDs are skipped;
+  - `select_pages.json` is backed up before an append.
+  - The stock limits are 9 entries per page and 32 named pages.
+- Two move profiles:
+  - Original ROM Accurate (default);
+  - Enhanced Wrestler Authenticity (opt-in, with confirmation).
+- The combined polish preview applies only previewed changes, with backups.

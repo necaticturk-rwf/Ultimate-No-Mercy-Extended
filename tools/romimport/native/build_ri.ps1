@@ -44,6 +44,7 @@ foreach ($m in Get-ChildItem "$pm\*.c") {
 $cpps = @(Get-ChildItem "$ri\*.cpp" | ForEach-Object { $_.FullName }) +
     @("$src\exe\WWFNoMercyRecomp\src\main\arcade_firstrun_stages.cpp", "$PSScriptRoot\ri_cli.cpp",
       "$PSScriptRoot\saturday_night_model.cpp", "$PSScriptRoot\monday_night_raw_rom.cpp", "$PSScriptRoot\ecw_house_party_rom.cpp",
+      "$PSScriptRoot\hulkamania_rom.cpp", "$PSScriptRoot\hulkamania_source.cpp",
       "$PSScriptRoot\roster_import.cpp", "$PSScriptRoot\roster_polish.cpp")
 foreach ($c in $cpps) {
     $o = Join-Path $Out ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')

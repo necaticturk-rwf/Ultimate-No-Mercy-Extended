@@ -1,5 +1,21 @@
 # Ultimate No Mercy Extended changelog
 
+## Hulkamania 64 Beta 2 selective catalog (preview)
+
+- Added a versioned Hulkamania 64 - Beta 2 Release source adapter (`hulkamania_rom.cpp`, `hulkamania_source.cpp`).
+  It accepts only the exact 64 MiB ROM (SHA-256 `5b6eeb41…f720`) in z64/v64/n64 order, reads its relocated file
+  tables, its 217-entry runtime roster and its 16 arena names. It lists 82 named wrestlers and 16 arenas with
+  persistent source-based IDs. Placeholders, edit slots, dummies and runtime-only records are not listed.
+- Extended the importer GUI with Wrestlers/Arenas tabs, search, view filters, "Select compatible only",
+  per-tab selection that survives tab switches, a source ROM browse button, an import review before any write,
+  per-import JSON/TXT reports in `import-reports/`, and "open report" / "open output folder" buttons.
+- Hulkamania content is catalog-only: model, costume and arena data depend on Expansion Pak hack code that is not
+  reconstructed, so every entry is reported as unsupported and nothing is written. Bulk CLI imports skip the source.
+  A staging-only moveset pilot (`ri_cli hulkamania-pilot`) converts 81 of 82 movesets for research.
+- Added ROM-free CI tests for wrong fingerprints, byte orders, truncated files and untouched user folders.
+  Findings are in the [ROM analysis](importer-research/hulkamania-beta2/ROM_ANALYSIS.md) and the
+  [Turkish guide](docs/HULKAMANIA_64_BETA2.md).
+
 ## Saturday Night roster importer
 
 - Generalized the `edb0ffa` Pillman pilot to the 58 named WCW Saturday Night Remastered USA v1.0 roster records.
