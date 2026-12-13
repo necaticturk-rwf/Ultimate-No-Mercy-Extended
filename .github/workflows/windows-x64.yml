@@ -2,7 +2,7 @@ name: Windows x64
 
 on:
   push:
-    branches: [feature/saturday-night-roster, feature/monday-night-raw-roster, feature/combined-mnr-sn-polish-v2, feature/ecw-house-party-sk-v1-2-roster, main]
+    branches: [feature/saturday-night-roster, feature/monday-night-raw-roster, feature/combined-mnr-sn-polish-v2, feature/ecw-house-party-sk-v1-2-roster, feature/hulkamania64-beta2-selective-importer, claude/nice-galileo-hjfu67, main]
     paths:
       - '.github/workflows/windows-x64.yml'
       - 'exe/WWFNoMercyRecomp/src/romimport/**'
@@ -10,6 +10,7 @@ on:
       - 'docs/MONDAY_NIGHT_RAW.md'
       - 'docs/COMBINED_POLISH.md'
       - 'docs/ECW_HOUSE_PARTY.md'
+      - 'docs/HULKAMANIA_64_BETA2.md'
   workflow_dispatch:
     inputs:
       target:
@@ -51,6 +52,7 @@ jobs:
           ./tools/romimport/native/build_ri.ps1 -WindowsPortable -Out $out
           ./tools/romimport/native/test_polish_recovery.ps1 -Importer "$out/ri_cli.exe"
           ./tools/romimport/native/test_roster_scan.ps1 -Importer "$out/ri_cli.exe"
+          ./tools/romimport/native/test_hulkamania.ps1 -Importer "$out/ri_cli.exe"
           $empty = Join-Path $out 'no-roms'
           New-Item -ItemType Directory -Path $empty | Out-Null
           $errorLog = Join-Path $out 'missing-rom.txt'
@@ -63,7 +65,8 @@ jobs:
           New-Item -ItemType Directory -Path $artifact | Out-Null
           Copy-Item -LiteralPath @(
             "$out/Ultimate No Mercy Importer.exe", "$out/ri_cli.exe", './LICENSE',
-            './docs/SATURDAY_NIGHT.md', './docs/MONDAY_NIGHT_RAW.md', './docs/COMBINED_POLISH.md', './docs/ECW_HOUSE_PARTY.md'
+            './docs/SATURDAY_NIGHT.md', './docs/MONDAY_NIGHT_RAW.md', './docs/COMBINED_POLISH.md', './docs/ECW_HOUSE_PARTY.md',
+            './docs/HULKAMANIA_64_BETA2.md', './CHANGELOG.md'
           ) -Destination $artifact
           $licenses = Join-Path $artifact 'licenses'
           New-Item -ItemType Directory -Path $licenses | Out-Null
@@ -76,7 +79,7 @@ jobs:
           $json.Substring(0, $json.IndexOf('*/') + 2) | Set-Content -Encoding utf8 "$licenses/nlohmann-json.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Ultimate-No-Mercy-Importer-Windows-x64
+          name: ${{ (github.ref_name == 'claude/nice-galileo-hjfu67' || github.ref_name == 'feature/hulkamania64-beta2-selective-importer') && 'Ultimate-No-Mercy-Importer-Hulkamania64-Beta2-Windows-x64' || 'Ultimate-No-Mercy-Importer-Windows-x64' }}
           path: |
             ${{ runner.temp }}/unm-importer/Ultimate No Mercy Importer.exe
             ${{ runner.temp }}/unm-importer/ri_cli.exe
@@ -85,16 +88,20 @@ jobs:
             ${{ runner.temp }}/unm-importer/MONDAY_NIGHT_RAW.md
             ${{ runner.temp }}/unm-importer/COMBINED_POLISH.md
             ${{ runner.temp }}/unm-importer/ECW_HOUSE_PARTY.md
+            ${{ runner.temp }}/unm-importer/HULKAMANIA_64_BETA2.md
+            ${{ runner.temp }}/unm-importer/CHANGELOG.md
             ${{ runner.temp }}/unm-importer/licenses/*.txt
           if-no-files-found: error
       - name: Publish the versioned importer ZIP
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feature/combined-mnr-sn-polish-v2' || github.ref == 'refs/heads/feature/ecw-house-party-sk-v1-2-roster') }}
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/feature/combined-mnr-sn-polish-v2' || github.ref == 'refs/heads/feature/ecw-house-party-sk-v1-2-roster' || github.ref == 'refs/heads/claude/nice-galileo-hjfu67' || github.ref == 'refs/heads/feature/hulkamania64-beta2-selective-importer') }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $stage = Join-Path $env:RUNNER_TEMP 'unm-importer'
-          $zip = Join-Path $env:RUNNER_TEMP 'Ultimate-No-Mercy-Importer-Windows-x64.zip'
+          $hulkamania = $env:GITHUB_REF_NAME -in @('claude/nice-galileo-hjfu67', 'feature/hulkamania64-beta2-selective-importer')
+          $zipName = if ($hulkamania) { 'Ultimate-No-Mercy-Importer-Hulkamania64-Beta2-Windows-x64.zip' } else { 'Ultimate-No-Mercy-Importer-Windows-x64.zip' }
+          $zip = Join-Path $env:RUNNER_TEMP $zipName
           Compress-Archive -Path "$stage/*" -DestinationPath $zip
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $tag = "combined-polish-v2-$($env:GITHUB_SHA.Substring(0,12))"
@@ -102,6 +109,10 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'feature/ecw-house-party-sk-v1-2-roster') {
             $tag = "ecw-house-party-sk-v1.2-$($env:GITHUB_SHA.Substring(0,12))"
             $title = 'ECW House Party Mixtape SK Edition v1.2 Roster Importer'
+          }
+          if ($hulkamania) {
+            $tag = "hulkamania64-beta2-importer-$($env:GITHUB_SHA.Substring(0,12))"
+            $title = 'Hulkamania 64 Beta 2 Selective Importer (catalog preview)'
           }
           $notes = "Ultimate No Mercy 0.87.0 için Windows x64 bağımsız importer. SHA-256: $hash"
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `

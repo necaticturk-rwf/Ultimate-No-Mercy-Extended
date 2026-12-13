@@ -57,6 +57,8 @@
 using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
 int saturday_night_install_command(const fs::path& game);
+int hulkamania_scan_command(const fs::path& source);
+int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out);
 #include "ri_selftest_redux.inc"
 #include "ri_cli_wmmedia.inc"     // ri_cli wmmedia <roms> <load maps> <wm2000 fixes folder> <out> [sid,...] [--steps <dir>]
 #include "ri_cli_wmmoves.inc"     // ri_cli wmmoves <roms> <ri data> <wm2000 fixes folder> <out> [sid,...]
@@ -92,7 +94,12 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
              "  ri_cli roster-scan <game-directory>\n"
-             "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [--ecw profile] [--no-pages] [wrestler-ID ...]\n"
+             "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [--ecw profile] [--no-pages]\n"
+             "                       [--rom <source-rom-file>] [--arena <arena-ID>]... [wrestler-ID ...]\n"
+             "    Without IDs every wrestler of Saturday Night, Monday Night Raw and ECW is imported; Hulkamania\n"
+             "    entries are imported only when named.\n"
+             "  ri_cli hulkamania-scan <rom-file | rom-directory>\n"
+             "  ri_cli hulkamania-pilot <rom-directory> <importer-data> <roster-slot> <new-output-directory>\n"
              "  ri_cli roster-polish-preview <game-directory> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-apply <game-directory> <preview-id> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-rollback-preview <game-directory>\n"
@@ -111,11 +118,23 @@ int main(int argc, char** argv) {
         if (cmd == "roster-scan" && argc == 3) {
             const auto scan = importer::scan_game(argv[2]);
             ojson entries = ojson::array();
-            for (const auto& e : scan.wrestlers)
-                entries.push_back({ { "id", e.id }, { "name", e.name }, { "short_name", e.short_name },
-                    { "role", e.role }, { "source", e.source }, { "installed", e.installed } });
+            for (const auto& e : scan.wrestlers) {
+                ojson row = { { "id", e.id }, { "name", e.name }, { "short_name", e.short_name },
+                    { "role", e.role }, { "source", e.source }, { "installed", e.installed } };
+                if (!e.source_id.empty()) {
+                    row["source_id"] = e.source_id; row["slot"] = e.slot; row["attires"] = e.attires;
+                    row["compatibility"] = e.compatibility; row["importable"] = e.importable;
+                }
+                if (!e.variants.empty()) row["variants"] = e.variants;
+                entries.push_back(row);
+            }
+            ojson arenas = ojson::array();
+            for (const auto& a : scan.arenas)
+                arenas.push_back({ { "id", a.id }, { "name", a.name }, { "source", a.source }, { "source_id", a.source_id },
+                    { "compatibility", a.compatibility }, { "importable", a.importable }, { "installed", a.installed },
+                    { "components", a.components } });
             const ojson result = { { "ready", scan.ready }, { "sources", scan.sources },
-                { "wrestlers", entries }, { "message", scan.message } };
+                { "wrestlers", entries }, { "arenas", arenas }, { "message", scan.message } };
             puts(result.dump(2).c_str());
             return scan.ready ? 0 : 1;
         }
@@ -123,10 +142,22 @@ int main(int argc, char** argv) {
             importer::ImportProfiles profiles;
             bool update_pages = true;
             std::set<std::string_view> options;
+            std::vector<std::string> arenas;
+            fs::path extra_rom;
             int first_id = 3;
             while (first_id < argc && std::string_view(argv[first_id]).starts_with("--")) {
                 const std::string_view flag = argv[first_id++];
+                if (flag == "--arena") {
+                    if (first_id == argc) fail("Missing arena ID.");
+                    arenas.push_back(argv[first_id++]);
+                    continue;
+                }
                 if (!options.insert(flag).second) fail("Specify each import option once.");
+                if (flag == "--rom") {
+                    if (first_id == argc) fail("Missing source ROM file.");
+                    extra_rom = fs::u8path(argv[first_id++]);
+                    continue;
+                }
                 if (flag == "--no-pages") { update_pages = false; continue; }
                 if (first_id == argc) fail("Missing import profile.");
                 const auto profile = parse_profile(argv[first_id++]);
@@ -140,12 +171,15 @@ int main(int argc, char** argv) {
                 fprintf(stderr, "%zu/%zu %s - %s\n", done, total, row.at("name").get<std::string>().c_str(),
                     row.at("status").get<std::string>().c_str());
                 return true;
-            }, update_pages, profiles);
+            }, update_pages, profiles, arenas, extra_rom);
             puts(batch.dump(2).c_str());
             for (const auto& row : batch.at("wrestlers"))
                 if (row.at("status") == "failed") return 1;
             return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
         }
+        if (cmd == "hulkamania-scan" && argc == 3) return hulkamania_scan_command(fs::u8path(argv[2]));
+        if (cmd == "hulkamania-pilot" && argc == 6)
+            return hulkamania_pilot_command(fs::u8path(argv[2]), fs::u8path(argv[3]), std::stoi(argv[4]), fs::u8path(argv[5]));
         if (cmd == "roster-polish-preview" || cmd == "roster-polish-apply" ||
             cmd == "roster-polish-rollback-preview" || cmd == "roster-polish-rollback-apply") {
             const bool apply = cmd.ends_with("-apply");

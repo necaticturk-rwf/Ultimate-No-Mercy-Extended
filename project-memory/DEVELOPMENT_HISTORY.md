@@ -1,0 +1,97 @@
+# Development history
+
+Newest first. Each entry has: date, branch, commit, change, files, tests, open issues, last working version, release,
+next task. Earlier work (before 2026-12-13) was done with other assistants. Those entries are reconstructed from the
+commit history and the repository reports.
+
+Branch names from the handover:
+
+- feature/saturday-night-pillman
+- feature/saturday-night-roster
+- feature/monday-night-raw-roster
+- delivery/monday-night-raw-wrestler-database
+- feature/combined-mnr-sn-polish-v2
+- feature/ecw-house-party-sk-v1-2-roster
+
+On 2026-12-13 the remote held only `main`, `feature/ecw-house-party-sk-v1-2-roster` and the session branch. The commits
+of the other branches are all contained in the ECW branch history.
+
+---
+
+## 2026-12-13 — Hulkamania 64 Beta 2 selective catalog (preview)
+
+- **Branch:** `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` @ 67828f5.
+- **Commit:** see the follow-up entry below (recorded after push).
+- **Change:**
+  - Analysed the real Hulkamania 64 Beta 2 ROM.
+  - Added the versioned adapter.
+  - Added Wrestlers/Arenas tabs, search, filters, selection preservation, ROM browse, import review, per-import reports
+    and explicit-only sources.
+  - Added the CLI commands `hulkamania-scan` and `hulkamania-pilot`.
+  - Added a ROM-free CI test and the CI package/release naming.
+  - Added docs and project memory.
+- **Files:**
+  - `exe/WWFNoMercyRecomp/src/romimport/ri_roms.{h,cpp}`
+  - `tools/romimport/native/{hulkamania_rom.h,hulkamania_rom.cpp,hulkamania_source.cpp,test_hulkamania.ps1}` (new)
+  - `tools/romimport/native/{roster_import.h,roster_import.cpp,ri_cli.cpp,importer_window.cpp,build_ri.ps1}`
+  - `.github/workflows/windows-x64.yml`
+  - `docs/HULKAMANIA_64_BETA2.md`, `importer-research/hulkamania-beta2/ROM_ANALYSIS.md`, `CHANGELOG.md`
+  - `CLAUDE.md`, `project-memory/*`
+- **Tests:** see TEST_HISTORY 2026-12-13. Real-ROM catalog and moveset pilot in the cloud. Cross-compile Build
+  verified. Windows GUI pending.
+- **Open issues:** wrestler/arena install Blocked (Expansion Pak hooks); Sherri stance 6. See KNOWN_ISSUES.
+- **Last working version:** importer release `ecw-house-party-sk-v1.2-67828f5bef2f`.
+- **Release:** CI creates `hulkamania64-beta2-importer-<sha12>` on push.
+- **Next task:** CURRENT_TASK step 1–2.
+
+## 2026-12-09 — ECW House Party SK v1.2 roster (67828f5, 374bcc8)
+
+- **Branch:** `feature/ecw-house-party-sk-v1-2-roster`.
+- **Change:**
+  - `ecw_house_party_rom.*` adapter; 64 of 76 records installed with persistent IDs.
+  - `ECW HOUSE PARTY` select group.
+  - CI fix: an expected ROM rejection no longer fails the build (67828f5).
+- **Tests:** `reports/ecw-house-party-sk-v1-2/SUMMARY.md` (stock EXE, Wine headless matches).
+- **Release:** `ecw-house-party-sk-v1.2-67828f5bef2f`.
+
+## 2026-12-09 — Combined MNR + Saturday Night polish v2 (fad86f4)
+
+- **Branch:** `feature/combined-mnr-sn-polish-v2`.
+- **Change:** a safe combined polish preview/apply for installed MNR and SN wrestlers, with backups. Irish whip special
+  slots.
+- **Tests:** `reports/combined-polish-v2/REGRESSION.md`.
+- **Release:** `combined-polish-v2-fad86f4cfd66`.
+
+## 2026-12-08 — Monday Night Raw 1.1 roster (bb1336e, c31b726)
+
+- **Branch:** `feature/monday-night-raw-roster`; database delivery branch `delivery/monday-night-raw-wrestler-database`.
+- **Change:** `monday_night_raw_rom.*`; 67/67 wrestlers; stock-game validation record (c31b726).
+- **Tests:** `reports/monday-night-raw-1.1/`.
+
+## 2026-12-08 — Saturday Night roster and polish (478e1a5, 671f30c, c69f2ee, a43be8a, 1679ae6)
+
+- **Branch:** `feature/saturday-night-roster`.
+- **Change:**
+  - Portable Windows GUI importer; 58 named Saturday Night records.
+  - Move polish with safe updates of installed wrestlers.
+  - Arn Anderson's Irish whip special.
+  - README.
+
+## 2026-12-07/08 — Saturday Night Pillman pilot (14d036e, 769ace1, edb0ffa)
+
+- **Branch:** `feature/saturday-night-pillman`.
+- **Change:** preview, source model capture, Windows x64 workflow, Pillman pilot imported into stock 0.87.0.
+
+## 2026-12-07 — AKI ROM importer research and handoff (e070b87)
+
+- Research documents: `importer-research/` (Saturday Night, legacy VPW2 Freem experiments, CODEX_TASK.md).
+
+## 2026-11-29 — Upstream Ultimate No Mercy 0.87.0 (7d2809d)
+
+- Baseline game release.
+
+## Separate tracks (not part of the importer)
+
+- NMU Cutscene Lab: branches `nmu/cutscene-lab-research`, `nmu/cutscene-lab-phase2`.
+- Release `nmu-cutscene-lab-phase2` (2026-12-11).
+- Do not modify or merge this track during importer work.
