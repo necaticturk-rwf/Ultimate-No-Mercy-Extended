@@ -36,6 +36,7 @@ bool arcade_texpacks_apply(uint64_t name, uint32_t& w, uint32_t& h, std::vector<
 #include "arcade_platform.h"
 #include "arcade_view_shared.h"     // (the frame's types and what the reader shares with the picture's backend)
 #include "arcade_view_gpu.h"
+#include "nmu_hud/nmu_hud.h"
 #include "arcade_media.h"     // (2026-11-10: a folder wrestler's Titantron video from a common-format file: the picture due now)
 #include "nm_replay.h"        // [replay 2026-11-14] nm_headless
 
@@ -52,6 +53,7 @@ extern const float SHAPES[6]; const float SHAPES[6] = { 4.0f / 3.0f, 16.0f / 9.0
 static uint64_t frame_no_; static std::vector<uint64_t> last_use_; static std::vector<int> dead_;
 std::mutex mtx_;
 static Frame building_; Frame ready_; bool have_ready_;
+static bool hud_match_; // Frame::in_match only indicates that something was drawn.
 static std::thread thread_;
 // The full-detail men: the wrestler folders' own (none built in since no2k15). The descriptor keeps the number in 4 bits. Each
 // has six pictures, so texture numbers below HD_MEN x 6 are theirs: man x 6 + which.
@@ -947,6 +949,8 @@ void capture_frame(uint8_t* rdram, u32 end) {
     bool drew = false;
     for (const Draw& d : f.draws) if (d.target == 0 && d.count) { drew = true; break; }
     f.in_match = drew;
+    // NM_MODE and NM_MATCH_FRAMES (mod/src/arcade.h), read like arcade_speed_policy.
+    hud_match_ = drew && nmu::in_match(int32_t(m.u32_(0x800457A0u)), m.u16(0x801532C0u));
     f.scene = m.u32_(0x80162A7Cu);     // [replayjit 2026-11-26] (the trace: the instant replay's scene word, 0x80162A7C -- bits 2 and 8 while it plays)
     if (mode_ == 2 && drew) {
         *reinterpret_cast<u32*>(m.at(head)) = 0xE9000000u; *reinterpret_cast<u32*>(m.at(head + 4u)) = 0u;
@@ -956,6 +960,7 @@ void capture_frame(uint8_t* rdram, u32 end) {
 
 // the mod has put another list in the frame's place, as it's about to be sent (the operator menu, draw.c flush_menu): that's the frame
 void replace_frame(uint8_t* rdram, u32 head, u32 end) {
+    hud_match_ = false; // F2 replaces the entire picture, even during a match.
     if (!enabled_()) return;
     if (skip_frame_) return;      // [qa12x 2026-11-17] (not a frame to draw: qa_frame_wanted)
     const Mem m{ rdram };
@@ -1028,6 +1033,8 @@ void frame_begin() {
     if (both_chosen()) for (int i = 0; i < 2000; i++) { { std::lock_guard<std::mutex> w(mtx_); if (!have_ready_ && !have_ready2_) break; } std::this_thread::sleep_for(std::chrono::microseconds(100)); }
 #endif
     hold_edges(building_);      // (2026-11-15: the frame's flat pictures that stay within their tiles: their edges held)
+    nmu::hud().append(building_, fresh_tex_, next_tex_, hud_match_, SHAPES[pic_shape.load()], clock_ms(now_t));
+    hud_match_ = false;
     std::lock_guard<std::mutex> l(mtx_);
     for (NewTex& n : ready_.fresh) fresh_tex_.insert(fresh_tex_.begin(), std::move(n));       // (a frame not drawn: its new pictures still to make)
     building_.fresh = std::move(fresh_tex_); fresh_tex_.clear();

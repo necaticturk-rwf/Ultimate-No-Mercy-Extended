@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "recent_form_hotkey": "F5",
+  "opacity": 1.0,
+  "scale": 1.0,
+  "position": "bottom_center",
+  "margin": 54,
+  "animation_enabled": true,
+  "animation_duration_ms": 250
+}

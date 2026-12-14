@@ -169,6 +169,9 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/main/arcade_hd.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_scene.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_view.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/nmu_hud/nmu_hud.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/nmu_hud/data.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/nmu_hud/recent_form.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_bones.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_host.cpp
     ${CMAKE_SOURCE_DIR}/src/main/arcade_audio.cpp

@@ -76,6 +76,14 @@ if ($Exe) { $pairs += , @($newExe, "$game\Ultimate No Mercy.exe") }
 #  was built, as the LGPL asks. CMake puts them in exe\build next to the exe. The game starts without them: themes and videos in
 #  common formats are then skipped, the old files still play.)
 if ($Exe) {
+    # The native HUD travels with this exe. Keep edits to either JSON on redeploy.
+    $hud = Join-Path $game 'assets\nmu_hud'
+    New-Item -ItemType Directory -Force $hud | Out-Null
+    foreach ($f in Get-ChildItem "$PSScriptRoot\exe\WWFNoMercyRecomp\assets\nmu_hud" -File) {
+        $dest = Join-Path $hud $f.Name
+        if ($f.Extension -eq '.json' -and (Test-Path -LiteralPath $dest)) { continue }
+        $pairs += , @($f.FullName, $dest)
+    }
     $ff = @(Get-ChildItem "$PSScriptRoot\exe\build" -File | Where-Object { $_.Name -match '^(avcodec|avformat|avutil|swresample|swscale)-\d+\.dll$|^FFmpeg-.*\.txt$' })
     if ($ff.Count -lt 8) { throw "FFmpeg's DLLs and licences not all in exe\build ($($ff.Count) of 8): build the exe first" }
     foreach ($f in $ff) { $pairs += , @($f.FullName, "$game\$($f.Name)") }

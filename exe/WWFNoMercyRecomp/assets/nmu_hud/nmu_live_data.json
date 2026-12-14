@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "show_id": "sample-show",
+  "match_id": "sample-01",
+  "participants": [
+    {
+      "wrestler_id": "kurt-angle",
+      "wrestler_name": "KURT ANGLE",
+      "recent_results": ["W", "W", "L", "W", "W"]
+    },
+    {
+      "wrestler_id": "chris-jericho",
+      "wrestler_name": "CHRIS JERICHO",
+      "recent_results": ["L", "W", "W", "L", "W"]
+    }
+  ]
+}
