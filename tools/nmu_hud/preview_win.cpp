@@ -55,6 +55,8 @@ static int check_input(SDL_Window* window) {
 
 int main(int argc, char** argv) {
     const bool smoke = argc == 2 && std::string(argv[1]) == "--check-input";
+    const bool capture = argc == 2 && std::string(argv[1]) == "--check-render";
+    int step = 0;
     SDL_SetMainReady();
     if (smoke) SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
     if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
@@ -95,6 +97,16 @@ int main(int argc, char** argv) {
         {
             std::lock_guard<std::mutex> lock(mtx_);
             if (!have_ready_) {
+                // render_check.py enables the backend's one-shot-per-update QA
+                // mode. Consumption of a fifth frame fences the fourth BMP.
+                if (capture && step == 5) std::quick_exit(0);
+                if (capture && (step == 1 || step == 3)) {
+                    SDL_Event tap{};
+                    tap.type = SDL_KEYDOWN;
+                    tap.key.windowID = SDL_GetWindowID(window);
+                    tap.key.keysym.scancode = SDL_SCANCODE_F5;
+                    if (SDL_PushEvent(&tap) != 1) std::quick_exit(1);
+                }
                 Frame f;
                 Draw background{};
                 background.tex = HD_MEN * 6;
@@ -110,7 +122,9 @@ int main(int argc, char** argv) {
                     for (auto y : {1.f, -1.f})
                         f.v.push_back({x,y,0,x,y,0,(x+1)/2,(1-y)/2,255,255,255,255,0});
                 f.idx = {0, 2, 3, 0, 3, 1};
-                nmu::hud().append(f, f.fresh, next, true, SHAPES[1], double(SDL_GetTicks64()));
+                if (capture) f.swaps = 30 * step++;
+                nmu::hud().append(f, f.fresh, next, true, SHAPES[1],
+                                  capture ? step * 500.0 : double(SDL_GetTicks64()));
                 ready_ = std::move(f);
                 have_ready_ = true;
             }

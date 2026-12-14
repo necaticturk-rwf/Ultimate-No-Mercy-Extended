@@ -26,6 +26,13 @@ development roots. The output folder must be new. Native Windows builds run the
 component suite and SDL dummy-driver test. Cross builds only create the executables.
 Use the README for manual diagnostic controls.
 
+On a DXGI host, run `python tools/nmu_hud/render_check.py ..\nmu-test`.
+The diagnostic sends F5 taps via SDL. The backend's native screenshot path
+reads back the synthetic scene before, during and after display. The check compares
+the restored background, looks for text on both sides and samples the ten result
+colours. A host without a D3D12 device or swap chain reports a warning and skips
+this check. Check the workflow summary for the actual outcome.
+
 ## Required in a full Windows game build
 
 Record source SHA, resolution, F2 picture shape, renderer, result and evidence for

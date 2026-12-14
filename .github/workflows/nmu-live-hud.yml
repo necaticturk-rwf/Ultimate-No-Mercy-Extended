@@ -35,6 +35,9 @@ jobs:
           python tools/nmu_hud/build_windows.py "$t/nmu" --llvm "$t/llvm-mingw-20261202-ucrt-x86_64" --dx "$t/DirectX-Headers-1.614.1" --sdl "$t/SDL2-2.30.3"
           if ($LASTEXITCODE) { throw "HUD checks failed" }
           git rev-parse HEAD | Set-Content "$t/nmu/SOURCE_COMMIT.txt"
+      - name: Check the synthetic D3D12 output when DXGI is available
+        shell: pwsh
+        run: python tools/nmu_hud/render_check.py "$env:RUNNER_TEMP/nmu"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: NMU-Live-HUD-Phase1-Windows-x64-ROM-free-preview
