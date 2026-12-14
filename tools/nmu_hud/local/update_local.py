@@ -179,11 +179,23 @@ def cache_settings(root):
     cache = dict(re.findall(r"^([^/#:\n]+):\w+=(.*)$", text, re.M))
     paths = {"CMAKE_HOME_DIRECTORY": PORT, "CMAKE_CACHEFILE_DIR": "build",
              "CMAKE_MAKE_PROGRAM": "ninja.exe", "CMAKE_TOOLCHAIN_FILE": "exe/patches/toolchain-win.cmake",
-             "CMAKE_C_COMPILER": LLVM + "/bin/x86_64-w64-mingw32-clang.exe",
-             "CMAKE_CXX_COMPILER": LLVM + "/bin/x86_64-w64-mingw32-clang++.exe",
              "ARCADE_FFMPEG_DIR": "ffmpeg", "FETCHCONTENT_SOURCE_DIR_SDL2": "SDL2-2.30.3"}
     for key, name in paths.items():
         require(Path(cache.get(key, "")) == root / name, f"CMake yolu uyuşmuyor: {key}. Tam derleme gerekli.")
+    # toolchain-win.cmake uses ordinary set(), so CMake usually records these
+    # only in the generated compiler descriptions, not in CMakeCache.txt.
+    for lang, compiler in (("C", "clang"), ("CXX", "clang++")):
+        key = f"CMAKE_{lang}_COMPILER"
+        expected = root / LLVM / "bin" / f"x86_64-w64-mingw32-{compiler}.exe"
+        locations = [cache[key]] if key in cache else []
+        description = inside(root, f"build/CMakeFiles/3.31.6/CMake{lang}Compiler.cmake")
+        if description.exists():
+            data = description.read_text(encoding="utf-8")
+            match = re.search(r'^set\(' + key + r'\s+"([^"]+)"\)', data, re.M)
+            require(match, f"Derleyici kaydı okunamadı: {key}")
+            locations.append(match[1])
+        require(locations and all(Path(path) == expected for path in locations),
+                f"CMake yolu uyuşmuyor: {key}. Tam derleme gerekli.")
     for key, value in {"CMAKE_GENERATOR": "Ninja", "CMAKE_BUILD_TYPE": "Release", "NOMERCY_STANDALONE": "ON",
                        "ARCADE_MOD_AOT": "OFF", "ARCADE_MOD_NATIVE": "OFF", "ARCADE_AUDIO_TWIN": "OFF",
                        "FETCHCONTENT_FULLY_DISCONNECTED": "ON"}.items():

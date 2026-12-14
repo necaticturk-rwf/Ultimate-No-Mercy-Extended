@@ -170,6 +170,18 @@ class Update(unittest.TestCase):
                 self.apply(2)
             path.write_bytes(original)
 
+    def test_windows_toolchain_records_compilers_outside_cache(self):
+        lines = self.cache.read_text().splitlines()
+        self.cache.write_text("\n".join(line for line in lines if "_COMPILER:" not in line))
+        for lang, compiler in (("C", "clang"), ("CXX", "clang++")):
+            path = self.root / f"build/CMakeFiles/3.31.6/CMake{lang}Compiler.cmake"
+            exe = self.root / u.LLVM / "bin" / f"x86_64-w64-mingw32-{compiler}.exe"
+            write(path, f'set(CMAKE_{lang}_COMPILER "{exe.as_posix()}")\n'.encode())
+        u.cache_settings(self.root)
+        write(path, b'set(CMAKE_CXX_COMPILER "other.exe")\n')
+        with self.assertRaisesRegex(ValueError, "CMAKE_CXX_COMPILER"):
+            u.cache_settings(self.root)
+
     def test_interrupt_and_user_edit_after_update(self):
         self.payload[PNG] = b"art2"
         self.apply()
