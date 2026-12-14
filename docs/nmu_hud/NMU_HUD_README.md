@@ -23,6 +23,9 @@ can verify real CPU matches, F2 interaction, OBS Game Capture or save compatibil
 
 ## Use the integrated build
 
+For the offline Windows kit and local generation from an installed 0.87.0 game, see
+[Windows instructions in Turkish](WINDOWS_YEREL_DERLEME.md). The kit builds the game on the player’s PC.
+
 From an existing Windows development tree with the private prerequisites in
 `PUBLISHING.md`, build the mod with `.\build_mod.ps1`, then run `.\build_exe.ps1`.
 CMake stages `assets/nmu_hud` beside `exe/build/Ultimate No Mercy.exe`.
