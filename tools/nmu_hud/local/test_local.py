@@ -3,6 +3,9 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -70,6 +73,27 @@ class LocalBuild(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.check_paths(self.game, path)
         self.assertFalse(any(self.game.iterdir()))
+
+    def test_overlay_checks_reject_unrelated_bindings_and_changed_sites(self):
+        script = Path("tools/audit_coresidency.py")
+        table = Path("src/main/six_rompatch.h")
+        for f in (script, table, Path("syms/dump.toml")):
+            (self.root / f.parent).mkdir(parents=True)
+            shutil.copyfile(b.PORT / f, self.root / f)
+        source = self.root / "RecompiledFuncs/funcs_0.c"
+        source.parent.mkdir()
+
+        def audit(target, *args):
+            source.write_text("RECOMP_FUNC void rw_col_result(uint8_t* rdram, recomp_context* ctx) {\n"
+                              f"    {target}(rdram, ctx);\n;}}\n", encoding="ascii")
+            return subprocess.run([sys.executable, "-I", script, *args], cwd=self.root,
+                                  text=True, capture_output=True)
+
+        self.assertIn("VIOLATION", audit("func_8010AED8").stdout)
+        self.assertEqual(audit("func_8010AED8", "--six-engine").returncode, 0)
+        self.assertIn("outside ovl_c", audit("func_800DDA6C", "--six-engine").stdout)
+        (self.root / table).write_text("", encoding="ascii")
+        self.assertIn("Unexpected six-engine", audit("func_8010AED8", "--six-engine").stderr)
 
     def test_refuse_junction_or_repository_copy(self):
         (self.game / ".git").mkdir()

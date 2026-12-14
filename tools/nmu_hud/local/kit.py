@@ -2,9 +2,12 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
+import struct
 import subprocess
 import sys
+import tomllib
 import zipfile
 
 import build_local as local
@@ -12,6 +15,7 @@ import build_local as local
 # Paths are relative to the public commit. Do not package a working directory.
 PORT = local.PORT.as_posix()
 SOURCES = ["LICENSE", "CREDITS.md", "PUBLISHING.md", "libs/N64Recomp", "exe/patches/toolchain-win.cmake"]
+SOURCES.append("mod/src/font8x8.h")  # arcade_startup_status.cpp uses this public-domain font
 SOURCES += [PORT + "/" + f for f in (
     "CMakeLists.txt", "COPYING", "nomercy.toml", "recompcontrollerdb.txt", "icons", "include",
     "assets/nmu_hud", "lib", "src", "syms", "third_party", "tools/romhack/list_repaired_functions.py",
@@ -33,18 +37,30 @@ def source_zip(out):
             local.require(z.getinfo(PORT + "/assets/nmu_hud/" + name).file_size > 0, "Missing HUD asset")
 
 
-def smoke_cli(cli, root):
-    # A return instruction and its empty delay slot, at the CLI's fixed entry offset.
-    (root / "return.bin").write_bytes(bytes(4096) + bytes.fromhex("03e0000800000000"))
-    (root / "symbols.toml").write_text(
-        '[[section]]\nname = "entry"\nrom = 0x1000\nvram = 0x80000400\nsize = 0x8\n'
-        'functions = [{name = "entry", vram = 0x80000400, size = 0x8}]\n', encoding="ascii")
-    (root / "test.toml").write_text(
-        '[input]\nentrypoint = 0x80000400\nrom_file_path = "return.bin"\n'
-        'symbols_file_path = "symbols.toml"\noutput_func_path = "out"\n', encoding="ascii")
-    subprocess.run([cli, "test.toml"], cwd=root, check=True)
-    local.require("recomp_entrypoint" in (root / "out/funcs_0.c").read_text()
-                  and (root / "out/recomp_overlays.inl").is_file(), "CLI smoke failed")
+def smoke_translation(cli, port, log):
+    # CI-only synthetic functions, never staged. No game instructions or ROM input.
+    # Each function simply returns except for the minimum call and comparison
+    # patterns needed by the public readd_hand_edits.py. Exercise the actual
+    # six-engine code and symbol table, including the overlay-specific audit.
+    image = bytearray(local.SIZE)
+    sections = tomllib.loads((port / "syms/dump.toml").read_text(encoding="utf-8"))["section"]
+    for section in sections:
+        for f in section["functions"]:
+            struct.pack_into(">I", image, section["rom"] + f["vram"] - section["vram"], 0x03E00008)
+    header = (port / "src/main/six_blob.h").read_text(encoding="utf-8")
+    words = re.findall(r"0x([0-9A-Fa-f]{8})", header.split("= {", 1)[1])
+    for i, word in enumerate(words):
+        struct.pack_into(">I", image, 0x1FF0000 + 4*i, int(word, 16))
+
+    def call(address):
+        return 0x0C000000 | ((address & 0x0FFFFFFF) >> 2)
+
+    for addr, instructions in ((0x80002FA4, [call(0x80002BB4), 0]),
+                               (0x80022CEC, [call(0x80021B10), 0]),
+                               (0x800024F8, [0xC60C0018, 0x4620B03C, 0x4620B03C])):
+        for i, word in enumerate(instructions + [0x03E00008, 0]):
+            struct.pack_into(">I", image, addr - 0x80000400 + 0x1000 + 4*i, word)
+    local.generate(port, image, cli, log)
 
 
 def main(temp):
@@ -68,7 +84,7 @@ def main(temp):
     local.run([ninja, "-C", cli_dir, "-j3", "N64RecompCLI"], work, log)
     cli = kit / "N64Recomp.exe"
     shutil.copyfile(cli_dir / cli.name, cli)
-    smoke_cli(cli, work)
+    smoke_translation(cli, port, log)
     # CI only checks the DLL import-library method on a public DLL. No player files.
     local.import_lib(work / "SDL2-2.30.3/lib/x64/SDL2.dll", "SDL2", tools, work, log)
     local.require((work / "libSDL2.a").stat().st_size > 0, "SDL import failed")
@@ -76,7 +92,7 @@ def main(temp):
     local.ffmpeg_headers(port, ff)
     local.configure(port, work, cmake, ff, log)
     print("Compiling real game translation units without linking any game", flush=True)
-    objects = ["main", "arcade_view", "arcade_view_d3d12", "arcade_media_decode",
+    objects = ["main", "arcade_view", "arcade_view_d3d12", "arcade_media_decode", "arcade_startup_status", "register_overlays",
                "nmu_hud/data", "nmu_hud/nmu_hud", "nmu_hud/recent_form"]
     local.run([ninja, "-C", work / "build", "-j3",
                *(f"CMakeFiles/NoMercyRecompiled.dir/src/main/{obj}.cpp.obj" for obj in objects)], work, log)
@@ -91,7 +107,7 @@ def main(temp):
             with path.open("rb") as f:
                 digests[path.name] = hashlib.file_digest(f, "sha256").hexdigest()
     (kit / "sha256.json").write_text(json.dumps(digests, indent=2), encoding="utf-8")
-    print("::notice::N64Recomp CLI synthetic return, import library and 7 native game objects passed. No match run.")
+    print(f"::notice::Synthetic translation and repairs, import library and {len(objects)} native game objects passed. No match run.")
 
 
 if __name__ == "__main__":

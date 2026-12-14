@@ -180,7 +180,8 @@ def generate(port, image, cli, log):
             and "recomp_entrypoint" in (dest / "funcs_0.c").read_text(encoding="utf-8"),
             "N64Recomp çıktısı eksik.")
     for step in FIXES:
-        run([sys.executable, "-I", f"tools/{step}.py"], port, log)
+        flags = ["--six-engine"] if step == "audit_coresidency" else []
+        run([sys.executable, "-I", f"tools/{step}.py", *flags], port, log)
     run([sys.executable, "-I", "tools/romhack/list_repaired_functions.py",
          "--toml", "nomercy.toml", "--recompiler", cli], port, log)
     repaired = (dest / "repaired_functions.txt").read_text(encoding="utf-8").splitlines()
