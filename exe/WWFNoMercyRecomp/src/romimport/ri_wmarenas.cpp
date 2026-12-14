@@ -771,6 +771,12 @@ uint32_t first_of(Pool& F, const std::vector<Bytes>& files) {
 
 }  // namespace
 
+Bytes wm_venue_preview(const WmVenue& venue) {
+    std::vector<RrPiece> pieces;
+    for (const auto& p : venue.rr) pieces.push_back({p.mesh, p.tex, p.pal, p.turns});
+    return rr_photo(pieces, 192, 144, nullptr);
+}
+
 // (continued: the rows, the ring lists' build, the close scenes, No Mercy's own ten, the tables, the walls)
 #include "ri_wmarenas2.inc"
 

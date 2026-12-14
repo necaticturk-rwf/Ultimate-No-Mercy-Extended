@@ -8,6 +8,7 @@
 #include <uxtheme.h>
 
 #include "roster_import.h"
+#include "ecw_arenas.h"
 #include <algorithm>
 #include <atomic>
 #include <memory>
@@ -47,18 +48,22 @@ std::wstring label(const std::string& value) {
     return wide(value);
 }
 
-path file_dialog(HWND owner, bool save) {
+path file_dialog(HWND owner, bool save, bool rom=false) {
     IFileDialog* dialog = nullptr;
     const HRESULT init = CoCreateInstance(save ? CLSID_FileSaveDialog : CLSID_FileOpenDialog, nullptr,
         CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dialog));
     if (FAILED(init)) return {};
     DWORD options = 0;
     dialog->GetOptions(&options);
-    dialog->SetOptions(options | FOS_FORCEFILESYSTEM | (save ? FOS_OVERWRITEPROMPT : FOS_PICKFOLDERS));
+    dialog->SetOptions(options | FOS_FORCEFILESYSTEM | (save ? FOS_OVERWRITEPROMPT : (rom ? FOS_FILEMUSTEXIST : FOS_PICKFOLDERS)));
     if (save) {
         dialog->SetTitle(L"Aktarım raporunu kaydet");
         dialog->SetFileName(L"Ultimate-No-Mercy-import-report.json");
         dialog->SetDefaultExtension(L"json");
+    } else if (rom) {
+        dialog->SetTitle(L"ECW House Party SK v1.2 ROM’unu seçin");
+        static const COMDLG_FILTERSPEC filters[]={{L"N64 ROM",L"*.z64;*.n64;*.v64;*.zip"}};
+        dialog->SetFileTypes(1,filters);
     } else dialog->SetTitle(L"Ultimate No Mercy 0.87.0 klasörünü seçin");
     path result;
     if (SUCCEEDED(dialog->Show(owner))) {
@@ -77,7 +82,8 @@ path file_dialog(HWND owner, bool save) {
 }
 
 struct Event {
-    enum Kind { scanned, progress, finished, error, polish_preview, polish_finished, polish_error } kind;
+    enum Kind { scanned, progress, finished, error, polish_preview, polish_finished, polish_error, arena_result } kind;
+    importer::arenas::Catalog arenas;
     importer::Scan scan;
     importer::PolishPreview preview;
     ojson data;
@@ -140,7 +146,22 @@ private:
             info->ptMinTrackSize = { 780, 700 };
             return 0;
         }
+        case WM_DRAWITEM:
+            if (w==PHOTO) {arena_photo(*reinterpret_cast<DRAWITEMSTRUCT*>(l)); return TRUE;}
+            return DefWindowProcW(hwnd_,msg,w,l);
+        case WM_NOTIFY: {
+            auto hdr=reinterpret_cast<NMHDR*>(l);
+            if (hdr->idFrom==ARENA_TAB && hdr->code==TCN_SELCHANGE) tabs_changed();
+            if (hdr->idFrom==ARENA_LIST && hdr->code==LVN_ITEMCHANGED) arena_change(reinterpret_cast<NMLISTVIEW*>(l));
+            return 0;
+        }
         case WM_COMMAND:
+            if (arena_tab_ && !busy_ && (HIWORD(w)==BN_CLICKED || (LOWORD(w)==ARENA_SEARCH && HIWORD(w)==EN_CHANGE))) {
+                try { arena_command(LOWORD(w)); }
+                catch (const std::exception& e) {MessageBoxW(hwnd_,wide(e.what()).c_str(),L"Arenalar",MB_OK|MB_ICONWARNING);}
+                return 0;
+            }
+            if (arena_tab_) return 0;
             if (LOWORD(w) == SOURCE_FILTER && HIWORD(w) == CBN_SELCHANGE) show_roster();
             else if ((LOWORD(w) == SATURDAY_PROFILE || LOWORD(w) == MONDAY_PROFILE) && HIWORD(w) == CBN_SELCHANGE && preview_.files) {
                 reset_preview();
@@ -220,9 +241,12 @@ private:
         polish_ = control(L"BUTTON", L"Önizlemeyi uygula", BS_PUSHBUTTON | WS_TABSTOP, POLISH);
         report_ = control(L"EDIT", L"", ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP,
             0, WS_EX_CLIENTEDGE);
+        create_arenas();
         SendMessageW(report_, EM_SETLIMITTEXT, 500000, 0);
         enable();
     }
+
+#include "arena_window.inc"
 
     HWND profile_box(int id) {
         const auto window = control(WC_COMBOBOXW, L"", CBS_DROPDOWNLIST | WS_TABSTOP, id);
@@ -245,7 +269,8 @@ private:
 
     void layout(int width, int height) const {
         const int margin = 22;
-        MoveWindow(title_, margin, 16, width - 2 * margin, 37, TRUE);
+        layout_arenas(width,height);
+        MoveWindow(title_, margin, 16, width - 320, 37, TRUE);
         MoveWindow(path_label_, margin, 66, width - 2 * margin, 22, TRUE);
         MoveWindow(path_, margin, 94, width - 2 * margin - 263, 30, TRUE);
         MoveWindow(choose_, width - margin - 253, 93, 121, 32, TRUE);
@@ -282,6 +307,7 @@ private:
     }
 
     void enable() const {
+        arena_enable();
         EnableWindow(choose_, !busy_);
         EnableWindow(rescan_, !busy_ && !game_.empty());
         EnableWindow(source_filter_, !busy_ && !sources_.empty());
@@ -484,6 +510,14 @@ private:
         busy_ = importing_ = false;
         if (closing_) { DestroyWindow(hwnd_); return; }
         SetWindowTextW(import_, L"İçe aktar");
+        if (event.kind==Event::arena_result) {
+            catalog_=std::move(event.arenas);
+            arena_selection_.clear();
+            show_arenas();
+            if (!event.message.empty()) SetWindowTextW(arena_status_,wide(event.message).c_str());
+            enable();
+            return;
+        }
         if (event.kind == Event::scanned) {
             ready_ = event.scan.ready;
             roster_ = std::move(event.scan.wrestlers);
@@ -579,6 +613,7 @@ private:
         if (id == PICK) {
             if (auto selected = file_dialog(hwnd_, false); !selected.empty()) {
                 game_ = selected;
+                arena_rom_.clear();
                 ready_ = false;
                 roster_.clear();
                 visible_.clear();
@@ -657,7 +692,7 @@ private:
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     if (FAILED(com)) return 1;
-    INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS };
+    INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS | ICC_TAB_CLASSES };
     InitCommonControlsEx(&controls);
     SetProcessDPIAware();
     path initial_game;
