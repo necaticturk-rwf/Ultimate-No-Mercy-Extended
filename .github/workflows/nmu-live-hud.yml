@@ -1,0 +1,42 @@
+name: NMU Live HUD - Windows x64 checks
+on:
+  push:
+    branches: [feature/nmu-live-hud]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hud:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch verified Windows build tools
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          function Expand-VerifiedArchive($url, $name, $expected) {
+            Invoke-WebRequest -Uri $url -OutFile $name
+            if ((Get-FileHash -Algorithm SHA256 $name).Hash -ne $expected) { throw "Checksum mismatch for $name" }
+            tar -xf $name
+            if ($LASTEXITCODE) { throw "Could not extract $name" }
+          }
+          Expand-VerifiedArchive 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip' 'llvm.zip' '89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158'
+          Expand-VerifiedArchive 'https://github.com/libsdl-org/SDL/releases/download/release-2.30.3/SDL2-devel-2.30.3-VC.zip' 'sdl.zip' '89999a6f3dc8f5e4fb03aaea6b4ad01747d9a81690f9f9a0674806e750483a38'
+          Expand-VerifiedArchive 'https://codeload.github.com/microsoft/DirectX-Headers/tar.gz/refs/tags/v1.614.1' 'dx.tar.gz' '344eb454c979ea68d8255d82c818bf7daf01f5109d26ac104f9911d18fae3b21'
+      - name: Build the D3D12 design preview and run component and SDL tests
+        shell: pwsh
+        run: |
+          $t = $env:RUNNER_TEMP
+          python tools/nmu_hud/build_windows.py "$t/nmu" --llvm "$t/llvm-mingw-20261202-ucrt-x86_64" --dx "$t/DirectX-Headers-1.614.1" --sdl "$t/SDL2-2.30.3"
+          if ($LASTEXITCODE) { throw "HUD checks failed" }
+          git rev-parse HEAD | Set-Content "$t/nmu/SOURCE_COMMIT.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NMU-Live-HUD-Phase1-Windows-x64-ROM-free-preview
+          path: ${{ runner.temp }}/nmu/
+          if-no-files-found: error
