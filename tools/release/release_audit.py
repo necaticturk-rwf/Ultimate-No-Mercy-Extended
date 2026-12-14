@@ -73,8 +73,16 @@ BINARY_EXT = ('.bin', '.pkl', '.npy', '.npz', '.dat', '.raw', '.rdram', '.st', '
               '.wav', '.ogg', '.mp3', '.flac', '.mp4', '.webm', '.mkv', '.avi', '.png', '.jpg', '.jpeg', '.bmp', '.gif',
               '.tga', '.dds', '.elf', '.o', '.obj', '.a', '.lib', '.exe', '.dll', '.so', '.nrm', '.zip', '.ttf', '.otf',
               '.ico', '.svg', '.icns', '.webp')
+# NMU Live HUD: only the static exports made by tools/nmu_hud/export.py.
+HUD_PNGS = ('plate', 'type', 'w', 'l', 'd', 'nc', 'empty')
 # Reviewed binaries that may be published (path patterns, from the repository root) and why.
 ALLOWED_BINARIES = [
+    *[('exe/WWFNoMercyRecomp/assets/nmu_hud/' + name + '.png', 'NMU plate, glyphs and result skins') for name in HUD_PNGS],
+    *[('docs/nmu_hud/' + name + '.png', 'NMU design boards, synthetic scene and sample JSON')
+      for name in ('mockup_1920x1080', 'stage', 'recent_form', 'placement')],
+    ('tools/nmu_hud/art/nmu_logo.png', 'original No Mercy Universe logo supplied by the project owner'),
+    ('tools/nmu_hud/art/BarlowCondensed-Bold.ttf', 'Barlow Condensed (OFL 1.1, licence in assets/nmu_hud)'),
+    ('tools/nmu_hud/art/RobotoCondensed.ttf', 'Roboto Condensed (OFL 1.1, licence in assets/nmu_hud)'),
     ('mod/gen/fonts/*.ttf', 'Anton (SIL OFL 1.1, Google Fonts; OFL.txt beside it): the arena labels\' font'),
     ('exe/WWFNoMercyRecomp/assets/*.ttf', 'Inter, Noto Emoji (SIL OFL 1.1): the recomp\'s UI fonts'),
     ('exe/WWFNoMercyRecomp/assets/promptfont/*', 'PromptFont (SIL OFL 1.1, its LICENSE beside it)'),
@@ -94,6 +102,7 @@ ALLOWED_BINARIES = [
 # What a release package may hold besides text (paths in the package, / between folders) -- the program and the third-party
 # files it runs with. Anything else binary in a package is refused: it would be data, and data is the player's to make.
 PACKAGE_ALLOWED = [
+    *[('assets/nmu_hud/' + name + '.png', 'NMU plate, glyphs and result skins') for name in HUD_PNGS],
     ('Ultimate No Mercy.exe', 'the program (built from this repository)'),
     ('*.dll', 'SDL2 and our FFmpeg build (LGPL; FFmpeg-*.txt beside them)'),
     ('mods/*.nrm', 'the Ultimate No Mercy mod and the AkiMods (GPL-3.0), as built from this repository'),
