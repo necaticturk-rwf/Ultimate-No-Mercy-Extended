@@ -30,6 +30,30 @@ Oyunun yerel Windows yürütülebilir dosyası, Wine, yazılımsal Vulkan ve D3D
 - `folder_arena_page.json` oyun kumandası girdileriyle Hardcore TV seçilip maça geçildi. Önceki seçim hatırlandığında sabit sayıda aşağı tuşu listenin başına döndü. Ayrı test kaydında 6 ilave aşağı girdisiyle son satıra kadar kaydırıldı. Etiketlerin yüksekliği düzeltildi. Yedi satır ve Heatwave seçimi, ardından venue 22 ile maç gözlendi. Son etiket değişikliği öncesi ve sonrası model ve malzeme dosyaları aynıdır.
 - `story_arena_wm.json` ve `001_arena_wm.json` geçici kopyalarında `match.arena` değeri Hostile City yapıldı. Oyun hikâyeyi derledi. Giriş evreleri ve venue 21 ile maç gözlendi. Otomatik senaryolarda bozuk matris veya incelenen iki güreşçi koordinatlarında sonlu olmayan değer yoktu.
 
+## Rampalar ve bariyerler
+
+`qa/ecw_arenas.py` tekli maç, sahne ve duvar senaryolarını hazırlayabilir ve bir çalıştırmanın gerçek günlüklerini denetler. Örnek geliştirici komutları `python qa/ecw_arenas.py prepare stage YENI_DIZIN` ve `python qa/ecw_arenas.py check stage CALISMA_DIZINI --slot 2`. Diğer kipler `singles` ve `walls`. Tam yedi ECW klasörü bulunan izole kurulum gerekir. Klasör numarasını başka özel arenalar bulunan bir oyunda sabit varsaymayın. Durum CSV’si ve oyun günlüğü yerel kalır.
+
+Her arena için üç çalıştırmanın kayıtları denetlendi. `stagecpu_*` senaryolarındaki `qa_ringstage = 257` iki CPU’yu rampa hareketini sınamak için yeniden konumlandırır. Bu nedenle Z eşiği testi normal güreşçi girişinin yerine geçmez. Beklenen sahne önünü aşma, sonlu koordinatlar, doğru arena ve sıfır bozuk matris ölçüldü. `qa_walls = 1` maçında arka bariyerin en küçük Z değeri `bs_tries & 0xFFFF` alanında okunur. Yedi kayıtta 0xFD4E (−690) geldi. 0xFDEE (−530) gözlenmedi. Tüm kenarlardaki fiziksel temaslar sınanmadı.
+
+| Arena | Ön Z | Gözlenen en büyük Z | Rampa örnekleri | Bariyer örnekleri |
+|---|---:|---:|---:|---:|
+| Hardcore TV | 1790 | 1981.3 | 258 | 75 |
+| TNN | 1790 | 2000.6 | 257 | 77 |
+| House Party | 1230 | 2560.8 | 259 | 73 |
+| Hardcore Heaven | 1230 | 2560.8 | 262 | 77 |
+| Nov.to Remember | 1630 | 1698.0 | 258 | 74 |
+| Hostile City | 930 | 1885.6 | 258 | 81 |
+| Heatwave | 1590 | 1654.9 | 257 | 76 |
+
 ## PARTIAL / REQUIRES USER TEST
 
 Fiziksel Windows GPU’su, tüm özel girişler, tüm yürünebilir alanlar, görünmeyen duvarlar, kafes, ekran videoları, kamera kesişmeleri ve 189 güreşçili gerçek kişisel kurulum sınanmadı. Revenge ROM’u mevcut değildi. Kaynak biti ve mevcut klasör koruması sınandı. Gerçek Revenge paketleriyle çalışma doğrulanmadı. Tam güreşçi aktarımı tetiklenmedi. Windows işinin ve paketin sonuçları [test geçmişinde](../../project-memory/TEST_HISTORY.md) tutulur.
+
+## BUILD VERIFIED · Yayımlanan Windows paketi
+
+[Windows x64 işi](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49388722739) 54968e3472340068dcdac3fac438e4eafd2f7e0f için başarıyla tamamlandı. Sabitlenmiş LLVM-MinGW, ROM’suz Saturday Night kontrolleri, rötuş kurtarma, yanlış MNR ve ECW parmak izleri, geçersiz arena tarama ve kurulum denemeleri, eksik ROM denetimi, paketleme ve ön sürüm adımları geçti. Tam oyun derlemesi gerekmedi.
+
+- [Ön sürüm ZIP’i](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/ecw-house-party-arenas-v1.2-54968e347234/Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64.zip) indirildi. 5.080.617 bayt, SHA-256 `35232b8cef089ffbd2de92adf7c1b2ff5f2116f5ebfd37bc191dde6e6731e816`. Arşivin CRC’leri ve tam dosya listesi, iki AMD64 PE başlığı ve Windows sistem DLL bağımlılıkları kontrol edildi. 13 dosya, üçüncü taraflara ait dört lisans bildirimi, kurulum ve uyumluluk belgeleri dahil. ROM veya harici hazır oyun varlığı yok. [Ayrı Actions arşivi](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49388722739/artifacts/16807369316) oluşturuldu. Depolama yönlendirmesi HTTP 403 döndürdüğünden bu ikinci arşivle içerik karşılaştırılamadı.
+- Ön sürümün `ri_cli.exe` dosyası Wine altında aynı gerçek ROM regresyonunu hata enjeksiyonu hariç geçti. No Mercy + ECW ile 7 kayıt tarandı. WM2000 yokken kalıcı yazma reddedildi. Açık oyun algılandığında geri alma reddedildi ve 7 klasör korundu. Saturday Night ve ECW kaynaklarıyla roster-scan 122 aday buldu. Yeni güreşçi aktarılmadı. Yetkili MNR ve Revenge ROM’ları hazır olmadığından tam pozitif regresyonları açıktır.
+- Ön sürümün `Ultimate No Mercy Importer.exe` dosyası Wine altında çalıştırıldı. Arenalar sekmesinde 7 kayıt ve 0 işaret gözlendi. Tek satır önizleme, toplu onay, 7 kurulu satır, kurulu olanları gizleme ve geri alma denendi. Tüm model, malzeme ve etiket dosyaları oyun QA kurulumundaki son sürümle aynı SHA-256 değerlerini verdi. Önceden bulunan 4.318 dosyanın tamamı kurulum ve geri alma sonrasında korundu. İşlem geçmişi dışında geri almadan sonra fazladan dosya kalmadı.

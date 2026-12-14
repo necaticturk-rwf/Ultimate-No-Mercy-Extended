@@ -1,3 +1,5 @@
 # Development status
 
 Source verified, implemented, partially supported. Seven selectable names in ROM order are Hardcore TV, TNN, House Party, Hardcore Heaven, Nov.to Remember, Hostile City and Heatwave. All seven are GEOMETRY_AND_TEXTURE. All seven started CPU singles in the official Windows x64 game under Wine. Native Windows user verification remains open. See [compatibility](../reports/ecw-house-party-arenas/COMPATIBILITY_REPORT.md).
+
+Build verified at 54968e3472340068dcdac3fac438e4eafd2f7e0f. [PR #5](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/5) open. The tagged importer was exercised under Wine. For the current documentation and QA revision check the branch HEAD.
