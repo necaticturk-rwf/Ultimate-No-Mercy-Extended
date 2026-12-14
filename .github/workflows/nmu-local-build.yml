@@ -1,4 +1,4 @@
-name: NMU Phase 1 - Offline Windows build kit
+name: NMU Phase 1.1 - Windows update and full build kits
 on:
   push:
     branches: [feature/nmu-live-hud]
@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0 # Phase 1 archive for first-time adoption of an existing workspace
       - name: Prepare verified Windows x64 build tools
         shell: pwsh
         working-directory: ${{ runner.temp }}
@@ -78,3 +79,33 @@ jobs:
           path: ${{ runner.temp }}/kit/
           if-no-files-found: error
           compression-level: 1
+      - name: Verify incremental builds and rollbacks and package the update
+        shell: pwsh
+        run: |
+          $t = $env:RUNNER_TEMP
+          $python = "$t/kit/python/python.exe"
+          $env:PATH = "$t\validate\llvm-mingw-20261202-ucrt-x86_64\bin;$t\validate;$env:PATH"
+          & $python -B -X utf8 tools/nmu_hud/local/test_update.py 2>&1 | Tee-Object -FilePath "$t/update-tests.log"
+          if ($LASTEXITCODE) {
+            Get-Content "$t/update-tests.log" | Select-Object -Last 18 | ForEach-Object { Write-Output "::error::$_" }
+            throw 'Update tests failed'
+          }
+          & $python -B -X utf8 tools/nmu_hud/local/package_update.py
+          if ($LASTEXITCODE) { throw 'Update package failed' }
+      - name: Check the offline PowerShell launcher on an unrelated folder
+        shell: powershell
+        run: |
+          $t = $env:RUNNER_TEMP
+          $ErrorActionPreference = "Continue"
+          $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$t\update\Update-NMU.ps1" -WorkDir "$t\incompatible" -CheckOnly 2>&1 | Out-String
+          if (-not $LASTEXITCODE -or $out -notmatch 'Test-NMU.cmd' -or (Get-ChildItem "$t\incompatible" -Force)) {
+            Write-Output "::error::$($out -replace '[\r\n]', ' ')"
+            throw 'Update launcher failed its safety check'
+          }
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NMU-Phase1.1-Windows-x64-Update
+          path: ${{ runner.temp }}/update/
+          if-no-files-found: error
+          compression-level: 6

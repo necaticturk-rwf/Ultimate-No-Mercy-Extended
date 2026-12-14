@@ -23,8 +23,8 @@ SOURCES += [PORT + "/" + f for f in (
 SOURCES += [":(exclude)" + PORT + "/third_party/" + f for f in ("dav1d-src", "ffmpeg-src/*.tar.xz*")]
 
 
-def source_zip(out):
-    subprocess.run(["git", "archive", "--format=zip", "-o", out, "HEAD", *SOURCES], check=True)
+def source_zip(out, revision="HEAD"):
+    subprocess.run(["git", "archive", "--format=zip", "-o", out, revision, *SOURCES], check=True)
     with zipfile.ZipFile(out) as z:
         for path in z.namelist():
             if Path(path).suffix.lower() in (".z64", ".n64", ".v64", ".pak", ".nrm", ".sav", ".bin",

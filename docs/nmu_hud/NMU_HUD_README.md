@@ -23,6 +23,8 @@ can verify real CPU matches, F2 interaction, OBS Game Capture or save compatibil
 
 ## Use the integrated build
 
+Already built Phase 1 on Windows? See the [incremental update and rollback guide in Turkish](GUNCELLEME_TR.md).
+
 For the offline Windows kit and local generation from an installed 0.87.0 game, see
 [Windows instructions in Turkish](WINDOWS_YEREL_DERLEME.md). The kit builds the game on the player’s PC.
 
