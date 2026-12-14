@@ -44,6 +44,9 @@ struct WmVenue {
 // (ri_arenascan wm3d_scenes / wm_venues); frozen_dir: tools\romimport\frozen (the painter's drawing orders, if frozen)
 WmVenue wm_venue(int v, const RomFiles& wm, const ojson& scenes, const ojson& venues, const fs::path& frozen_dir);
 
+// Same software camera and material path as the game's arena page.
+Bytes wm_venue_preview(const WmVenue& venue);
+
 // tron_rows' C text lines for the arena number k (gen/arenas_wm.py tron_rows), [] without a screen
 std::vector<std::string> wm_tron_rows(const WmVenue& V, int k_arena);
 

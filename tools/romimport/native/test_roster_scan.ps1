@@ -29,6 +29,17 @@ try {
         throw 'The roster scanner accepted a matching ECW header with the wrong fingerprint.'
     }
     if (Test-Path (Join-Path $fixture 'wrestlers')) { throw 'An ECW scan wrote to the roster.' }
+    foreach ($operation in 'arena-scan','arena-import') {
+        $log = Join-Path $fixture ($operation + '.txt')
+        $check = Start-Process -FilePath $Importer -ArgumentList $operation, ('"' + $fixture + '"'), '--all', '--confirm' `
+            -NoNewWindow -Wait -PassThru -RedirectStandardError $log
+        if ($check.ExitCode -ne 1 -or -not (Select-String -LiteralPath $log -Quiet -Pattern 'ECW House Party')) {
+            throw "$operation did not reject an unverified ECW ROM."
+        }
+    }
+    foreach ($name in 'wrestlers','arenas','.unm-arena-history','select_pages.json') {
+        if (Test-Path (Join-Path $fixture $name)) { throw "Invalid arena input changed $name." }
+    }
     'Both matching headers with the wrong fingerprints were rejected.'
 } finally {
     Remove-Item -LiteralPath $fixture -Recurse -Force

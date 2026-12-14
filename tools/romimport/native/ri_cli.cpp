@@ -53,6 +53,7 @@
 #include <chrono>
 #include <cstdio>
 #include "roster_import.h"
+#include "arena_cli.h"
 
 using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
@@ -91,6 +92,9 @@ static importer::PolishOptions polish_options(int first, int argc, char** argv) 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
+             "  ri_cli arena-scan <game> [--rom file] [--all | IDs...]\n"
+             "  ri_cli arena-import <game> [--rom file] (--all | IDs...) --confirm\n"
+             "  ri_cli arena-undo <game> --confirm\n"
              "  ri_cli roster-scan <game-directory>\n"
              "  ri_cli roster-import <game-directory> [--saturday profile] [--monday profile] [--ecw profile] [--no-pages] [wrestler-ID ...]\n"
              "  ri_cli roster-polish-preview <game-directory> [--saturday profile] [--monday profile]\n"
@@ -108,6 +112,7 @@ int main(int argc, char** argv) {
     std::string cmd = argv[1];
     auto t0 = std::chrono::steady_clock::now();
     try {
+        if (cmd.starts_with("arena-")) return importer::arenas::command(argc,argv);
         if (cmd == "roster-scan" && argc == 3) {
             const auto scan = importer::scan_game(argv[2]);
             ojson entries = ojson::array();
