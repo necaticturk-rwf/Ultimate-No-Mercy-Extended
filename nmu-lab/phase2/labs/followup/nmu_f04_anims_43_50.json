@@ -1,0 +1,240 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Unknown animations 43, 44, 45, 46, 47, 48, 49, 50",
+ "menu": "LAB F04 ANIMS 43-50",
+ "championship": "world",
+ "cast": {
+  "subj": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "foil": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "subj",
+       "at": 1
+      },
+      {
+       "who": "foil",
+       "at": 2
+      }
+     ],
+     "camera": 63
+    },
+    {
+     "camera": 63,
+     "on": [
+      "subj"
+     ]
+    },
+    {
+     "say": "FOLLOW-UP F04: {subj}\nIDs 43 44 45 46 47 48 49 50\nEach: A plays it. If it loops, A once more."
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-01  ANIM 43  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 43,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-02  ANIM 44  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 44,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-03  ANIM 45  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 45,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-04  ANIM 46  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 46,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-05  ANIM 47  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 47,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-06  ANIM 48  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 48,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-07  ANIM 49  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 49,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "foil",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "say": "F04-08  ANIM 50  unnamed\nA: play it"
+    },
+    {
+     "who": "subj",
+     "do": 50,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "subj",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "End of F04. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "foil",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

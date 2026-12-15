@@ -30,6 +30,10 @@ for _m in storyc.DOORS.values():
 KNOWN_MARKS.update(storyc.CLOSE)
 for _a, _b in storyc.PAIR:
     KNOWN_MARKS.update((_a, _b))
+# read from the user's snapshot 1 (nmu-lab/SNAPSHOT_1_FINDINGS.md): the 37 other scene moves of page 0x37, and all 99 marks
+SNAPSHOT_SHOTS = {56, 62, 64, 66, 68, 69, 70, 72, 80, 85, 88, 90, 91, 92, 95, 100, 102, 104, 105, 110, 116} | set(range(121, 137))
+KNOWN_SHOTS |= SNAPSHOT_SHOTS
+KNOWN_MARKS.update(range(0, 99))
 SAFE_RAW = {0x10: "place", 0x20: "actor", 0x30: "bubble", 0x50: "effect", 0x60: "camera"}
 
 
@@ -64,14 +68,14 @@ def lint(path, st, seen_menus):
                 if op == 0x20 and int(r[4:6], 16) not in KNOWN_MARKS:
                     errs.append("raw %s: mark %d is not a documented mark" % (r, int(r[4:6], 16)))
                 if op == 0x60 and int(r[4:8], 16) not in KNOWN_SHOTS:
-                    errs.append("raw %s: shot %d is not one of the 44 documented shots" % (r, int(r[4:8], 16)))
+                    errs.append("raw %s: shot %d is not a documented shot (44) or a snapshot-1 table entry (37)" % (r, int(r[4:8], 16)))
                 if op == 0x10 and (b0 & 0x0F) > 15:
                     errs.append("raw %s: place" % r)
                 if op == 0x50 and (b0 & 0x0F) > 10:
                     errs.append("raw %s: effect above 10" % r)
             cam = step.get("camera")
             if isinstance(cam, int) and not isinstance(cam, bool) and cam not in KNOWN_SHOTS:
-                errs.append("camera %d is not one of the 44 documented shots" % cam)
+                errs.append("camera %d is not a documented shot (44) or a snapshot-1 table entry (37)" % cam)
             for k in ("mark",):
                 if k in step and step[k] not in KNOWN_MARKS:
                     errs.append("mark %r is not a documented mark" % step[k])

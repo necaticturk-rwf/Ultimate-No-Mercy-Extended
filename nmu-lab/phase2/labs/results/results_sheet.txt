@@ -1,4 +1,4 @@
-NMU Cutscene Lab Phase 2 - test results (phase2-1)
+NMU Cutscene Lab Phase 2 - test results (phase2-2)
 
 Fill in one line per code. Result: OK / DIFFERENT / CRASH / FREEZE / NOT RUN.
 Game version: Ultimate No Mercy 0.87.0    Date:            Tester:
@@ -674,4 +674,109 @@ LAB X14 FADES 0-3  Place transitions 0-3  (nmu_x14_fades.json)
 
 LAB X15 AUTO BUBBLE  Self-closing speech bubble  (nmu_x15_auto_bubble.json)
   X15-01  Raw 30B4 bubble (180 frames)                                 Result: ______  Notes:
+
+==============================================================================
+Follow-up Lab (after snapshot 1)
+==============================================================================
+
+LAB F01 LAUGH CHECK  Laugh (ID 14) on Austin and Vince  (nmu_f01_laugh_check.json)
+  F01-01  ID 14 on Steve Austin                                        Result: ______  Notes:
+  F01-02  ID 14 on Vince McMahon                                       Result: ______  Notes:
+  F01-03  ID 14 on both at once                                        Result: ______  Notes:
+  F01-04  The match after the scene ends by itself                     Result: ______  Notes:
+
+LAB F02 STUNNER+PAIRS  Two-man animations in a scene  (nmu_f02_pairs.json)
+  F02-01  Stunner (32 + 33) on marks 11 / 12                           Result: ______  Notes:
+  F02-02  Stunner (32 + 33) on marks 3 / 4                             Result: ______  Notes:
+  F02-03  Strike reversal: Austin 31, Rock 36, marks 11 / 12           Result: ______  Notes:
+  F02-04  Punch 15 + hurt 23 on marks 11 / 12                          Result: ______  Notes:
+
+LAB F03 ANIMS 12-39  Unknown animations 12, 28, 29, 30, 35, 37, 38, 39  (nmu_f03_anims_12_39.json)
+  F03-01  ID 12 (unnamed)                                              Result: ______  Notes:
+  F03-02  ID 28 (SWING)                                                Result: ______  Notes:
+  F03-03  ID 29 (FALL)                                                 Result: ______  Notes:
+  F03-04  ID 30 (DOWN)                                                 Result: ______  Notes:
+  F03-05  ID 35 (unnamed)                                              Result: ______  Notes:
+  F03-06  ID 37 (unnamed)                                              Result: ______  Notes:
+  F03-07  ID 38 (unnamed)                                              Result: ______  Notes:
+  F03-08  ID 39 (unnamed)                                              Result: ______  Notes:
+
+LAB F04 ANIMS 43-50  Unknown animations 43, 44, 45, 46, 47, 48, 49, 50  (nmu_f04_anims_43_50.json)
+  F04-01  ID 43 (unnamed)                                              Result: ______  Notes:
+  F04-02  ID 44 (unnamed)                                              Result: ______  Notes:
+  F04-03  ID 45 (unnamed)                                              Result: ______  Notes:
+  F04-04  ID 46 (unnamed)                                              Result: ______  Notes:
+  F04-05  ID 47 (unnamed)                                              Result: ______  Notes:
+  F04-06  ID 48 (unnamed)                                              Result: ______  Notes:
+  F04-07  ID 49 (unnamed)                                              Result: ______  Notes:
+  F04-08  ID 50 (unnamed)                                              Result: ______  Notes:
+
+LAB F05 ANIMS 51-60  Unknown animations 51, 52, 53, 55, 56, 57, 58, 59, 60  (nmu_f05_anims_51_60.json)
+  F05-01  ID 51 (unnamed)                                              Result: ______  Notes:
+  F05-02  ID 52 (unnamed)                                              Result: ______  Notes:
+  F05-03  ID 53 (unnamed)                                              Result: ______  Notes:
+  F05-04  ID 55 (unnamed)                                              Result: ______  Notes:
+  F05-05  ID 56 (unnamed)                                              Result: ______  Notes:
+  F05-06  ID 57 (unnamed)                                              Result: ______  Notes:
+  F05-07  ID 58 (unnamed)                                              Result: ______  Notes:
+  F05-08  ID 59 (unnamed)                                              Result: ______  Notes:
+  F05-09  ID 60 (unnamed)                                              Result: ______  Notes:
+
+LAB F06 WALKS + PATH  Walk types 34 and 40; walk 24 to 28  (nmu_f06_walks_path.json)
+  F06-01  ID 34 from mark 3 to mark 4                                  Result: ______  Notes:
+  F06-02  ID 40 from mark 3 to mark 4                                  Result: ______  Notes:
+  F06-03  Waypoint walk, marks 24 to 28 (raw)                          Result: ______  Notes:
+
+LAB F07 NEW MARKS  Ring marks no compiler uses  (nmu_f07_new_marks.json)
+  F07-01  Marks 29-32: a line-up?                                      Result: ______  Notes:
+  F07-02  Marks 82 / 83: corners?                                      Result: ______  Notes:
+  F07-03  Mark 13                                                      Result: ______  Notes:
+  F07-04  Mark 15                                                      Result: ______  Notes:
+  F07-05  Mark 98                                                      Result: ______  Notes:
+  F07-06  Back from mark 98                                            Result: ______  Notes:
+
+LAB F08 NEW SHOTS RING  New camera shots 56-72, ring  (nmu_f08_new_shots_ring.json)
+  F08-01  Shot 56, ring (glide, about 3 s)                             Result: ______  Notes:
+  F08-02  Shot 62, ring (spline, about 19 s)                           Result: ______  Notes:
+  F08-03  Shot 64, ring (spline, about 6 s)                            Result: ______  Notes:
+  F08-04  Shot 66, ring (cut)                                          Result: ______  Notes:
+  F08-05  Shot 68, ring (cut)                                          Result: ______  Notes:
+  F08-06  Shot 69, ring (spline, about 3 s)                            Result: ______  Notes:
+  F08-07  Shot 70, ring (cut)                                          Result: ______  Notes:
+  F08-08  Shot 72, ring (spline, about 8 s)                            Result: ______  Notes:
+
+LAB F09 SHOTS 121-136  Camera shots 121-136, tried in the ring  (nmu_f09_unplaced_shots_ring.json)
+  F09-01  Shot 121, ring (cut)                                         Result: ______  Notes:
+  F09-02  Shot 122, ring (glide, about 7 s)                            Result: ______  Notes:
+  F09-03  Shot 123, ring (cut)                                         Result: ______  Notes:
+  F09-04  Shot 124, ring (cut)                                         Result: ______  Notes:
+  F09-05  Shot 125, ring (glide, about 7 s)                            Result: ______  Notes:
+  F09-06  Shot 126, ring (cut)                                         Result: ______  Notes:
+  F09-07  Shot 127, ring (glide, about 10 s)                           Result: ______  Notes:
+  F09-08  Shot 128, ring (glide, about 8 s)                            Result: ______  Notes:
+  F09-09  Shot 129, ring (cut)                                         Result: ______  Notes:
+  F09-10  Shot 130, ring (cut)                                         Result: ______  Notes:
+  F09-11  Shot 131, ring (glide, about 4 s)                            Result: ______  Notes:
+  F09-12  Shot 132, ring (cut)                                         Result: ______  Notes:
+  F09-13  Shot 133, ring (glide, about 4 s)                            Result: ______  Notes:
+  F09-14  Shot 134, ring (cut)                                         Result: ______  Notes:
+  F09-15  Shot 135, ring (cut)                                         Result: ______  Notes:
+  F09-16  Shot 136, ring (cut)                                         Result: ______  Notes:
+
+LAB F10 SHOTS BACKSTAGE  New camera shots, backstage  (nmu_f10_new_shots_backstage.json)
+  F10-01  Shot 80, hall (glide, about 3 s)                             Result: ______  Notes:
+  F10-02  Shot 85, hall (glide, about 3 s)                             Result: ______  Notes:
+  F10-03  Shot 104, hall (cut)                                         Result: ______  Notes:
+  F10-04  Shot 105, hall (glide, about 3 s)                            Result: ______  Notes:
+  F10-05  Shot 88, locker room (glide, about 3 s)                      Result: ______  Notes:
+  F10-06  Shot 90, locker room (cut)                                   Result: ______  Notes:
+  F10-07  Shot 91, locker room (glide, about 3 s)                      Result: ______  Notes:
+  F10-08  Shot 92, locker room (glide, about 3 s)                      Result: ______  Notes:
+  F10-09  Shot 95, locker room (glide, about 3 s)                      Result: ______  Notes:
+  F10-10  Shot 100, pool hall (cut)                                    Result: ______  Notes:
+  F10-11  Shot 102, pool hall (cut)                                    Result: ______  Notes:
+  F10-12  Shot 104, pool hall (cut)                                    Result: ______  Notes:
+  F10-13  Shot 105, pool hall (glide, about 3 s)                       Result: ______  Notes:
+  F10-14  Shot 110, parking lot (glide, about 3 s)                     Result: ______  Notes:
+  F10-15  Shot 116, parking lot (cut)                                  Result: ______  Notes:
 

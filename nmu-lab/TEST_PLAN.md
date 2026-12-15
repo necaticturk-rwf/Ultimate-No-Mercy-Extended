@@ -96,7 +96,7 @@ Expected from source: every table at the addresses in `exe/WWFNoMercyRecomp/src/
 | A raw command corrupts scene state | Stay inside the ranges in rule 5; never use actor nibbles 4–15 |
 | A story changes save data | Back up the save; avoid `0x80` / `0x90` / `0xA0` except in a dedicated test |
 | The unexplained 2026-11-01 bubble freeze | Note any freeze with its crash report (`qa\game\crash_reports\`) |
-| Misreading relative animations | Always test on at least three character types |
+| Misreading relative animations | Always test on at least three character types (after snapshot 1: only IDs 18–21 and 24 are relative; one Superstar is enough for the rest) |
 
 ## 8. Phase 2 lab coverage
 
@@ -120,9 +120,9 @@ lab result exists until the tests are run in the game.
 | T-CAM-03 | C01, C03, C05, C07, C09, C11, C13 (44) | tracking (the compiler's camera step) |
 | T-CAM-04 | C15 (6) | F6 during a bubble, a hold, a cut; ring and hall |
 | T-CAM-05 | C02, C04, C06, C08, C10, C12, C14 (44) | glide waits (raw `60FFSSSS`) |
-| T-CAM-06 | — | Not in Phase 2. Needs the snapshot first: only shot numbers that the T-CAM-01 report lists outside the 44 documented ones may be tried. Phase 3. |
+| T-CAM-06 | F08–F10 (39) | Added after snapshot 1 (§9): only the 37 page-`0x37` moves the T-CAM-01 report lists outside the 44 documented ones |
 | T-LOC-02 | X01–X07 (28) | raw places 9–15, one story each |
-| T-LOC-03 | — | Not in Phase 2. Needs the T-LOC-01 report first (mark coordinates). Phase 3. |
+| T-LOC-03 | F07 (6) | Added after snapshot 1 (§9): the useful unattributed marks (F02 also uses 11 / 12, F06 the path 24 → 28) |
 | T-INT-01 | L11–L12 (16) | hall and ring, same frame and 12-frame delay |
 | T-INT-02 | — | Not in Phase 2. Needs a hex-edited compiled pack or a compiler change; both are outside Phase 2's "no engine change" scope. |
 | T-INT-03 | L13 (10) |  |
@@ -139,3 +139,45 @@ lab result exists until the tests are run in the game.
 The T-ANI-01 row above also asks for a second snapshot **outside** a custom story (the originals of 18–21 and
 24). `1 - Take a snapshot.bat` can do that: start it, then play a scene of the game's own Story Mode instead of
 LAB 00 and wait there; the report's section 0 then says "taunt redirect not active". This is optional.
+
+## 9. After snapshot 1: the tests still needed (2026-12-15)
+
+Snapshot 1 ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) answered every table question. These tests remain.
+They are in priority order, ranked by what NMU Cutscene Studio needs first. LAB F01–F10 are in the **Follow-up
+Lab** (`phase2/labs/followup`, `NMU-Lab-5-Follow-up.zip`), and the X-stories in the Experimental Lab. Each story stands
+alone.
+
+| # | Story (codes) | Test | Why it matters for Studio |
+|---|---|---|---|
+| 1 | F01 (4) | T-ANI-03, T-DIR-01 | Confirms `laugh` = dazed on everyone, so the alias can be renamed; checks the throw-away match |
+| 2 | F02 (4) | T-INT-04, T-INT-01 | Stunner and strike-reversal pairs, and a close-range punch: the only physical interaction stock data offers |
+| 3 | F03, F04, F05 (25) | T-ANI-02 | Names for the 21 unknown animations and the doubtful ones (12, 28–30); one Superstar suffices |
+| 4 | F08 (8) | T-CAM-06 | Eight unused ring shots, including a 19 s and an 8 s camera move for openings |
+| 5 | F06 (3) | T-ANI-02, T-WLK-01 | Walk types 34 and 40; the 24 → 28 path along the ropes |
+| 6 | F07 (6) | T-LOC-03 | Line-up, corners, far marks, and mark 98 as a way to remove one actor |
+| 7 | X15 (1) | T-TXT-01 | Self-closing bubbles: needed for scenes without dialogue |
+| 8 | X14 (4) | T-FX-02 | The four transitions |
+| 9 | F09 (16), F10 (15) | T-CAM-06 | The other 29 unused shots: their place and use |
+| 10 | X01 (4), X09 (3), X10 (3) | T-LOC-02, T-FX-01 | One other-venue stage set (the others follow from the table); entrance pyro in a scene |
+
+**Retired as redundant.** The snapshot answers them, or production stories already exercise the feature:
+
+| Retired | Why |
+|---|---|
+| A02, A03; A10–A19, A30–A39 (per-character catalogues); A12 / A22 / A32 (taunts) | Every non-taunt ID is the same file on everyone; the laugh is explained; the taunt values per Superstar are in the snapshot |
+| A20–A29 (the full Austin catalogue) | Replaced by F03–F05, which hold only the IDs whose look is unknown |
+| C01–C14 (documented shots, locked / tracking / glide-wait) | Production uses these shots; the table gives cut or glide and duration; a `wait` of that length replaces the glide-wait (T-CAM-05) |
+| L01–L07 (spots), L13 (objects), L10 (zig-zag waypoint), L11 (hall punches) | Coordinates, facing and objects are in the snapshot; F02 and F06 replace L10–L11 |
+| X02–X07 (raw places 10–15) | The stage lookup confirms what each shows; X01 proves the mechanism |
+| X11–X13 (hall effects) | High crash risk, no Studio use |
+| A second snapshot | Not needed |
+
+**Optional, low value:** C15 (F6 free camera), L08 / L09 (door walks: production-proven), L12 (ring sync hits),
+L14 (spawn and remove), X08 (sounds), T-DIR-02 (a victory scene after an exhibition win by The Rock, Austin, Kane,
+Rikishi, Grand Master Sexay or Scotty Too Hotty: no story needed).
+
+**Deferred to Phase 3 (needs a compiler or mod change):** T-INT-02 (belts), T-LIM-01/02 (limits), the custom camera
+coordinates (CAMERA_REFERENCE §8).
+
+**New test ID:** **T-INT-04**, the two-man stock pairs. Play 32 + 33 and 31 + 36 in the same frame on marks 11 / 12
+(and 3 / 4) and record whether they line up.

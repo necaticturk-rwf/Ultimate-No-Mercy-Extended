@@ -1,0 +1,135 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Walk types 34 and 40; walk 24 to 28",
+ "menu": "LAB F06 WALKS + PATH",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 3
+      }
+     ],
+     "camera": 63
+    },
+    {
+     "say": "FOLLOW-UP F06: WALKS AND A PATH\nA: start"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "F06-01  ANIM 34, mark 3 -> mark 4\nA: play it"
+    },
+    {
+     "who": "stv",
+     "do": 34,
+     "mark": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "F06-02  ANIM 40, mark 3 -> mark 4\nA: play it"
+    },
+    {
+     "who": "stv",
+     "do": 40,
+     "mark": 3,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "F06-03  WALK 10 through marks 24 -> 28\n(raw 20FF180A + 20001C0A). A: play it"
+    },
+    {
+     "raw": "20FF180A"
+    },
+    {
+     "raw": "20001C0A"
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "say": "End of F06. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

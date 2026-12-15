@@ -51,6 +51,8 @@ def make(path):
         anim[i] = (v, fl)
     for i, v in zip((18, 19, 20, 21, 24), (227, 228, 229, 230, 235)):
         anim[i] = (v, 0)
+    for i in (0, 25, 26):              # (the game's own table holds 0xFFFB, s16 -5, the stance, here)
+        anim[i] = (0xFFFB, anim[i][1])
     for i, (v, fl) in anim.items():
         r.u16(0x8012588C + 4 * i, v); r.u16(0x8012588C + 4 * i + 2, fl)
     EXPECT["anim"] = anim
@@ -149,6 +151,8 @@ def main():
             fail("animation %d: %s %s, expected %d 0x%04X" % (i, row["value"], row["flags_hex"], v, fl))
     if len(an) != 61:
         fail("animations.csv rows %d" % len(an))
+    if "stance (animation -5" not in an[25]["kind"]:
+        fail("animation 25 (0xFFFB) kind %r, expected a stance" % an[25]["kind"])
     mv = rows(os.path.join(out, "camera_moves.csv"))
     if len(mv) != len(EXPECT["moves"]):
         fail("camera moves %d, expected %d" % (len(mv), len(EXPECT["moves"])))

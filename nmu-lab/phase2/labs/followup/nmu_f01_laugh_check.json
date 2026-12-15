@@ -1,0 +1,147 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Laugh (ID 14) on Austin and Vince",
+ "menu": "LAB F01 LAUGH CHECK",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "vin": [
+   "vince_mcmahon",
+   "shane_mcmahon"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "vin",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F01: \"laugh\" (ID 14)\nAustin, then Vince. A: start"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "say": "F01-01  {stv}  ID 14 \"laugh\"\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "stv",
+     "do": 14,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "say": "F01-02  {vin}  ID 14 \"laugh\"\nA: play it (A again if it loops)"
+    },
+    {
+     "who": "vin",
+     "do": 14,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "camera": "two",
+     "on": [
+      "stv",
+      "vin"
+     ]
+    },
+    {
+     "say": "F01-03  BOTH at once, ID 14\nA: play"
+    },
+    {
+     "who": "stv",
+     "do": 14
+    },
+    {
+     "who": "vin",
+     "do": 14,
+     "wait": true
+    },
+    {
+     "wait": 45
+    },
+    {
+     "say": "End of F01. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "vin",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

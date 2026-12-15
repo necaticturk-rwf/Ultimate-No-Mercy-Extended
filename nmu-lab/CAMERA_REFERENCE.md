@@ -3,6 +3,13 @@
 How the Story Mode scene camera works in Ultimate No Mercy 0.87.0, every shot ID known from the repository,
 and what it would take to get custom camera positions. Tags: see [README.md](README.md#classification-legend).
 
+> **Update after snapshot 1 (2026-12-15):** the move table `0x80124148` was read from the running game.
+> * All 44 documented shots are in it. The table shows whether each one is a cut or a glide, and how long it is.
+> * It also holds **37 more scene moves from page `0x37`** that no compiler uses: 56, 62, 64, 66, 68–70, 72, 80, 85,
+>   88, 90–92, 95, 100, 102, 104, 105, 110, 116 and 121–136.
+>
+> Full list: [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md) §4. What they show is tested by LAB F08–F10.
+
 ## 1. Architecture
 
 The scene camera is the **front-end ("menu") camera**, not the match camera. **[SOURCE VERIFIED]**
@@ -167,9 +174,10 @@ All are scene-overlay moves played from page `0x37` (55). The "role" column says
 87, 89, 93, 94, 96–99, 101, 103, 106–109, 111–115, 117–120).
 
 Observed by number range (an inference, not evidence): ring 57–71, stage 73–76, hall 77–84 (plus 106/107), locker
-room 86–96, pool hall 97–103, parking lot 108–117, boiler room 118–120. **[UNKNOWN]** whether IDs inside these ranges
-that the compilers never use (62, 64, 66, 68–70, 72, 80, 85, 88, 90–92, 95, 100, 102, 104, 105, 110, 116) exist in the
-table, and what they show.
+room 86–96, pool hall 97–103, parking lot 108–117, boiler room 118–120. IDs inside these ranges
+that the compilers never use (62, 64, 66, 68–70, 72, 80, 85, 88, 90–92, 95, 100, 102, 104, 105, 110, 116) **exist in the
+table**, and so do 56 and 121–136 (snapshot 1, SNAPSHOT_1_FINDINGS §4). **[SNAPSHOT 1]** What they show and which
+place each belongs to: **[REQUIRES IN-GAME TEST]** (LAB F08–F10).
 
 **Do not sweep unknown numbers in the game.** The safe way is to dump the move table at `0x80124148` (see
 TEST_PLAN T-CAM-01). An absent ID is harmless (no move), but a present one may be an entrance or attract-mode camera
@@ -259,8 +267,8 @@ custom positions without more code (it is a cut), and story_cam_cut uses a fixed
 
 | # | Question | How to settle | Tag |
 |---|---|---|---|
-| C1 | Full list of moves in `0x80124148` (from/to pages, point counts) | Rig dump (T-CAM-01) | UNKNOWN |
-| C2 | Which shots glide, which cut | Dump + view (T-CAM-01) | REQUIRES IN-GAME TEST |
+| C1 | Full list of moves in `0x80124148` (from/to pages, point counts) | Rig dump (T-CAM-01) | **SNAPSHOT 1**: 231 moves, 82 from page `0x37` |
+| C2 | Which shots glide, which cut | Dump + view (T-CAM-01) | **SNAPSHOT 1**: motion and frame count per shot (SNAPSHOT_1_FINDINGS §4) |
 | C3 | Coordinates of each set's marks and shots | Rig dump of marks and paths (T-CAM-02) | UNKNOWN |
 | C4 | Does F6 work in scenes (the black-picture risk) | T-CAM-04 | REQUIRES IN-GAME TEST |
 | C5 | Does a masked shot drift for 256 frames after a cut | T-CAM-03 | REQUIRES IN-GAME TEST |

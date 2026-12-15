@@ -44,6 +44,7 @@ WHAT IT DOES NOT DO
   4 - Install Animation Lab.bat     adds the Animation Lab stories    (LAB A01 ... A39)
   5 - Install Location Lab.bat      adds the Location Lab stories     (LAB L01 ... L14)
   6 - Install Experimental Lab.bat  adds the experimental stories     (LAB X01 ... X15)
+  7 - Install Follow-up Lab.bat     adds the follow-up stories        (LAB F01 ... F10)
   9 - Remove all lab stories.bat    removes every lab story from the game again
   guides\                           one guide per lab: what each story shows, what to look for
   results\                          the forms for your results (see 5.)
@@ -80,16 +81,13 @@ WHAT IT DOES NOT DO
 
 4. RECOMMENDED ORDER
 --------------------
-  Step 1  "1 - Take a snapshot.bat"                          about 10 minutes, no risk
-          It answers T-ANI-01, T-ANI-01b, T-CAM-01, T-LOC-01 and T-VIC-01 from the game's memory:
-          the 61 scene animations and their flags, the camera moves, the 99 marks and their facing,
-          the stage list, the victory scenes, and Vince's, Austin's and Chyna's own animation tables.
-  Step 2  Animation Lab: LAB A01, A02, A03 (the laugh problem)  about 10 minutes
-  Step 3  Camera Lab: LAB C01 and C02 (the ring) first, then C03 ... C14, then C15 (F6)
-  Step 4  Animation Lab: LAB A10 ... A19 (Vince), A20 ... A29 (Austin), A30 ... A39 (Chyna)
-  Step 5  Location Lab: LAB L01 ... L14
-  Step 6  Experimental Lab: LAB X01 ... X10, X14, X15; and LAB X11, X12, X13 at the very end
-          (those three may crash the game)
+  Step 1  "1 - Take a snapshot.bat" (done once: your first snapshot already answered the table
+          questions; a second one is not needed)
+  Step 2  "7 - Install Follow-up Lab.bat", then LAB F01 ... F10 in the order of
+          "guides\FOLLOW-UP LAB.txt" (about 45 minutes in all). It replaces the Camera, Animation
+          and Location labs: the snapshot answered most of what they asked.
+  Step 3  Optional, from the Experimental Lab: LAB X15, X14, X01, X09, X10.
+  The other old lab stories (C.., A.., L.., X02-X08, X11-X13) are no longer needed.
   You can stop after any story and go on another day: no story needs another one first.
 
 
@@ -130,8 +128,10 @@ WHAT HAS AND HAS NOT BEEN CHECKED
   Checked before release (automatically, on GitHub): every lab story compiles with both of the
   game's 0.87.0 story compilers (the Python one the developers use and the C++ one inside the game's
   program) to the same bytes, and uses only documented camera numbers, marks, animations and raw
-  commands. The report program was tested against a made-up memory snapshot. The .bat files were
-  tested with a stand-in program in place of the game.
-  NOT checked: anything in the real game. No camera shot, animation or experiment in this toolkit has
-  been seen working in the game yet. That is what your test run finds out.
+  commands, or camera numbers and marks read from your first snapshot's tables. The report program
+  was tested against a made-up memory snapshot. The .bat files were tested with a stand-in program in
+  place of the game.
+  Seen working in the game (your first run): "1 - Take a snapshot.bat", the snapshot scene LAB 00 and
+  the report. NOT yet seen in the game: every other story. No camera shot, animation or
+  experiment in this toolkit has been confirmed visually yet. That is what your test run finds out.
   See STATIC_VALIDATION.txt for the exact checks.

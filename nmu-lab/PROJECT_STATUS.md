@@ -1,8 +1,8 @@
 # Project Status — NMU Cutscene Lab
 
-**As of:** 2026-12-11 \
-**Phase:** 2 (Verification Toolkit) — **built and statically validated, awaiting review and the first in-game
-test session** \
+**As of:** 2026-12-15 \
+**Phase:** 2 (Verification Toolkit) — **snapshot 1 done and analysed; Follow-up Lab (F01–F10) ready for the next
+in-game session** \
 **Branches:** `nmu/cutscene-lab-research` (Phase 1, base `e070b87` = upstream v0.87.0 `7d2809d` + importer
 research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 
@@ -11,7 +11,7 @@ research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 | Phase | Goal | Status |
 |---|---|---|
 | 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done**, in review ([PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1)) |
-| 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | **Toolkit done, statically validated.** In-game session: **not run yet** |
+| 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | Toolkit done. **Snapshot 1 run by the user (2026-12-15)**: all tables read ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)). Visual tests: **Follow-up Lab, not run yet** |
 | 3 — Compiler extensions | Expose engine features the JSON cannot reach | Not started (waits for Phase 2 results) |
 | 4 — Props and environments | Held objects; Commissioner's Office | Not started |
 | 5 — Director Mode | Scenes without matches | Not started |
@@ -40,7 +40,8 @@ The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-
 | Kind | What is established |
 |---|---|
 | STATIC (done) | All 78 stories compile to identical bytes with `storyc.py` and the game's own C++ compiler; only documented shots, marks, animations and safe raw opcodes are used; the snapshot reader returns every planted value of a synthetic snapshot (Linux and Windows builds); the `.bat` files install, keep, update, remove, find the game and hand the snapshot to the reader correctly with a stand-in game on GitHub's Windows machine |
-| IN-GAME (not done) | Everything visual: no shot, animation, spot, door, walk, effect or experiment has been seen in the game. No real snapshot exists yet. All Phase 1 tags stay as they were until results come back |
+| IN-GAME (done) | Snapshot 1: the snapshot facility works with the distributed exe; LAB 00 installs and plays; the animation, camera, mark, stage, victory and own-animation tables were read (tag SNAPSHOT 1) |
+| IN-GAME (not done) | Everything visual: no shot, animation, mark, walk, effect or experiment has been *seen* yet. The Follow-up Lab (81 codes) covers what is still needed (TEST_PLAN §9) |
 
 ## Constraints honoured (Phases 1 and 2)
 
@@ -55,18 +56,19 @@ The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-
 | No ROM or game assets | The packager refuses ROM and snapshot files; the instructions say never to upload snapshots |
 | Never claim in-game results | Every document and package says "statically validated, not run in the game" |
 
-## Open questions (highest value first) and the Phase 2 test that answers each
+## Open questions after snapshot 1, and the test that answers each
 
-| # | Question | Phase 2 |
+| # | Question | Status / test |
 |---|---|---|
-| 1 | Why does `laugh` look like a collapse on Vince McMahon? | Snapshot report §6 (entry 14 per actor) + LAB A01–A03 |
-| 2 | What do the 61 animation entries hold (relative or absolute, held object)? | Snapshot report §1 |
-| 3 | What are the 31 unnamed animations? | LAB A10–A39 |
-| 4 | What camera moves exist, and which glide? | Snapshot report §2 + LAB C02, C04 … C14 |
-| 5 | Where are the marks? | Snapshot report §3 + LAB L01–L07 |
-| 6 | Does F6 work during scenes? | LAB C15 |
-| 7 | What do raw places 9–15 show? | LAB X01–X07 |
-| 8 | What do effects 5, 6, 9 and 10 look like (and backstage)? | LAB X08–X13 |
+| 1 | Why does `laugh` look like a collapse on Vince McMahon? | **Explained:** ID 14 is the "dazed after a move" animation on everyone. Confirm: LAB F01 |
+| 2 | What do the 61 animation entries hold? | **Answered** (SNAPSHOT_1_FINDINGS §2) |
+| 3 | What do the unknown animations look like? | 21 IDs + 4 doubtful: LAB F03–F05 (Austin only) |
+| 4 | Can a scene show a finisher on someone? | Stock pairs exist (Stunner 32 + 33, reversal 31 + 36): LAB F02 |
+| 5 | What camera moves exist, and which glide? | **Answered** (37 unused moves; motion and length of all): look of the new ones: LAB F08–F10 |
+| 6 | Where are the marks, and which are useful? | **Answered** (coordinates, facing 4096 per turn): LAB F06, F07 |
+| 7 | Can one actor be removed? | Mark 98 (far away) likely hides him: LAB F07 |
+| 8 | Self-closing bubbles, fades, other venues' stage sets, entrance effects | LAB X15, X14, X01, X09, X10 (optional) |
+| 9 | Does F6 work during scenes? | LAB C15 (optional, low value) |
 
 ## Risks
 
@@ -80,8 +82,9 @@ The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-
 | Decision | Options | Recommendation |
 |---|---|---|
 | Review the Phase 2 pull request | Approve / request changes | Review the toolkit, then run the first session |
-| First in-game session | Snapshot + laugh (about 20 minutes) | Do this first: it settles questions 1, 2, 4, 5 |
-| Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide after LAB L01–L07 and the snapshot's marks |
+| Next in-game session | Follow-up Lab F01–F10 (about 45 minutes) | F01, F02, F03–F05 first |
+| Rename `laugh` | Rename to `dazed` in both compilers, keep `laugh` as a deprecated alias (Phase 3) | Yes, after F01 confirms |
+| Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
 | Director Mode scope | v1 playlist without editing (Path 3) / full editor (Path 4) | v1 first |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |

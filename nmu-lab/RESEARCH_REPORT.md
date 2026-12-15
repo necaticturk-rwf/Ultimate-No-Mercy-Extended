@@ -8,6 +8,19 @@
 
 Tags: see [README.md](README.md#classification-legend).
 
+> **Update after snapshot 1 (2026-12-15):** the data gap described below is largely closed. The first in-game memory
+> snapshot gave the animation, camera, mark, stage and victory tables. See [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md).
+> In short:
+> * **The laugh problem is a misnamed animation.** ID 14 is the match's "dazed after a move" animation on everyone,
+>   not a per-character table entry.
+> * **All animation IDs except the taunts are the same on every character.**
+> * Two stock **two-man pairs** exist: the Stone Cold Stunner (32 + 33) and a strike reversal (31 + 36).
+> * There are **37 unused camera moves** and several **useful unused marks** (a walk path along the ropes, a line-up,
+>   corners, a likely hiding place).
+>
+> The statements below on paired animations and facing units are corrected there. The remaining in-game tests are
+> in TEST_PLAN §9.
+
 ---
 
 ## 1. Executive summary
@@ -38,7 +51,8 @@ The engine can do noticeably more than the JSON format exposes:
 | Fade style per cut | yes (transition 0–3) | yes, undocumented (`"fade"`) |
 | Any mark 0–98 | yes | yes, undocumented (`"mark"`) |
 
-Hard limits: 4 actors on screen; 61 animations; no paired (grapple) animations; no contact or hit logic; no light
+Hard limits: 4 actors on screen; 61 animations; no paired (grapple) animations (except the two stock pairs found by
+snapshot 1); no contact or hit logic; no light
 colour, camera shake or arbitrary music; every scene shot starts from the same camera page.
 
 The **laugh / Vince McMahon** issue most likely comes from how animation IDs resolve: values 1–291 are indices

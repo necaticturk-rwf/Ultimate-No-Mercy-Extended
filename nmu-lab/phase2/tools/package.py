@@ -19,9 +19,10 @@ ROOT = "NMU Cutscene Lab"
 REPO_URL = "https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended"
 
 LAB_GUIDE = {"snapshot": "SNAPSHOT TOOLKIT.txt", "camera": "CAMERA LAB.txt", "animation": "ANIMATION LAB.txt",
-             "location": "LOCATION LAB.txt", "experimental": "EXPERIMENTAL LAB.txt"}
+             "location": "LOCATION LAB.txt", "experimental": "EXPERIMENTAL LAB.txt", "followup": "FOLLOW-UP LAB.txt"}
 LAB_BAT = {"camera": "3 - Install Camera Lab.bat", "animation": "4 - Install Animation Lab.bat",
-           "location": "5 - Install Location Lab.bat", "experimental": "6 - Install Experimental Lab.bat"}
+           "location": "5 - Install Location Lab.bat", "experimental": "6 - Install Experimental Lab.bat",
+           "followup": "7 - Install Follow-up Lab.bat"}
 SNAPSHOT_BATS = ["1 - Take a snapshot.bat", "2 - Read a snapshot.bat"]
 REMOVE_BAT = "9 - Remove all lab stories.bat"
 # (zip name, labs in it, title)
@@ -30,8 +31,10 @@ PACKAGES = [
     ("NMU-Lab-2-Camera-Lab", ["camera"], "Camera Lab"),
     ("NMU-Lab-3-Animation-Lab", ["animation"], "Animation Lab"),
     ("NMU-Lab-4-Location-Interaction-Lab", ["location", "experimental"], "Location and Interaction Lab (with the Experimental Lab)"),
+    ("NMU-Lab-5-Follow-up", ["followup"], "Follow-up Lab (after snapshot 1)"),
     ("NMU-Lab-Results-Template", [], "Results template"),
-    ("NMU-Cutscene-Lab-Phase2-Complete", ["snapshot", "camera", "animation", "location", "experimental"], "Complete toolkit"),
+    ("NMU-Cutscene-Lab-Phase2-Complete", ["snapshot", "camera", "animation", "location", "experimental", "followup"],
+     "Complete toolkit"),
 ]
 TEXT_EXT = (".bat", ".cmd", ".txt", ".csv")
 
@@ -79,7 +82,7 @@ def validation_text(files, manifest):
              "STATIC validation means: checked by programs, without the game running. It proves that the game's",
              "0.87.0 story compilers accept every lab story and turn it into the exact bytes intended, and that the",
              "tools work on test data. It does NOT show that any camera shot, animation or experiment looks or works",
-             "as expected in the game. Nothing in this toolkit has been tested in the game yet.", "",
+             "as expected in the game. Seen in the game so far: only the snapshot tool and LAB 00 (snapshot 1).", "",
              "Source of every file: %s (folder nmu-lab/phase2)." % REPO_URL, ""]
     for f in files:
         parts.append("-" * 100)
@@ -128,7 +131,9 @@ def build(out_dir, exe, validation, only=None):
             else:
                 put(LAB_BAT[lab], read(os.path.join(WIN, LAB_BAT[lab])))
             put("results/results_%s.csv" % lab, read(os.path.join(LABS, "results", "results_%s.csv" % lab)))
-        if not labs or len(labs) == 5:
+        if "followup" in labs and len(labs) == 1:
+            put("results/results_sheet_followup.txt", read(os.path.join(LABS, "results", "results_sheet_followup.txt")))
+        if not labs or len(labs) == len(LAB_GUIDE):
             put("results/results_all.csv", read(os.path.join(LABS, "results", "results_all.csv")))
             put("results/results_sheet.txt", read(os.path.join(LABS, "results", "results_sheet.txt")))
             for lab in LAB_GUIDE:

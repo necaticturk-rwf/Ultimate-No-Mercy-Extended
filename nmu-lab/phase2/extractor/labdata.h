@@ -416,4 +416,4 @@ static const RosterName ROSTER[104] = {
     {0x0904, "JIM ROSS", "jim_ross"},
 };
 #define ROSTER_N 104
-#define LAB_VERSION "phase2-1"
+#define LAB_VERSION "phase2-2"

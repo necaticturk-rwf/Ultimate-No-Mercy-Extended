@@ -128,7 +128,7 @@ jobs:
           **NMU Cutscene Lab, Phase 2 verification toolkit** for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
 
           This is a test toolkit, not a game release: it holds no ROM, no game files and no game build.
-          Read **START-HERE.txt** first. Recommended download: **NMU-Cutscene-Lab-Phase2-Complete.zip**.
+          Read **START-HERE.txt** first. **After the first snapshot: NMU-Lab-5-Follow-up.zip** (10 stories, the tests still needed).
 
           | File | What |
           |---|---|
@@ -137,10 +137,12 @@ jobs:
           | NMU-Lab-2-Camera-Lab.zip | 15 camera stories (44 documented shots, F6) |
           | NMU-Lab-3-Animation-Lab.zip | 33 animation stories (IDs 0-60 on Vince, Austin, Chyna; the laugh) |
           | NMU-Lab-4-Location-Interaction-Lab.zip | 14 location/interaction stories + 15 experimental stories |
+          | NMU-Lab-5-Follow-up.zip | 10 follow-up stories after snapshot 1 (laugh, Stunner, unknown animations, new shots and marks) |
           | NMU-Lab-Results-Template.zip | the results forms (CSV for Excel, text sheet) |
 
-          Statically validated only (both 0.87.0 story compilers, synthetic snapshot, .bat test with a stand-in game).
-          Nothing has been verified in the game yet. Details: *-*.txt validation logs below.
+          Statically validated (both 0.87.0 story compilers, synthetic snapshot, .bat test with a stand-in game).
+          Seen in the game so far: the snapshot launcher, LAB 00 and the report (snapshot 1). Every other story is not
+          yet verified in the game. Details: *-*.txt validation logs below.
           EOF
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           for i in 1 2 3 4; do

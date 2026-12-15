@@ -89,7 +89,7 @@ def body(zpath, fake, work):
     lab = os.path.join(game, "NMU Cutscene Lab")
     check(os.path.isfile(os.path.join(lab, "tools", "nmu_extract.exe")), "package unzipped into the game folder")
     names = {}
-    for labname in ("snapshot", "camera", "animation", "location", "experimental"):
+    for labname in ("snapshot", "camera", "animation", "location", "experimental", "followup"):
         names[labname] = sorted(os.listdir(os.path.join(lab, "stories", labname)))
     env = dict(os.environ, NMU_LAB_NO_PAUSE="1", NMU_LAB_NO_NOTEPAD="1", NMU_LAB_YES="1")
     env.pop("WCW_QA_STATE", None)
@@ -117,7 +117,8 @@ def body(zpath, fake, work):
     with open(old, "rb") as a, open(os.path.join(lab, "stories", "camera", names["camera"][0]), "rb") as b:
         check(a.read() == b.read(), "camera lab: the replaced file is the new one")
     for bat, labname in (("4 - Install Animation Lab.bat", "animation"), ("5 - Install Location Lab.bat", "location"),
-                         ("6 - Install Experimental Lab.bat", "experimental")):
+                         ("6 - Install Experimental Lab.bat", "experimental"),
+                         ("7 - Install Follow-up Lab.bat", "followup")):
         rc, out = run_bat(os.path.join(lab, bat), env=env)
         check(rc == 0 and "Stories added: %d " % len(names[labname]) in out, "%s lab: %d added" % (labname, len(names[labname])))
     with open(os.path.join(lab, "tools", "game_folder.txt")) as f:

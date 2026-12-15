@@ -87,7 +87,11 @@ static const char* roster_name(int id) {
 }
 
 static const char* anim_kind(unsigned v) {
+    /* update_entrance_actor (lifted.cpp:142998-143025) takes the value as s16: 0 -> -5; 0xFFFA-0xFFFF -> -6..-1, the
+       actor's stance tables by its flags (actor_animation_file, lifted.cpp:74332+). The game's own table holds 0xFFFB. */
     if (v == 0) return "0: stance (animation -5)";
+    if (v == 0xFFFB) return "stance (animation -5: the actor's stance, by its flags)";
+    if (v >= 0xFFFA) return "stance (animation -1..-6: the actor's stance tables, by its flags)";
     if (v <= 0x123) return "relative: index into the actor's own table";
     if (v >= 0x2DD9 && v <= 0x4C02) return "absolute: one animation file for everyone";
     return "other: fallback file 0x2DDE";
@@ -233,7 +237,7 @@ int main(int argc, char** argv) {
     int plaus = 0, redirect = 0;
     for (int i = 0; i < 61; i++) {
         unsigned v = u16(A_SCENE_ANIMATIONS + 4 * i);
-        if (v <= 0x123 || (v >= 0x2DD9 && v <= 0x4C02)) plaus++;
+        if (v <= 0x123 || (v >= 0x2DD9 && v <= 0x4C02) || v >= 0xFFFA) plaus++;
     }
     const int tids[5] = {18, 19, 20, 21, 24}, tvals[5] = {227, 228, 229, 230, 235};
     for (int k = 0; k < 5; k++) if (u16(A_SCENE_ANIMATIONS + 4 * tids[k]) == tvals[k]) redirect++;
@@ -246,7 +250,7 @@ int main(int argc, char** argv) {
         moves == A_SCENE_CAMERA_MOVES ? "= the scene overlay's table 0x80124148: GOOD"
                                       : (in_ram(moves, 8) ? "= another table (not the scene overlay's): read with care" : "= not a RAM address"));
     if (moves != A_SCENE_CAMERA_MOVES) warnings++;
-    rep("Animation table plausibility: %d of 61 values are 0..291 or 0x2DD9..0x4C02 (%s)\r\n", plaus,
+    rep("Animation table plausibility: %d of 61 values are 0..291, 0x2DD9..0x4C02 or a stance 0xFFFA..0xFFFF (%s)\r\n", plaus,
         plaus == 61 ? "GOOD" : "some values are unusual: is the scene overlay loaded?");
     if (plaus != 61) warnings++;
     rep("Custom-story taunt redirect (IDs 18-21, 24 = 227-230, 235; mod/src/story.c): %s\r\n",

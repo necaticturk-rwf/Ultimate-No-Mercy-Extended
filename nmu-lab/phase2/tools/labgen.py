@@ -17,7 +17,7 @@ from storylib import storyc  # noqa: E402
 
 LABS = os.path.join(storylib.PHASE2, "labs")
 MARKER = "NMU Cutscene Lab P2"          # in every story's "title": the remove script deletes only files with it
-VERSION = "phase2-1"
+VERSION = "phase2-2"
 
 PLACE_NAME = {1: "HALL", 2: "LOCKER ROOM", 3: "BOILER ROOM", 4: "POOL HALL", 5: "PARKING LOT", 6: "STAGE", 7: "RING"}
 PLACE_JSON = {1: "hall", 2: "locker room", 3: "boiler room", 4: "pool hall", 5: "parking lot", 6: "stage", 7: "ring"}
@@ -835,6 +835,234 @@ def experimental_stories():
 
 
 # ------------------------------------------------------------------------------------------------ output
+# ------------------------------------------------------------------------------------------------ Follow-up Lab (after snapshot 1)
+# Read from the user's first snapshot (2026-12-15, nmu-lab/SNAPSHOT_1_FINDINGS.md): the camera move table holds 37 scene
+# moves from page 0x37 that no compiler names (besides the 44 known and 0x89, the title card). Value: (motion, frames).
+NEW_SHOTS = {56: ("glide", 182), 62: ("spline", 1152), 64: ("spline", 364), 66: ("cut", 20), 68: ("cut", 20),
+             69: ("spline", 184), 70: ("cut", 20), 72: ("spline", 480),
+             80: ("glide", 182), 85: ("glide", 182), 88: ("glide", 182), 90: ("cut", 20), 91: ("glide", 182),
+             92: ("glide", 182), 95: ("glide", 182), 100: ("cut", 20), 102: ("cut", 20), 104: ("cut", 20),
+             105: ("glide", 182), 110: ("glide", 182), 116: ("cut", 20),
+             121: ("cut", 20), 122: ("glide", 402), 123: ("cut", 20), 124: ("cut", 20), 125: ("glide", 402),
+             126: ("cut", 20), 127: ("glide", 602), 128: ("glide", 482), 129: ("cut", 20), 130: ("cut", 20),
+             131: ("glide", 262), 132: ("cut", 20), 133: ("glide", 242), 134: ("cut", 20), 135: ("cut", 20),
+             136: ("cut", 20)}
+# where each new shot is tried: by its number's neighbours (an inference: the table says nothing of places)
+NEW_SHOT_PLACES = [(7, [56, 62, 64, 66, 68, 69, 70, 72]), (1, [80, 85, 104, 105]), (2, [88, 90, 91, 92, 95]),
+                   (4, [100, 102, 104, 105]), (5, [110, 116])]
+UNPLACED_SHOTS = list(range(121, 137))        # numbered after every place's own shots: tried in the ring first
+# scene animation IDs whose look is still unknown (all absolute: one file for everybody, so one Superstar is enough)
+FOLLOWUP_ANIMS = [("F03", [12, 28, 29, 30, 35, 37, 38, 39]), ("F04", [43, 44, 45, 46, 47, 48, 49, 50]),
+                  ("F05", [51, 52, 53, 55, 56, 57, 58, 59, 60])]
+FOLLOWUP_FILE = {12: 0x333C, 14: 0x313B, 28: 0x3331, 29: 0x3121, 30: 0x3127, 31: 0x2E70, 32: 0x37EE, 33: 0x37EF,
+                 34: 0x2E0C, 35: 0x3126, 36: 0x2E71, 37: 0x325F, 38: 0x43CF, 39: 0x43CE, 40: 0x4469}
+
+
+def chunked_wait(s, frames):
+    while frames > 0:
+        s.wait(min(frames, 250))
+        frames -= 250
+
+
+def shot_text(shot):
+    motion, t = NEW_SHOTS[shot]
+    return "cut" if motion == "cut" else "%s, about %d s" % (motion, round(t / 60.0))
+
+
+def followup_stories():
+    stv, vin, rck = ["steve_austin", "triple_h"], ["vince_mcmahon", "shane_mcmahon"], FOIL
+    # F01: the laugh
+    s = add(Story("F01", "laugh_check", "LAB F01 LAUGH CHECK", "followup", "Laugh (ID 14) on Austin and Vince",
+                  {"stv": stv, "vin": vin},
+                  "Snapshot 1: ID 14 'laugh' is file 0x313B for EVERYBODY, the match's 'dazed after a move' animation "
+                  "(wrestler state 46), with the low camera flag 0x8000. Expected: Austin staggers or sinks the same "
+                  "way Vince did, so the name is wrong, not Vince.", opponent="vin"))
+    s.set_place(7, [{"who": "stv", "at": 1}, {"who": "vin", "at": 2}], camera="two")
+    s.bubble("FOLLOW-UP F01: \"laugh\" (ID 14)", "Austin, then Vince. A: start")
+    for who in ("stv", "vin"):
+        c = s.code()
+        s.act("stv", "stand", at=1)
+        s.act("vin", "stand", at=2)
+        s.cam("close", [who])
+        s.bubble("%s  {%s}  ID 14 \"laugh\"" % (c, who), "A: play it (A again if it loops)")
+        s.act(who, 14, wait=True)
+        s.wait(45)
+        s.test(c, "ID 14 on %s" % WHO[who], ["T-ANI-03"],
+               "The same stagger / collapse on both (file 0x313B, 'dazed after a move')", "Laugh, stagger or collapse? Same as the other?")
+    c = s.code()
+    s.act("stv", "stand", at=1)
+    s.act("vin", "stand", at=2)
+    s.cam("two", ["stv", "vin"])
+    s.bubble("%s  BOTH at once, ID 14" % c, "A: play")
+    s.act("stv", 14)
+    s.act("vin", 14, wait=True)
+    s.wait(45)
+    s.test(c, "ID 14 on both at once", ["T-ANI-03"], "Identical moves", "Identical?")
+    s.bubble("End of F01. A: the match (it ends by itself).")
+    s.test(s.code(), "The match after the scene ends by itself", ["T-DIR-01"],
+           "Entrances (skippable), then the match ends after about 2 s of match time, the player winning",
+           "Did it end by itself? After how long? Entrances played?")
+
+    # F02: two-man animations
+    s = add(Story("F02", "pairs", "LAB F02 STUNNER+PAIRS", "followup", "Two-man animations in a scene",
+                  {"stv": stv, "rck": rck},
+                  "Snapshot 1: IDs 32 and 33 are files 0x37EE / 0x37EF, the Stone Cold Stunner and its receiver "
+                  "(native_test/tools/export.py); IDs 31 and 36 are 0x2E70 / 0x2E71, a strike reversal: the reverser "
+                  "and the striker (wrestler states 105 / 106). Marks 11 and 12 face each other 70 units apart, the "
+                  "closest pair in the ring. Each pair starts in the same frame.", risk="medium", opponent="rck"))
+    beats = [(11, 12, 32, 33, "STUNNER 32 + 33", "Stunner (32 + 33) on marks 11 / 12"),
+             (3, 4, 32, 33, "STUNNER 32 + 33", "Stunner (32 + 33) on marks 3 / 4"),
+             (11, 12, 31, 36, "REVERSAL 31 + 36", "Strike reversal: Austin 31, Rock 36, marks 11 / 12"),
+             (11, 12, 15, 23, "PUNCH 15 + HURT 23", "Punch 15 + hurt 23 on marks 11 / 12")]
+    s.set_place(7, [{"who": "stv", "mark": 11}, {"who": "rck", "mark": 12}], camera="two")
+    s.bubble("FOLLOW-UP F02: TWO-MAN ANIMATIONS", "{stv} attacks, {rck} receives.", "A: start")
+    for ma, mb, ia, ib, label, what in beats:
+        c = s.code()
+        s.act("stv", "stand", mark=ma)
+        s.act("rck", "stand", mark=mb)
+        s.cam("two", ["stv", "rck"])
+        s.bubble("%s  %s, marks %d / %d" % (c, label, ma, mb), "Same frame. A: play")
+        s.act("stv", ia)
+        s.act("rck", ib, wait=True)
+        s.wait(60)
+        s.test(c, what, ["T-INT-01"] if ia == 15 else ["T-INT-04"], "Both play together; contact depends on the marks",
+               "Does it read as the move? Aligned? Where do both end up?")
+    s.act("stv", "stand", mark=11)
+    s.act("rck", "stand", mark=12)
+    s.bubble("End of F02. A: the match (it ends by itself).")
+
+    # F03-F05: the unknown animations, one Superstar
+    for sid, ids in FOLLOWUP_ANIMS:
+        menu = "LAB %s ANIMS %d-%d" % (sid, ids[0], ids[-1])
+        s = add(Story(sid, "anims_%d_%d" % (ids[0], ids[-1]), menu, "followup",
+                      "Unknown animations %s" % ", ".join(map(str, ids)), {"subj": stv, "foil": rck},
+                      "Snapshot 1: these IDs play the same file on everybody, so Steve Austin alone is enough. Looks "
+                      "unknown: name each one. IDs with the low camera flag 0x8000 are likely low poses (kneeling, "
+                      "sitting, lying).", risk="medium", opponent="foil"))
+        s.set_place(7, [{"who": "subj", "at": 1}, {"who": "foil", "at": 2}], camera=63)
+        s.cam(63, ["subj"])
+        s.bubble("FOLLOW-UP %s: {subj}" % sid, "IDs " + " ".join(map(str, ids)),
+                 "Each: A plays it. If it loops, A once more.")
+        for i in ids:
+            c = s.code()
+            s.act("subj", "stand", at=1)
+            s.act("foil", "stand", at=2)
+            s.bubble("%s  ANIM %d  %s" % (c, i, anim_label(i)), "A: play it")
+            s.act("subj", i, wait=True)
+            s.wait(45)
+            s.test(c, "ID %d (%s)" % (i, anim_label(i)), ["T-ANI-02"], "Unknown look",
+                   "Short name for it (e.g. clap, kneel, sit); object in hand?; loops?")
+        s.act("subj", "stand", at=1)
+        s.bubble("End of %s. A: the match (it ends by itself)." % sid)
+
+    # F06: walk types and a path of marks
+    s = add(Story("F06", "walks_path", "LAB F06 WALKS + PATH", "followup", "Walk types 34 and 40; walk 24 to 28",
+                  {"stv": stv, "rck": rck},
+                  "Snapshot 1: IDs 34 (0x2E0C) and 40 (0x4469, next to walk 0x4468) carry the walk flag 0x800: two "
+                  "more ways to move from a mark to the next one. Marks 24-28 form a half circle at the ropes, each "
+                  "facing the next: raw 20FF180A + 20001C0A should walk through all five in one go (T-WLK-01).",
+                  risk="medium", opponent="rck"))
+    s.set_place(7, [{"who": "stv", "at": 1}, {"who": "rck", "at": 3}], camera=63)
+    s.bubble("FOLLOW-UP F06: WALKS AND A PATH", "A: start")
+    for i in (34, 40):
+        c = s.code()
+        s.act("stv", "stand", at=1)
+        s.cam(63, ["stv"])
+        s.bubble("%s  ANIM %d, mark 3 -> mark 4" % (c, i), "A: play it")
+        s.act("stv", i, mark=3, wait=True)
+        s.wait(45)
+        s.test(c, "ID %d from mark 3 to mark 4" % i, ["T-ANI-02"], "A walk of some kind, ending on mark 4",
+               "Walk, run, limp, crawl, other? Ends on mark 4?")
+    c = s.code()
+    s.act("stv", "stand", at=1)
+    s.cam(63, ["stv"])
+    s.bubble("%s  WALK 10 through marks 24 -> 28" % c, "(raw 20FF180A + 20001C0A). A: play it")
+    s.raw("20FF180A")
+    s.raw("20001C0A")
+    s.wait(45)
+    s.test(c, "Waypoint walk, marks 24 to 28 (raw)", ["T-WLK-01"], "One walk along the ropes, stopping on mark 28",
+           "Path? Stops at 28? Hitches?")
+    s.act("stv", "stand", at=1)
+    s.bubble("End of F06. A: the match (it ends by itself).")
+
+    # F07: new marks
+    s = add(Story("F07", "new_marks", "LAB F07 NEW MARKS", "followup", "Ring marks no compiler uses",
+                  {"stv": stv, "vin": vin, "chy": ["chyna", "lita"], "rck": rck},
+                  "Snapshot 1: the mark table's ring entries 29-32 (a row of four facing the centre), 82 / 83 (two "
+                  "corners), 13 and 15 (far off, height 180 and 0) and 98 (1000 up, 5000 away: likely a place to hide "
+                  "an actor).", opponent="rck"))
+    s.set_place(7, [{"who": "stv", "at": 1}, {"who": "vin", "at": 2}, {"who": "chy", "at": 3}, {"who": "rck", "at": 4}],
+                camera="wide")
+    s.bubble("FOLLOW-UP F07: NEW RING MARKS", "A: start")
+    c = s.code()
+    s.bubble("%s  All four on marks 29, 30, 31, 32" % c, "A: go")
+    for who, m in (("stv", 29), ("vin", 30), ("chy", 31), ("rck", 32)):
+        s.act(who, "stand", mark=m)
+    s.cam(63, ["stv", "vin", "chy", "rck"])
+    s.wait(90)
+    s.bubble("%s  Screenshot. A: next" % c)
+    s.test(c, "Marks 29-32: a line-up?", ["T-LOC-03"], "A row of four along one side, facing in", "Where exactly? Facing?")
+    c = s.code()
+    s.bubble("%s  Marks 82 and 83 (corners?)" % c, "{stv} on 82, {rck} on 83. A: go")
+    s.act("vin", "stand", at=2)
+    s.act("chy", "stand", at=3)
+    s.act("stv", "stand", mark=82)
+    s.act("rck", "stand", mark=83)
+    s.cam(63, ["stv", "rck"])
+    s.wait(90)
+    s.bubble("%s  Screenshot. A: next" % c)
+    s.test(c, "Marks 82 / 83: corners?", ["T-LOC-03"], "Opposite corners, facing the turnbuckles", "Where? Facing?")
+    for m, what in ((13, "far off, height 180"), (15, "far off, floor"), (98, "the hiding place?")):
+        c = s.code()
+        s.act("stv", "stand", at=1)
+        s.act("rck", "stand", at=4)
+        s.cam(63, ["stv", "rck"])
+        s.bubble("%s  {rck} to mark %d" % (c, m), "(%s) A: go" % what)
+        s.act("rck", "stand", mark=m)
+        s.wait(90)
+        s.bubble("%s  Is {rck} visible? A: next" % c)
+        s.test(c, "Mark %d" % m, ["T-LOC-03"],
+               "Gone from view (mark 98 at y 1000, z -5000)" if m == 98 else "Unknown: far end of the arena or off screen",
+               "Visible? Where? Any glitch?")
+    c = s.code()
+    s.bubble("%s  {rck} back from mark 98" % c, "to spot 2. A: go")
+    s.act("rck", "stand", at=2)
+    s.wait(60)
+    s.test(c, "Back from mark 98", ["T-LOC-03"], "Reappears on spot 2 at once", "OK?")
+    s.bubble("End of F07. A: the match (it ends by itself).")
+
+    # F08-F10: the camera moves no compiler names
+    def shot_story(sid, stub, menu, title, about, groups):
+        s = add(Story(sid, stub, menu, "followup", title, {"stv": stv, "rck": rck}, about, opponent="rck"))
+        for place, shots in groups:
+            pname = PLACE_NAME[place]
+            s.set_place(place, [{"who": "stv", "at": 1}, {"who": "rck", "at": 2}], camera="two")
+            s.bubble("FOLLOW-UP %s: NEW SHOTS, %s" % (sid, pname), "Each: label, A, the shot (locked) plays,",
+                     "then a bubble: screenshot, A for the next.")
+            for shot in shots:
+                c = s.code()
+                s.bubble("%s  NEXT: CAM %d, %s" % (c, shot, pname), "(%s). A: show it" % shot_text(shot))
+                s.cam_locked(shot)
+                chunked_wait(s, NEW_SHOTS[shot][1] + 40)
+                s.bubble("%s  CAM %d, end. Screenshot, A: next" % (c, shot))
+                s.test(c, "Shot %d, %s (%s)" % (shot, pname.lower(), shot_text(shot)), ["T-CAM-06"],
+                       "Unknown framing (snapshot: %s)" % shot_text(shot),
+                       "Useful here? What it frames; good / bad / wrong place")
+        s.bubble("End of %s. A: the match (it ends by itself)." % sid)
+
+    shot_story("F08", "new_shots_ring", "LAB F08 NEW SHOTS RING", "New camera shots 56-72, ring",
+               "Snapshot 1: eight scene camera moves numbered among the ring's shots that no compiler uses: cuts, a "
+               "straight glide and four spline moves (62 is a 19 s move through 10 points, 72 an 8 s sweep). Austin "
+               "on spot 1, The Rock on spot 2; each shot locked (raw 6000SSSS).", [NEW_SHOT_PLACES[0]])
+    shot_story("F09", "unplaced_shots_ring", "LAB F09 SHOTS 121-136", "Camera shots 121-136, tried in the ring",
+               "Snapshot 1: sixteen scene camera moves numbered after every place's own shots; their place is unknown. "
+               "Tried in the ring first: note which ones frame the ring well.", [(7, UNPLACED_SHOTS)])
+    shot_story("F10", "new_shots_backstage", "LAB F10 SHOTS BACKSTAGE", "New camera shots, backstage",
+               "Snapshot 1: thirteen scene camera moves numbered among the backstage places' shots. Each is tried in "
+               "the place its number suggests (104 and 105 in both the hall and the pool hall).",
+               NEW_SHOT_PLACES[1:])
+
+
 def make_all():
     del STORIES[:]
     snapshot_story()
@@ -843,6 +1071,7 @@ def make_all():
     anim_catalogue()
     location_stories()
     experimental_stories()
+    followup_stories()
     files = {}
     for s in STORIES:
         rel = os.path.join(s.lab, s.file)
@@ -856,7 +1085,8 @@ def make_all():
 
 
 LAB_TITLES = {"snapshot": "Runtime Table Extraction (snapshot)", "camera": "Camera Lab", "animation": "Animation Lab",
-              "location": "Location and Interaction Lab", "experimental": "Experimental Lab"}
+              "location": "Location and Interaction Lab", "experimental": "Experimental Lab",
+              "followup": "Follow-up Lab (after snapshot 1)"}
 
 
 def results_templates(manifest):
@@ -875,12 +1105,18 @@ def results_templates(manifest):
         rows_all += rows
         out[os.path.join("results", "results_%s.csv" % lab)] = to_csv(cols, rows)
     out[os.path.join("results", "results_all.csv")] = to_csv(cols, rows_all)
-    # one plain-text sheet a person can fill in without Excel
+    # one plain-text sheet a person can fill in without Excel (all labs, and the follow-up lab alone)
+    out[os.path.join("results", "results_sheet.txt")] = sheet(manifest, LAB_TITLES)
+    out[os.path.join("results", "results_sheet_followup.txt")] = sheet(manifest, ["followup"])
+    return out
+
+
+def sheet(manifest, labs):
     lines = ["NMU Cutscene Lab Phase 2 - test results (%s)" % VERSION, "",
              "Fill in one line per code. Result: OK / DIFFERENT / CRASH / FREEZE / NOT RUN.",
              "Game version: Ultimate No Mercy 0.87.0    Date:            Tester:", ""]
-    for lab, title in LAB_TITLES.items():
-        lines += ["=" * 78, title, "=" * 78]
+    for lab in labs:
+        lines += ["=" * 78, LAB_TITLES[lab], "=" * 78]
         for st in manifest["stories"]:
             if st["lab"] != lab:
                 continue
@@ -888,8 +1124,7 @@ def results_templates(manifest):
             for t in st["tests"]:
                 lines.append("  %-7s %-60s Result: ______  Notes:" % (t["code"], t["what"][:60]))
         lines.append("")
-    out[os.path.join("results", "results_sheet.txt")] = "\r\n".join(lines) + "\r\n"
-    return out
+    return "\r\n".join(lines) + "\r\n"
 
 
 def to_csv(cols, rows):

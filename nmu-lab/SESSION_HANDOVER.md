@@ -43,8 +43,12 @@ git ls-remote https://github.com/shadynightinteractive/ultimate-no-mercy
   waits in LAB 00, the game writes `snapshot_<time>.rdram.bin` and closes, and `nmu_extract.exe` writes
   `reports\snapshot_<time>\report.txt` + nine CSVs. Byte rule: N64 address `A` is at file offset
   `(A − 0x80000000) XOR 3`.
-* **Labs (Tasks 2–4):** 78 stories, 496 test codes, all from `phase2/tools/labgen.py`. Edit the generator, never
+* **Labs (Tasks 2–4):** 88 stories, 577 test codes, all from `phase2/tools/labgen.py`. Edit the generator, never
   the JSON; `labgen.py --check` in CI catches stale files. `labs/manifest.json` maps codes to TEST_PLAN IDs.
+* **Snapshot 1 (2026-12-15):** the user's first run worked. Its results are in
+  [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md). The tests still needed are the **Follow-up Lab**
+  (`followup_stories()` in labgen, LAB F01–F10, 81 codes, `7 - Install Follow-up Lab.bat`, `NMU-Lab-5-Follow-up.zip`;
+  TEST_PLAN §9). Most older lab stories are retired, but kept in the toolkit.
 * **Validation:** `phase2/tools/storycheck.py` (both compilers, same bytes, lab rules), `extractor/test_extract.py`
   (synthetic snapshot), `tools/test_windows.py` (packaged `.bat` files against `extractor/fake_game.c`, on
   `windows-2022`).
@@ -72,6 +76,7 @@ git ls-remote https://github.com/shadynightinteractive/ultimate-no-mercy
 | Titantron in scenes | `mod/src/tron.c`, `mod/src/media.c:410` |
 | JR / King models | `mod/src/announce.c` |
 | Free camera | `libs/AkiMods/mods/camera/` |
+| Animation file names (from source) | `0x313B` dazed after a move (`lifted.cpp:77029`, state 46); `0x2E70` / `0x2E71` strike reversal (`tools/lift/names.json:18699`, `:18753`); `0x37EE` / `0x37EF` Stunner (`native_test/tools/export.py:20`) |
 | RAM snapshot switches | `exe/WWFNoMercyRecomp/src/main/main.cpp:1531-1560` (`WCW_QUIT_AFTER`), `crash_report.cpp:466-468` (`WCW_QA_STATE` → `<x>.rdram.bin`), `152-167` (`dump_memory`) |
 | Crash / freeze snapshots | `crash_report.cpp:253-264` (`crash_reports\<kind>_<time>_rdram.bin`), folder per `arcade_host.cpp:26-31` |
 | QA stories / scenarios | `qa/stories_test/`, `qa/scenarios/story_*.json`, `qa.ps1` |
@@ -81,18 +86,23 @@ Line numbers are for `7d2809d` (identical at `e070b87`).
 
 ## What to do next
 
-1. Get the review of both pull requests (Phase 1 #1 and the Phase 2 PR).
-2. The user runs the first session (START HERE.txt §4): the snapshot, then LAB A01–A03. They send back the
-   `reports` folder and the results CSV (a PR comment attachment).
-3. Read the report: put the real tables into the references (ANIMATION §1, CAMERA §3, LOCATION marks), change tags
-   where the results settle them (e.g. H1 for the laugh), and keep `SOURCE VERIFIED` / `IN-GAME VERIFIED` apart.
-4. With the snapshot's camera table, plan T-CAM-06 (only shot IDs the table lists); with the marks, T-LOC-03.
-5. Then the remaining labs, and Phase 3 (compiler extensions) on a new branch.
+1. The user runs the **Follow-up Lab** (TEST_PLAN §9 order: F01, F02, F03–F05, F08, F06, F07, then X15, X14, F09,
+   F10, X01, X09, X10). They send back the filled-in `results_followup.csv` and screenshots or video times.
+2. Fold the results into the references: animation names (ANIMATION §2–§3), the place of each new shot (CAMERA §3),
+   the useful marks (LOCATION §4.2), the pairs (INTERACTION §4). Retag from SNAPSHOT 1 / REQUIRES IN-GAME TEST to
+   seen-in-game only with the tester's report.
+3. Then Phase 3 (compiler extensions) on a new branch, when the user asks. Candidates already justified:
+   * rename `laugh` → `dazed`;
+   * names for the newly identified IDs;
+   * the 37 shots as numbers;
+   * marks 11 / 12, 24 → 28 and 98 as named spots;
+   * `"wait"` defaults from glide lengths;
+   * locked shots and waypoint walks in JSON.
 
 ## Known gaps to keep in mind
 
 * The developer's rig notes (`data\storyscenes\…`) are not public: names of animations and shots are second-hand.
-* Animation IDs may play different animations per character: the labs test three character types.
+* Only IDs 18–21 and 24 play different animations per character (snapshot 1); the rest are one file for everyone.
 * The snapshot path reaches the game as an ANSI string (`getenv`); unusual characters in the lab path may fail.
 * An unexplained bubble freeze happened once in upstream QA (2026-11-01).
 * `storyc.py` normally reads two generated, git-ignored headers; `phase2/tools/storylib.py` substitutes the

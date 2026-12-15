@@ -4,6 +4,10 @@ How many characters a Story Mode scene can hold, how they appear, move and leave
 to "interact", and whether they can hold championships or objects. Ultimate No Mercy 0.87.0.
 Tags: see [README.md](README.md#classification-legend).
 
+> **Update after snapshot 1 (2026-12-15):** stock animation IDs 32 + 33 are the two halves of the Stone Cold Stunner
+> and 31 + 36 a strike reversal. Marks 11 / 12 are a face-off 70 units apart, and mark 98 is likely a hiding place.
+> See [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md). These are tested by LAB F02 and F07.
+
 ## 1. Character limits
 
 | Limit | Value | Where it comes from | Tag |
@@ -29,6 +33,7 @@ draw passes. **[NOT SUPPORTED]** in the engine. A mod could draw *extra non-inte
 | Reposition (walk) | `walk` / `run` from a mark to the next mark(s) | SOURCE VERIFIED |
 | Remove one actor | **No command.** The bit is only cleared by a PLACE command (`lifted.cpp:134912`), which clears **all** actors. Workarounds: walk him out through the parking lot's door 3 (mark 74 → 75); give him an entrance on the stage (the compiler drops him from the scene's on-screen list, `storyc.py:456`); or re-place the scene without him. | SOURCE VERIFIED |
 | Hide an actor not yet used | Actors whose bit is clear are drawn hidden (`0x8000` flag, `lifted.cpp:136494-136496`) | SOURCE VERIFIED |
+| Remove one actor (candidate) | Put him on **mark 98**, (0, 1000, −5000), far outside every set. He stays in the scene but should be out of view | SNAPSHOT 1 (coordinates) / REQUIRES IN-GAME TEST (LAB F07) |
 | Swap who an actor is | Not inside a scene: the four men are set up once from the scene's cast (`play_scene_script` 0x29) | SOURCE VERIFIED |
 | Re-cast between scenes | Story roles and `set` (`SO_SET`) change who plays a role for later scenes | DOCUMENTED |
 
@@ -64,8 +69,9 @@ Candidate pairs from the named set (all **[REQUIRES IN-GAME TEST]** for how they
 | Interaction | Status | Why | Tag |
 |---|---|---|---|
 | Handshake, hug, shove | No named animation. The 31 unnamed IDs may contain some (ANIMATION_REFERENCE §3). Two actors still have to be placed on marks at the right distance. | Catalogue unnamed IDs | REQUIRES IN-GAME TEST |
-| Grapple, slam, suplex | Paired animations need the match engine (two wrestlers' holds, positions and timing). Not available in scenes. | no paired-animation code in the scene path | NOT SUPPORTED |
-| Finisher on someone | Same as grapples. The attacker's half alone might be reachable by an animation redirect (ANIMATION_REFERENCE §7). | | NOT SUPPORTED (pair) / REQUIRES IN-GAME TEST (one side) |
+| Grapple, slam, suplex | Paired animations need the match engine (two wrestlers' holds, positions and timing). The scene path has no pairing code. Only stock pairs (below) or a mod redirect can show both halves | no paired-animation code in the scene path | NOT SUPPORTED (as a general feature) |
+| Finisher on someone | **Stone Cold Stunner:** stock IDs 32 (attacker, file `0x37EE`) + 33 (receiver, `0x37EF`), started in the same frame on facing marks 11 / 12 (or 3 / 4). Other finishers: only by a mod redirect of a free ID to the move's files (Phase 3) | | SNAPSHOT 1 / REQUIRES IN-GAME TEST (LAB F02) |
+| Strike reversal | Stock IDs 31 (reverser, `0x2E70`) + 36 (countered striker, `0x2E71`) | | SNAPSHOT 1 / REQUIRES IN-GAME TEST (LAB F02) |
 | Weapon attack | A held weapon is possible (§6); a swing exists (`swing` 28). No hit or damage. | | REQUIRES IN-GAME TEST (look) |
 | A weapon thrown into the ring during a match | "Not possible" per the authoring guide | `mod/stories/README.md:210-211` | DOCUMENTED |
 | Referee bump or swap | No referee exists in a match | `mod/stories/README.md:317-321` | DOCUMENTED |
@@ -130,4 +136,5 @@ None of these is needed for visual cutscenes. They change saved story state; use
 | I1 | Distance between spots 1 and 2 in each place: does a punch connect visually? | T-INT-01 |
 | I2 | How a carried belt looks in each pose | T-INT-02 (needs a pack with a belt byte) |
 | I3 | Which stock animations hold which object; the list of object kinds | T-INT-03 |
-| I4 | Unnamed IDs that read as handshakes, hugs or shoves | T-ANI-02 |
+| I4 | Unnamed IDs that read as handshakes, hugs or shoves | T-ANI-02: LAB F03–F05 |
+| I5 | Do the stock pairs (32 + 33, 31 + 36) line up on marks 11 / 12 or 3 / 4? | T-INT-04: LAB F02 |
