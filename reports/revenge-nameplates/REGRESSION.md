@@ -1,5 +1,39 @@
 # v0.1.1 · Windows x64 görsel düzeltme
 
+## Dağıtım sonrası kontroller · BUILD VERIFIED
+
+[Windows x64](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49522900572) · [v0.1.1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.1-6ea1293cf45f) · [Windows x64 ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.1-6ea1293cf45f/Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip). Derleme kodu `6ea1293cf45f9b1fa7fa5c10ba40fff11403f512`. Yalnızca rapor içeren sonraki commit dağıtım kodunu değiştirmez.
+
+| Dosya | SHA-256 |
+|---|---|
+| ZIP (5701582 bayt) | `7b1067e32ef2ab9c6a36b94f518f74a80b4ba38c758ff2cc7d784e3d984f7ea5` |
+| unm_plates.nrm | `e091b0603c5ecfda8f14ad5c3bd83ffdb6fc88e16c740ae5d4a24f8314de8ad3` |
+| unm_plates.dll | `b115961a1494122539c437a6c6ebfe2a9e4b092be3640a1819d4908b11df7393` |
+| ri_cli.exe | `052d2b2e9688c5d52add4dffa2cf03b052170ac262f969872d4ec82dcdd3490b` |
+| Ultimate No Mercy Importer.exe | `d0b64051d6cddbce2b826df336b1206517540bf61a2db922e3aa685f8e63d9c9` |
+
+GitHub Actions koşusu 49522900572 başarılı. Ayrı tam oyun derlemesi kapsam dışıydı. [Actions arşivi](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49522900572/artifacts/16869997131) ve yayımlanan ZIP tekrar indirildi. İki arşivin 24 dosyası bayt düzeyinde aynı. Arşiv bütünlüğü, iki EXE ve DLL’nin x64 mimarisi, NRM sürümü, üç iç dosya, iki yükleyicinin gömülü özetleri, lisanslar ve paket listesi denetlendi. ROM, çıkarılmış oyun dokusu ve oyun EXE’si yok. Bilinen erişim belirteci kalıplarına rastlanmadı.
+
+Yayımlanmış arayüz özel Wine kopyasında üç sekme ve altı isimlik satırıyla açıldı. Onay pencereleri üzerinden v0.1.0 → v0.1.1 ve Son işlemi geri al düğmeleri çalıştı. Eski DLL, NRM, altı doku ve altı profil özeti geri geldi. Yayımlanan CLI ile dosya değişikliği reddi, özgün ön sürümden atamalarla yükseltme, kısmi güncelleme kurtarma ve koruma testleri de geçti.
+
+**İlk dağıtım koşusu başarısız** — Güncelleme sonrası gerçek arena 10'da maç başladı. İlk video kaydı 14,9 saniyede kesildi. Test sürücüsünün otomatik kapatma isteği tamamlanmadı ve süreç zaman aşımıyla durdu. Kayıtta 420 video örneği, 341 çerçeve değişimi ve iki ilk yazı karesi var. Ön liste özetleri video sırasında aynı. Bu, son görüntünün doğru çıktığını kanıtlamaz. Önceki sürümdeki ayrı SuperBrawl kapanış olayıyla aynı neden varsayılmıyor. Gerçek Windows’ta normal çıkış ve yeniden açılış da sınanmalı.
+
+**Tekrar ve ayrıştırma** — Aynı C kopyasında tanı günlüğü açık tekrar denemesinde de oyun durumu maç aşamasına geçti, görüntü kaydı 17,6 saniyede kaldı ve otomatik çıkış zaman aşımına uğradı. İki kez de işlem sona erdikten sonra önceki çift geri yüklendi. Bunlar kullanıcıdaki yeşil kareyle aynı belirti değildir. Stok kontrolü aynı aşamada görüntü verdi ve normal kapandı.
+
+B tabanının bağımsız bir deneme kopyasında aynı v0.1.0 ve ardından yayımlanan v0.1.1 kuruldu. Aynı DLL ve NRM özetleriyle, tanı açıkken Nitro’da Triple H klibi, ortalanmış isim, solma ve The Rock’ın girişi izlendi. 420 video örneğinde komutlar korundu, 354 çerçeve değişimi görüldü. Bu kayıt ikinci girişte süre sınırına geldi ve normal kapandı.
+
+Bağımsız kopyada daha uzun ikinci koşu da normal kapandı. Triple H ve The Rock’ın klipleri, turuncu isimlikleri, aradaki solma, maç başlangıcı ve devam eden oyun görüntüleri incelendi. 420 video örneğinin liste özeti değişmedi. 394 çerçeve değişimi ve iki ilk yazı karesi görüldü. bad_mtx, bad_owner ve bad_frame sıfırdı. C’de v0.1.0’a geri dönünce aynı arena, güreşçiler ve görüntü aralığıyla maça geçildi ve süreç normal kapandı.
+
+C yeniden yayımlanan v0.1.1’e yükseltildi. Bu kez tanı kapalıyken 0,7 saniyelik görüntü aralığında iki giriş, maç ve normal kapanış görüldü. Son geri almada 14 dosya özeti eşleşti. Tanı dışında örnekleme aralığı ve zamanlama da değiştiği için tanı kodu ile kapanış arasında nedensellik kanıtlanmadı. Normal oynarken tanı klasörlerini kullanmayın. İnceleme için kısa çalıştırmaları tercih edin.
+
+## İlave yerel oyun kayıtları
+
+- Starrcade takım kemeri senaryosunda dört katılımcı, The Rock ve Kane’in ayrı girişleri ve maç ekranı görüldü. Kane’in 532 çeyrek piksel genişliğindeki adı büyümedi. Ortak takım ismi ve aynı anda birden fazla isim gösteren her olası düzen doğrulanmadı. İlk senaryo anlatımda kaldı. Anlatı sayfası olmayan test senaryosuyla maça ulaşıldı.
+- SuperBrawl’da normal maçın ilk girişinde Triple H ve Stephanie McMahon, ikincisinde Stone Cold ve Steve Austin iki satırla gözlendi. 394 çerçeve değişimi, 2 ilk kare ve 420 video örneği. Her iki girişten sonra maça geçildi.
+- Nitro’da sanal kumanda ile giriş atlandı. Girişten doğrudan maç başlangıcına geçildi. Havoc’ta ilk giriş kısaltıldı, ardından The Rock’ın videosu ve isimliği göründü. İlk denemede kare atlandığı için aktif yazının her anında atlama sınanmadı.
+- Aynı süreçte RAW (0) ve Nitro (10) art arda oynandı. QA demo maçındaki mod −6, durum 2 örnekleri sırasıyla 1256 ve 268. İkinci maçta Nitro sahnesi geldi. Bu koşu iki tam giriş içermiyor. WM2000 (13) ayrı bir süreçte denendi. Gerçek ECW kurulumu ve kullanıcıya ait dosyalar mevcut değildi.
+- Gözlem modunda Nitro’nun özgün WWF grafiği görüldü. 299 isimlik ve 407 video örneğinde ön komut listesi aynı kaldı. Tam ekran seçeneği kapalı Bash koşusunda 394 çerçeve, 2 ilk kare ve sıfır tam ekran video örneği vardı. Bu ayar yalnızca pano ayrımı için kullanıldı.
+
 [İnceleme ve A/B sonuçları](V0_1_1_VISUAL_HOTFIX.md). Önceki 0.1.0 kayıtları aşağıda tarihsel karşılaştırma için saklanır.
 
 | Sınama | Sonuç |

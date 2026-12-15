@@ -1,5 +1,9 @@
 # Revenge Nameplates v0.1.1 · Görsel inceleme
 
+**BUILD VERIFIED** · [Windows x64](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49522900572) · [v0.1.1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.1-6ea1293cf45f) · [Windows x64 ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.1-6ea1293cf45f/Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip)
+
+Paket SHA-256 `7b1067e32ef2ab9c6a36b94f518f74a80b4ba38c758ff2cc7d784e3d984f7ea5`. Derleme kodu `6ea1293cf45f9b1fa7fa5c10ba40fff11403f512`. [Dağıtım ve geri dönüş testleri](REGRESSION.md).
+
 Windows x64 taşınabilir 0.87.0, PR [#6](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/6). Başlangıç 5eaa870800ff79dd24eb845d0282a8cf2ada6269. Karşılaştırma sürümü d4090d75b8a7dd5b42dd6a81b0f81479a5513718. Testler özel kopyalarda yapıldı. Oyun görselleri ve ROM verileri depoya eklenmedi.
 
 ## Windows bulguları ve kanıt düzeyi

@@ -1,5 +1,11 @@
 # Release history
 
+## 2026-12-15 · Revenge Nameplates [v0.1.1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.1-6ea1293cf45f)
+
+[Windows x64](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49522900572) · [Windows x64 ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.1-6ea1293cf45f/Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip) · SHA-256 `7b1067e32ef2ab9c6a36b94f518f74a80b4ba38c758ff2cc7d784e3d984f7ea5`
+
+Build 6ea1293cf45f9b1fa7fa5c10ba40fff11403f512. In-place update from the published 0.1.0, native graphics state replay and optional traces. Physical Windows green corruption remains open. The previous prerelease stays available.
+
 ## 2026-12-15 · [Revenge arena nameplates 0.1.0 Windows x64 preview](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.0-d4090d75b8a7)
 
 [ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.0-d4090d75b8a7/Ultimate-No-Mercy-Revenge-Nameplate-Update-Windows-x64.zip) · 5,659,408 bytes · SHA-256 `866978ff9a72262c14ff05e142940558142f2364cfa751012e613e571ff611b9`. Target d4090d75b8a7dd5b42dd6a81b0f81479a5513718.
