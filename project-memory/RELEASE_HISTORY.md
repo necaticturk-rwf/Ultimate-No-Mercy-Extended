@@ -1,5 +1,11 @@
 # Release history
 
+## 2026-12-15 · [Revenge arena nameplates 0.1.0 Windows x64 preview](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.0-d4090d75b8a7)
+
+[ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.0-d4090d75b8a7/Ultimate-No-Mercy-Revenge-Nameplate-Update-Windows-x64.zip) · 5,659,408 bytes · SHA-256 `866978ff9a72262c14ff05e142940558142f2364cfa751012e613e571ff611b9`. Target d4090d75b8a7dd5b42dd6a81b0f81479a5513718.
+
+[Windows x64](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49463175501) passed. The separate [Actions artifact](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49463175501/artifacts/16842618673) was downloaded via the GitHub connector and verified at 5,616,282 bytes, SHA-256 `ebf0610a8e87ef3d09fa37891b2ddb6afc57ff4170c26448929274051eb1aa64`. All 23 member files matched the public download byte for byte. The package includes the Turkish guide, GUI and developer CLI, native DLL and NRM, reports and notices. No game EXE, game content or ROM is distributed.
+
 2026-12-14 · [ECW House Party Arena Importer Windows x64 prerelease](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/ecw-house-party-arenas-v1.2-54968e347234) · [ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/ecw-house-party-arenas-v1.2-54968e347234/Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64.zip).
 
 Tag ecw-house-party-arenas-v1.2-54968e347234 targets 54968e3472340068dcdac3fac438e4eafd2f7e0f. Download verified, 5,080,617 bytes, 13 files, SHA-256 `35232b8cef089ffbd2de92adf7c1b2ff5f2116f5ebfd37bc191dde6e6731e816`. [Actions archive](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49388722739/artifacts/16807369316) uploaded. Its separate storage redirect returned HTTP 403. Verification used the release ZIP.

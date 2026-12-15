@@ -29,3 +29,28 @@ The suite checked one profile, all six, duplicate ID rejection, repeated install
 4. 4:3 ve 16:9 kullanın. SuperBrawl düşüşü, Havoc dönüşü ve Starrcade saydamlığına bakın. Müzik, video ve kamerayı kontrol edin.
 5. Bir arenaya farklı isimlik atayın. Oyunu yeniden açın. WWF’ye dönün ve işlemleri geri alın. Önceki seçim geri gelmeli. Eklenti kurulumu geri alındığında özgün girişler çalışmalı.
 6. Güreşçi ve arena sayılarını, ECW ve WM2000 arena seçimlerini, kayıtları, hikâyeleri, özel içerikleri ve kontrolcüleri önceki kopyayla karşılaştırın.
+
+## Published build · 2026-12-15
+
+[PR #6](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/6) · [Windows x64 run 49463175501](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49463175501) · [Preview release](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.0-d4090d75b8a7)
+
+**BUILD VERIFIED** at d4090d75b8a7dd5b42dd6a81b0f81479a5513718. Windows 2022 passed the original reader, polish recovery, roster scan, missing-source and synthetic nameplate tests. Downloaded both the Actions artifact and release ZIP. The archive checksums match their respective publication records and all 23 payloads agree exactly. Checked PE32+ x64 machines, nested NRM contents, sidecar hashes in both importer binaries, profile catalog, documentation and license allowlist. The public release CLI passed the complete private test suite above. Its GUI passed the three-tab Win32 smoke test.
+
+**IN-GAME VERIFIED** in additional local runs. A Regular singles match selected Halloween Havoc via the live arena page. STEVE AUSTIN retained the secondary STONE COLD line. A virtual Start input during Nitro Rumble step 3 moved to step 30 and the match started with no stale caption. A four-controller Lumberjack tag setup reached steps 3, 9, 15, 21 and then play. Scripted input cut the entrances short. Further attempts did not yield a reliable capture of paired captions. These checks do not establish full team, late-skip or manager support.
+
+### Release ZIP installed into an isolated game copy
+
+Installed all six from the downloaded release CLI. Checked the two published mod files and twelve local profile files against the installation manifest. No manual override was present. Each run started a new game process with the equivalent of the existing entrance Rumble scenarios, qa_mode 2, qa_arena set to target + 1, qa_w1 1 and qa_rr_first 261. Checked native frame captures and the state CSV. Each row below reached both entrance steps 5 and 11, then mode −2 and match_state 2. No bad_mtx, bad_owner or bad_frame counter increased.
+
+| Arena | First entrant | Second entrant | Observation |
+|---|---|---|---|
+| 10 | THE ROCK | HOLLYWOOD HOGAN | Nitro metal strip and orange background, long name fits |
+| 11 | THE ROCK | HOLLYWOOD HOGAN | Halloween Havoc mark and sliding title |
+| 12 | THE ROCK | HOLLYWOOD HOGAN | Two palms flank the text |
+| 14 | THE ROCK | HOLLYWOOD HOGAN | Souled Out logo and gold band |
+| 15 | THE ROCK | HOLLYWOOD HOGAN | SuperBrawl wordmark flips and drops, text bounces separately |
+| 16 | THE ROCK | HOLLYWOOD HOGAN | Starrcade logo and shaded transparent band |
+
+One timed SuperBrawl run entered play but stalled after the automatic quit request under Wine. A repeat from a separate game copy with the same released mod reached play and returned normally. A final incomplete screenshot at shutdown was excluded. All six have successful runs with normal returns. The cause of the earlier shutdown stall is unknown.
+
+Rollback with the release CLI moved exactly the 14 files back to transaction backup. All backup hashes matched. Restarted in Monday Nitro. The hook did not load, both original WWF captions returned, the match started and the process exited normally. This post-release evidence supplements the earlier regression notes inside the ZIP.
