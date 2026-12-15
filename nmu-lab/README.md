@@ -61,6 +61,7 @@ game. Test results quoted from the repository are the original developer's, and 
 | File | Contents |
 |---|---|
 | [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md) | **The runtime tables from snapshot 1**: animation values, the laugh explanation, 37 unused camera moves, all 99 marks, stage and victory tables |
+| [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) | **Community projects** (AkiMods, aki_n64_decomp, VPW Studio, Marty Monero's move format, …): what is reusable for Story Mode, ranked, with licences |
 | [RESEARCH_REPORT.md](RESEARCH_REPORT.md) | Executive summary, upstream check, architecture, findings by area, opportunities, **prioritized roadmap** |
 | [CAMERA_REFERENCE.md](CAMERA_REFERENCE.md) | Camera op, every known shot ID by place, targeting, glides and cuts, free camera, custom coordinates |
 | [ANIMATION_REFERENCE.md](ANIMATION_REFERENCE.md) | Scene animation IDs 0–60, the resolution pipeline, taunts, walking, the **laugh / Vince McMahon** issue |

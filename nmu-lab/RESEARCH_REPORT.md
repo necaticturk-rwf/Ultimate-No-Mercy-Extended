@@ -329,6 +329,18 @@ this fork**. Both story compilers are inside the program: the game compiles stor
 | 8 | **More animations, synchronized moves** | (a) Any of the game's own animation files through a spare scene animation entry (`actor_animation_file`, values `0x2DD9`–`0x4C02`, `lifted.cpp:74332`); a move → file catalogue from the move records. (b) Pairs: attacker and receiver files on two characters in the same frame, at positions from priority 1 (F02 checks the stock pair alignment). (c) **New animation data: feasibility promising, not ruled out.** The program already loads animations that are **not in the game** from wrestler folders ("folder animations": `arcade_wrestlers.cpp:2618-2660`, `recomp_arcade_anim_meta` / `_rom` / `_read`; numbers given out from a pool). Present since the first public release (`f419672`), so in 0.87.0 | SNAPSHOT_1 §2; `native_test/tools/export.py`; `importer-research/` | (a)(b) SOURCE VERIFIED mechanism; (c) spike: can a scene entry name a folder-animation number, and how NMU would make the motion |
 | 9 | **Audio, lighting, effects** | Music: the program's media functions are open to any mod (`RECOMP_IMPORT("*", …)`, e.g. `recomp_arcade_entrance_media`, `hooks_recomp.c:59`). Lighting: the per-frame `ease_light_colour` target (`lifted.cpp:136794-136806`). More sounds: the game's sound function with other IDs. Shake: priority 4 | EFFECTS_REFERENCE | Spike per item |
 
+**External research (2026-12-15, [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md)) refines this table:**
+
+* **Priority 2:** a half turn is 2048 facing units (independent confirmation).
+* **Priorities 3–4:** a second custom-camera path. The bundled F6 camera mod's override of `CAMERA_MATRIX` (hook
+  `func_80001580`) is proven in the shipped game. Named framing helpers come from the match camera's rules.
+* **Priority 8:** the pair rule. The receiver plays the attacker's file + 1 and stands 73.5 units in front, facing
+  back. Unused complete stock moves (e.g. 0x40D5) are playable in scenes now.
+* **Priorities 9–10:** UNM's own move libraries (Revenge, WrestleMania 2000) and folder animations already import
+  motion for matches. For scenes the open point is a hook on `actor_animation_file` (`0x800E609C`) for pool numbers
+  above 0x4C02. The animation format is fully documented.
+* **Priorities 5–6:** upstream `aki_modelimport` is not compatible with 0.87.0.
+
 **Other limits, now feasibility questions rather than "not supported":**
 
 | Limit | What is known | Next step |

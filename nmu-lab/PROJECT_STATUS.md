@@ -92,5 +92,5 @@ cameras and controlled moves, 5 walking paths, 6 environments (Commissioner's Of
 | Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
 | Scene-only story nodes (a segment without a match) | Optional; needs a main-mod change, so an upstream question / keep throw-away matches | Keep throw-away matches for now |
-| Start of roadmap step 1 (add-on: priorities 1–3) | Now / after more tests | NMU's go-ahead needed; no test is required first |
+| Start of roadmap step 1 (add-on: priorities 1–3) | Now / after more tests | NMU's go-ahead needed; no test is required first. Scope refined by EXTERNAL_RESEARCH §3 (second camera path via the F6 mod's matrix override) |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |

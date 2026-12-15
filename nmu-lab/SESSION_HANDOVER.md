@@ -103,6 +103,10 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
   with `libs/AkiMods/build.ps1`'s flags.
 * `mod_binary.bin` and `mod_syms.bin` matched the shipped `assets/mods/aki_camera.nrm` byte for byte.
 
+**External research (2026-12-15).** [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) ranks what community projects offer.
+Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
+(roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
+
 **Next, on the user's go-ahead: roadmap step 1.**
 1. Write the add-on (priorities 1–3).
    * Hooks: `run_scene_commands` `0x8010D29C`, `put_scene_slot_on_mark` `0x8010CE9C`, frame hook `func_800012B0`.
