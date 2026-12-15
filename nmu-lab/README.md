@@ -1,10 +1,31 @@
-# NMU Cutscene Lab — Phase 1: Engine Research
+# NMU Cutscene Lab — Engine Research and Verification
 
-Research archive for **NMU Cutscene Lab**, the No Mercy Universe project that aims to turn Ultimate No Mercy's
-Story Mode scene engine into a cutscene production tool for weekly shows and PPV segments.
+Research archive for **NMU Cutscene Lab**, the No Mercy Universe project that expands what Ultimate No Mercy's
+**existing Story Mode JSON system** can do in the game for weekly shows and PPV segments.
+
+The target capabilities:
+
+* new environments;
+* imported gameplay animations and wrestling moves;
+* synchronized interactions;
+* custom cameras, positions and paths;
+* belts and props;
+* audio, lighting and effects.
+
+There will be no standalone studio, editor or separate application, and existing stories stay compatible. The roadmap
+is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
 
 Phase 1 is **research only**. Nothing in the game, the mod, the compilers or the tools was changed. Every file in
-this directory is documentation.
+this directory (outside `phase2/`) is documentation.
+
+**Phase 2** (`phase2/`, branch `nmu/cutscene-lab-phase2`) adds a Windows **verification toolkit** built on this
+research: a memory snapshot tool that needs no game change, and 78 test stories (Camera, Animation, Location and
+Interaction, Experimental labs) with results forms, packaged as ZIP downloads by GitHub Actions. It is
+statically validated against the game's 0.87.0 story compilers. Start with [phase2/README.md](phase2/README.md).
+
+**Snapshot 1** (2026-12-15) is the first in-game result. The snapshot tool worked with the distributed 0.87.0
+program and read every scene table: [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md). It retired most of the Phase 2
+labs. The tests still needed are the 10 stories of the **Follow-up Lab** (TEST_PLAN §9).
 
 ## Baseline
 
@@ -30,6 +51,7 @@ Each finding carries exactly one of these tags:
 | **[REQUIRES IN-GAME TEST]** | The code mechanism is known, but the visible result depends on ROM data that is not in the repository, or on rendering. Somebody has to look at it in the game. |
 | **[NOT SUPPORTED]** | The code shows that the current command set cannot do it. It would need engine or mod changes. |
 | **[UNKNOWN]** | No evidence either way. |
+| **[SNAPSHOT 1]** | *(added after Phase 2)* A value read from the running game's memory by the user's first snapshot (2026-12-15). In-game data, but **not** a visual check: how it looks stays REQUIRES IN-GAME TEST. |
 
 **Nothing in this phase was tested in-game.** The container used for the research had no ROM, no Windows build and no
 game. Test results quoted from the repository are the original developer's, and they are marked [DOCUMENTED].
@@ -38,6 +60,8 @@ game. Test results quoted from the repository are the original developer's, and 
 
 | File | Contents |
 |---|---|
+| [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md) | **The runtime tables from snapshot 1**: animation values, the laugh explanation, 37 unused camera moves, all 99 marks, stage and victory tables |
+| [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) | **Community projects** (AkiMods, aki_n64_decomp, VPW Studio, Marty Monero's move format, …): what is reusable for Story Mode, ranked, with licences |
 | [RESEARCH_REPORT.md](RESEARCH_REPORT.md) | Executive summary, upstream check, architecture, findings by area, opportunities, **prioritized roadmap** |
 | [CAMERA_REFERENCE.md](CAMERA_REFERENCE.md) | Camera op, every known shot ID by place, targeting, glides and cuts, free camera, custom coordinates |
 | [ANIMATION_REFERENCE.md](ANIMATION_REFERENCE.md) | Scene animation IDs 0–60, the resolution pipeline, taunts, walking, the **laugh / Vince McMahon** issue |
@@ -51,6 +75,8 @@ game. Test results quoted from the repository are the original developer's, and 
 | [TEST_PLAN.md](TEST_PLAN.md) | The in-game tests that settle the open questions, in priority order |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Phase status, open questions, risks, decisions needed |
 | [SESSION_HANDOVER.md](SESSION_HANDOVER.md) | How to continue this work in a new session |
+| [phase2/README.md](phase2/README.md) | **Phase 2:** the verification toolkit (snapshot tool, labs, packages, static validation) |
+| [phase2/windows/START HERE.txt](phase2/windows/START%20HERE.txt) | Phase 2: the Windows instructions the tester reads |
 
 ## Headline findings
 

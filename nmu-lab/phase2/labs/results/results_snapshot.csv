@@ -1,0 +1,2 @@
+﻿Code,Story file,Menu name,Test plan IDs,What is tested,Expected (source / docs),Record,Result (OK / DIFFERENT / CRASH / FREEZE / NOT RUN),What you saw,Video time,Notes
+00-01,nmu_00_snapshot.json,LAB 00 SNAPSHOT,T-ANI-01 T-ANI-01b T-CAM-01 T-LOC-01 T-VIC-01,Snapshot scene reached before the timer,The game closes by itself while this bubble is up; the launcher then writes the report.,Did the report open? Its first section says whether the scene tables were loaded.,,,,

@@ -1,0 +1,255 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Ring marks no compiler uses",
+ "menu": "LAB F07 NEW MARKS",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "vin": [
+   "vince_mcmahon",
+   "shane_mcmahon"
+  ],
+  "chy": [
+   "chyna",
+   "lita"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "vin",
+       "at": 2
+      },
+      {
+       "who": "chy",
+       "at": 3
+      },
+      {
+       "who": "rck",
+       "at": 4
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "say": "FOLLOW-UP F07: NEW RING MARKS\nA: start"
+    },
+    {
+     "say": "F07-01  All four on marks 29, 30, 31, 32\nA: go"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 29
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "mark": 30
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "mark": 31
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 32
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv",
+      "vin",
+      "chy",
+      "rck"
+     ]
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "F07-01  Screenshot. A: next"
+    },
+    {
+     "say": "F07-02  Marks 82 and 83 (corners?)\n{stv} on 82, {rck} on 83. A: go"
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "who": "chy",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 82
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 83
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "F07-02  Screenshot. A: next"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F07-03  {rck} to mark 13\n(far off, height 180) A: go"
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 13
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "F07-03  Is {rck} visible? A: next"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F07-04  {rck} to mark 15\n(far off, floor) A: go"
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 15
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "F07-04  Is {rck} visible? A: next"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "camera": 63,
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F07-05  {rck} to mark 98\n(the hiding place?) A: go"
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 98
+    },
+    {
+     "wait": 90
+    },
+    {
+     "say": "F07-05  Is {rck} visible? A: next"
+    },
+    {
+     "say": "F07-06  {rck} back from mark 98\nto spot 2. A: go"
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "End of F07. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

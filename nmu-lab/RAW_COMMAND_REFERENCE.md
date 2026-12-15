@@ -23,6 +23,13 @@ Commands live in ovl_b at `0x80125CF8` (`scene_script_commands`); a scene starts
 
 Frame rate: the stories README states "60 a second" (`mod/stories/README.md:255`). **[DOCUMENTED]**
 
+**Notation (erratum, Phase 2).** Opcode names write the low nibble as a letter: `0x1P` (place P), `0x3K`, `0x4N`,
+`0x5E`, `0x6M`, and `0x2A` for the actor command, where **A stands for the actor number 0–3**. Because A is also a
+hex digit, `0x2A` must not be read as a byte: the actor command's byte 0 is `0x20`–`0x23` (`0x2N` below). Phase 1
+examples that wrote raw bytes `2A …` / `2B …` for "actor A / actor B" were wrong and are corrected to `20 …` /
+`21 …` in this file, INTERACTION_REFERENCE.md and TEST_PLAN.md. A raw `2A` byte is actor 10, which §5.3 lists
+as dangerous.
+
 ## 2. How the interpreter runs
 
 * `run_scene_commands(position)` resets the scene's per-call state (running effect -1, light ease step 4, question
@@ -42,7 +49,7 @@ Frame rate: the stories README states "60 a second" (`mod/stories/README.md:255`
 |---|---|---|---|---|---|---|
 | `0x00` | END | `00 xx xxxx` | Ends the script. When the scene is being skipped it also forces a full fade (`scene_fade_target = screen_fade = 0xFF`). | — | `lifted.cpp:135048-135055` (`block_79`) | SOURCE VERIFIED |
 | `0x1P` | PLACE | `1P WW TTTT` | Sets `match_rules = 0x200000`, `match_flags = 0`, clears the on-screen mask, applies transition `T`, then `set_scene_stage(scene)`. Scene index: P 0–5 → P; 6 → venue + 6 (the match arena's stage); 7 → venue + 0x10 (its ring); 8 → venue + 0x10 with `match_flags = 0x10000` (the ring without the announce table / cage flag); **9–15 → P (undocumented)**. | byte 1 | `lifted.cpp:134891-134941` | SOURCE VERIFIED |
-| `0x2A` | ACTOR | `2A WW MMNN` | Actor A (0–3) goes on screen, scene animation `NN` (byte 3), mark `MM` (param >> 8). Animation flags `& 0x700` → an entrance (`start_scene_entrance`); otherwise the actor is put on the mark; flags `& 0x800` → a walk (see §5). | byte 1; 0xFF = until the animation (or walk) ends, or A | `lifted.cpp:134963-135017`, wait `137187-137210` | SOURCE VERIFIED |
+| `0x2N` | ACTOR | `2N WW MMNN` | Actor N (0–3; byte 0 is `0x20`–`0x23`) goes on screen, scene animation `NN` (byte 3), mark `MM` (param >> 8). Animation flags `& 0x700` → an entrance (`start_scene_entrance`); otherwise the actor is put on the mark; flags `& 0x800` → a walk (see §5). | byte 1; 0xFF = until the animation (or walk) ends, or A | `lifted.cpp:134963-135017`, wait `137187-137210` | SOURCE VERIFIED |
 | `0x3K` | TEXT | `3K WW TTTT` | Text box kind K, text id T. Compiler uses K = 0 (speech bubble, top) and K = 2 (narration page on black). K = 3 / 4 "bottom" per notes. | byte 1; 0xFF = until A; n = closes after n frames | `lifted.cpp:134957-134962`, wait `137157-137184` | SOURCE VERIFIED (kinds 3/4: DOCUMENTED) |
 | `0x4N` | QUESTION | `4N xx TTTT` | A question with N options (the last N lines of text T). Text box kind = N \| 0x80. The answer (0-based) goes to `scene_choice` `0x80097ED2`. | **forced 0xFF** (the wait byte is ignored) | `lifted.cpp:134943-134955`, answer `137272-137299` | SOURCE VERIFIED |
 | `0x5E` | EFFECT | `5E WW xxxx` | Effect E (0–15). See [EFFECTS_REFERENCE.md](EFFECTS_REFERENCE.md). | effects 0, 1, 2, 7, 8: **never** wait (forced 0); others: byte 1 | `lifted.cpp:135103-135160`, per-frame `137300-137346` | SOURCE VERIFIED |
@@ -77,7 +84,7 @@ actor nibble above 3 checks the wrong actor.
 the scene runs through in one frame. **[SOURCE VERIFIED]** Whether a given story makes its scenes skippable
 depends on the caller. **[UNKNOWN]** for each context.
 
-## 5. Undocumented behaviour of `0x2A` (actor)
+## 5. Undocumented behaviour of `0x2A` / `0x2N` (actor)
 
 ### 5.1 Walks with waypoints
 
@@ -89,7 +96,7 @@ For an animation with flag `0x800` (walk 10, run 22), the interpreter **looks at
 * The walk target slot (`slot a + 4`) is put on `mark + 1`. Each time the actor reaches its target, the per-frame wait
   moves the target to the next mark (`mark + 2`, `mark + 3` …) until the final mark (`lifted.cpp:137192-137201`).
 
-So `2A FF 460A` followed by `2A 00 490A` should walk actor A through marks 0x47, 0x48 and 0x49. The marks must be
+So `20 FF 460A` followed by `20 00 490A` should walk actor 0 through marks 0x47, 0x48 and 0x49. The marks must be
 **consecutive in the mark table**. The compilers only ever emit one command, so this is reachable with `raw` only.
 **[SOURCE VERIFIED] mechanism, [REQUIRES IN-GAME TEST] for the path it takes.**
 
@@ -161,6 +168,6 @@ These follow from the source. None has been tried in the game.
 | Wait for a camera glide to finish | `60 FF 004E` | Shot 78, wait until the move ends |
 | Effect 6 (lights) for 120 frames | `56 78 0000` | Stage / ring use expected; backstage result unknown |
 | Cut to the stage of venue index (P − 6) | `19 00 0002` … `1F 00 0002` | See LOCATION_REFERENCE §3 |
-| Two-leg walk | `2A FF 460A`, `2A 00 490A` | Marks 70 → 73 must be consecutive |
+| Two-leg walk | `20 FF 460A`, `20 00 490A` | Actor 0; marks 70 → 73 must be consecutive |
 
 Each must be checked with the test plan before production use.

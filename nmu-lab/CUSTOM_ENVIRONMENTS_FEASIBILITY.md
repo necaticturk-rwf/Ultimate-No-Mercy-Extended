@@ -58,6 +58,12 @@ the original set's.
 
 ### Option B — Re-dress plus custom marks and custom camera positions
 
+> **Superseded (2026-12-15).** Custom positions and cameras no longer need engine patches. A separate add-on mod
+> writes the characters' place slots and the scene camera (RESEARCH_REPORT §7.3, priorities 1–4), so a room's spots
+> and shots are not tied to the base set. The re-dress itself (Option A) needs a delivery route: its redirection
+> lives in the main mod, which cannot be rebuilt here (§7.1, priority 6).
+
+
 Option A, plus:
 
 * **Marks:** story.c already rewrites ovl_b tables while a story runs (scripts; five animation entries) and restores
@@ -108,7 +114,7 @@ changes the original game's stories).
 
 ## 4. Recommendation
 
-1. **Phase 2 prototype:** Option A on one set, with a placeholder mesh (a coloured box room) to prove the
+1. **Prototype (roadmap priority 6, RESEARCH_REPORT §7.3):** Option A on one set, with a placeholder mesh (a coloured box room) to prove the
    redirection on a backstage index and that marks and shots still work.
 2. **Then** real office art in the No Mercy style.
 3. **Then** Option B's custom marks and camera positions, once the mark coordinates of the chosen set are dumped

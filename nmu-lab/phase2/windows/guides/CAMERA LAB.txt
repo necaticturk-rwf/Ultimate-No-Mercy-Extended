@@ -1,0 +1,30 @@
+NMU CUTSCENE LAB - CAMERA LAB (LAB C01 ... C15)
+===============================================
+Tests the 44 documented scene camera shots (CAMERA_REFERENCE.md section 3), place by place, the ring
+first. No other camera number is used: undocumented numbers are not tried.
+
+THE STORIES
+  Two stories per place, ring first (C01, C02), then the stage, hall, locker room, boiler room,
+  pool hall and parking lot:
+    LOCK+TRK  every shot twice. LOCKED: the camera command with nobody to follow (raw 6000SSSS).
+              TRACKING: the story's normal camera step, which follows the Superstars named.
+              Compare the two: does tracking re-aim the camera?
+    GLIDE     every shot with "wait until the camera stops" (raw 60FFSSSS). After you press A at
+              "NEXT: CAM ...", keep your hands off: the scene waits for the camera move to end. A glide
+              shows its whole path; a cut ends at once. (Pressing A during the move ends the wait early.)
+  C15         the F6 free camera during scenes: with a bubble up, during a 12-second hold, and when the
+              scene cuts to another shot while F6 is on. Ring, then hall.
+
+  Cast: Steve Austin (named {lead}) and The Rock ({foil}); stand-ins Triple H and The Undertaker.
+  Each bubble shows the test code, "CAM <number>", the place, LOCKED / TRACKING / GLIDE-WAIT, and which
+  marks the shot was made for ("close m3" = a close shot of whoever stands on mark 3).
+
+WHAT TO RECORD
+  For every code: a screenshot (or the video time), who is in frame, cut or glide. For GLIDE codes: how
+  many seconds the camera moved (0 = a cut). For C15: did the free camera move, did the picture stay
+  right, did the bubble stay, did the scene's cut take the camera back?
+
+F6
+  With a keyboard, the game ignores A while F6 is on: press F6 again first. A controller's A works.
+
+@@STORY LIST@@

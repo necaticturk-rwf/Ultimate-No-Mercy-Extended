@@ -1,0 +1,199 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Two-man animations in a scene",
+ "menu": "LAB F02 STUNNER+PAIRS",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "mark": 11
+      },
+      {
+       "who": "rck",
+       "mark": 12
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F02: TWO-MAN ANIMATIONS\n{stv} attacks, {rck} receives.\nA: start"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 11
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 12
+    },
+    {
+     "camera": "two",
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F02-01  STUNNER 32 + 33, marks 11 / 12\nSame frame. A: play"
+    },
+    {
+     "who": "stv",
+     "do": 32
+    },
+    {
+     "who": "rck",
+     "do": 33,
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 3
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 4
+    },
+    {
+     "camera": "two",
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F02-02  STUNNER 32 + 33, marks 3 / 4\nSame frame. A: play"
+    },
+    {
+     "who": "stv",
+     "do": 32
+    },
+    {
+     "who": "rck",
+     "do": 33,
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 11
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 12
+    },
+    {
+     "camera": "two",
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F02-03  REVERSAL 31 + 36, marks 11 / 12\nSame frame. A: play"
+    },
+    {
+     "who": "stv",
+     "do": 31
+    },
+    {
+     "who": "rck",
+     "do": 36,
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 11
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 12
+    },
+    {
+     "camera": "two",
+     "on": [
+      "stv",
+      "rck"
+     ]
+    },
+    {
+     "say": "F02-04  PUNCH 15 + HURT 23, marks 11 / 12\nSame frame. A: play"
+    },
+    {
+     "who": "stv",
+     "do": 15
+    },
+    {
+     "who": "rck",
+     "do": 23,
+     "wait": true
+    },
+    {
+     "wait": 60
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "mark": 11
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "mark": 12
+    },
+    {
+     "say": "End of F02. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

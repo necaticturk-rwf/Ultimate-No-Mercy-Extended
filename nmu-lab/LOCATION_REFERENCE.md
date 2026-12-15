@@ -4,6 +4,18 @@ Every place a Story Mode scene can be set in Ultimate No Mercy 0.87.0, how place
 character positions (marks), doors and orientations, and what is known about the sets' model data.
 Tags: see [README.md](README.md#classification-legend).
 
+> **Update after snapshot 1 (2026-12-15):** all 99 marks and the scene stage lookup were read from the running game.
+> * Facing is **4096 per turn**, direction `(x, z) = (sin, cos)`.
+> * Raw places 9–15 are the stage sets of venues 3–9 (stages 13–19).
+> * New useful marks:
+>   * 11 / 12, a close face-off;
+>   * 24 → 28, a walk path along the ropes;
+>   * 29–32, a line-up;
+>   * 82 / 83, the corners;
+>   * 98, likely a hiding place.
+>
+> See [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md) §6–§7.
+
 ## 1. Three layers: place → scene index → stage
 
 ```
@@ -91,6 +103,10 @@ By number range, 41 and 43 sit among the locker-room marks, 61 among the hall ma
 stage. 80–98 follow the boiler room and may belong to the game's own story scenes, victory scenes or other sets.
 That is an inference only. **[UNKNOWN]**
 
+**Snapshot 1** gives the coordinates of all of them (SNAPSHOT_1_FINDINGS §6). 11–32 and 80–97 are at ring height,
+and 13–23 are 2000 away. 98 is at (0, 1000, −5000). 41 and 43 are locker-room positions and 61 a hall position.
+**[SNAPSHOT 1]** Visual check of the useful ones: LAB F02, F06, F07.
+
 A mark used in the wrong place puts the actor at that mark's coordinates in the current set: possibly inside a wall
 or off-camera. Harmless to the game, but the look is unknown. **[REQUIRES IN-GAME TEST]**
 
@@ -104,7 +120,9 @@ after-match paths, not the story `0x2A` command. **[SOURCE VERIFIED]** Do not co
 
 * An actor's facing is the mark's u16 facing. There is no separate facing parameter or turn command.
   **[SOURCE VERIFIED]**
-* The unit of facing (degrees, or 65536 per turn) is not established. **[UNKNOWN]**
+* The unit of facing is **4096 per turn**. All 99 stock marks are multiples of 512 (45°). Direction:
+  `(x, z) = (sin θ, cos θ)`. This is inferred from the marks: facing spots, door starts facing door ends, and the
+  24 → 28 path. **[SNAPSHOT 1]**
 * Practical rule: choose the spot whose facing you want. Spots 1 and 2 face each other in every place
   (**[DOCUMENTED]**).
 
@@ -149,8 +167,8 @@ Summary (details in [CUSTOM_ENVIRONMENTS_FEASIBILITY.md](CUSTOM_ENVIRONMENTS_FEA
 
 | # | Question | Test |
 |---|---|---|
-| L1 | Coordinates and facing of marks 0–98 | T-LOC-01 |
-| L2 | `scene_stage_by_scene[0..27]` | T-LOC-01 |
-| L3 | What raw places 9–15 show | T-LOC-02 |
-| L4 | Owners of the 43 unattributed marks | T-LOC-01 + T-LOC-03 |
-| L5 | Facing units | T-LOC-01 |
+| L1 | Coordinates and facing of marks 0–98 | T-LOC-01: **answered** (snapshot 1) |
+| L2 | `scene_stage_by_scene[0..27]` | T-LOC-01: **answered** (snapshot 1) |
+| L3 | What raw places 9–15 show | T-LOC-02: stage sets of venues 3–9 by the table; look: LAB X01 (one is enough) |
+| L4 | Owners of the 43 unattributed marks | T-LOC-03: coordinates known; useful ones checked by LAB F02, F06, F07 |
+| L5 | Facing units | T-LOC-01: **answered** (4096 per turn) |

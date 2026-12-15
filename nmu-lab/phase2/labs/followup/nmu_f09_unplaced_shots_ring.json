@@ -1,0 +1,277 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: Camera shots 121-136, tried in the ring",
+ "menu": "LAB F09 SHOTS 121-136",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "ring",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F09: NEW SHOTS, RING\nEach: label, A, the shot (locked) plays,\nthen a bubble: screenshot, A for the next."
+    },
+    {
+     "say": "F09-01  NEXT: CAM 121, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000079"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-01  CAM 121, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-02  NEXT: CAM 122, RING\n(glide, about 7 s). A: show it"
+    },
+    {
+     "raw": "6000007A"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 192
+    },
+    {
+     "say": "F09-02  CAM 122, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-03  NEXT: CAM 123, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "6000007B"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-03  CAM 123, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-04  NEXT: CAM 124, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "6000007C"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-04  CAM 124, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-05  NEXT: CAM 125, RING\n(glide, about 7 s). A: show it"
+    },
+    {
+     "raw": "6000007D"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 192
+    },
+    {
+     "say": "F09-05  CAM 125, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-06  NEXT: CAM 126, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "6000007E"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-06  CAM 126, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-07  NEXT: CAM 127, RING\n(glide, about 10 s). A: show it"
+    },
+    {
+     "raw": "6000007F"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 142
+    },
+    {
+     "say": "F09-07  CAM 127, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-08  NEXT: CAM 128, RING\n(glide, about 8 s). A: show it"
+    },
+    {
+     "raw": "60000080"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 22
+    },
+    {
+     "say": "F09-08  CAM 128, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-09  NEXT: CAM 129, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000081"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-09  CAM 129, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-10  NEXT: CAM 130, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000082"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-10  CAM 130, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-11  NEXT: CAM 131, RING\n(glide, about 4 s). A: show it"
+    },
+    {
+     "raw": "60000083"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 52
+    },
+    {
+     "say": "F09-11  CAM 131, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-12  NEXT: CAM 132, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000084"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-12  CAM 132, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-13  NEXT: CAM 133, RING\n(glide, about 4 s). A: show it"
+    },
+    {
+     "raw": "60000085"
+    },
+    {
+     "wait": 250
+    },
+    {
+     "wait": 32
+    },
+    {
+     "say": "F09-13  CAM 133, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-14  NEXT: CAM 134, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000086"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-14  CAM 134, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-15  NEXT: CAM 135, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000087"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-15  CAM 135, end. Screenshot, A: next"
+    },
+    {
+     "say": "F09-16  NEXT: CAM 136, RING\n(cut). A: show it"
+    },
+    {
+     "raw": "60000088"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F09-16  CAM 136, end. Screenshot, A: next"
+    },
+    {
+     "say": "End of F09. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

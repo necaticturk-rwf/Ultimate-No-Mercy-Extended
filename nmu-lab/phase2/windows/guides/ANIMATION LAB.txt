@@ -1,0 +1,34 @@
+NMU CUTSCENE LAB - ANIMATION LAB (LAB A01 ... A39)
+=================================================
+Tests every scene animation ID (0-60) on three Superstars, and the Vince McMahon "laugh" problem.
+
+THE LAUGH PROBLEM FIRST (A01, A02, A03)
+  "laugh" is scene animation ID 14. In the ring and in the hall, Vince McMahon, Steve Austin, Chyna and
+  The Rock each play it alone, then all four at once; then Vince plays it by its number (14) and inside a
+  speech step. A03 adds Shane and Stephanie McMahon: is it Vince alone, or every non-wrestler?
+  Hypothesis H1 (ANIMATION_REFERENCE.md): ID 14 is a position in each Superstar's OWN animation table,
+  and Vince's table holds a different move there. The snapshot report's section 6 shows those tables.
+
+THE CATALOGUE (A10 ... A39)
+  Each Superstar has ten stories with the same split, so the results line up:
+      x0  IDs 1-9           x5  IDs 42-48
+      x1  IDs 11-17         x6  IDs 49-54
+      x2  IDs 18-21, 24     x7  IDs 55-60
+          (own taunts)      x8  IDs 10 and 22 (walk, run: ring, hall doors, parking door)
+      x3  IDs 23, 25, 27-33 x9  IDs 0 and 26 (entrance, tag entrance: on the stage, with music)
+      x4  IDs 34-41
+  A10-A19 Vince McMahon (stand-in Shane McMahon), A20-A29 Steve Austin (stand-in Triple H),
+  A30-A39 Chyna (stand-in Lita). The Rock (stand-in The Undertaker) stands opposite.
+
+  Each ID: the Superstar is put back standing on ring mark 3, a bubble shows the code and
+  "ANIM <number> <name>", A plays it, the story waits until the move ends, holds a moment, then the next.
+  If a move keeps looping, press A once to end it.
+  "unnamed" means the game's story compilers have no name for that ID: describe what you see.
+  IDs 34-60 are marked medium risk only because nothing is known about most of them.
+  IDs 18-21 and 24 play the Superstar's own moveset taunts while a custom story runs (story.c).
+
+WHAT TO RECORD
+  For each code: what the move looks like, whether there is an object in hand (microphone, drink ...),
+  whether it loops, and where and which way the Superstar ends up. Video is best.
+
+@@STORY LIST@@

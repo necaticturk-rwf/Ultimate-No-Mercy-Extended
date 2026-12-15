@@ -1,0 +1,48 @@
+NMU CUTSCENE LAB - FOLLOW-UP LAB (after snapshot 1)
+===================================================
+
+Your first snapshot answered most questions straight from the game's memory: what every scene animation
+number plays, every camera move, all 99 marks and their facing. These ten stories test only what
+the memory cannot show: what things LOOK like. They replace the old Camera, Animation and Location
+labs; you do not need those any more.
+
+Install: "7 - Install Follow-up Lab.bat". If the older lab stories are still in the game, run
+"9 - Remove all lab stories.bat" first so the Story Mode list holds only LAB F01 ... LAB F10.
+In the game: Story Mode, pick KANE, then the story. Each story is small and stands alone.
+
+THE ORDER (most useful for the planned Story Mode extensions first)
+  F01  LAUGH CHECK        2 minutes. "laugh" (ID 14) on Austin, then Vince, then both. The game's
+                          memory says ID 14 is the match's "dazed after a move" animation for
+                          EVERYBODY. If Austin also staggers or sinks, the name is wrong, not Vince.
+  F02  STUNNER + PAIRS    3 minutes. The Stone Cold Stunner (IDs 32 + 33) and a strike reversal
+                          (31 + 36) as two-man animations, plus a close-range punch. Watch whether
+                          the two line up.
+  F03, F04, F05           10 minutes. The 25 animation numbers nobody has named yet, on Austin
+                          only (they look the same on everybody). Give each a short name.
+  F08  NEW SHOTS RING     5 minutes. 8 ring camera shots no story has used (includes a 19-second
+                          move and an 8-second sweep).
+  F06  WALKS + PATH       2 minutes. Two more walk types (34, 40) and a walk along the ropes
+                          through 5 marks in one go.
+  F07  NEW MARKS          3 minutes. A line-up of four, two corners, far marks and a "hiding" mark.
+  F09  SHOTS 121-136      5 minutes. 16 shots whose place is unknown, tried in the ring.
+  F10  SHOTS BACKSTAGE    5 minutes. 13 more shots in the hall, locker room, pool hall and parking lot.
+
+WHAT TO RECORD
+  For each code: OK / DIFFERENT / CRASH / FREEZE, and a few words. For animations, a short name
+  ("kneels", "claps", "lies face down"). For camera shots: useful or not, and what it frames.
+  A screenshot or a video time is better than a long description.
+  Use results\results_followup.csv (Excel) or results\results_sheet_followup.txt (Notepad).
+
+THE OLD LABS: WHAT IS STILL WORTH RUNNING (optional, after F01-F10)
+  LAB X15  a speech bubble that closes by itself (needed for scenes without dialogue)
+  LAB X14  the four place transitions (fades)
+  LAB X01  raw place 9: the stage set of another arena as a backdrop
+  LAB X09, X10  the arena's entrance effects (pyro, lights) in a scene
+  Everything else in the old labs is no longer needed.
+
+SAFETY
+  No story writes to your saves. F02, F03-F05 and F06 are marked "medium": a new animation or the
+  raw walk command could look broken or, at worst, crash the game. A crash only costs a restart:
+  write CRASH for the code on screen and go on with the next story.
+
+@@STORY LIST@@

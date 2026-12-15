@@ -7,10 +7,21 @@ For the next person or AI session continuing this work.
 | Item | Value |
 |---|---|
 | Repository | `necaticturk-rwf/Ultimate-No-Mercy-Extended` (fork of `shadynightinteractive/ultimate-no-mercy`) |
-| Branch | `nmu/cutscene-lab-research` |
+| Phase 1 branch | `nmu/cutscene-lab-research` — research documents; [PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1) (not merged) |
+| Phase 2 branch | `nmu/cutscene-lab-phase2` — from the Phase 1 branch; the verification toolkit in `nmu-lab/phase2/` and `.github/workflows/nmu-cutscene-lab.yml`; its PR targets `nmu/cutscene-lab-research` (not merged) |
 | Base | `e070b87` (= upstream v0.87.0 `7d2809d` + `importer-research/`) |
-| Research files | `nmu-lab/` only; nothing else was changed |
+| Changed files | `nmu-lab/` and (Phase 2) `.github/workflows/nmu-cutscene-lab.yml` only |
 | Upstream state on 2026-12-11 | `main` = tag `v0.87.0` = `7d2809d`; nothing newer |
+| Downloads | pre-release `nmu-cutscene-lab-phase2`, rebuilt on every push to the Phase 2 branch (links in `phase2/README.md` §2) |
+
+**Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system itself (environments, animations,
+moves, interactions, cameras, positions, props, audio and effects). Do not build a standalone studio, editor or
+separate application. Keep every change backward compatible: existing stories must compile to the same bytes. The
+roadmap is RESEARCH_REPORT §7.
+
+The user works only through Claude Code on the web and GitHub: no local tools, no terminal. Everything they run
+must be a download from GitHub that works by double-clicking on Windows, with Ultimate No Mercy 0.87.0 installed.
+Merge nothing without their approval.
 
 To check upstream again:
 
@@ -20,14 +31,34 @@ git ls-remote https://github.com/shadynightinteractive/ultimate-no-mercy
 
 ## Rules this project follows
 
-1. Phase 1 was research only. Later phases may change the **mod** (`mod/src`, `mod/recomp`) and the **compilers**
-   (`mod/gen/storyc.py` + `exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp`, which must stay byte-identical).
-   Do not edit the decompiled game (`exe/WWFNoMercyRecomp/src/game/lifted.cpp`).
+1. Phases 1–2 change no engine file. Later phases may change the **mod** (`mod/src`, `mod/recomp`) and the
+   **compilers** (`mod/gen/storyc.py` + `exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp`, which must stay
+   byte-identical). Do not edit the decompiled game (`exe/WWFNoMercyRecomp/src/game/lifted.cpp`).
 2. Never invent IDs. Cite a table or a test for every number.
 3. Tag every finding: SOURCE VERIFIED, DOCUMENTED, REQUIRES IN-GAME TEST, NOT SUPPORTED or UNKNOWN.
-4. Never claim an in-game result without a recording.
-5. Do not brute-force opcodes. Dump tables first (TEST_PLAN §0).
-6. No redistributed game assets.
+4. Never claim an in-game result without the tester's report or recording. Keep "static" and "in-game" apart.
+5. Do not brute-force opcodes or camera IDs. Dump tables first (the snapshot tool).
+6. Never use raw `0x80`, `0x90`, `0xA0` (they change story save state).
+7. No redistributed game assets, ROMs or snapshots.
+
+## Phase 2 in one page
+
+* **Snapshot (Task 1):** the shipped program already reads `WCW_QUIT_AFTER` and `WCW_QA_STATE`
+  (`main.cpp:1531-1560`, `crash_report.cpp:466-468`). `1 - Take a snapshot.bat` sets them for one start, the tester
+  waits in LAB 00, the game writes `snapshot_<time>.rdram.bin` and closes, and `nmu_extract.exe` writes
+  `reports\snapshot_<time>\report.txt` + nine CSVs. Byte rule: N64 address `A` is at file offset
+  `(A − 0x80000000) XOR 3`.
+* **Labs (Tasks 2–4):** 88 stories, 577 test codes, all from `phase2/tools/labgen.py`. Edit the generator, never
+  the JSON; `labgen.py --check` in CI catches stale files. `labs/manifest.json` maps codes to TEST_PLAN IDs.
+* **Snapshot 1 (2026-12-15):** the user's first run worked. Its results are in
+  [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md). The tests still needed are the **Follow-up Lab**
+  (`followup_stories()` in labgen, LAB F01–F10, 81 codes, `7 - Install Follow-up Lab.bat`, `NMU-Lab-5-Follow-up.zip`;
+  TEST_PLAN §9). Most older lab stories are retired, but kept in the toolkit. Since the 2026-12-15 re-ordering
+  the Follow-up Lab is optional for priorities 1–5 (TEST_PLAN §9.0).
+* **Validation:** `phase2/tools/storycheck.py` (both compilers, same bytes, lab rules), `extractor/test_extract.py`
+  (synthetic snapshot), `tools/test_windows.py` (packaged `.bat` files against `extractor/fake_game.c`, on
+  `windows-2022`).
+* **Packages:** `phase2/tools/package.py`; the workflow publishes them as the pre-release.
 
 ## Code map (the places you will need)
 
@@ -51,28 +82,52 @@ git ls-remote https://github.com/shadynightinteractive/ultimate-no-mercy
 | Titantron in scenes | `mod/src/tron.c`, `mod/src/media.c:410` |
 | JR / King models | `mod/src/announce.c` |
 | Free camera | `libs/AkiMods/mods/camera/` |
-| RAM snapshot in QA | `exe/WWFNoMercyRecomp/src/main/crash_report.cpp:467` (`WCW_QA_STATE` → `state.rdram.bin`) |
+| Animation file names (from source) | `0x313B` dazed after a move (`lifted.cpp:77029`, state 46); `0x2E70` / `0x2E71` strike reversal (`tools/lift/names.json:18699`, `:18753`); `0x37EE` / `0x37EF` Stunner (`native_test/tools/export.py:20`) |
+| RAM snapshot switches | `exe/WWFNoMercyRecomp/src/main/main.cpp:1531-1560` (`WCW_QUIT_AFTER`), `crash_report.cpp:466-468` (`WCW_QA_STATE` → `<x>.rdram.bin`), `152-167` (`dump_memory`) |
+| Crash / freeze snapshots | `crash_report.cpp:253-264` (`crash_reports\<kind>_<time>_rdram.bin`), folder per `arcade_host.cpp:26-31` |
 | QA stories / scenarios | `qa/stories_test/`, `qa/scenarios/story_*.json`, `qa.ps1` |
+| Phase 2 toolkit | `nmu-lab/phase2/` (see its README) |
 
 Line numbers are for `7d2809d` (identical at `e070b87`).
 
 ## What to do next
 
-1. Get the review of this pull request.
-2. Run **TEST_PLAN §1** (snapshot dumps) and **T-ANI-03** (laugh / Vince McMahon). Put the dumped tables into the
-   references as new sections, changing tags where results settle them.
-3. Run T-ANI-02 and the camera survey.
-4. Then start Phase 3 (compiler extensions) on a new branch from this one, per the roadmap.
+**Priorities (NMU, 2026-12-15):** 1 XYZ positions, 2 facing, 3 camera eye and look-at, 4 fixed cameras and controlled
+moves, 5 walking paths, 6 environments, 7 belts and props, 8 animations and synchronized moves, 9 audio, lighting and
+effects (RESEARCH_REPORT §7.3).
+
+**Delivery finding.** The program and the main mod cannot be rebuilt from this repository (`PUBLISHING.md`), so
+compiler or `story.c` changes cannot reach the user. A **separate add-on mod** can (RESEARCH_REPORT §7.1).
+* The build path was proven in scratch: the vendored `RecompModTool` (`exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp`,
+  `cmake -G Ninja`, target `RecompModTool`) plus zig 0.14.0 (PyPI `ziglang` wheel) rebuilt `aki_camera` for No Mercy
+  with `libs/AkiMods/build.ps1`'s flags.
+* `mod_binary.bin` and `mod_syms.bin` matched the shipped `assets/mods/aki_camera.nrm` byte for byte.
+
+**External research (2026-12-15).** [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) ranks what community projects offer.
+Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
+(roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
+
+**Next, on the user's go-ahead: roadmap step 1.**
+1. Write the add-on (priorities 1–3).
+   * Hooks: `run_scene_commands` `0x8010D29C`, `put_scene_slot_on_mark` `0x8010CE9C`, frame hook `func_800012B0`.
+   * Commands travel as JSON `raw` steps, each placed before an ordinary fallback step.
+   * Design the word format, and check statically that the words do nothing in the game and in the main mod.
+2. Build and package it in GitHub Actions: the mod tool from source, then zig, then the `.nrm`, plus a `.bat` that
+   copies it into the game's `mods` folder (find that folder first: portable or `%LOCALAPPDATA%`).
+3. Write one test story (TEST_PLAN §9.0 row 1).
+4. The Follow-up Lab is **not** a prerequisite. F02 and F03–F05 matter before step 3; the rest are optional.
 
 ## Known gaps to keep in mind
 
 * The developer's rig notes (`data\storyscenes\…`) are not public: names of animations and shots are second-hand.
-* Animation IDs may play different animations per character: test on three character types.
-* Opcodes `0x80`, `0x90`, `0xA0` change story save state.
+* Only IDs 18–21 and 24 play different animations per character (snapshot 1); the rest are one file for everyone.
+* The snapshot path reaches the game as an ANSI string (`getenv`); unusual characters in the lab path may fail.
 * An unexplained bubble freeze happened once in upstream QA (2026-11-01).
+* `storyc.py` normally reads two generated, git-ignored headers; `phase2/tools/storylib.py` substitutes the
+  committed roster JSON and no extra arenas (documented there).
 
 ## Contact points in the documentation
 
-* Quick start: [README.md](README.md)
+* Quick start: [README.md](README.md); Phase 2: [phase2/README.md](phase2/README.md)
 * Full report and roadmap: [RESEARCH_REPORT.md](RESEARCH_REPORT.md)
 * Everything still open: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TEST_PLAN.md](TEST_PLAN.md)

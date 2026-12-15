@@ -1,0 +1,292 @@
+{
+ "$comment": "NMU Cutscene Lab P2 (phase2-2). Made by nmu-lab/phase2/tools/labgen.py: edit that, not this file.",
+ "title": "NMU Cutscene Lab P2: New camera shots, backstage",
+ "menu": "LAB F10 SHOTS BACKSTAGE",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "triple_h"
+  ],
+  "rck": [
+   "the_rock",
+   "undertaker"
+  ]
+ },
+ "start": "lab",
+ "nodes": {
+  "lab": {
+   "scene": [
+    {
+     "place": "hall",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F10: NEW SHOTS, HALL\nEach: label, A, the shot (locked) plays,\nthen a bubble: screenshot, A for the next."
+    },
+    {
+     "say": "F10-01  NEXT: CAM 80, HALL\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "60000050"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-01  CAM 80, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-02  NEXT: CAM 85, HALL\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "60000055"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-02  CAM 85, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-03  NEXT: CAM 104, HALL\n(cut). A: show it"
+    },
+    {
+     "raw": "60000068"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-03  CAM 104, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-04  NEXT: CAM 105, HALL\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "60000069"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-04  CAM 105, end. Screenshot, A: next"
+    },
+    {
+     "place": "locker room",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F10: NEW SHOTS, LOCKER ROOM\nEach: label, A, the shot (locked) plays,\nthen a bubble: screenshot, A for the next."
+    },
+    {
+     "say": "F10-05  NEXT: CAM 88, LOCKER ROOM\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "60000058"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-05  CAM 88, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-06  NEXT: CAM 90, LOCKER ROOM\n(cut). A: show it"
+    },
+    {
+     "raw": "6000005A"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-06  CAM 90, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-07  NEXT: CAM 91, LOCKER ROOM\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "6000005B"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-07  CAM 91, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-08  NEXT: CAM 92, LOCKER ROOM\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "6000005C"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-08  CAM 92, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-09  NEXT: CAM 95, LOCKER ROOM\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "6000005F"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-09  CAM 95, end. Screenshot, A: next"
+    },
+    {
+     "place": "pool hall",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F10: NEW SHOTS, POOL HALL\nEach: label, A, the shot (locked) plays,\nthen a bubble: screenshot, A for the next."
+    },
+    {
+     "say": "F10-10  NEXT: CAM 100, POOL HALL\n(cut). A: show it"
+    },
+    {
+     "raw": "60000064"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-10  CAM 100, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-11  NEXT: CAM 102, POOL HALL\n(cut). A: show it"
+    },
+    {
+     "raw": "60000066"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-11  CAM 102, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-12  NEXT: CAM 104, POOL HALL\n(cut). A: show it"
+    },
+    {
+     "raw": "60000068"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-12  CAM 104, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-13  NEXT: CAM 105, POOL HALL\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "60000069"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-13  CAM 105, end. Screenshot, A: next"
+    },
+    {
+     "place": "parking lot",
+     "cast": [
+      {
+       "who": "stv",
+       "at": 1
+      },
+      {
+       "who": "rck",
+       "at": 2
+      }
+     ],
+     "camera": "two"
+    },
+    {
+     "say": "FOLLOW-UP F10: NEW SHOTS, PARKING LOT\nEach: label, A, the shot (locked) plays,\nthen a bubble: screenshot, A for the next."
+    },
+    {
+     "say": "F10-14  NEXT: CAM 110, PARKING LOT\n(glide, about 3 s). A: show it"
+    },
+    {
+     "raw": "6000006E"
+    },
+    {
+     "wait": 222
+    },
+    {
+     "say": "F10-14  CAM 110, end. Screenshot, A: next"
+    },
+    {
+     "say": "F10-15  NEXT: CAM 116, PARKING LOT\n(cut). A: show it"
+    },
+    {
+     "raw": "60000074"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "say": "F10-15  CAM 116, end. Screenshot, A: next"
+    },
+    {
+     "say": "End of F10. A: the match (it ends by itself)."
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "rck",
+      "big_show"
+     ]
+    ],
+    "script": [
+     {
+      "when": "time 0:02",
+      "do": "end",
+      "winner": "player"
+     }
+    ]
+   },
+   "requirement": "Lab story finished. This match should end\nby itself after about 2 s of match time."
+  }
+ }
+}

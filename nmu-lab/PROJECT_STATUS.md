@@ -1,87 +1,96 @@
 # Project Status — NMU Cutscene Lab
 
-**As of:** 2026-12-11 \
-**Phase:** 1 (Engine Research) — **complete, awaiting review** \
-**Branch:** `nmu/cutscene-lab-research` (base `e070b87`, which is upstream v0.87.0 `7d2809d` + importer research)
+**As of:** 2026-12-15 \
+**Phase:** 2 (Verification Toolkit) — **snapshot 1 done and analysed; roadmap re-ordered to NMU's directing
+priorities; next: roadmap step 1 (add-on mod), on NMU's go-ahead** \
+**Branches:** `nmu/cutscene-lab-research` (Phase 1, base `e070b87` = upstream v0.87.0 `7d2809d` + importer
+research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 
 ## Phase overview
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done** (this directory) |
-| 2 — Verification | Settle open questions in the game (TEST_PLAN) | Not started |
-| 3 — Compiler extensions | Expose engine features the JSON cannot reach | Not started |
-| 4 — Props and environments | Held objects; Commissioner's Office | Not started |
-| 5 — Director Mode | Scenes without matches | Not started |
+| 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done**, in review ([PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1)) |
+| 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | Toolkit done. **Snapshot 1 run by the user (2026-12-15)**: all tables read ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)). Visual tests: **Follow-up Lab, not run yet** |
+| Next — add-on steps 1–5 | NMU's priorities 1–9: positions, facing, camera, camera moves, paths (steps 1–2); belts, props, animations, moves (step 3); environments (step 4); audio, lighting, effects (step 5) | Not started. Delivered as a separate add-on mod, because the program and the main mod cannot be rebuilt from this repository ([RESEARCH_REPORT.md §7.1](RESEARCH_REPORT.md#71-how-new-features-reach-the-game-finding-2026-12-15)) |
 
-The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
+**Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system inside the game. There will be no
+standalone studio, editor or separate application. Every change stays backward compatible: existing stories play
+exactly as today. **Priorities (NMU, 2026-12-15):** 1 XYZ positions, 2 facing, 3 camera eye and look-at, 4 fixed
+cameras and controlled moves, 5 walking paths, 6 environments (Commissioner's Office first), 7 belts and props,
+8 animations and synchronized moves, 9 audio, lighting and effects. The roadmap with priorities is in
+[RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
 
-## Phase 1 deliverables
+## Phase 2 deliverables
 
-| Deliverable | Status |
+| Deliverable (Phase 2 request) | Where | Status |
+|---|---|---|
+| Task 1: does the shipped exe support the QA snapshot without recompiling? | [phase2/README.md §3](phase2/README.md#3-task-1--runtime-table-extraction) | **Yes** (SOURCE VERIFIED; confirmed on the user's exe by the first run) |
+| Task 1: Windows launcher + extraction utility | `phase2/windows/1 - Take a snapshot.bat`, `2 - Read a snapshot.bat`, `phase2/extractor/nmu_extract.c` (static exe, no dependencies) | Done; tested on synthetic data and with a stand-in game |
+| Task 1: report of the 61 animations + flags, camera moves + paths, 99 marks + facing, stage lookup, victory table, character-specific entries | report sections 1–6 and nine CSV files | Done (format tested; real values come from the first snapshot) |
+| Task 2: Camera Lab, 44 documented shots by place, ring first; locked / tracking / glide; F6 | `phase2/labs/camera/` (C01–C15, 138 test codes) | Done, statically validated |
+| Task 3: Animation Lab, IDs 0–60 on Steve Austin, Vince McMahon, Chyna; the laugh problem separately | `phase2/labs/animation/` (A01–A03 laugh, A10–A39 catalogue; 218 codes) | Done, statically validated |
+| Task 4: Location and Interaction Lab; experimental raw places 9–15 and effects | `phase2/labs/location/` (L01–L14, 90 codes), `phase2/labs/experimental/` (X01–X15, 49 codes) | Done, statically validated |
+| Task 5: Phase 2 branch, ZIP packages, GitHub Actions | `nmu/cutscene-lab-phase2`; `.github/workflows/nmu-cutscene-lab.yml`; pre-release `nmu-cutscene-lab-phase2` | Done |
+| Results template | `phase2/labs/results/` (CSV per lab, all-in-one CSV, text sheet) | Done |
+| Windows instructions | `phase2/windows/START HERE.txt`, `phase2/windows/guides/` | Done |
+| Validation against the real 0.87.0 compilers | `phase2/tools/storycheck.py`: all 78 stories, both compilers, same bytes | Done (0 failures) |
+| Phase 1 errata | TEST_PLAN §0 rule 2 (snapshot byte order); raw actor notation `2A`/`2B` → `20`/`21` (TEST_PLAN, INTERACTION_REFERENCE, RAW_COMMAND_REFERENCE §1 Notation) | Fixed |
+| TEST_PLAN coverage map | [TEST_PLAN.md §8](TEST_PLAN.md#8-phase-2-lab-coverage) | Done |
+
+### Static vs in-game
+
+| Kind | What is established |
 |---|---|
-| README.md | Done |
-| RESEARCH_REPORT.md (with roadmap) | Done |
-| CAMERA_REFERENCE.md | Done |
-| ANIMATION_REFERENCE.md | Done |
-| LOCATION_REFERENCE.md | Done |
-| INTERACTION_REFERENCE.md | Done |
-| EFFECTS_REFERENCE.md | Done |
-| RAW_COMMAND_REFERENCE.md | Done |
-| ENGINE_LIMITATIONS.md | Done |
-| CUSTOM_ENVIRONMENTS_FEASIBILITY.md | Done |
-| DIRECTOR_MODE_FEASIBILITY.md | Done |
-| TEST_PLAN.md | Done |
-| PROJECT_STATUS.md | Done |
-| SESSION_HANDOVER.md | Done |
+| STATIC (done) | All 78 stories compile to identical bytes with `storyc.py` and the game's own C++ compiler; only documented shots, marks, animations and safe raw opcodes are used; the snapshot reader returns every planted value of a synthetic snapshot (Linux and Windows builds); the `.bat` files install, keep, update, remove, find the game and hand the snapshot to the reader correctly with a stand-in game on GitHub's Windows machine |
+| IN-GAME (done) | Snapshot 1: the snapshot facility works with the distributed exe; LAB 00 installs and plays; the animation, camera, mark, stage, victory and own-animation tables were read (tag SNAPSHOT 1) |
+| IN-GAME (not done) | Everything visual: no shot, animation, mark, walk, effect or experiment has been *seen* yet. The Follow-up Lab (81 codes) covers what is still needed (TEST_PLAN §9) |
 
-## Constraints honoured
+## Constraints honoured (Phases 1 and 2)
 
 | Constraint | How |
 |---|---|
-| Do not modify the game engine | No file outside `nmu-lab/` was changed |
-| Keep the original game source untouched | `lifted.cpp`, `mod/`, `exe/` read only |
-| Do not modify `main` or overwrite previous work | Work is on `nmu/cutscene-lab-research` only |
-| Do not invent IDs or capabilities | Every ID comes from a cited table; unnamed and unknown items are listed as such |
-| Do not claim in-game tests | None run; repository test results are tagged DOCUMENTED |
-| Do not brute-force opcodes | The opcode list comes from the interpreter's dispatch; test ranges stay inside what the compiler accepts |
-| Check upstream first | Done: no version newer than 0.87.0 exists (RESEARCH_REPORT §2) |
+| Do not modify the game engine | No file outside `nmu-lab/` and the new workflow file was changed; the game, mod, compilers and roster are read only |
+| Do not modify `main` or overwrite previous work | Phase 2 is on its own branch from the Phase 1 branch |
+| Do not invent IDs or capabilities | Every number in a lab story comes from the compiler's own tables (checked by `storycheck.py`) |
+| Do not brute-force | Only the 44 documented shots; no unknown opcode; raw places 9–15 only (source-verified scene indices) |
+| Avoid save-mutating opcodes | `0x80`, `0x90`, `0xA0` are refused by the generator and by the checker |
+| Do not overwrite saves or story files | Install never replaces a file without the lab marker; remove deletes only marked files; tested in CI |
+| No ROM or game assets | The packager refuses ROM and snapshot files; the instructions say never to upload snapshots |
+| Never claim in-game results | Every document and package says "statically validated, not run in the game" |
 
-## Finding counts by tag (approximate, across the references)
+## Open questions after snapshot 1, and the test that answers each
 
-| Tag | Typical content |
-|---|---|
-| SOURCE VERIFIED | Opcodes, wait rules, data paths, table addresses, limits, belts / objects chain, camera mechanics |
-| DOCUMENTED | Animation names, shot meanings, place set numbers, F6 camera, QA results |
-| REQUIRES IN-GAME TEST | How effects, transitions, raw places, unnamed animations and shots look; the laugh issue |
-| NOT SUPPORTED | Paired animations, >4 actors, light colour, camera shake, arbitrary music, new stage IDs ≥ 25 |
-| UNKNOWN | ROM table contents, 31 animation IDs, 43 marks, facing units, Director Mode integration effort |
-
-## Open questions (highest value first)
-
-| # | Question | Where answered |
+| # | Question | Status / test |
 |---|---|---|
-| 1 | Why does `laugh` look like a collapse on Vince McMahon? | T-ANI-03 |
-| 2 | What do the 61 animation entries hold (relative or absolute, held object)? | T-ANI-01 |
-| 3 | What are the 31 unnamed animations? | T-ANI-02 |
-| 4 | What camera moves exist, and which glide? | T-CAM-01 |
-| 5 | Where are the marks? | T-LOC-01 |
-| 6 | Does F6 work during scenes? | T-CAM-04 |
-| 7 | What do raw places 9–15 show? | T-LOC-02 |
-| 8 | What do effects 5, 6, 9 and 10 look like backstage? | T-FX-01 |
+| 1 | Why does `laugh` look like a collapse on Vince McMahon? | **Explained:** ID 14 is the "dazed after a move" animation on everyone. Confirm: LAB F01 (optional) |
+| 2 | What do the 61 animation entries hold? | **Answered** (SNAPSHOT_1_FINDINGS §2) |
+| 3 | What do the unknown animations look like? | 21 IDs + 4 doubtful: LAB F03–F05 (Austin only) |
+| 4 | Can a scene show a finisher on someone? | Stock pairs exist (Stunner 32 + 33, reversal 31 + 36): LAB F02 |
+| 5 | What camera moves exist, and which glide? | **Answered** (37 unused moves; motion and length of all): look of the new ones: LAB F08–F10 |
+| 6 | Where are the marks, and which are useful? | **Answered** (coordinates, facing 4096 per turn). Custom positions (priority 1) make stock marks secondary |
+| 7 | Can one actor be removed? | Mark 98 (far away) likely hides him; custom positions do the same |
+| 8 | Self-closing bubbles, fades, other venues' stage sets, entrance effects | LAB X15, X14, X01, X09, X10 (optional) |
+| 9 | Does F6 work during scenes? | LAB C15 (optional, low value) |
+| 10 | Does a new add-on mod load beside the main mod in 0.87.0? | The build path is proven (a shipped mod rebuilt byte-identical). Loading: the step 1 test story |
+| 11 | Can new animation data be added? | Promising: the program already loads folder animations that are not in the game (RESEARCH_REPORT §7.3, priority 8c). Spike at step 3 |
 
 ## Risks
 
-See [RESEARCH_REPORT.md §6](RESEARCH_REPORT.md#6-risks). The largest: per-character animation differences, and
-unknown ROM table contents. Both are addressed by Phase 2's first session.
+* Phase 1 risks: [RESEARCH_REPORT.md §6](RESEARCH_REPORT.md#6-risks).
+* Phase 2: the snapshot path is passed to the game as a narrow (ANSI) string; a lab folder with unusual characters
+  could fail (the `.bat` says so and suggests a plain path). The experimental hall-effect stories X11–X13 may crash
+  the game (they are run last; a crash costs only that story).
 
 ## Decisions needed from the NMU team
 
 | Decision | Options | Recommendation |
 |---|---|---|
-| Start Phase 2? | Yes / later | Yes: one QA session answers questions 1, 2, 4 and 5 |
-| Who runs in-game tests | NMU (Windows + ROM) / a developer with the QA harness | Whoever has `qa.ps1` working: the snapshots need it |
-| Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide after T-LOC-01 shows the marks |
+| Review the Phase 2 pull request | Approve / request changes | Review the toolkit, then run the first session |
+| Next in-game session | The step 1 add-on test story (about 10 minutes), once built; the Follow-up Lab is not a prerequisite (TEST_PLAN §9.0) | F02 and F03–F05 later, before step 3 |
+| Rename `laugh` | Needs a program build (compilers are in the program) | Document only; use ID 14 knowingly |
+| Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
-| Director Mode scope | v1 playlist without editing (Path 3) / full editor (Path 4) | v1 first |
+| Scene-only story nodes (a segment without a match) | Optional; needs a main-mod change, so an upstream question / keep throw-away matches | Keep throw-away matches for now |
+| Start of roadmap step 1 (add-on: priorities 1–3) | Now / after more tests | NMU's go-ahead needed; no test is required first. Scope refined by EXTERNAL_RESEARCH §3 (second camera path via the F6 mod's matrix override) |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |
