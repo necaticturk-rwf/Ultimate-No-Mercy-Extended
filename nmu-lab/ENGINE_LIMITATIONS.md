@@ -7,6 +7,14 @@ it is the original engine's or one the mod chose. Tags: see [README.md](README.m
 `mod/gen/storyc.py` and its C++ twin `arcade_stories.cpp`. A mod or compiler limit can be raised without touching
 the original engine; an engine limit cannot.
 
+> **Update (2026-12-15).** Two points from RESEARCH_REPORT §7.1 and §7.3 change how this table reads:
+> * **Mod and compiler limits cannot be raised from this repository.** The program, which holds both compilers, and
+>   the main mod cannot be rebuilt here. New behaviour goes in a separate add-on mod.
+> * **Three "hard" limits are now feasibility questions:**
+>   * 4 actors: the shipped game runs the six-man engine;
+>   * no new animation data: the program already loads folder animations that are not in the game;
+>   * stage IDs: re-dressed sets need no new IDs.
+
 ## 1. Scene length and command count
 
 | Limit | Value | Owner | Source | Tag |

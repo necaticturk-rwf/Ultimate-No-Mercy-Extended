@@ -252,7 +252,12 @@ In production it is used by:
 Both are **[DOCUMENTED]** as working in QA (`STORY_UPGRADE_REPORT.md`; `qa/scenarios/story_tron_arenas.json`,
 `006_tron_table.json`).
 
-**What a custom-camera feature needs (not done, Phase 2+):**
+> **Update (2026-12-15):** the plan below (a new scene op plus a JSON key) needs a program build, so it cannot be
+> delivered from this repository. The current route is a separate add-on mod that does the same writes. Commands
+> travel as JSON `raw` steps, and the add-on can also move the camera between framings frame by frame
+> (RESEARCH_REPORT §7.1, §7.3 priorities 3–4).
+
+**What a custom-camera feature needs (earlier plan, not done):**
 
 1. A new scene-op kind (for example `SO_CAMXYZ`) carrying six coordinates in the pack's scene-op extension (today
    8 bytes: kind, count, first, arg; `storyc.py:638`). This changes the **mod and compilers**, not the original

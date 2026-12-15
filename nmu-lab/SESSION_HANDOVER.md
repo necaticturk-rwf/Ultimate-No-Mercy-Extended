@@ -53,7 +53,8 @@ git ls-remote https://github.com/shadynightinteractive/ultimate-no-mercy
 * **Snapshot 1 (2026-12-15):** the user's first run worked. Its results are in
   [SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md). The tests still needed are the **Follow-up Lab**
   (`followup_stories()` in labgen, LAB F01–F10, 81 codes, `7 - Install Follow-up Lab.bat`, `NMU-Lab-5-Follow-up.zip`;
-  TEST_PLAN §9). Most older lab stories are retired, but kept in the toolkit.
+  TEST_PLAN §9). Most older lab stories are retired, but kept in the toolkit. Since the 2026-12-15 re-ordering
+  the Follow-up Lab is optional for priorities 1–5 (TEST_PLAN §9.0).
 * **Validation:** `phase2/tools/storycheck.py` (both compilers, same bytes, lab rules), `extractor/test_extract.py`
   (synthetic snapshot), `tools/test_windows.py` (packaged `.bat` files against `extractor/fake_game.c`, on
   `windows-2022`).
@@ -91,20 +92,26 @@ Line numbers are for `7d2809d` (identical at `e070b87`).
 
 ## What to do next
 
-1. The user runs the **Follow-up Lab** (TEST_PLAN §9 order: F01, F02, F03–F05, F08, F06, F07, then X15, X14, F09,
-   F10, X01, X09, X10). They send back the filled-in `results_followup.csv` and screenshots or video times.
-2. Fold the results into the references: animation names (ANIMATION §2–§3), the place of each new shot (CAMERA §3),
-   the useful marks (LOCATION §4.2), the pairs (INTERACTION §4). Retag from SNAPSHOT 1 / REQUIRES IN-GAME TEST to
-   seen-in-game only with the tester's report.
-3. Then Phase 3 (expose existing engine features, compiler only; RESEARCH_REPORT §7) on a new branch, when the user
-   asks. Phases 4–7 follow in order: custom camera and positions, animations / moves / props, environments, then
-   audio, lighting and effects. Candidates already justified for Phase 3:
-   * rename `laugh` → `dazed`;
-   * names for the newly identified IDs;
-   * the 37 shots as numbers;
-   * marks 11 / 12, 24 → 28 and 98 as named spots;
-   * `"wait"` defaults from glide lengths;
-   * locked shots and waypoint walks in JSON.
+**Priorities (NMU, 2026-12-15):** 1 XYZ positions, 2 facing, 3 camera eye and look-at, 4 fixed cameras and controlled
+moves, 5 walking paths, 6 environments, 7 belts and props, 8 animations and synchronized moves, 9 audio, lighting and
+effects (RESEARCH_REPORT §7.3).
+
+**Delivery finding.** The program and the main mod cannot be rebuilt from this repository (`PUBLISHING.md`), so
+compiler or `story.c` changes cannot reach the user. A **separate add-on mod** can (RESEARCH_REPORT §7.1).
+* The build path was proven in scratch: the vendored `RecompModTool` (`exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp`,
+  `cmake -G Ninja`, target `RecompModTool`) plus zig 0.14.0 (PyPI `ziglang` wheel) rebuilt `aki_camera` for No Mercy
+  with `libs/AkiMods/build.ps1`'s flags.
+* `mod_binary.bin` and `mod_syms.bin` matched the shipped `assets/mods/aki_camera.nrm` byte for byte.
+
+**Next, on the user's go-ahead: roadmap step 1.**
+1. Write the add-on (priorities 1–3).
+   * Hooks: `run_scene_commands` `0x8010D29C`, `put_scene_slot_on_mark` `0x8010CE9C`, frame hook `func_800012B0`.
+   * Commands travel as JSON `raw` steps, each placed before an ordinary fallback step.
+   * Design the word format, and check statically that the words do nothing in the game and in the main mod.
+2. Build and package it in GitHub Actions: the mod tool from source, then zig, then the `.nrm`, plus a `.bat` that
+   copies it into the game's `mods` folder (find that folder first: portable or `%LOCALAPPDATA%`).
+3. Write one test story (TEST_PLAN §9.0 row 1).
+4. The Follow-up Lab is **not** a prerequisite. F02 and F03–F05 matter before step 3; the rest are optional.
 
 ## Known gaps to keep in mind
 

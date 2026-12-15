@@ -219,6 +219,6 @@ animation as character-dependent. TEST_PLAN T-ANI-03 settles this in one session
 | A1 | The 61 `{value, flags}` pairs at `0x8012588C` | T-ANI-01 | **Answered** (SNAPSHOT_1_FINDINGS §2) |
 | A2 | What IDs 1, 12, 25, 31, 32, 34–40, 42–60 show, per character type | T-ANI-02 | 10 settled by data; 21 looks left, one Superstar suffices: **LAB F03–F05** |
 | A3 | Why `laugh` looks like a collapse on Vince McMahon | T-ANI-03 | **Explained** (dazed file `0x313B`); visual: **LAB F01** |
-| A4 | Which stock IDs hold an object (flag bits 0–4), and which object kinds exist (microphone, chair, …) | T-ANI-01 + T-INT-03 | Stock: 3, 6, 7, 27 (kind 7, the microphone) and 13 (kind 28). Other kinds: a mod change (Phase 3) |
+| A4 | Which stock IDs hold an object (flag bits 0–4), and which object kinds exist (microphone, chair, …) | T-ANI-01 + T-INT-03 | Stock: 3, 6, 7, 27 (kind 7, the microphone) and 13 (kind 28). Other kinds: an add-on change (roadmap priority 7) |
 | A5 | Whether `fall` / `down` / `hurt` differ by character | T-ANI-02 | **No**: absolute files |
 | A6 | Do the Stunner (32 + 33) and reversal (31 + 36) pairs line up on marks 11 / 12? | T-INT-04 | **LAB F02** |

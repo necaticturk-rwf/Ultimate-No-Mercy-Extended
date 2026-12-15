@@ -142,23 +142,46 @@ LAB 00 and wait there; the report's section 0 then says "taunt redirect not acti
 
 ## 9. After snapshot 1: the tests still needed (2026-12-15)
 
-Snapshot 1 ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) answered every table question. These tests remain.
-They are in priority order, ranked by what the Story Mode extensions (RESEARCH_REPORT §7) need first. LAB F01–F10 are in the **Follow-up
-Lab** (`phase2/labs/followup`, `NMU-Lab-5-Follow-up.zip`), and the X-stories in the Experimental Lab. Each story stands
-alone.
+Snapshot 1 ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) answered every table question.
 
-| # | Story (codes) | Test | Why it matters (roadmap phase) |
+### 9.0 Revised for NMU's directing priorities (2026-12-15)
+
+**The full recorded Follow-up session is not a prerequisite for priorities 1–5** (positions, facing, camera, camera
+moves, paths; RESEARCH_REPORT §7.3):
+
+* **Positions and facing.** The mark-to-slot mechanism is SOURCE VERIFIED. Coordinates and facing units come from
+  snapshot 1's 99 marks. The add-on writes the characters' place slots and never changes the mark table, so F07 is
+  not needed.
+* **Camera.** The custom-camera code is production-proven (`story_cam_cut`). The 44 documented shots stay usable, so
+  the 37 unused shots (F08–F10) are optional.
+* **Paths.** How walks turn, arrive and how fast they move is in the source (`lifted.cpp:177244`). F06 is optional.
+* **What is still open** (a raised y, the look of a turn in place, smoothness, whether a new add-on loads beside the
+  main mod) is checked by the add-on's own test story, not by the Follow-up Lab.
+
+**Minimum tests, in order:**
+
+| # | When | Test | Time |
 |---|---|---|---|
-| 1 | F01 (4) | T-ANI-03, T-DIR-01 | Confirms `laugh` = dazed on everyone, so the alias can be renamed; checks the throw-away match (Phase 3: names) |
-| 2 | F02 (4) | T-INT-04, T-INT-01 | Stunner and strike-reversal pairs, and a close-range punch: the only physical interaction stock data offers (Phase 3 pairs; proof of concept for Phase 5 synchronized moves) |
-| 3 | F03, F04, F05 (25) | T-ANI-02 | Names for the 21 unknown animations and the doubtful ones (12, 28–30); one Superstar suffices (Phase 3: names) |
-| 4 | F08 (8) | T-CAM-06 | Eight unused ring shots, including a 19 s and an 8 s camera move for openings (Phase 3: shots) |
-| 5 | F06 (3) | T-ANI-02, T-WLK-01 | Walk types 34 and 40; the 24 → 28 path along the ropes (Phase 3 paths; basis for Phase 4 custom paths) |
-| 6 | F07 (6) | T-LOC-03 | Line-up, corners, far marks, and mark 98 as a way to remove one actor (Phase 3 positions; marks 13 / 15 inform Phase 4 scratch marks) |
-| 7 | X15 (1) | T-TXT-01 | Self-closing bubbles: needed for scenes without dialogue (Phase 3) |
-| 8 | X14 (4) | T-FX-02 | The four transitions (Phase 3) |
-| 9 | F09 (16), F10 (15) | T-CAM-06 | The other 29 unused shots: their place and use (Phase 3: shots) |
-| 10 | X01 (4), X09 (3), X10 (3) | T-LOC-02, T-FX-01 | One other-venue stage set (the others follow from the table); entrance pyro in a scene (Phase 3 backdrops and effects; Phase 7) |
+| 1 | When roadmap step 1 is built | **The add-on test story.** The add-on loads; the main mod and an existing story still play; four characters at given XYZ and facing; a custom camera cut and look-at; one character on a raised y; one turn in place. **It gates every later step** | about 10 min |
+| 2 | Before roadmap step 3 (priorities 7–8) | **F02** (pairs) and **F03–F05** (names of the 25 unknown animations) | about 15 min |
+| 3 | Any time, optional | F01, X15, X14, F06, F08–F10, X01, X09, X10 | |
+
+**Retired by this revision:** F07 (custom positions replace the stock marks).
+
+The table below is the earlier order (before this revision). Its entries now count as row 2 or 3 above.
+
+| # | Story (codes) | Test | Why it matters |
+|---|---|---|---|
+| 1 | F01 (4) | T-ANI-03, T-DIR-01 | Confirms `laugh` = dazed on everyone; renaming the alias needs a program build (RESEARCH_REPORT §7.1), so documentation value only |
+| 2 | F02 (4) | T-INT-04, T-INT-01 | Stunner and strike-reversal pairs, and a close-range punch: proof of concept for synchronized moves (priority 8) |
+| 3 | F03, F04, F05 (25) | T-ANI-02 | Names for the 21 unknown animations and the doubtful ones (12, 28–30); one Superstar suffices (priority 8) |
+| 4 | F08 (8) | T-CAM-06 | Eight unused ring shots (optional: custom cameras cover framing) |
+| 5 | F06 (3) | T-ANI-02, T-WLK-01 | Walk types 34 and 40; the 24 → 28 path along the ropes (optional: priority 5 is tested in the add-on story) |
+| 6 | F07 (6) | T-LOC-03 | Retired (see above) |
+| 7 | X15 (1) | T-TXT-01 | Self-closing bubbles, for scenes without dialogue (JSON `raw` today) |
+| 8 | X14 (4) | T-FX-02 | The four transitions (JSON `"fade"` today) |
+| 9 | F09 (16), F10 (15) | T-CAM-06 | The other 29 unused shots (optional) |
+| 10 | X01 (4), X09 (3), X10 (3) | T-LOC-02, T-FX-01 | Another venue's stage set as a backdrop; entrance pyro in a scene (priorities 6 and 9) |
 
 **Retired as redundant.** The snapshot answers them, or production stories already exercise the feature:
 
@@ -176,8 +199,8 @@ alone.
 L14 (spawn and remove), X08 (sounds), T-DIR-02 (a victory scene after an exhibition win by The Rock, Austin, Kane,
 Rikishi, Grand Master Sexay or Scotty Too Hotty: no story needed).
 
-**Deferred to Phase 3 (needs a compiler or mod change):** T-INT-02 (belts), T-LIM-01/02 (limits), the custom camera
-coordinates (CAMERA_REFERENCE §8).
+**Deferred to the add-on steps:** T-INT-02 (belts, priority 7), T-LIM-01/02 (limits), the custom camera coordinates
+(priority 3, in the add-on test story).
 
 **New test ID:** **T-INT-04**, the two-man stock pairs. Play 32 + 33 and 31 + 36 in the same frame on marks 11 / 12
 (and 3 / 4) and record whether they line up.

@@ -21,6 +21,12 @@ Tags: see [README.md](README.md#classification-legend).
 > The statements below on paired animations and facing units are corrected there. The remaining in-game tests are
 > in TEST_PLAN §9.
 
+> **Update, delivery and priorities (2026-12-15):** the game program and the main mod cannot be rebuilt from this
+> repository, so new JSON keys in the compilers cannot be delivered from here. A **separate add-on mod** can: its build
+> needs no ROM, and the repository's own tools reproduced a shipped mod's code byte for byte. New directing commands
+> would travel as JSON `raw` steps. Hard limits below (4 actors, no new animation data, stage IDs) are now
+> feasibility questions, not final answers. See §7.1 and §7.3.
+
 ---
 
 ## 1. Executive summary
@@ -237,132 +243,112 @@ original engine.
 
 ## 7. Prioritized development roadmap
 
-*Revised 2026-12-15 for the clarified objective and the snapshot 1 results.*
+*Revised 2026-12-15 (second revision): NMU's priority order for scene directing, and how new features can reach the
+game.*
 
 ### 7.0 Objective and ground rules
 
-**Objective (clarified by NMU, 2026-12-15).** Expand what the existing **Story Mode JSON system** can do inside the
-game. There will be **no** standalone studio, generator, visual editor, timeline editor or separate application.
-Stories stay hand-written JSON, played in Story Mode as today.
+**Objective (NMU, 2026-12-15).** Give the existing **Story Mode JSON system** more directing freedom inside the game.
+For example: four wrestlers talking in the ring, with full control over where each one stands, which way each one
+faces, how each one moves and how the camera frames them. There will be **no** standalone studio, generator, editor
+or separate application. Stories stay hand-written JSON, played in Story Mode as today.
 
-The target capabilities:
+**Ground rules:**
 
-* new environments and backstage locations;
-* new animations and imported gameplay animations;
-* wrestling moves and synchronized interactions;
-* custom camera positions and moves;
-* custom character positions and paths;
-* belts, props and accessories;
-* audio, lighting and visual effects;
-* any other feasible scene-engine enhancement.
+1. **Backward compatible.** Every existing story plays exactly as today. A story that uses no new feature is not
+   affected in any way.
+2. **The decompiled game (`lifted.cpp`) is never edited**, and neither are the main mod's built files.
+3. **Every runtime change is undone when the scene ends**, as the main mod does with its animation-table patch
+   (`story.c:302-309`, `358-360`, `416`).
+4. **Small increments.** Each step ships with one short test story, checked in the game before the next step.
+5. **No feature is ruled out without a feasibility check** (NMU, 2026-12-15).
 
-**Ground rules for every phase:**
+### 7.1 How new features reach the game (finding, 2026-12-15)
 
-1. **Backward compatible.** Existing story JSON keeps working unchanged:
-   * New features are new, optional JSON keys.
-   * A story that uses none of them compiles to **the same bytes as today**.
-   * The regression gate: every story in `mod/stories/` and `qa/stories_test/` through both compilers, byte-compared
-     with the previous build.
-2. **Where changes go:**
-   * The mod: `mod/src`, `mod/recomp`.
-   * The two compilers: `mod/gen/storyc.py` and `arcade_stories.cpp`, kept byte-identical.
-   * The decompiled game (`lifted.cpp`) is never edited.
-3. **Runtime changes follow the mod's own precedents.** Each is restored when the story stops.
-   * **New scene-op kinds.** The pack's scene-op table holds 8-byte records, and `story_scene_cond` dispatches them
-     (`mod/src/story.c:771`). Today it has SO_COND, SO_SET, SO_STORE, SO_TRON and SO_CAM (`storyc.py:118`). A pack
-     without the new kinds never reaches the new code.
-   * **Overlay table patches.** `story.c` already rewrites animation entries 18–21 and 24 while a story runs, and
-     restores them on stop (`story.c:302-309`, `358-360`, `416`).
-4. **Small increments.** Each feature ships with one small recorded lab story, verified in the game before the next
-   feature starts.
-5. **Verification tooling stays minimal.** The Phase 2 toolkit (snapshot reader, lab stories) is a test aid, not a
-   production tool.
+**The game program and the main mod cannot be rebuilt from this repository.** `PUBLISHING.md` ("Building from a fresh
+clone"): "A clone of this repository does NOT build alone yet". [SOURCE VERIFIED]
 
-### Phase 2 — Verification (in progress, no code changes)
+* The program needs files made from the ROM (`RecompiledFuncs`, `rsp/nomercy_audio.cpp`).
+* The main mod (`nomercy_arcade.nrm`) needs the six-man ROM (`build_mod.ps1:34-37`) and game-data headers made from
+  extracted files (`mod/src/*_files.h`).
+
+The earlier plan (new JSON keys in both compilers, new scene ops in `story.c`) is therefore **not deliverable from
+this fork**. Both story compilers are inside the program: the game compiles story JSON when it starts.
+
+**A separate add-on mod can be built and delivered.**
+
+| Step | Evidence | Tag |
+|---|---|---|
+| The game loads extra mods from its `mods` folder. A newly found mod is switched on by itself; one the player added is left as `mods.json` has it | `main.cpp:920-930`, `958-962` (comments on librecomp) | SOURCE VERIFIED |
+| A mod the program has no ahead-of-time copy of is translated when it loads | `CMakeLists.txt:566-568` | SOURCE VERIFIED |
+| Building a mod needs no ROM and no game build: only the symbol file `exe/WWFNoMercyRecomp/syms/dump.toml` (tracked) | `libs/AkiMods/README.md` ("Building") | DOCUMENTED |
+| **Probe, 2026-12-15, in the cloud:** the repository's own `RecompModTool` (`exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp`) and zig 0.14.0 rebuilt the shipped F6 camera mod from source. Its code files (`mod_binary.bin`, `mod_syms.bin`) are **byte-identical** to the shipped `exe/WWFNoMercyRecomp/assets/mods/aki_camera.nrm`; only the manifest text (`mod.json`) differs | build run in scratch; nothing committed | SOURCE VERIFIED (build). Loading a **new** add-on: REQUIRES IN-GAME TEST |
+
+**How the add-on works (design, not yet written):**
+
+* **Data path.** New directing commands are written in the story JSON as `raw` steps. Both 0.87.0 compilers accept
+  any 8 hex digits (`storyc.py:476-479`, `arcade_stories.cpp:1034-1040`). The add-on reads them from the scene script
+  (`0x80125CF8`) while the scene runs. [SOURCE VERIFIED path; format to be designed]
+* **Fallback.** Each new command is placed just before an ordinary step (a mark, a shot). Without the add-on, the game
+  plays that ordinary step. The exact word format is chosen when the add-on is written, with a static check that the
+  words do nothing in the game and in the main mod.
+* **Hook points.** All three are game functions the main mod does not replace (it replaces `func_8010D1E0`,
+  `hooks_recomp.c:694`):
+  * `run_scene_commands` (`0x8010D29C`);
+  * `put_scene_slot_on_mark` (`0x8010CE9C`);
+  * the frame hook `func_800012B0`. The shipped camera, cheats and quick-match mods already share it with the main
+    mod.
+* **Precedent.** The main mod already hooks scene functions in the same overlay (`func_8010DD38`, `func_8010F0A8`:
+  `hooks_recomp.c:105`, `130`).
+* **Caveat.** A function hooked by a new mod runs from the loader's own translation instead of the converted C++
+  (`tools/lift/hooks.py:19-21`). Speed and the repaired-functions list (`CMakeLists.txt:95-97`; the list is not in the
+  public repository) are UNKNOWN until the first in-game test.
+* **Readable JSON keys later (optional).** The same words could later get readable keys such as
+  `"at": [x, y, z]` in both compilers. That needs a program built by someone with the full build environment
+  (upstream). Stories written with `raw` steps would keep working.
+
+### 7.2 Phase 2 status
 
 | Status | Item |
 |---|---|
-| Done | Snapshot 1: the animation, camera, mark, stage, victory and own tables ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) |
+| Done | Snapshot 1: animation, camera, mark, stage, victory and own tables ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) |
 | Done | Laugh / Vince McMahon explained (ID 14 = the "dazed" file on everyone) |
-| Next | The Follow-up Lab (F01–F10) plus X15, X14, X01, X09 and X10, in one recorded session (TEST_PLAN §9). It settles the names, pairs, walks, marks and new shots that Phase 3 exposes |
+| Changed | The full recorded Follow-up session is **not a prerequisite** for priorities 1–5 (TEST_PLAN §9). The first in-game test is the add-on's own test story |
 
-### Phase 3 — Expose what the engine already does (compiler only, lowest risk)
+### 7.3 Roadmap in NMU's priority order
 
-No new runtime code. Each item is a new optional JSON key or name, compiled to commands the engine already runs.
-
-| Priority | Capability | JSON idea (sketch) | Engine basis | Needs first |
+| # | Capability | Mechanism | Evidence | Tag |
 |---|---|---|---|---|
-| P0 | Correct animation names | `laugh` → `dazed` (old name kept as an alias, with a warning); names for 1, 31–36, 40 and the IDs F03–F05 name | Snapshot 1 table | F01, F03–F06 |
-| P0 | Two-man stock moves | `{"pair": "stunner", "who": [a, b]}` → both actor commands in one frame on aligned marks | IDs 32 + 33, 31 + 36 | F02 |
-| P0 | Timed bubbles, silent holds | `"say": …, "auto": 180`; `"hold": 60` | `0x30` frame count; a non-crowd wait | X15 |
-| P0 | Belts on characters | cast `"belt": "world"` | cast part `+0xA` → `set_belt_carrier` (`lifted.cpp:134673`) | a T-INT-02 story |
-| P1 | More camera shots, locked shots, glide waits | `"camera": 62`, `"lock": true`, `"wait": "glide"` (or the glide length from the table) | the 37 unused moves; actor mask 0; `6M FF` | F08–F10 |
-| P1 | Named extra positions and paths | spots for marks 11 / 12, 29–32, 82 / 83; `"walk": {"via": [24, 28]}`; `"hide": true` (mark 98) | mark table; waypoint walks | F06, F07 |
-| P1 | Other venues' stage sets as backdrops | `"place": "stage of wrestlemania"` | raw places 9–15 | X01 |
-| P2 | Entrance effects by name | `"effect": "pyro"` | effects 5, 6, 10 | X09, X10 |
+| 1 | **Any XYZ position** per character | After the game copies a mark into the character's place slot, the add-on writes the slot's own float x, y, z (`0x8015C850` + 16 × slot). The mark table's **only** reader is `put_scene_slot_on_mark` (`lifted.cpp:134382-134385`). The character reads the slot once, when placed (`lifted.cpp:177548`), so no other character moves | Coordinates and units: snapshot 1 marks | SOURCE VERIFIED mechanism; whether a raised y (apron, steps) holds: REQUIRES IN-GAME TEST |
+| 2 | **Independent facing** | The same slot's facing (4096 = one turn). A later turn in place: a walk to the character's own spot with a new facing. The walk code turns him toward the target, then **turns to the target's facing on arrival** (`lifted.cpp:177244`) | | SOURCE VERIFIED; the look of a zero-length walk: REQUIRES IN-GAME TEST |
+| 3 | **Custom camera eye and look-at** | The add-on does what `story_cam_cut` does (`story.c:748-769`: memory writes only, used in production for the Titantron and announce-table shots). Look-at a character: his live position from his actor record | CAMERA_REFERENCE §8 | SOURCE VERIFIED |
+| 4 | **Fixed cameras and controlled moves** | Fixed: a custom cut with no characters to track (`0x80133C68 = 0x100`). Moves: the add-on moves the camera between two framings over N frames (eased), with a JSON `wait` of N frames. The same per-frame code gives follow, push-in, orbit and shake | | Mechanism SOURCE VERIFIED; smoothness REQUIRES IN-GAME TEST |
+| 5 | **Custom walking paths** | Walk targets are place slots too (4–7). `put_scene_slot_on_mark` also sets them for each point of a waypoint walk (called from `wait_scene_command`), so the add-on can override every point. Speeds: 4 units a frame for walks 10, 34 and 40; 12 for run 22 (`lifted.cpp:177244`) | RAW §5 (waypoint walk) | SOURCE VERIFIED |
+| 6 | **Custom environments** (first: the Commissioner's Office) | Re-dressed backstage set (CUSTOM_ENVIRONMENTS Option A). Its redirection (`arena_close`) lives in the main mod, which cannot be rebuilt here, so the **delivery route is a spike at this step**: the add-on swapping the set's tables itself, or an upstream contribution. Priorities 1–4 remove Option B's limit: positions and shots are no longer tied to the base set | CUSTOM_ENVIRONMENTS §2-3 | REQUIRES research + IN-GAME TEST |
+| 7 | **Belts and props** | Belts: the game's `set_belt_carrier` (`lifted.cpp:134673`), callable from the add-on. Props: flag bits 0–4 of a scene animation entry choose the object in the hands (`lifted.cpp:136486-136489`); the add-on writes a spare entry for the scene and restores it | Taunt-redirect precedent (`story.c:302-309`) | SOURCE VERIFIED mechanism; object kinds UNKNOWN |
+| 8 | **More animations, synchronized moves** | (a) Any of the game's own animation files through a spare scene animation entry (`actor_animation_file`, values `0x2DD9`–`0x4C02`, `lifted.cpp:74332`); a move → file catalogue from the move records. (b) Pairs: attacker and receiver files on two characters in the same frame, at positions from priority 1 (F02 checks the stock pair alignment). (c) **New animation data: feasibility promising, not ruled out.** The program already loads animations that are **not in the game** from wrestler folders ("folder animations": `arcade_wrestlers.cpp:2618-2660`, `recomp_arcade_anim_meta` / `_rom` / `_read`; numbers given out from a pool). Present since the first public release (`f419672`), so in 0.87.0 | SNAPSHOT_1 §2; `native_test/tools/export.py`; `importer-research/` | (a)(b) SOURCE VERIFIED mechanism; (c) spike: can a scene entry name a folder-animation number, and how NMU would make the motion |
+| 9 | **Audio, lighting, effects** | Music: the program's media functions are open to any mod (`RECOMP_IMPORT("*", …)`, e.g. `recomp_arcade_entrance_media`, `hooks_recomp.c:59`). Lighting: the per-frame `ease_light_colour` target (`lifted.cpp:136794-136806`). More sounds: the game's sound function with other IDs. Shake: priority 4 | EFFECTS_REFERENCE | Spike per item |
 
-### Phase 4 — Custom camera and custom positions (small mod changes)
+**Other limits, now feasibility questions rather than "not supported":**
 
-| Priority | Capability | Mechanism | Evidence | Risk |
-|---|---|---|---|---|
-| P0 | **Custom camera position and look-at** per shot | New scene op calling the existing `story_cam_cut` (`story.c:748`). JSON `{"camera": {"eye": [x, y, z], "look": [x, y, z]}}` | Used in production for the Titantron and announce-table shots | Low |
-| P0 | **Custom character positions** | New scene op that writes a spare mark slot (x, y, z, facing) in the mark table (`0x801259AC`, RAM, like the animation table), then an ordinary actor command on that mark. JSON `"at": [x, z, facing]` | `put_scene_slot_on_mark` reads the table each time (`lifted.cpp:134375`). Marks 13–23 are mostly duplicate positions far from every set: a likely scratch area (to be confirmed) | Low–medium |
-| P1 | **Custom movement paths** | Consecutive spare marks + the waypoint walk. JSON `"walk": {"path": [[x, z], …]}` | Interpreter look-ahead (RAW §5.1); F06 verifies the stock path first | Medium |
-| P1 | **Custom camera moves** (glide between two framings, slow push-in, orbit) | Per-frame camera interpolation in the mod's scene hook | New code on the same camera state as `story_cam_cut` | Medium |
-| P2 | Camera shake | A per-frame offset in the same hook | The match's set shake is not reachable from scenes (EFFECTS §4) | Low |
+| Limit | What is known | Next step |
+|---|---|---|
+| More than 4 characters in a scene | The scene interpreter has 4 character slots (0–3; 4–7 are their walk targets). The shipped game runs the **six-man engine**, so 6 wrestlers exist in matches | Spike after priority 5: can the add-on show and place players 5–6 itself |
+| New stage IDs (25+) | Engine checks refuse them (CUSTOM_ENVIRONMENTS Option D). With re-dressed sets the number of rooms does not depend on IDs | Only if re-dressing falls short |
+| Story compiler features (readable keys) | Need a program build (§7.1) | Upstream contribution, optional |
+| A standalone player, editor or Director Mode application | — | **Out of scope** (objective) |
 
-### Phase 5 — Animations, moves and props (mod table patching)
+### 7.4 Order of work
 
-| Priority | Capability | Mechanism | Evidence | Needs first |
-|---|---|---|---|---|
-| P0 | **Imported gameplay animations**: any of the game's own animation files in a scene | New scene op that writes a per-actor scratch entry of the scene animation table (value = file number, flags), then the actor command uses that entry. JSON `"do": {"file": "rock bottom"}` or a name list | `actor_animation_file` plays any absolute value `0x2DD9`–`0x4C02` (`lifted.cpp:74332`). The taunt redirect precedent. Candidate scratch entries: 25, 42, 54 (they only stand) | **A move → animation-file catalogue**: the game's move records (file `0x69`, as `native_test/tools/export.py` uses). Read it with a snapshot-reader extension, not by trial |
-| P0 | **Synchronized wrestling moves** (attacker + receiver) | The two files of a move on two actors, in one frame, on positions with the move's offset (Phase 4 positions) | Stunner pair (F02); move records pair attacker / receiver files (`suplex` / `suplex_d`, `rockbottom` / `rockbottom_d`, export.py) | F02, the catalogue |
-| P1 | **Props in hand** (chair, other match objects) | The scratch entry's flag bits 0–4 choose the object kind shown in the actor's hands | `lifted.cpp:136486-136489`, `update_story_scene_actor` `177756-177764` | A list of object kinds (5-bit field) |
-| P2 | Reactions to moves (sell, get up) | Stock files from the same catalogue (getting-up files, `lifted.cpp:77029` header) | | the catalogue |
+1. **Step 1 — add-on skeleton + priorities 1–3** in one build, built and packaged by GitHub Actions (the mod tool
+   from the repository's source, zig from PyPI), with a `.bat` that copies it into the game's `mods` folder and one
+   test story. Its first in-game test also proves that a new add-on loads beside the main mod.
+2. **Step 2 — priorities 4 and 5.**
+3. **Step 3 — priorities 7 and 8** (catalogue first; the new-animation spike decides 8c).
+4. **Step 4 — priority 6**, after the delivery spike; a placeholder office first.
+5. **Step 5 — priority 9.**
 
-**Not planned:** brand-new animation data (motion that is not in the game). It needs the animation format and a mod
-file loader. It stays a research spike, considered only if the game's own several thousand animation files fall short.
-
-### Phase 6 — Environments
-
-| Priority | Capability | Mechanism | Evidence | Risk |
-|---|---|---|---|---|
-| P0 | **New backstage locations** (first: the Commissioner's Office) as a **re-dressed backstage set**. A story picks the room; the base set's marks and shots keep working | Extend the close-scene redirection (`arena_close`, `arena.c:365-379`) to backstage indices 10–14 (`arena.c:4-6`) | The mod already swaps these tables for arena close-ups | Medium (REQUIRES IN-GAME TEST on a backstage index: prototype with a placeholder room first) |
-| P0 | Original NMU low-poly art for each room | Meshes in the format the mod already packs (AKI-format parts, `mod/gen/arenas_entrance.py`) | | Art effort; no game assets redistributed |
-| P1 | Room-specific positions and cameras | Phase 4 custom positions and camera | | Low once Phase 4 exists |
-| P2 | Set dressing on existing sets (desk, logo, belt on a table) | Mod-drawn overlay models (`announce.c` / `tron.c` precedent) | | Medium-high (depth sorting) |
-
-Many custom rooms are possible: each is shown in place of a backstage set when the story asks for it. **Not
-planned:** new stage IDs (25+). Several engine-level checks refuse them (CUSTOM_ENVIRONMENTS §3 Option D).
-
-### Phase 7 — Audio, lighting and visual effects
-
-| Priority | Capability | Mechanism | Evidence | Risk |
-|---|---|---|---|---|
-| P0 | **Custom music** in scenes | Reuse the mod's folder-theme audio path (`media_song_for_folder`, `media.c:528`) behind a scene op. JSON `"music": "nmu_theme"` | Custom entrance themes already play | Medium |
-| P1 | **Lighting**: dim, colour, blackout per scene | Change the target of the per-frame `ease_light_colour(0x80, 0x80, 0x80, …)` (`lifted.cpp:136794-136806`) from the mod | Hook point known; effect on the sets UNKNOWN | Medium (a prototype story decides) |
-| P1 | More sound effects | A scene op calling the game's sound function with other sound IDs (effects 0–2 use it for `0x15`, `0x49`, `0x4A`) | A catalogue of sound IDs is needed | Low–medium |
-| P2 | Screen tint, flashes | The front-end tint follows the light colour (`lifted.cpp:76212` header) | | Low |
-
-### Phase 8 — Further enhancements (only if justified)
-
-| Item | Status |
-|---|---|
-| A scene-only story node (a segment with no match), inside Story Mode | Feasible as a mod flow change; optional (DIRECTOR_MODE_FEASIBILITY, Path 3, without a separate mode) |
-| Accessories that are not hand objects (glasses, jackets) | UNKNOWN: costume data, not a scene feature |
-| More than 4 characters on screen | NOT SUPPORTED: the scene's per-actor arrays (actor slots 0–3, their walk targets 4–7) are sized for 4 |
-| New animation data | Research spike (see Phase 5) |
-| A standalone player, editor or Director Mode application | **Out of scope** (objective, §7.0) |
-
-### Suggested order of work
-
-1. **Phase 3** in two or three small releases, each with its own regression gate and lab story.
-2. **Phase 4:** the camera and positions everything else builds on.
-3. **Phase 5:** start with the move-record catalogue, read from a snapshot.
-4. **Phase 6:** begin with a placeholder office to prove the redirection.
-5. **Phase 7.**
-
-Every phase starts only on NMU's go-ahead.
+Every step starts only on NMU's go-ahead.
 
 ## 8. Evidence gaps
 

@@ -70,7 +70,7 @@ Candidate pairs from the named set (all **[REQUIRES IN-GAME TEST]** for how they
 |---|---|---|---|
 | Handshake, hug, shove | No named animation. The 31 unnamed IDs may contain some (ANIMATION_REFERENCE §3). Two actors still have to be placed on marks at the right distance. | Catalogue unnamed IDs | REQUIRES IN-GAME TEST |
 | Grapple, slam, suplex | Paired animations need the match engine (two wrestlers' holds, positions and timing). The scene path has no pairing code. Only stock pairs (below) or a mod redirect can show both halves | no paired-animation code in the scene path | NOT SUPPORTED (as a general feature) |
-| Finisher on someone | **Stone Cold Stunner:** stock IDs 32 (attacker, file `0x37EE`) + 33 (receiver, `0x37EF`), started in the same frame on facing marks 11 / 12 (or 3 / 4). Other finishers: only by a mod redirect of a free ID to the move's files (Phase 3) | | SNAPSHOT 1 / REQUIRES IN-GAME TEST (LAB F02) |
+| Finisher on someone | **Stone Cold Stunner:** stock IDs 32 (attacker, file `0x37EE`) + 33 (receiver, `0x37EF`), started in the same frame on facing marks 11 / 12 (or 3 / 4). Other finishers: only by an add-on redirect of a free ID to the move's files (roadmap priority 8) | | SNAPSHOT 1 / REQUIRES IN-GAME TEST (LAB F02) |
 | Strike reversal | Stock IDs 31 (reverser, `0x2E70`) + 36 (countered striker, `0x2E71`) | | SNAPSHOT 1 / REQUIRES IN-GAME TEST (LAB F02) |
 | Weapon attack | A held weapon is possible (§6); a swing exists (`swing` 28). No hit or damage. | | REQUIRES IN-GAME TEST (look) |
 | A weapon thrown into the ring during a match | "Not possible" per the authoring guide | `mod/stories/README.md:210-211` | DOCUMENTED |

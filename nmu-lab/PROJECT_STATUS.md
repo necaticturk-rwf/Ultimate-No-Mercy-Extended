@@ -1,8 +1,8 @@
 # Project Status — NMU Cutscene Lab
 
 **As of:** 2026-12-15 \
-**Phase:** 2 (Verification Toolkit) — **snapshot 1 done and analysed; Follow-up Lab (F01–F10) ready for the next
-in-game session** \
+**Phase:** 2 (Verification Toolkit) — **snapshot 1 done and analysed; roadmap re-ordered to NMU's directing
+priorities; next: roadmap step 1 (add-on mod), on NMU's go-ahead** \
 **Branches:** `nmu/cutscene-lab-research` (Phase 1, base `e070b87` = upstream v0.87.0 `7d2809d` + importer
 research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 
@@ -12,15 +12,13 @@ research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 |---|---|---|
 | 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done**, in review ([PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1)) |
 | 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | Toolkit done. **Snapshot 1 run by the user (2026-12-15)**: all tables read ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)). Visual tests: **Follow-up Lab, not run yet** |
-| 3 — Expose existing engine features | Compiler only: names, stock pairs, timed bubbles, belts, more shots, paths, backdrops | Not started (waits for the Follow-up Lab) |
-| 4 — Custom camera and positions | Camera eye / look-at, custom marks and paths, camera moves | Not started |
-| 5 — Animations, moves, props | The game's own gameplay animations in scenes, synchronized moves, props in hand | Not started |
-| 6 — Environments | New backstage rooms as re-dressed sets (first: the Commissioner's Office) | Not started |
-| 7 — Audio, lighting, effects | Custom music, lighting, sound effects | Not started |
+| Next — add-on steps 1–5 | NMU's priorities 1–9: positions, facing, camera, camera moves, paths (steps 1–2); belts, props, animations, moves (step 3); environments (step 4); audio, lighting, effects (step 5) | Not started. Delivered as a separate add-on mod, because the program and the main mod cannot be rebuilt from this repository ([RESEARCH_REPORT.md §7.1](RESEARCH_REPORT.md#71-how-new-features-reach-the-game-finding-2026-12-15)) |
 
 **Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system inside the game. There will be no
-standalone studio, editor or separate application. Every change stays backward compatible: existing stories compile
-to the same bytes. The roadmap with priorities is in
+standalone studio, editor or separate application. Every change stays backward compatible: existing stories play
+exactly as today. **Priorities (NMU, 2026-12-15):** 1 XYZ positions, 2 facing, 3 camera eye and look-at, 4 fixed
+cameras and controlled moves, 5 walking paths, 6 environments (Commissioner's Office first), 7 belts and props,
+8 animations and synchronized moves, 9 audio, lighting and effects. The roadmap with priorities is in
 [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
 
 ## Phase 2 deliverables
@@ -65,15 +63,17 @@ to the same bytes. The roadmap with priorities is in
 
 | # | Question | Status / test |
 |---|---|---|
-| 1 | Why does `laugh` look like a collapse on Vince McMahon? | **Explained:** ID 14 is the "dazed after a move" animation on everyone. Confirm: LAB F01 |
+| 1 | Why does `laugh` look like a collapse on Vince McMahon? | **Explained:** ID 14 is the "dazed after a move" animation on everyone. Confirm: LAB F01 (optional) |
 | 2 | What do the 61 animation entries hold? | **Answered** (SNAPSHOT_1_FINDINGS §2) |
 | 3 | What do the unknown animations look like? | 21 IDs + 4 doubtful: LAB F03–F05 (Austin only) |
 | 4 | Can a scene show a finisher on someone? | Stock pairs exist (Stunner 32 + 33, reversal 31 + 36): LAB F02 |
 | 5 | What camera moves exist, and which glide? | **Answered** (37 unused moves; motion and length of all): look of the new ones: LAB F08–F10 |
-| 6 | Where are the marks, and which are useful? | **Answered** (coordinates, facing 4096 per turn): LAB F06, F07 |
-| 7 | Can one actor be removed? | Mark 98 (far away) likely hides him: LAB F07 |
+| 6 | Where are the marks, and which are useful? | **Answered** (coordinates, facing 4096 per turn). Custom positions (priority 1) make stock marks secondary |
+| 7 | Can one actor be removed? | Mark 98 (far away) likely hides him; custom positions do the same |
 | 8 | Self-closing bubbles, fades, other venues' stage sets, entrance effects | LAB X15, X14, X01, X09, X10 (optional) |
 | 9 | Does F6 work during scenes? | LAB C15 (optional, low value) |
+| 10 | Does a new add-on mod load beside the main mod in 0.87.0? | The build path is proven (a shipped mod rebuilt byte-identical). Loading: the step 1 test story |
+| 11 | Can new animation data be added? | Promising: the program already loads folder animations that are not in the game (RESEARCH_REPORT §7.3, priority 8c). Spike at step 3 |
 
 ## Risks
 
@@ -87,10 +87,10 @@ to the same bytes. The roadmap with priorities is in
 | Decision | Options | Recommendation |
 |---|---|---|
 | Review the Phase 2 pull request | Approve / request changes | Review the toolkit, then run the first session |
-| Next in-game session | Follow-up Lab F01–F10 (about 45 minutes) | F01, F02, F03–F05 first |
-| Rename `laugh` | Rename to `dazed` in both compilers, keep `laugh` as a deprecated alias (Phase 3) | Yes, after F01 confirms |
+| Next in-game session | The step 1 add-on test story (about 10 minutes), once built; the Follow-up Lab is not a prerequisite (TEST_PLAN §9.0) | F02 and F03–F05 later, before step 3 |
+| Rename `laugh` | Needs a program build (compilers are in the program) | Document only; use ID 14 knowingly |
 | Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
-| Scene-only story nodes (a segment without a match) | Optional Story Mode enhancement (roadmap Phase 8) / keep throw-away matches | Decide after Phase 3 |
-| Start of Phase 3 | After the Follow-up Lab results | NMU's go-ahead needed |
+| Scene-only story nodes (a segment without a match) | Optional; needs a main-mod change, so an upstream question / keep throw-away matches | Keep throw-away matches for now |
+| Start of roadmap step 1 (add-on: priorities 1–3) | Now / after more tests | NMU's go-ahead needed; no test is required first |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |
