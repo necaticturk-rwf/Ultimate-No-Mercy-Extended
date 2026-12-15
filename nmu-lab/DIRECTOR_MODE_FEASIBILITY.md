@@ -3,6 +3,14 @@
 Can Ultimate No Mercy 0.87.0 play cutscenes **without matches**, as a standalone cutscene player or an in-game
 "Director Mode" for producing weekly shows and PPV segments? Tags: see [README.md](README.md#classification-legend).
 
+> **Scope note (2026-12-15).** NMU clarified the objective: extend the existing Story Mode JSON system itself.
+> * **No** standalone player, editor or separate Director Mode application. Paths 4 and 5 below, and Path 3 as a
+>   separate front-end mode, are **out of scope**.
+> * What remains useful is Path 1, used today, plus one optional Story Mode enhancement: a story node that plays its
+>   scene **without a match** (RESEARCH_REPORT §7, Phase 8).
+>
+> The analysis below stays as research.
+
 ## 1. Today's production path
 
 NMU currently builds segments as custom stories: a node's `scene` plays before its match, a branch's scene after it.

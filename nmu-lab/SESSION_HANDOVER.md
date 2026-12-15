@@ -14,6 +14,11 @@ For the next person or AI session continuing this work.
 | Upstream state on 2026-12-11 | `main` = tag `v0.87.0` = `7d2809d`; nothing newer |
 | Downloads | pre-release `nmu-cutscene-lab-phase2`, rebuilt on every push to the Phase 2 branch (links in `phase2/README.md` §2) |
 
+**Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system itself (environments, animations,
+moves, interactions, cameras, positions, props, audio and effects). Do not build a standalone studio, editor or
+separate application. Keep every change backward compatible: existing stories must compile to the same bytes. The
+roadmap is RESEARCH_REPORT §7.
+
 The user works only through Claude Code on the web and GitHub: no local tools, no terminal. Everything they run
 must be a download from GitHub that works by double-clicking on Windows, with Ultimate No Mercy 0.87.0 installed.
 Merge nothing without their approval.
@@ -91,7 +96,9 @@ Line numbers are for `7d2809d` (identical at `e070b87`).
 2. Fold the results into the references: animation names (ANIMATION §2–§3), the place of each new shot (CAMERA §3),
    the useful marks (LOCATION §4.2), the pairs (INTERACTION §4). Retag from SNAPSHOT 1 / REQUIRES IN-GAME TEST to
    seen-in-game only with the tester's report.
-3. Then Phase 3 (compiler extensions) on a new branch, when the user asks. Candidates already justified:
+3. Then Phase 3 (expose existing engine features, compiler only; RESEARCH_REPORT §7) on a new branch, when the user
+   asks. Phases 4–7 follow in order: custom camera and positions, animations / moves / props, environments, then
+   audio, lighting and effects. Candidates already justified for Phase 3:
    * rename `laugh` → `dazed`;
    * names for the newly identified IDs;
    * the 37 shots as numbers;

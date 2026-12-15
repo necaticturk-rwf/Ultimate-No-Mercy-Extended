@@ -12,11 +12,16 @@ research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 |---|---|---|
 | 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done**, in review ([PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1)) |
 | 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | Toolkit done. **Snapshot 1 run by the user (2026-12-15)**: all tables read ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)). Visual tests: **Follow-up Lab, not run yet** |
-| 3 — Compiler extensions | Expose engine features the JSON cannot reach | Not started (waits for Phase 2 results) |
-| 4 — Props and environments | Held objects; Commissioner's Office | Not started |
-| 5 — Director Mode | Scenes without matches | Not started |
+| 3 — Expose existing engine features | Compiler only: names, stock pairs, timed bubbles, belts, more shots, paths, backdrops | Not started (waits for the Follow-up Lab) |
+| 4 — Custom camera and positions | Camera eye / look-at, custom marks and paths, camera moves | Not started |
+| 5 — Animations, moves, props | The game's own gameplay animations in scenes, synchronized moves, props in hand | Not started |
+| 6 — Environments | New backstage rooms as re-dressed sets (first: the Commissioner's Office) | Not started |
+| 7 — Audio, lighting, effects | Custom music, lighting, sound effects | Not started |
 
-The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
+**Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system inside the game. There will be no
+standalone studio, editor or separate application. Every change stays backward compatible: existing stories compile
+to the same bytes. The roadmap with priorities is in
+[RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
 
 ## Phase 2 deliverables
 
@@ -86,5 +91,6 @@ The roadmap with priorities is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-
 | Rename `laugh` | Rename to `dazed` in both compilers, keep `laugh` as a deprecated alias (Phase 3) | Yes, after F01 confirms |
 | Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
-| Director Mode scope | v1 playlist without editing (Path 3) / full editor (Path 4) | v1 first |
+| Scene-only story nodes (a segment without a match) | Optional Story Mode enhancement (roadmap Phase 8) / keep throw-away matches | Decide after Phase 3 |
+| Start of Phase 3 | After the Follow-up Lab results | NMU's go-ahead needed |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |

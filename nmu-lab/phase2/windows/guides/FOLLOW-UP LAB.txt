@@ -10,7 +10,7 @@ Install: "7 - Install Follow-up Lab.bat". If the older lab stories are still in 
 "9 - Remove all lab stories.bat" first so the Story Mode list holds only LAB F01 ... LAB F10.
 In the game: Story Mode, pick KANE, then the story. Each story is small and stands alone.
 
-THE ORDER (most useful for NMU Cutscene Studio first)
+THE ORDER (most useful for the planned Story Mode extensions first)
   F01  LAUGH CHECK        2 minutes. "laugh" (ID 14) on Austin, then Vince, then both. The game's
                           memory says ID 14 is the match's "dazed after a move" animation for
                           EVERYBODY. If Austin also staggers or sinks, the name is wrong, not Vince.

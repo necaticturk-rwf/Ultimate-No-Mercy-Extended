@@ -143,22 +143,22 @@ LAB 00 and wait there; the report's section 0 then says "taunt redirect not acti
 ## 9. After snapshot 1: the tests still needed (2026-12-15)
 
 Snapshot 1 ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) answered every table question. These tests remain.
-They are in priority order, ranked by what NMU Cutscene Studio needs first. LAB F01–F10 are in the **Follow-up
+They are in priority order, ranked by what the Story Mode extensions (RESEARCH_REPORT §7) need first. LAB F01–F10 are in the **Follow-up
 Lab** (`phase2/labs/followup`, `NMU-Lab-5-Follow-up.zip`), and the X-stories in the Experimental Lab. Each story stands
 alone.
 
-| # | Story (codes) | Test | Why it matters for Studio |
+| # | Story (codes) | Test | Why it matters (roadmap phase) |
 |---|---|---|---|
-| 1 | F01 (4) | T-ANI-03, T-DIR-01 | Confirms `laugh` = dazed on everyone, so the alias can be renamed; checks the throw-away match |
-| 2 | F02 (4) | T-INT-04, T-INT-01 | Stunner and strike-reversal pairs, and a close-range punch: the only physical interaction stock data offers |
-| 3 | F03, F04, F05 (25) | T-ANI-02 | Names for the 21 unknown animations and the doubtful ones (12, 28–30); one Superstar suffices |
-| 4 | F08 (8) | T-CAM-06 | Eight unused ring shots, including a 19 s and an 8 s camera move for openings |
-| 5 | F06 (3) | T-ANI-02, T-WLK-01 | Walk types 34 and 40; the 24 → 28 path along the ropes |
-| 6 | F07 (6) | T-LOC-03 | Line-up, corners, far marks, and mark 98 as a way to remove one actor |
-| 7 | X15 (1) | T-TXT-01 | Self-closing bubbles: needed for scenes without dialogue |
-| 8 | X14 (4) | T-FX-02 | The four transitions |
-| 9 | F09 (16), F10 (15) | T-CAM-06 | The other 29 unused shots: their place and use |
-| 10 | X01 (4), X09 (3), X10 (3) | T-LOC-02, T-FX-01 | One other-venue stage set (the others follow from the table); entrance pyro in a scene |
+| 1 | F01 (4) | T-ANI-03, T-DIR-01 | Confirms `laugh` = dazed on everyone, so the alias can be renamed; checks the throw-away match (Phase 3: names) |
+| 2 | F02 (4) | T-INT-04, T-INT-01 | Stunner and strike-reversal pairs, and a close-range punch: the only physical interaction stock data offers (Phase 3 pairs; proof of concept for Phase 5 synchronized moves) |
+| 3 | F03, F04, F05 (25) | T-ANI-02 | Names for the 21 unknown animations and the doubtful ones (12, 28–30); one Superstar suffices (Phase 3: names) |
+| 4 | F08 (8) | T-CAM-06 | Eight unused ring shots, including a 19 s and an 8 s camera move for openings (Phase 3: shots) |
+| 5 | F06 (3) | T-ANI-02, T-WLK-01 | Walk types 34 and 40; the 24 → 28 path along the ropes (Phase 3 paths; basis for Phase 4 custom paths) |
+| 6 | F07 (6) | T-LOC-03 | Line-up, corners, far marks, and mark 98 as a way to remove one actor (Phase 3 positions; marks 13 / 15 inform Phase 4 scratch marks) |
+| 7 | X15 (1) | T-TXT-01 | Self-closing bubbles: needed for scenes without dialogue (Phase 3) |
+| 8 | X14 (4) | T-FX-02 | The four transitions (Phase 3) |
+| 9 | F09 (16), F10 (15) | T-CAM-06 | The other 29 unused shots: their place and use (Phase 3: shots) |
+| 10 | X01 (4), X09 (3), X10 (3) | T-LOC-02, T-FX-01 | One other-venue stage set (the others follow from the table); entrance pyro in a scene (Phase 3 backdrops and effects; Phase 7) |
 
 **Retired as redundant.** The snapshot answers them, or production stories already exercise the feature:
 
@@ -169,7 +169,7 @@ alone.
 | C01–C14 (documented shots, locked / tracking / glide-wait) | Production uses these shots; the table gives cut or glide and duration; a `wait` of that length replaces the glide-wait (T-CAM-05) |
 | L01–L07 (spots), L13 (objects), L10 (zig-zag waypoint), L11 (hall punches) | Coordinates, facing and objects are in the snapshot; F02 and F06 replace L10–L11 |
 | X02–X07 (raw places 10–15) | The stage lookup confirms what each shows; X01 proves the mechanism |
-| X11–X13 (hall effects) | High crash risk, no Studio use |
+| X11–X13 (hall effects) | High crash risk, no use for the roadmap |
 | A second snapshot | Not needed |
 
 **Optional, low value:** C15 (F6 free camera), L08 / L09 (door walks: production-proven), L12 (ring sync hits),

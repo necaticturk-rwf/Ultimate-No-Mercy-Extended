@@ -59,8 +59,9 @@ The **laugh / Vince McMahon** issue most likely comes from how animation IDs res
 into **each character's own animation table**, so the same ID can play different animations on a non-wrestler.
 One test session settles it.
 
-A **Director Mode** (scenes without matches) is realistic as mod-side work, because the engine already plays scene
-scripts outside Story Mode (victory scenes). A **Commissioner's Office** is realistic as a **re-dressed existing
+Scenes without matches are realistic as mod-side work, because the engine already plays scene scripts outside
+Story Mode (victory scenes). Since the 2026-12-15 clarification this is only an optional Story Mode node, not a
+separate Director Mode (§7.0). A **Commissioner's Office** is realistic as a **re-dressed existing
 set**, using the table-redirection technique the mod already ships for arena entrance close-ups. A brand-new stage
 ID is not realistic.
 
@@ -221,7 +222,7 @@ original engine.
 | 8 | Silent holds (no crowd cue) | Compiler option | Effect 3 behaviour |
 | 9 | The 31 unnamed animations | Catalogue (test) | ROM table |
 | 10 | Re-dressed sets (Commissioner's Office) | Mod + art | `arena_close` precedent |
-| 11 | Scenes without matches (Director Mode) | Mod front-end flow | Victory-scene path |
+| 11 | Scenes without matches (as a Story Mode node; a separate Director Mode is out of scope, §7.0) | Mod front-end flow | Victory-scene path |
 
 ## 6. Risks
 
@@ -236,52 +237,132 @@ original engine.
 
 ## 7. Prioritized development roadmap
 
-Each phase ends with its own review. Phase 2 onward changes the mod and the compilers; the original engine code
-(`lifted.cpp`, the recompiled game) stays untouched throughout.
+*Revised 2026-12-15 for the clarified objective and the snapshot 1 results.*
 
-### Phase 2 — Verification (no code changes)
+### 7.0 Objective and ground rules
 
-| Priority | Item | Deliverable |
-|---|---|---|
-| P0 | RAM-snapshot dumps: animations, camera moves, marks, stage lookup, victory table (T-ANI-01, T-CAM-01, T-LOC-01, T-VIC-01) | Data tables appended to the references |
-| P0 | Laugh / Vince McMahon (T-ANI-03) | Root cause + safe-animation guidance |
-| P1 | Animation catalogue per character type (T-ANI-02) | Named IDs for all 61 |
-| P1 | Camera survey (T-CAM-02 … 06) | Shot sheet per place with coordinates |
-| P2 | Raw feature checks (T-LOC-02, T-WLK-01, T-INT-03, T-FX-01, T-FX-02, T-TXT-01) | Verified tags |
+**Objective (clarified by NMU, 2026-12-15).** Expand what the existing **Story Mode JSON system** can do inside the
+game. There will be **no** standalone studio, generator, visual editor, timeline editor or separate application.
+Stories stay hand-written JSON, played in Story Mode as today.
 
-### Phase 3 — "Cutscene Lab" compiler extensions (compiler + small mod changes)
+The target capabilities:
 
-| Priority | Item |
+* new environments and backstage locations;
+* new animations and imported gameplay animations;
+* wrestling moves and synchronized interactions;
+* custom camera positions and moves;
+* custom character positions and paths;
+* belts, props and accessories;
+* audio, lighting and visual effects;
+* any other feasible scene-engine enhancement.
+
+**Ground rules for every phase:**
+
+1. **Backward compatible.** Existing story JSON keeps working unchanged:
+   * New features are new, optional JSON keys.
+   * A story that uses none of them compiles to **the same bytes as today**.
+   * The regression gate: every story in `mod/stories/` and `qa/stories_test/` through both compilers, byte-compared
+     with the previous build.
+2. **Where changes go:**
+   * The mod: `mod/src`, `mod/recomp`.
+   * The two compilers: `mod/gen/storyc.py` and `arcade_stories.cpp`, kept byte-identical.
+   * The decompiled game (`lifted.cpp`) is never edited.
+3. **Runtime changes follow the mod's own precedents.** Each is restored when the story stops.
+   * **New scene-op kinds.** The pack's scene-op table holds 8-byte records, and `story_scene_cond` dispatches them
+     (`mod/src/story.c:771`). Today it has SO_COND, SO_SET, SO_STORE, SO_TRON and SO_CAM (`storyc.py:118`). A pack
+     without the new kinds never reaches the new code.
+   * **Overlay table patches.** `story.c` already rewrites animation entries 18–21 and 24 while a story runs, and
+     restores them on stop (`story.c:302-309`, `358-360`, `416`).
+4. **Small increments.** Each feature ships with one small recorded lab story, verified in the game before the next
+   feature starts.
+5. **Verification tooling stays minimal.** The Phase 2 toolkit (snapshot reader, lab stories) is a test aid, not a
+   production tool.
+
+### Phase 2 — Verification (in progress, no code changes)
+
+| Status | Item |
 |---|---|
-| P0 | `camera`: `"lock": true` (mask 0), `"wait": "glide"` (0xFF) |
-| P0 | `say`: `"auto": frames` (timed bubbles) |
-| P0 | Cast `"belt"` (cast part +0xA) |
-| P1 | `walk` with `"via": [marks]` (waypoint walks) |
-| P1 | `"hold": n` silent waits |
-| P1 | Place aliases for raw places 9–15 (named by venue) |
-| P1 | New scene op `SO_CAMXYZ` + JSON `{ "camera": { "eye": […], "look": […] } }` |
-| P2 | Animation names for the catalogued IDs; per-character warnings in the compiler |
-| P2 | Lint: refuse actor nibbles > 3, animations > 60, marks > 98 in `raw` |
+| Done | Snapshot 1: the animation, camera, mark, stage, victory and own tables ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)) |
+| Done | Laugh / Vince McMahon explained (ID 14 = the "dazed" file on everyone) |
+| Next | The Follow-up Lab (F01–F10) plus X15, X14, X01, X09 and X10, in one recorded session (TEST_PLAN §9). It settles the names, pairs, walks, marks and new shots that Phase 3 exposes |
 
-Keep `storyc.py` and `arcade_stories.cpp` byte-identical (the existing `storycmp.py` check).
+### Phase 3 — Expose what the engine already does (compiler only, lowest risk)
 
-### Phase 4 — Props and environments (mod + art)
+No new runtime code. Each item is a new optional JSON key or name, compiled to commands the engine already runs.
 
-| Priority | Item |
+| Priority | Capability | JSON idea (sketch) | Engine basis | Needs first |
+|---|---|---|---|---|
+| P0 | Correct animation names | `laugh` → `dazed` (old name kept as an alias, with a warning); names for 1, 31–36, 40 and the IDs F03–F05 name | Snapshot 1 table | F01, F03–F06 |
+| P0 | Two-man stock moves | `{"pair": "stunner", "who": [a, b]}` → both actor commands in one frame on aligned marks | IDs 32 + 33, 31 + 36 | F02 |
+| P0 | Timed bubbles, silent holds | `"say": …, "auto": 180`; `"hold": 60` | `0x30` frame count; a non-crowd wait | X15 |
+| P0 | Belts on characters | cast `"belt": "world"` | cast part `+0xA` → `set_belt_carrier` (`lifted.cpp:134673`) | a T-INT-02 story |
+| P1 | More camera shots, locked shots, glide waits | `"camera": 62`, `"lock": true`, `"wait": "glide"` (or the glide length from the table) | the 37 unused moves; actor mask 0; `6M FF` | F08–F10 |
+| P1 | Named extra positions and paths | spots for marks 11 / 12, 29–32, 82 / 83; `"walk": {"via": [24, 28]}`; `"hide": true` (mark 98) | mark table; waypoint walks | F06, F07 |
+| P1 | Other venues' stage sets as backdrops | `"place": "stage of wrestlemania"` | raw places 9–15 | X01 |
+| P2 | Entrance effects by name | `"effect": "pyro"` | effects 5, 6, 10 | X09, X10 |
+
+### Phase 4 — Custom camera and custom positions (small mod changes)
+
+| Priority | Capability | Mechanism | Evidence | Risk |
+|---|---|---|---|---|
+| P0 | **Custom camera position and look-at** per shot | New scene op calling the existing `story_cam_cut` (`story.c:748`). JSON `{"camera": {"eye": [x, y, z], "look": [x, y, z]}}` | Used in production for the Titantron and announce-table shots | Low |
+| P0 | **Custom character positions** | New scene op that writes a spare mark slot (x, y, z, facing) in the mark table (`0x801259AC`, RAM, like the animation table), then an ordinary actor command on that mark. JSON `"at": [x, z, facing]` | `put_scene_slot_on_mark` reads the table each time (`lifted.cpp:134375`). Marks 13–23 are mostly duplicate positions far from every set: a likely scratch area (to be confirmed) | Low–medium |
+| P1 | **Custom movement paths** | Consecutive spare marks + the waypoint walk. JSON `"walk": {"path": [[x, z], …]}` | Interpreter look-ahead (RAW §5.1); F06 verifies the stock path first | Medium |
+| P1 | **Custom camera moves** (glide between two framings, slow push-in, orbit) | Per-frame camera interpolation in the mod's scene hook | New code on the same camera state as `story_cam_cut` | Medium |
+| P2 | Camera shake | A per-frame offset in the same hook | The match's set shake is not reachable from scenes (EFFECTS §4) | Low |
+
+### Phase 5 — Animations, moves and props (mod table patching)
+
+| Priority | Capability | Mechanism | Evidence | Needs first |
+|---|---|---|---|---|
+| P0 | **Imported gameplay animations**: any of the game's own animation files in a scene | New scene op that writes a per-actor scratch entry of the scene animation table (value = file number, flags), then the actor command uses that entry. JSON `"do": {"file": "rock bottom"}` or a name list | `actor_animation_file` plays any absolute value `0x2DD9`–`0x4C02` (`lifted.cpp:74332`). The taunt redirect precedent. Candidate scratch entries: 25, 42, 54 (they only stand) | **A move → animation-file catalogue**: the game's move records (file `0x69`, as `native_test/tools/export.py` uses). Read it with a snapshot-reader extension, not by trial |
+| P0 | **Synchronized wrestling moves** (attacker + receiver) | The two files of a move on two actors, in one frame, on positions with the move's offset (Phase 4 positions) | Stunner pair (F02); move records pair attacker / receiver files (`suplex` / `suplex_d`, `rockbottom` / `rockbottom_d`, export.py) | F02, the catalogue |
+| P1 | **Props in hand** (chair, other match objects) | The scratch entry's flag bits 0–4 choose the object kind shown in the actor's hands | `lifted.cpp:136486-136489`, `update_story_scene_actor` `177756-177764` | A list of object kinds (5-bit field) |
+| P2 | Reactions to moves (sell, get up) | Stock files from the same catalogue (getting-up files, `lifted.cpp:77029` header) | | the catalogue |
+
+**Not planned:** brand-new animation data (motion that is not in the game). It needs the animation format and a mod
+file loader. It stays a research spike, considered only if the game's own several thousand animation files fall short.
+
+### Phase 6 — Environments
+
+| Priority | Capability | Mechanism | Evidence | Risk |
+|---|---|---|---|---|
+| P0 | **New backstage locations** (first: the Commissioner's Office) as a **re-dressed backstage set**. A story picks the room; the base set's marks and shots keep working | Extend the close-scene redirection (`arena_close`, `arena.c:365-379`) to backstage indices 10–14 (`arena.c:4-6`) | The mod already swaps these tables for arena close-ups | Medium (REQUIRES IN-GAME TEST on a backstage index: prototype with a placeholder room first) |
+| P0 | Original NMU low-poly art for each room | Meshes in the format the mod already packs (AKI-format parts, `mod/gen/arenas_entrance.py`) | | Art effort; no game assets redistributed |
+| P1 | Room-specific positions and cameras | Phase 4 custom positions and camera | | Low once Phase 4 exists |
+| P2 | Set dressing on existing sets (desk, logo, belt on a table) | Mod-drawn overlay models (`announce.c` / `tron.c` precedent) | | Medium-high (depth sorting) |
+
+Many custom rooms are possible: each is shown in place of a backstage set when the story asks for it. **Not
+planned:** new stage IDs (25+). Several engine-level checks refuse them (CUSTOM_ENVIRONMENTS §3 Option D).
+
+### Phase 7 — Audio, lighting and visual effects
+
+| Priority | Capability | Mechanism | Evidence | Risk |
+|---|---|---|---|---|
+| P0 | **Custom music** in scenes | Reuse the mod's folder-theme audio path (`media_song_for_folder`, `media.c:528`) behind a scene op. JSON `"music": "nmu_theme"` | Custom entrance themes already play | Medium |
+| P1 | **Lighting**: dim, colour, blackout per scene | Change the target of the per-frame `ease_light_colour(0x80, 0x80, 0x80, …)` (`lifted.cpp:136794-136806`) from the mod | Hook point known; effect on the sets UNKNOWN | Medium (a prototype story decides) |
+| P1 | More sound effects | A scene op calling the game's sound function with other sound IDs (effects 0–2 use it for `0x15`, `0x49`, `0x4A`) | A catalogue of sound IDs is needed | Low–medium |
+| P2 | Screen tint, flashes | The front-end tint follows the light colour (`lifted.cpp:76212` header) | | Low |
+
+### Phase 8 — Further enhancements (only if justified)
+
+| Item | Status |
 |---|---|
-| P0 | Held objects: redirect free animation entries to chosen object kinds (with restore) |
-| P1 | Commissioner's Office prototype: Option A (re-dressed backstage set) with a placeholder room |
-| P1 | Office art in the No Mercy low-poly style |
-| P2 | Custom marks for the office (Option B) |
+| A scene-only story node (a segment with no match), inside Story Mode | Feasible as a mod flow change; optional (DIRECTOR_MODE_FEASIBILITY, Path 3, without a separate mode) |
+| Accessories that are not hand objects (glasses, jackets) | UNKNOWN: costume data, not a scene feature |
+| More than 4 characters on screen | NOT SUPPORTED: the scene's per-actor arrays (actor slots 0–3, their walk targets 4–7) are sized for 4 |
+| New animation data | Research spike (see Phase 5) |
+| A standalone player, editor or Director Mode application | **Out of scope** (objective, §7.0) |
 
-### Phase 5 — Director Mode (mod)
+### Suggested order of work
 
-| Priority | Item |
-|---|---|
-| P0 | Director Mode v1: a front-end entry that plays scenes from a pack without a match (Path 3) |
-| P1 | Playlist: several scenes in order (a show's segments) |
-| P2 | Recording helpers (hide HUD prompts, fixed timing) |
-| P3 | In-game editing and preview (Path 4) |
+1. **Phase 3** in two or three small releases, each with its own regression gate and lab story.
+2. **Phase 4:** the camera and positions everything else builds on.
+3. **Phase 5:** start with the move-record catalogue, read from a snapshot.
+4. **Phase 6:** begin with a placeholder office to prove the redirection.
+5. **Phase 7.**
+
+Every phase starts only on NMU's go-ahead.
 
 ## 8. Evidence gaps
 

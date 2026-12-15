@@ -1,7 +1,19 @@
 # NMU Cutscene Lab — Engine Research and Verification
 
-Research archive for **NMU Cutscene Lab**, the No Mercy Universe project that aims to turn Ultimate No Mercy's
-Story Mode scene engine into a cutscene production tool for weekly shows and PPV segments.
+Research archive for **NMU Cutscene Lab**, the No Mercy Universe project that expands what Ultimate No Mercy's
+**existing Story Mode JSON system** can do in the game for weekly shows and PPV segments.
+
+The target capabilities:
+
+* new environments;
+* imported gameplay animations and wrestling moves;
+* synchronized interactions;
+* custom cameras, positions and paths;
+* belts and props;
+* audio, lighting and effects.
+
+There will be no standalone studio, editor or separate application, and existing stories stay compatible. The roadmap
+is in [RESEARCH_REPORT.md §7](RESEARCH_REPORT.md#7-prioritized-development-roadmap).
 
 Phase 1 is **research only**. Nothing in the game, the mod, the compilers or the tools was changed. Every file in
 this directory (outside `phase2/`) is documentation.

@@ -129,7 +129,7 @@ The flags give these facts:
 
 * Vince's taunt entries are filled (not empty). His `taunt 4` is Austin's `taunt 1` file.
 * Austin's and Chyna's `taunt 1`, `2` and `3` are the **same** animation. Only `taunt 4` and `win taunt` differ.
-* So for Studio, at most two distinct taunts per Superstar are reliable. Check the table per Superstar before
+* So for story writing, at most two distinct taunts per Superstar are reliable. Check the table per Superstar before
   scripting several taunts.
 * **[SNAPSHOT 1]**
 

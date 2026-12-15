@@ -108,7 +108,7 @@ changes the original game's stories).
 
 ## 4. Recommendation
 
-1. **Phase 2 prototype:** Option A on one set, with a placeholder mesh (a coloured box room) to prove the
+1. **Prototype (roadmap Phase 6, RESEARCH_REPORT §7):** Option A on one set, with a placeholder mesh (a coloured box room) to prove the
    redirection on a backstage index and that marks and shots still work.
 2. **Then** real office art in the No Mercy style.
 3. **Then** Option B's custom marks and camera positions, once the mark coordinates of the chosen set are dumped
