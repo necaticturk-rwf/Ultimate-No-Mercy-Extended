@@ -12,8 +12,8 @@
 
     void create_arenas() {
         tabs_=control(WC_TABCONTROLW,L"",WS_TABSTOP|TCS_FIXEDWIDTH,ARENA_TAB);
-        TabCtrl_SetItemSize(tabs_,122,32);
-        for(auto text:{L"Güreşçiler",L"Arenalar"}) {
+        TabCtrl_SetItemSize(tabs_,110,32);
+        for(auto text:{L"Güreşçiler",L"Arenalar",L"İsimlikler"}) {
             TCITEMW item{}; item.mask=TCIF_TEXT; item.pszText=const_cast<wchar_t*>(text);
             TabCtrl_InsertItem(tabs_,TabCtrl_GetItemCount(tabs_),&item);
         }
@@ -50,7 +50,7 @@
     }
 
     void layout_arenas(int w,int h) const {
-        MoveWindow(tabs_,w-286,17,264,36,TRUE);
+        MoveWindow(tabs_,w-366,17,344,36,TRUE);
         auto move=[&](int id,int x,int y,int size){MoveWindow(GetDlgItem(hwnd_,id),x,y,size,32,TRUE);};
         move(ROM_PICK,22,136,168);
         move(ARENA_SEARCH,200,136,w-438);
@@ -73,12 +73,15 @@
 
     void tabs_changed() {
         if(busy_) return;
+        plate_tab_=TabCtrl_GetCurSel(tabs_)==2;
         arena_tab_=TabCtrl_GetCurSel(tabs_)==1;
         for(auto h:{status_,source_filter_,list_,all_,clear_,import_,select_pages_,bar_,saturday_label_,monday_label_,
             ecw_label_,saturday_profile_,monday_profile_,ecw_profile_,preview_saturday_,preview_monday_,preview_both_,
-            restore_,report_label_,save_,polish_,report_}) ShowWindow(h,arena_tab_?SW_HIDE:SW_SHOW);
+            restore_,report_label_,save_,polish_,report_}) ShowWindow(h,(arena_tab_||plate_tab_)?SW_HIDE:SW_SHOW);
         for(auto h:arena_controls_) ShowWindow(h,arena_tab_?SW_SHOW:SW_HIDE);
-        if(!game_.empty()) {
+        for(auto h:plate_controls_) ShowWindow(h,plate_tab_?SW_SHOW:SW_HIDE);
+        if(plate_tab_) refresh_plates();
+        else if(!game_.empty()) {
             if(arena_tab_) arena_work(SCAN);
             else run_work();
         } else SetWindowTextW(arena_status_,L"Önce oyun klasörünü seçin.");
@@ -190,7 +193,7 @@
         if (id==PICK) {
             auto dir=file_dialog(hwnd_,false);
             if (dir.empty()) return;
-            game_=dir; arena_rom_.clear();
+            game_=dir; arena_rom_.clear(); plate_rom_.clear();
             SetWindowTextW(path_,game_.c_str());
             ready_=false; batch_=nullptr; roster_.clear(); visible_.clear(); outcomes_.clear(); set_sources({});
             ListView_DeleteAllItems(list_);

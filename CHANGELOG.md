@@ -1,5 +1,11 @@
 # Ultimate No Mercy Extended changelog
 
+## Revenge arena entrance nameplates · Windows x64 preview 0.1.0
+
+- Add the İsimlikler tab with verified previews, explicit installation, arena overrides and reversible transactions.
+- Load six locally extracted Revenge profiles via a native 0.87.0 mod. Keep original No Mercy text and unassigned arena branding. No game EXE replacement.
+- See the [Turkish guide](docs/REVENGE_NAMEPLATES.md) and [coverage](reports/revenge-nameplates/COMPATIBILITY_REPORT.md).
+
 ## ECW House Party SK v1.2 arenas · Windows x64 prerelease
 
 - Added the Turkish Arenalar tab to the existing standalone importer. Seven selector slots have independent folder IDs, rendered model previews, explicit selection, batch review and undo.

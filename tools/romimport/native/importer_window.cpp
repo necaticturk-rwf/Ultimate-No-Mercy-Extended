@@ -9,6 +9,8 @@
 
 #include "roster_import.h"
 #include "ecw_arenas.h"
+#include "nameplates.h"
+#include "plate_preview.h"
 #include <algorithm>
 #include <atomic>
 #include <memory>
@@ -48,7 +50,7 @@ std::wstring label(const std::string& value) {
     return wide(value);
 }
 
-path file_dialog(HWND owner, bool save, bool rom=false) {
+path file_dialog(HWND owner, bool save, bool rom=false, bool revenge=false) {
     IFileDialog* dialog = nullptr;
     const HRESULT init = CoCreateInstance(save ? CLSID_FileSaveDialog : CLSID_FileOpenDialog, nullptr,
         CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dialog));
@@ -61,7 +63,7 @@ path file_dialog(HWND owner, bool save, bool rom=false) {
         dialog->SetFileName(L"Ultimate-No-Mercy-import-report.json");
         dialog->SetDefaultExtension(L"json");
     } else if (rom) {
-        dialog->SetTitle(L"ECW House Party SK v1.2 ROM’unu seçin");
+        dialog->SetTitle(revenge?L"WCW/nWo Revenge USA ROM’unu seçin":L"ECW House Party SK v1.2 ROM’unu seçin");
         static const COMDLG_FILTERSPEC filters[]={{L"N64 ROM",L"*.z64;*.n64;*.v64;*.zip"}};
         dialog->SetFileTypes(1,filters);
     } else dialog->SetTitle(L"Ultimate No Mercy 0.87.0 klasörünü seçin");
@@ -147,15 +149,24 @@ private:
             return 0;
         }
         case WM_DRAWITEM:
+            if (w==PL_IMAGE) {plate_draw(*reinterpret_cast<DRAWITEMSTRUCT*>(l)); return TRUE;}
             if (w==PHOTO) {arena_photo(*reinterpret_cast<DRAWITEMSTRUCT*>(l)); return TRUE;}
             return DefWindowProcW(hwnd_,msg,w,l);
         case WM_NOTIFY: {
             auto hdr=reinterpret_cast<NMHDR*>(l);
             if (hdr->idFrom==ARENA_TAB && hdr->code==TCN_SELCHANGE) tabs_changed();
+            if (hdr->idFrom==PL_LIST && hdr->code==LVN_ITEMCHANGED) plate_change(reinterpret_cast<NMLISTVIEW*>(l));
             if (hdr->idFrom==ARENA_LIST && hdr->code==LVN_ITEMCHANGED) arena_change(reinterpret_cast<NMLISTVIEW*>(l));
             return 0;
         }
         case WM_COMMAND:
+            if (plate_tab_) {
+                if (!busy_ && HIWORD(w)==BN_CLICKED) {
+                    try {plate_command(LOWORD(w));}
+                    catch(const std::exception& e) {MessageBoxW(hwnd_,wide(e.what()).c_str(),L"İsimlikler",MB_OK|MB_ICONWARNING);}
+                }
+                return 0;
+            }
             if (arena_tab_ && !busy_ && (HIWORD(w)==BN_CLICKED || (LOWORD(w)==ARENA_SEARCH && HIWORD(w)==EN_CHANGE))) {
                 try { arena_command(LOWORD(w)); }
                 catch (const std::exception& e) {MessageBoxW(hwnd_,wide(e.what()).c_str(),L"Arenalar",MB_OK|MB_ICONWARNING);}
@@ -242,11 +253,13 @@ private:
         report_ = control(L"EDIT", L"", ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP,
             0, WS_EX_CLIENTEDGE);
         create_arenas();
+        create_plates();
         SendMessageW(report_, EM_SETLIMITTEXT, 500000, 0);
         enable();
     }
 
 #include "arena_window.inc"
+#include "plate_window.inc"
 
     HWND profile_box(int id) {
         const auto window = control(WC_COMBOBOXW, L"", CBS_DROPDOWNLIST | WS_TABSTOP, id);
@@ -270,7 +283,8 @@ private:
     void layout(int width, int height) const {
         const int margin = 22;
         layout_arenas(width,height);
-        MoveWindow(title_, margin, 16, width - 320, 37, TRUE);
+        layout_plates(width,height);
+        MoveWindow(title_, margin, 16, width - 396, 37, TRUE);
         MoveWindow(path_label_, margin, 66, width - 2 * margin, 22, TRUE);
         MoveWindow(path_, margin, 94, width - 2 * margin - 263, 30, TRUE);
         MoveWindow(choose_, width - margin - 253, 93, 121, 32, TRUE);
@@ -308,6 +322,7 @@ private:
 
     void enable() const {
         arena_enable();
+        for(auto h:plate_controls_) EnableWindow(h,!busy_ && !game_.empty());
         EnableWindow(choose_, !busy_);
         EnableWindow(rescan_, !busy_ && !game_.empty());
         EnableWindow(source_filter_, !busy_ && !sources_.empty());
@@ -613,6 +628,7 @@ private:
         if (id == PICK) {
             if (auto selected = file_dialog(hwnd_, false); !selected.empty()) {
                 game_ = selected;
+                plate_rom_.clear();
                 arena_rom_.clear();
                 ready_ = false;
                 roster_.clear();

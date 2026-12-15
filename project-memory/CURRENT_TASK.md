@@ -1,3 +1,3 @@
-# ECW House Party SK 1.2 arenas
+# Arena-based entrance nameplates
 
-2026-12-14 · feature/ecw-house-party-full-arena-importer · base feature/ecw-house-party-sk-v1-2-roster at 67828f5bef2f9fcae4069444901cabd76096a64b. Deliver an isolated, reversible Windows x64 arena import. See [development history](DEVELOPMENT_HISTORY.md) for the tested revision and links.
+Branch feature/arena-based-entrance-nameplates from feature/ecw-house-party-full-arena-importer at 77b10c4662039bd7dd28cdc70f4badcd0c980c0f. Six original Revenge USA profiles on Windows x64 0.87.0. See [verification](../reports/revenge-nameplates/REGRESSION.md) and [release history](RELEASE_HISTORY.md). Existing ECW and wrestler installations stay in place.
