@@ -1,5 +1,9 @@
 # Known issues
 
+## Revenge Nameplates 0.1.1
+
+Green video blocks reported on Windows. Full-screen likely, exact path and cause unconfirmed. Compare trace and observe modes. Preserve the original Havoc sign.
+
 ## Revenge nameplates
 
 The 0.87.0 extension uses No Mercy typography and entrance lifetime. Fidelity is partial. Keep the paired mod files together. [Outstanding Windows tests](../reports/revenge-nameplates/KNOWN_ISSUES.md).

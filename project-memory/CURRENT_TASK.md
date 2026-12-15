@@ -1,3 +1,3 @@
-# Arena-based entrance nameplates
+# Revenge Nameplates v0.1.1
 
-Branch feature/arena-based-entrance-nameplates from feature/ecw-house-party-full-arena-importer at 77b10c4662039bd7dd28cdc70f4badcd0c980c0f. Six original Revenge USA profiles on Windows x64 0.87.0. See [verification](../reports/revenge-nameplates/REGRESSION.md) and [release history](RELEASE_HISTORY.md). Existing ECW and wrestler installations stay in place.
+Continue on feature/arena-based-entrance-nameplates, PR #6, base feature/ecw-house-party-full-arena-importer. Target 0.87.0 Windows x64. Preserve the published v0.1.0 and existing installations. [Hotfix audit](../reports/revenge-nameplates/V0_1_1_VISUAL_HOTFIX.md). Physical Windows Titantron reproduction remains open. Do not merge.

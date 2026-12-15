@@ -35,7 +35,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 45
     env:
-      PACKAGE: ${{ github.ref_name == 'feature/arena-based-entrance-nameplates' && 'Ultimate-No-Mercy-Revenge-Nameplate-Update-Windows-x64' || github.ref_name == 'feature/ecw-house-party-full-arena-importer' && 'Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64' || 'Ultimate-No-Mercy-Importer-Windows-x64' }}
+      PACKAGE: ${{ github.ref_name == 'feature/arena-based-entrance-nameplates' && 'Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64' || github.ref_name == 'feature/ecw-house-party-full-arena-importer' && 'Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64' || 'Ultimate-No-Mercy-Importer-Windows-x64' }}
     permissions:
       contents: write
     steps:
@@ -61,6 +61,10 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'unm-importer-build'
           ./tools/romimport/native/build_ri.ps1 -WindowsPortable -Out $out
+          & "./toolchain/llvm-mingw/bin/x86_64-w64-mingw32-clang++.exe" -std=c++20 -static ./tools/romimport/native/test_caption.cpp -o "$out/test_caption.exe"
+          if ($LASTEXITCODE) { throw 'Caption test failed to build.' }
+          & "$out/test_caption.exe"
+          if ($LASTEXITCODE) { throw 'Caption bounds regression failed.' }
           python ./tools/romimport/native/test_nameplates.py "$out/ri_cli.exe"
           if ($LASTEXITCODE) { throw 'Nameplate regression failed.' }
           ./tools/romimport/native/test_polish_recovery.ps1 -Importer "$out/ri_cli.exe"
@@ -137,9 +141,9 @@ jobs:
             $notes += "`n`n7 arena, GEOMETRY_AND_TEXTURE. Kurulum için No Mercy USA Rev 1, ECW SK v1.2 ve etkin WM2000 USA arenaları gerekir. Önce ECW_HOUSE_PARTY_ARENAS.md dosyasını okuyun ve kurulumunuzun kopyasında deneyin. Kamera, çarpışma ve giriş yolları temel arenadan gelir. ROM veya oyun güncellemesi içermez."
           }
           if ($env:GITHUB_REF_NAME -eq 'feature/arena-based-entrance-nameplates') {
-            $tag = "revenge-nameplates-v0.1.0-$($env:GITHUB_SHA.Substring(0,12))"
-            $title = 'Revenge arena giriş isimlikleri v0.1.0 · Windows x64'
-            $notes += "`n`nÖn sürüm. Altı Revenge arenasında özgün doku ve palet, No Mercy yazısı, kısmi animasyon. Taşınabilir 0.87.0 ve özgün Revenge USA ROM’u gerekir. ZIP’i ayrı bir klasöre açın, REVENGE_NAMEPLATES.md dosyasını okuyun. Önce oyun kopyasında deneyin. Importer iki mod dosyası ekler. Oyun EXE’si, ROM ve oyun grafikleri pakette yoktur."
+            $tag = "revenge-nameplates-v0.1.1-$($env:GITHUB_SHA.Substring(0,12))"
+            $title = 'Revenge Nameplates v0.1.1 · Windows x64'
+            $notes += "`n`nTaşınabilir 0.87.0 için ön sürüm. Çok satırlı isimlik düzeltmesi ve isteğe bağlı Titantron tanısı. Fiziksel Windows GPU’sunda bildirilen bozulma henüz doğrulanmadı. ZIP’i ayrı bir klasöre açın. REVENGE_NAMEPLATES.md içindeki v0.1.0 → v0.1.1 adımlarını izleyin. Güncellemede ROM ve yeniden aktarım gerekmez. İlk kurulum özgün Revenge USA ROM’u gerektirir."
           }
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
             --title $title --notes $notes --prerelease --latest=false

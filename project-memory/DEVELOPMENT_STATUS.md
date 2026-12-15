@@ -2,7 +2,7 @@
 
 ## Revenge arena nameplates
 
-Preview 0.1.0 published from d4090d7. Six source profiles, dynamic No Mercy strings, arena defaults and overrides, original fallback and reversible installation. Partial animation fidelity. See [release history](RELEASE_HISTORY.md) and [remaining checks](../reports/revenge-nameplates/KNOWN_ISSUES.md).
+0.1.1 adds independent line fitting, graphics state replay, optional video tracing and a paired upgrade from 0.1.0 (d4090d7). Physical Windows video corruption is still unconfirmed. Six source profiles, dynamic No Mercy strings, arena defaults and overrides, original fallback and reversible installation. Partial animation fidelity. See [release history](RELEASE_HISTORY.md) and [remaining checks](../reports/revenge-nameplates/KNOWN_ISSUES.md).
 
 ## ECW House Party arenas
 

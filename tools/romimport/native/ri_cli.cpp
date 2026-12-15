@@ -94,6 +94,7 @@ static importer::PolishOptions polish_options(int first, int argc, char** argv) 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
+             "  ri_cli plate-upgrade <game> --confirm\n"
              "  ri_cli plate-check <rom> | plate-query <game> <arena>\n"
              "  ri_cli plate-import <game> <rom> (--all | IDs...) --confirm\n"
              "  ri_cli plate-assign <game> <arena> <ID|wwf> --confirm | plate-undo <game> --confirm\n"
@@ -143,6 +144,7 @@ int main(int argc, char** argv) {
             }
             if(std::string_view(argv[argc-1])!="--confirm") fail("Missing confirmation.");
             if(cmd=="plate-undo" && argc==4) plates::undo(argv[2]);
+            else if(cmd=="plate-upgrade" && argc==4) plates::upgrade(argv[2]);
             else if(cmd=="plate-assign" && argc==6) plates::assign(argv[2],arena(),argv[4]);
             else if(cmd=="plate-import" && argc>=6) {
                 plates::Selection ids;

@@ -79,6 +79,74 @@ void move_new(const fs::path& from,const fs::path& to) {
         fail("Dosya taşınamadı. Mevcut dosyalar korunuyor (Windows %lu).",GetLastError());
 }
 
+constexpr char dll[]="mods/unm_plates.dll", nrm[]="mods/unm_plates.nrm";
+const std::map<std::string,std::string> previous{
+    {dll,"b9b073f69fa37c3a279dc8562145515241e2c333149ce3cbe1e71ffe39062e12"},
+    {nrm,"8f94b93eb4048827075e1e1f6c78fff5c2373702274a20a4238513a07454faf0"}
+};
+
+std::string original(const fs::path& root,bool audit) {
+    std::string owner;
+    for(auto& e:fs::directory_iterator(root/history)) {
+        auto num=e.path().filename().string();
+        if(num.size()!=8 || num.find_first_not_of("0123456789")!=std::string::npos) continue;
+        safe(root,fs::path(history)/num/"complete.json");
+        auto p=e.path()/"complete.json";
+        if(!fs::exists(p)) continue;
+        auto j=json_file(p);
+        if(j.at("schema")!=1 || j.at("transaction")!=num || !j.at("files").is_object())
+            fail("Özgün işlem kaydı geçersiz.");
+        if(j.contains("previous")) {
+            if(audit) fail("Güncelleme zaten kurulmuş.");
+            continue;
+        }
+        auto& f=j.at("files");
+        if(f.contains(dll) || f.contains(nrm)) {
+            if(!owner.empty() || f.at(dll)!=previous.at(dll) || f.at(nrm)!=previous.at(nrm))
+                fail("v0.1.0 mod çifti doğrulanamadı.");
+            owner=num;
+        }
+        if(audit) for(auto& [key,digest]:f.items()) {
+            if(!allowed(key,num)) fail("Özgün işlem yolu geçersiz.");
+            safe(root,key);
+            verify(root/key,digest.get<std::string>());
+        }
+    }
+    if(owner.empty()) fail("v0.1.0 kurulum kaydı bulunamadı.");
+    return owner;
+}
+
+// Every old file is either still live or in old/. Every new file is in
+// stage/, live or in backup/. Preflight both halves before any rename.
+// Also handles a crash between any two moves, including during recovery.
+void restore_pair(const fs::path& root,const fs::path& txn,const ojson& j,bool pending) {
+    const auto& files=j.at("files");
+    if(j.at("previous")!=ojson(previous) || j.at("owner")!=original(root,false) ||
+       files.size()!=2 || files.at(dll)!=PLATE_DLL || files.at(nrm)!=PLATE_NRM)
+        fail("Güncelleme kaydı doğrulanamadı.");
+    std::set<std::string> removeNew,restoreOld;
+    for(auto& [key,digest]:previous) {
+        safe(root,key);
+        for(auto dir:{"old","stage","backup"}) safe(txn,fs::path(dir)/key);
+        bool old=fs::exists(txn/"old"/key), stage=fs::exists(txn/"stage"/key),
+             backup=fs::exists(txn/"backup"/key), live=fs::exists(root/key);
+        if((stage && (!pending || backup)) || (old && live && (stage || backup)) ||
+           ((!old || (!stage && !backup)) && !live) || (!old && !stage && !backup))
+            fail("Eksik veya çakışan mod yedeği.");
+        auto fresh=files.at(key).get<std::string>();
+        if(stage || backup) verify(txn/(stage?"stage":"backup")/key,fresh);
+        else { verify(root/key,fresh); removeNew.insert(key); }
+        if(old) { verify(txn/"old"/key,digest); restoreOld.insert(key); }
+        else verify(root/key,digest);
+    }
+    check_game_closed(root);
+    for(auto key:{nrm,dll}) if(removeNew.count(key)) move_new(root/key,txn/"backup"/key);
+    for(auto key:{dll,nrm}) {
+        if(restoreOld.count(key)) move_new(txn/"old"/key,root/key);
+        verify(root/key,previous.at(key));
+    }
+}
+
 fs::path recover(const fs::path& root,const fs::path& txn) {
     if(txn.empty()) fail("Geri alınacak isimlik işlemi yok.");
     auto manifest=txn/(fs::exists(txn/"pending.json") ? "pending.json":"complete.json");
@@ -86,6 +154,11 @@ fs::path recover(const fs::path& root,const fs::path& txn) {
     auto number=txn.filename().string();
     if(j.at("schema")!=1 || j.at("transaction")!=number || !j.at("files").is_object())
         fail("İşlem kaydı geçersiz.");
+    if(j.contains("previous")) {
+        restore_pair(root,txn,j,manifest.filename()=="pending.json");
+        move_new(manifest,txn/"undone.json");
+        return txn/"undone.json";
+    }
     std::vector<std::string> paths;
     for(auto& [key,digest]:j.at("files").items()) {
         if(!allowed(key,number)) fail("İşlem yolu geçersiz.");
@@ -110,14 +183,14 @@ Bytes serialize(const ojson& j) {
     return Bytes(str.begin(),str.end());
 }
 
-fs::path publish(const fs::path& root,const std::string& num,const Files& files) {
+fs::path publish(const fs::path& root,const std::string& num,const Files& files,const std::string& owner={}) {
     if(files.empty()) fail("Bu isimlikler zaten kurulu.");
     auto txn=root/history/num;
     ojson j={{"schema",1},{"transaction",num},{"files",ojson::object()}};
     for(auto& [key,data]:files) {
         if(!allowed(key,num)) fail("Hedef geçersiz.");
         safe(root,key);
-        if(fs::exists(root/key)) fail("Mevcut dosya korunuyor.");
+        if(owner.empty() && fs::exists(root/key)) fail("Mevcut dosya korunuyor.");
         j["files"][key]=sha256_hex(data);
     }
     fs::create_directories(root/history);
@@ -127,10 +200,20 @@ fs::path publish(const fs::path& root,const std::string& num,const Files& files)
         write_file(stage,data);
         verify(stage,j["files"][key].get<std::string>());
     }
+    if(!owner.empty()) {
+        j["previous"]=previous;
+        j["owner"]=owner;
+    }
     write_file(txn/"manifest.tmp",j.dump(2));
     move_new(txn/"manifest.tmp",txn/"pending.json");
     try {
         check_game_closed(root);
+        if(!owner.empty()) for(auto key:{nrm,dll}) {
+            safe(root,key);
+            verify(root/key,previous.at(key));
+            move_new(root/key,txn/"old"/key);
+            verify(txn/"old"/key,previous.at(key));
+        }
         // std::map sorts DLL before NRM. The renderer requires a complete,
         // digest-checked pair for each show before touching the display list.
         for(auto& [key,data]:files) {
@@ -192,6 +275,27 @@ fs::path install(const fs::path& game,const fs::path& rom,const Selection& ids) 
         out.emplace(dir+"nameplate.json",serialize(metadata(*show)));
     }
     return publish(root,num,out);
+}
+
+fs::path upgrade(const fs::path& game) {
+    auto root=installation(game);
+    InstallationLock lock(root);
+    check_game_closed(root);
+    check_no_pending_polish(root);
+    compatible(root);
+    auto num=History(root).next();
+    for(auto& [key,digest]:previous) {
+        safe(root,key);
+        verify(root/key,digest);
+    }
+    auto owner=original(root,true);
+    Files out;
+    for(auto key:{dll,nrm}) {
+        auto bytes=bounded(package()/fs::path(key).filename(),max_size);
+        if(sha256_hex(bytes)!=(key==dll ? PLATE_DLL:PLATE_NRM)) fail("Güncelleme paketi bozuk.");
+        out.emplace(key,std::move(bytes));
+    }
+    return publish(root,num,out,owner);
 }
 
 fs::path assign(const fs::path& game,int arena,const std::string& id) {

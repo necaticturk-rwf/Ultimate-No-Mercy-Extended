@@ -1,5 +1,5 @@
     enum { PL_ROM=301, PL_LIST, PL_IMAGE, PL_ALL, PL_NONE, PL_INSTALL, PL_BATCH, PL_ASSIGN,
-           PL_WWF, PL_UNDO, PL_REPORT, PL_TARGET };
+           PL_WWF, PL_UNDO, PL_REPORT, PL_TARGET, PL_UPGRADE };
     bool plate_tab_=false;
     path plate_rom_;
     std::vector<HWND> plate_controls_;
@@ -37,6 +37,7 @@
             plate_controls_.push_back(control(L"BUTTON",name,BS_PUSHBUTTON|WS_TABSTOP,id));
         };
         button(PL_ROM,L"Revenge ROM’u seç");
+        button(PL_UPGRADE,L"v0.1.0 → v0.1.1");
         button(PL_ALL,L"Tümünü seç");
         button(PL_NONE,L"Seçimi kaldır");
         button(PL_INSTALL,L"Seçilenleri kur");
@@ -51,7 +52,8 @@
     void layout_plates(int w,int h) const {
         auto move=[&](int id,int x,int y,int width){MoveWindow(GetDlgItem(hwnd_,id),x,y,width,33,TRUE);};
         move(PL_ROM,22,136,193);
-        MoveWindow(plate_status_,227,136,w-249,44,TRUE);
+        move(PL_UPGRADE,w-206,136,184);
+        MoveWindow(plate_status_,227,136,w-445,44,TRUE);
         MoveWindow(plate_list_,22,184,w-44,h-449,TRUE);
         ListView_SetColumnWidth(plate_list_,0,w-542);
         ListView_SetColumnWidth(plate_list_,1,180);
@@ -167,7 +169,7 @@
             for(auto& [key,digest]:j.at("files").items()) report+=L"\n"+wide(key);
             report+=L"\n\nÖzgün doku ve palet. Hareket kısmi, yazı No Mercy’den.\n"+file.wstring();
             MessageBoxW(hwnd_,report.c_str(),L"İsimlik aktarım raporu",MB_OK);
-        } else if(id==PL_INSTALL || id==PL_BATCH || id==PL_UNDO || id==PL_ASSIGN || id==PL_WWF) {
+        } else if(id==PL_INSTALL || id==PL_BATCH || id==PL_UNDO || id==PL_ASSIGN || id==PL_WWF || id==PL_UPGRADE) {
             auto arena=int(SendMessageW(plate_target_,CB_GETCURSEL,0,0));
             plates::Selection selected;
             std::string choice="wwf";
@@ -179,7 +181,8 @@
                     msg+=L"\n• "+wide(plates::shows[i].title);
                 }
                 if(selected.empty()) ri::fail("ROM’u seçin ve kurulmamış isimlikleri işaretleyin.");
-            } else if(id==PL_UNDO) msg=L"Son işlemin değiştirilmemiş dosyaları yedeğe taşınacak.";
+            } else if(id==PL_UPGRADE) msg=L"v0.1.0 kaydı ve dosyaları denetlenecek. DLL ve NRM yedeklenip birlikte güncellenecek. Atamalar ve isimlikler korunacak.";
+            else if(id==PL_UNDO) msg=L"Son işlem geri alınacak. Güncellemeyi geri alırsanız önceki DLL ve NRM birlikte geri yüklenecek.";
             else {
                 if(id==PL_ASSIGN) {
                     if(plate_row_<0) ri::fail("Kurulu bir isimlik seçin.");
@@ -191,6 +194,7 @@
             msg+=L"\n\nOyun kapalı olmalı. Devam etmek istiyor musunuz?";
             if(MessageBoxW(hwnd_,msg.c_str(),L"İsimlik işlemini onaylayın",MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)!=IDYES) return;
             if(id==PL_UNDO) plates::undo(game_);
+            else if(id==PL_UPGRADE) plates::upgrade(game_);
             else if(!selected.empty()) plates::install(game_,plate_rom_,selected);
             else plates::assign(game_,arena,choice);
             refresh_plates();

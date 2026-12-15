@@ -15,6 +15,7 @@ parser.add_argument('cli', type=Path)
 parser.add_argument('--wine', action='store_true')
 parser.add_argument('--rom', type=Path)
 parser.add_argument('--game', type=Path)
+parser.add_argument('--previous', type=Path)
 args = parser.parse_args()
 db = Path(__file__).resolve().parents[3] / 'reports/revenge-nameplates/NAMEPLATE_DATABASE.json'
 shows = json.loads(db.read_text())['shows']
@@ -23,8 +24,8 @@ assert [s['target_arena'] for s in shows] == [10, 11, 12, 14, 15, 16]
 assert [s['source_slot'] for s in shows] == [0, 4, 3, 1, 2, 5]
 
 
-def run(*values, ok=True):
-    cmd = (['wine64'] if args.wine else []) + [str(args.cli)]
+def run(*values, ok=True, cli=None):
+    cmd = (['wine64'] if args.wine else []) + [str(cli or args.cli)]
     result = subprocess.run(cmd + [str(x) for x in values], capture_output=True, timeout=60)
     assert result.returncode == (0 if ok else 1), (cmd, values, result.returncode, result.stderr)
     return result.stdout.decode('ascii').strip()
@@ -60,6 +61,7 @@ def test(tmp):
     hist = game / '.unm-nameplate-history'
     undo = ['plate-undo', game, '--confirm']
     query = lambda a: run('plate-query', game, a)
+    run('plate-upgrade', game, '--confirm', ok=False)
     assert query(10) == 'wwf'
     bad = tmp / 'bad.z64'
     bad.write_bytes(bytes.fromhex('80371240') + bytes(16777212))
@@ -154,6 +156,50 @@ def test(tmp):
     assert snapshot(game) == before
     print('PASS single, batch, repeated, assignments, fallback, undo, protected file hashes')
 
+    if args.previous:
+        run(*all_six, cli=args.previous)
+        run(*assign, shows[2]['id'], '--confirm', cli=args.previous)
+        old = snapshot(game)
+        upgrade = ['plate-upgrade', game, '--confirm']
+        run(*upgrade[:-1], ok=False)
+        # A changed file in either manifest must fail before the first move.
+        for p in [game / 'mods/unm_plates.nrm', game / 'mods/unm_plates.dll',
+                  game / key, next((game / 'nameplates/assignments').rglob('*.json'))]:
+            content = p.read_bytes()
+            p.write_bytes(b'edited')
+            changed = snapshot(game)
+            run(*upgrade, ok=False)
+            assert snapshot(game) == changed
+            p.write_bytes(content)
+        run(*upgrade)
+        assert query(10) == shows[2]['id']
+        current = snapshot(game)
+        pair = [Path('mods/unm_plates.' + ext) for ext in ('dll', 'nrm')]
+        assert {k for k in old if old[k] != current[k]} == set(map(str, pair))
+        assert current.keys() == old.keys()
+        txn = max(hist.iterdir())
+        assert all(digest(txn / 'old' / p) == old[str(p)] for p in pair)
+        run(*upgrade, ok=False)
+        for p in [game / pair[0], txn / 'old' / pair[1]]:
+            content = p.read_bytes()
+            p.write_bytes(b'edited')
+            run(*undo, ok=False)
+            p.write_bytes(content)
+            assert snapshot(game) == current
+        run(*undo)
+        assert snapshot(game) == old
+        # Simulate interruption with new DLL live, NRM still staged.
+        run(*upgrade)
+        txn = max(hist.iterdir())
+        (txn / 'complete.json').rename(txn / 'pending.json')
+        (txn / 'stage' / 'mods').mkdir(parents=True, exist_ok=True)
+        (game / pair[1]).rename(txn / 'stage' / pair[1])
+        run(*undo)
+        assert snapshot(game) == old
+        run(*undo)
+        run(*undo)
+        assert snapshot(game) == before
+        print('PASS published v0.1.0 migration, assignments, edit guard, rollback and recovery')
 
 with tempfile.TemporaryDirectory(dir='.') as d:
     test(Path(d).resolve().relative_to(Path.cwd()))

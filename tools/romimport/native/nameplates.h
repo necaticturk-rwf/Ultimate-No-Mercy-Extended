@@ -46,6 +46,7 @@ inline Bytes extract(const RomFiles& files, const Show& s) {
 using Selection=std::set<std::string>;
 fs::path install(const fs::path& game, const fs::path& rom, const Selection& ids);
 fs::path assign(const fs::path& game, int arena, const std::string& id);
+fs::path upgrade(const fs::path& game);
 fs::path undo(const fs::path& game);
 fs::path report(const fs::path& game);
 void compatible(const fs::path& game);

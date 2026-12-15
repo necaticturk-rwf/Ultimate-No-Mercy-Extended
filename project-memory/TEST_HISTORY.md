@@ -1,5 +1,9 @@
 # Test history
 
+## Revenge Nameplates 0.1.1
+
+Six shows reviewed in Wine. Verified companion geometry, real v0.1.0 migrations and rollback. See the [visual report](../reports/revenge-nameplates/V0_1_1_VISUAL_HOTFIX.md) for evidence and limits.
+
 ## Revenge nameplates
 
 Local LLVM-MinGW x64 and Wine. Real-ROM fingerprint, normalization, extraction, preview digest, transaction and preservation tests passed. Six Rumble entrances, stock fallback, manual overrides, external opt-in and a missing asset checked. Windows hardware, teams, skips and user content remain open. [Evidence](../reports/revenge-nameplates/REGRESSION.md).

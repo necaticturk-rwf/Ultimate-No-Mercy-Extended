@@ -1,3 +1,26 @@
+# v0.1.1 · Windows x64 görsel düzeltme
+
+[İnceleme ve A/B sonuçları](V0_1_1_VISUAL_HOTFIX.md). Önceki 0.1.0 kayıtları aşağıda tarihsel karşılaştırma için saklanır.
+
+| Sınama | Sonuç |
+|---|---|
+| Gerçek özel ROM’lar | Altı TEX, önizlemeler, üç bayt sırası ve ZIP geçti |
+| Nitelik ve yerleşim | Altı gösteride oyun kareleri incelendi. Triple H ve Stephanie için 253 yerleşik satır çifti sınır testini geçti |
+| C++ komut testi | 1–3 satır, altı yerleşim, şeritlerin birleşmesi, geçişin korunması ve tanınmayan yapıların reddi |
+| Oyun içi iz | Gerçek Nitro’da refakatçisiz Story denemesi ve Bash MP4 koşusunda 420’şer video örneğinin ön liste özetleri değişmedi. Ana maç aşaması görüldü |
+| Normal maç | Nitro profilinin 7 numaralı arenaya atanmış denemesinde Triple H ve Stephanie iki satırla göründü. Bu özel koşuda zaman sınırı ikinci girişte doldu |
+| 16:9 | Starrcade, Steve Austin ve ardından The Rock. Erken beyaz geçiş tekrarı, iki giriş ve maça geçiş. 192 değiştirilmiş ve 2 yalnızca yazı içeren komut listesi |
+| 4:3 | Nitro ve Bash ortak kare özetleri, Havoc hareketi, Souled Out uzun ad. Bazı kısa kayıtlar ikinci girişte sona erdi |
+| WWF ve WM2000 | Atama olmayan 7 ve 13 numaralı arenalarda özgün komutlar korundu. WM2000’de 194 özgün yazı örneği ve maç başlangıcı |
+| Taşınabilir güncelleme | Gerçek v0.1.0 CLI ile kurulum ve atama, güncelleme, ikinci yüklemenin reddi, değiştirilmiş dokular, atama, mod ve yedek denetimi, yarım işlem kurtarma ve geri dönüş geçti |
+| Koruma | 189 güreşçi ve yedi ECW arena dizini dahil temsili dosyaların özetleri korundu. Gerçek kişisel içerik kullanılmadı. Açık oyunla iki işlem de reddedildi |
+
+Kaynak ağacında `test_caption.cpp`, `test_nameplates.py` ve `test_plate_trace.py` tekrar çalıştırılabilir. Fiziksel Windows, kişisel medya, ECW geçişleri ve farklı takım / unvan kombinasyonları ayrıca sınanmalı. Derleme ve indirilen paket için güncel sonuç PR #6’daki bu raporun son sürümündedir.
+
+---
+
+## 0.1.0 arşivi
+
 # Entrance regression evidence
 
 ## Local Windows x64 tests

@@ -1,5 +1,12 @@
 # Ultimate No Mercy Extended changelog
 
+## Revenge Nameplates · Windows x64 hotfix 0.1.1
+
+- Fit each native caption line independently, including the WITH line, nickname and title. Preserve the source Havoc panel and Starrcade shading.
+- Replay native graphics setup without drawing the stock plate. Handle early scene fades and the first tick before frame textures arrive.
+- Add an in-place, reversible upgrade from the published 0.1.0 and opt-in observation logs. The reported physical Windows Titantron corruption remains open.
+- See [Turkish upgrade instructions](docs/REVENGE_NAMEPLATES.md) and the [visual audit](reports/revenge-nameplates/V0_1_1_VISUAL_HOTFIX.md).
+
 ## Revenge arena entrance nameplates · Windows x64 preview 0.1.0
 
 - Add the İsimlikler tab with verified previews, explicit installation, arena overrides and reversible transactions.

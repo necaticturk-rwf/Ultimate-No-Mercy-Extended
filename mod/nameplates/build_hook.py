@@ -14,7 +14,7 @@ def words(*args):
 
 def build(out):
     names = ['plate_frame']
-    manifest = dict(id='unm_plates', version='0.1.0', display_name='Arena nameplates',
+    manifest = dict(id='unm_plates', version='0.1.1', display_name='Arena nameplates',
                     short_description='Entrance frames for Ultimate No Mercy 0.87.0',
                     authors=['Ultimate No Mercy Extended'], game_id='wwfnomercy',
                     minimum_recomp_version='0.1.0', native_libraries={'unm_plates': names})

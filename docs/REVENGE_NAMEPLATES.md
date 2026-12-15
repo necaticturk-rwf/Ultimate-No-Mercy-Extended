@@ -1,13 +1,33 @@
 # Revenge giriş isimliklerini kurma
 
-**Windows x64 · Ultimate No Mercy 0.87.0 taşınabilir sürüm · Ön sürüm 0.1.0**
+**Windows x64 · Ultimate No Mercy 0.87.0 taşınabilir sürüm · Ön sürüm 0.1.1**
 
 Arena seçimi, güreşçi girişinde kullanılan çerçeveyi belirler. Aynı güreşçi Nitro’da turuncu bantla, Halloween Havoc’ta hareketli logoyla görünür. Adı, eşlik eden metni ve giriş süresini No Mercy verir. Revenge’in altı gösterisinden alınan özgün dokular ve paletler kullanılır. Hareketler kısmen uyarlanmıştır.
+
+## v0.1.0 kuruluysa
+
+1. Oyunu kapatın. Önce klasörün yedeğini alın. **Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip** arşivini eski importer ve oyun klasörlerinin dışında yeni bir klasöre çıkarın.
+2. Yeni **Ultimate No Mercy Importer.exe** içinde **İsimlikler** sekmesini açın. **Ultimate No Mercy.exe** bulunan oyun klasörünü seçin. **v0.1.0 → v0.1.1** düğmesini kullanın ve onaylayın. ROM seçmeyin. **Altısını da kur** ilk kurulum içindir.
+3. **Raporu aç** ile son işlemde yalnızca `mods/unm_plates.dll` ve `mods/unm_plates.nrm` olduğunu doğrulayın. Önceki çift `.unm-nameplate-history/<işlem>/old/mods` içinde saklanır. Mevcut atamalar, yerel dokular, 189 güreşçi, yedi ECW arenası, kayıtlar, medya ve kontroller yeniden aktarılmaz.
+4. Oyun kapalıyken geri dönmek için **v0.1.1 importer** içinden **Son işlemi geri al** düğmesini kullanın. Güncellemeden sonra atama yaptıysanız önce o işlemler geri alınır. **Raporu aç** ile sıradaki kaydı kontrol edin. Güncellemeyi bir kere geri almak v0.1.0 çiftini geri yükler. Daha fazla geri alma eski işlemleri de kaldırır.
+5. Kesinti olduysa oyunu açmadan aynı v0.1.1 paketiyle yarım işlemi geri alın. Kurulum veya yedek özeti farklıysa, geçmiş eksikse veya oyun açıksa güncelleme engellenir. Dosyaları elle silmeyin veya iki sürümün dosyalarını karıştırmayın. Kendi düzenlemelerinizi ayrı yerde saklayıp kurulumla eşleşen yedeğinizi kullanın.
+
+## Windows’ta video sorununu ayırt etme
+
+Kayıt varsayılan olarak kapalıdır. Her denemeden önce oyunu tamamen kapatın. Aşağıdaki klasörleri **Ultimate No Mercy.exe'nin yanında** oluşturun. Mod yapılandırmanızı düzenlemeniz gerekmez.
+
+1. Önce boş bir `unm-plates-trace` klasörü oluşturun. Aynı giriş ve ekran ayarlarıyla Monday Nitro’da Triple H ile Stephanie’yi ve ardından The Rock’ı deneyin. Tam ekran videonun ilk saniyelerini, adın gelişini ve maça geçişi izleyin. İki satır turuncu çerçeve içinde ortalanmalıdır. Hata anında arena, kostüm, video kaynağı ve yaklaşık saniyeyi not edin.
+2. Oyunu kapatıp klasörün adını `unm-plates-observe` yapın ve aynı maçı tekrarlayın. İsimlik eklentisi yalnızca gözlem yapar. Özgün WWF isimliği görünür, videolar çalışmaya devam eder. İki klasör varsa gözlem önceliklidir.
+3. Her iki modda Bash at the Beach’i de deneyin. Tam ekran giriş klibi ile sahnenin üzerindeki küçük panoyu ayrı değerlendirin. Pano testi için yalnızca bu denemede tam ekran seçeneğini kapatıp arena ekranlarını açık tutabilirsiniz. Sonra önceki ayarı geri alın. Normal kullanımda videoyu kapatmanız gerekmez.
+4. Kontrol için Starrcade’de lakaplı Steve Austin’i, Havoc’ta hareket eden figürü, art arda iki maçı ve giriş atlamayı deneyin. İlk bozuk kareyi, yalnızca o iki çalıştırmanın `plates-*.log` dosyasını, Windows sürümünü, ekran kartı ve sürücü sürümünü paylaşmanız yeterli. Oyun klasörünüzü, ROM’u veya videolarınızı göndermeyin.
+5. Kapatmak için oyun kapalıyken klasörü `test-bitti` gibi başka bir ada çevirin. Her çalıştırmada en çok 4096 satır kaydedilir. Log yoksa iki modun etkinliğini, klasör konumunu ve yazma erişimini kontrol edin. Tamamen eklentisiz kontrol gerekiyorsa yalnızca oyun kopyasında mod yöneticisinden **Arena nameplates** modunu devre dışı bırakıp yeniden başlatın.
+
+Tanı kaydı oyun içi komutların ve iki video tamponunun sayısal özetlerini içerir. GPU’nun son görüntüsünü kaydetmez. Fiziksel Windows’ta bildirilen yeşil bozulma Wine denemelerinde tekrarlanamadı. Video düzeltmesi doğrulanmış değildir.
 
 ## İlk kurulum
 
 1. Oyunu kapatın. Önce oyun klasörünün tamamını başka bir konuma kopyalayın ve ilk denemeyi bu kopyada yapın. Kopyadan oyunu bir kez çalıştırıp **Arcade** modunda Revenge arenalarının seçilebilir olduğunu kontrol edin. Oyunu kapatın.
-2. **Ultimate-No-Mercy-Revenge-Nameplate-Update-Windows-x64.zip** arşivinin tamamını oyun ve eski importer klasörlerinden ayrı, yeni bir klasöre çıkarın. ZIP’in içinden çalıştırmayın. DLL ve NRM dosyalarını elle kopyalamayın.
+2. **Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip** arşivinin tamamını oyun ve eski importer klasörlerinden ayrı, yeni bir klasöre çıkarın. ZIP’in içinden çalıştırmayın. DLL ve NRM dosyalarını elle kopyalamayın.
 3. **Ultimate No Mercy Importer.exe** dosyasını açın. **İsimlikler** sekmesine geçin. Oyun klasörünü seçerken içinde **Ultimate No Mercy.exe** bulunan kopyayı gösterin.
 4. **Revenge ROM’u seç** düğmesiyle kendi özgün **WCW/nWo Revenge USA** ROM’unuzu seçin. Örneğin `WCW-nWo.Revenge.U.z64`. Aynı içeriğin diğer bayt sıraları ve tek ROM içeren ZIP de okunur. Redux desteklenmez. Mevcut kurulumdaki No Mercy USA Rev 1 otomatik doğrulanır.
 5. Bir satıra tıklayarak gerçek katmanların yazısız sabit önizlemesini görün. Başlangıçta hiçbir kutu işaretli değildir. **Altısını da kur** ile eksik olanların listesini inceleyip onaylayın. İsterseniz kutuları tek tek işaretleyip **Seçilenleri kur** kullanın. Çakışma görünen satırlar korunur.
@@ -21,7 +41,6 @@ Kurulum güreşçi veya arena aktarımı çalıştırmaz. 189 güreşçiyi ve ye
 - Aynı hedef seçiliyken **WWF’ye dön** o arenada özgün No Mercy sunumunu zorlar. Otomatik eşlemeye dönmek için eklediğiniz atamaları **Son işlemi geri al** ile ters sırada kaldırın. Tekrar kurulum atamaları sıfırlamaz.
 - **Son işlemi geri al** son isimlik işleminin değişmemiş dosyalarını gizli `.unm-nameplate-history` içinde yedeğe taşır. Yarım kalmış işlem varsa önce onu geri alın. Önceki işlemlere dönmek için tekrarlayın. Oyun EXE’si ve kullanıcı ayarları değiştirilmez. Oyun mod listesini kendi yönetir.
 - Değiştirilmiş bir dosya geri almayı engellerse önce kişisel düzenlemenizin ayrı kopyasını alın. İşlem kaydındaki özgün dosyayı kendi yedeğinizden geri yükleyip yeniden deneyin. Geçmiş klasörünü silmeyin.
-- Gelecek sürümlerde farklı bir DLL veya NRM kurulacaksa eski importer ile önce eski isimlik işlemlerini geri alın. İki mod dosyasını birlikte tutun. Yeni arşivi ayrı bir klasöre açın.
 
 ## Bir sorun olursa
 
