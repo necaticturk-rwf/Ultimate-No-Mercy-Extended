@@ -1,0 +1,125 @@
+# NMU Directing, milestone 1: builds the Story Mode directing add-on (nmu_directing.nrm) from source with the repository's
+# own N64Recomp mod tool and zig, checks it statically (both 0.87.0 story compilers, the add-on's code on the demo's
+# compiled commands, existing stories unchanged, its hook table), tests the Windows .bat files with a stand-in game folder,
+# and packages NMU-Directing-M1.zip. On a push to the development branch the ZIP is also published as the pre-release
+# "nmu-directing-m1" (never marked "latest"). Nothing here builds or changes the game. No ROM or game data is used.
+name: NMU Directing
+
+on:
+  push:
+    branches: [claude/peaceful-einstein-p3z5tg]
+    paths: ["nmu-lab/directing/**", ".github/workflows/nmu-directing.yml", "exe/WWFNoMercyRecomp/syms/dump.toml",
+            "libs/AkiMods/common/**", "mod/gen/storyc.py", "exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp"]
+  pull_request:
+    paths: ["nmu-lab/directing/**", ".github/workflows/nmu-directing.yml", "exe/WWFNoMercyRecomp/syms/dump.toml",
+            "libs/AkiMods/common/**", "mod/gen/storyc.py", "exe/WWFNoMercyRecomp/src/main/arcade_stories.cpp"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nmu-directing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and static checks (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Tools (zig 0.14.0 from PyPI, ld.lld, ninja)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lld ninja-build >/dev/null
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q ziglang==0.14.0
+          echo "NMU_ZIG=$("$RUNNER_TEMP/venv/bin/python" -c 'import os, ziglang; print(os.path.join(os.path.dirname(ziglang.__file__), "zig"))')" >> "$GITHUB_ENV"
+
+      - name: Build the add-on (RecompModTool from the repository's N64Recomp, zig cc, ld.lld)
+        run: |
+          "$NMU_ZIG" version
+          nmu-lab/directing/build.sh build
+          mkdir -p validation
+          {
+            echo "NMU Directing M1: build"
+            echo "zig $("$NMU_ZIG" version), $(ld.lld --version | head -1), RecompModTool from exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp"
+            echo "nmu_directing.nrm: $(stat -c %s build/nmu_directing.nrm) bytes, sha256 $(sha256sum build/nmu_directing.nrm | cut -c1-64)"
+          } | tee validation/0-build.txt
+
+      - name: Static checks (compilers, the add-on's code on the demo, existing stories, hook table)
+        run: python3 nmu-lab/directing/tools/check.py --out "$RUNNER_TEMP/check" --nrm build/nmu_directing.nrm --report validation/1-static-checks.txt
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nmu-directing-build
+          path: |
+            build/nmu_directing.nrm
+            validation/
+          retention-days: 7
+
+  windows:
+    name: Windows .bat test and package
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: nmu-directing-build
+
+      - name: The .bat files, end to end, with a stand-in game folder
+        run: |
+          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out "$RUNNER_TEMP/pkgtest"
+          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M1.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
+
+      - name: Package
+        run: |
+          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist \
+            --validation validation/0-build.txt --validation validation/1-static-checks.txt \
+            --validation validation/2-bat-test-windows.txt
+          cp validation/*.txt dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NMU-Directing-M1
+          path: dist/
+          retention-days: 30
+
+      - name: Publish the pre-release (push to the development branch only)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=nmu-directing-m1
+          short=$(echo "$GITHUB_SHA" | cut -c1-7)
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          **NMU Directing, milestone 1**: a Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          Wrestler positions (x, y, z), facings and fixed custom cameras, written as \`raw\` steps in your story JSON.
+
+          Download **NMU-Directing-M1.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then read \`READ ME.txt\`.
+
+          Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the demo's commands,
+          existing stories unchanged, the .bat files with a stand-in game folder). **Not yet verified in the game.**
+          This is a test build, not a game release: no ROM, no game files.
+          EOF
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          for i in 1 2 3 4; do
+            if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+                 --title "NMU Directing - milestone 1 (test build $short)" \
+                 --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          exit 1

@@ -1,0 +1,65 @@
+{
+  "$comment": "NMU Directing M1 demo. Four wrestlers in the ring: directed positions, facings and fixed cameras. Each POS / FACE / CAM block is the run of raw steps right after an ordinary step, which is its fallback without the add-on. Reference: nmu-lab/directing/README.md.",
+  "title": "NMU Directing M1: four in the ring",
+  "menu": "NMU M1 DIRECTING DEMO",
+  "championship": "world",
+  "cast": {
+    "vin": ["vince_mcmahon", "shane_mcmahon"],
+    "stv": ["steve_austin", "triple_h"],
+    "rck": ["the_rock", "undertaker"],
+    "chy": ["chyna", "lita"]
+  },
+  "start": "demo",
+  "nodes": {
+    "demo": {
+      "scene": [
+        {"place": "ring"},
+
+        {"who": "vin", "do": "mic", "at": 1},
+        {"raw": "7E000100"}, {"raw": "7C000000"}, {"raw": "7C000090"}, {"raw": "7D000080"}, {"raw": "7C000000"},
+        {"who": "stv", "do": "stand", "at": 2},
+        {"raw": "7E000100"}, {"raw": "7D000110"}, {"raw": "7C000090"}, {"raw": "7C000030"}, {"raw": "7C000135"},
+        {"who": "rck", "do": "stand", "at": 3},
+        {"raw": "7E000100"}, {"raw": "7C000110"}, {"raw": "7C000090"}, {"raw": "7C000030"}, {"raw": "7C000225"},
+        {"who": "chy", "do": "stand", "at": 4},
+        {"raw": "7E000100"}, {"raw": "7D000160"}, {"raw": "7C000090"}, {"raw": "7D000060"}, {"raw": "7C000072"},
+
+        {"camera": "wide"},
+        {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000240"}, {"raw": "7C000280"}, {"raw": "7C000000"}, {"raw": "7C000150"}, {"raw": "7D000020"},
+        {"wait": 90},
+        {"who": "vin", "camera": false, "say": "M1-1  Look at this. Three of the\nbiggest names in my company."},
+
+        {"camera": "close", "on": "vin"},
+        {"raw": "7E000200"}, {"raw": "7C000025"}, {"raw": "7C000195"}, {"raw": "7C000040"}, {"raw": "7C000000"}, {"raw": "7C000190"}, {"raw": "7D000080"},
+        {"who": "vin", "camera": false, "say": "M1-2  Tonight, one of you walks out\nwith a title shot at the PPV."},
+
+        {"camera": "two", "on": ["vin", "stv"]},
+        {"raw": "7E000200"}, {"raw": "7C000067"}, {"raw": "7C000215"}, {"raw": "7D000112"}, {"raw": "7D000110"}, {"raw": "7C000185"}, {"raw": "7C000030"},
+        {"who": "stv", "camera": false, "say": "M1-3  Vince, you can take your\ntitle shot and shove it."},
+        {"who": "stv", "do": "stand", "at": 2},
+        {"raw": "7E000300"}, {"raw": "7C000315"},
+        {"wait": 60},
+
+        {"camera": "close", "on": "rck"},
+        {"raw": "7E000200"}, {"raw": "7C000060"}, {"raw": "7C000160"}, {"raw": "7D000090"}, {"raw": "7C000110"}, {"raw": "7C000190"}, {"raw": "7C000030"},
+        {"who": "rck", "camera": false, "say": "M1-4  The Rock says that shot\nbelongs to The Great One!"},
+
+        {"camera": "two", "on": ["chy", "rck"]},
+        {"raw": "7E000200"}, {"raw": "7D000200"}, {"raw": "7C000220"}, {"raw": "7D000110"}, {"raw": "7C000110"}, {"raw": "7C000185"}, {"raw": "7C000030"},
+        {"who": "chy", "camera": false, "say": "M1-5  Then you go through me\nfirst, Rock."},
+
+        {"camera": "wide"},
+        {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000420"}, {"raw": "7C000230"}, {"raw": "7C000000"}, {"raw": "7C000110"}, {"raw": "7D000010"},
+        {"who": "vin", "camera": false, "say": "M1-6  Then it's settled. All three\nof you. Tonight. Main event!"},
+        {"wait": 60},
+        {"say": "M1-END  End of the demo.\nA: the match (it ends by itself)."}
+      ],
+      "match": {
+        "type": "single",
+        "slots": ["player", ["rck", "big_show"]],
+        "script": [{"when": "time 0:02", "do": "end", "winner": "player"}]
+      },
+      "requirement": "Demo finished. This match should end\nby itself after about 2 s of match time."
+    }
+  }
+}

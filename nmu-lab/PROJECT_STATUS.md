@@ -12,7 +12,7 @@ research) and `nmu/cutscene-lab-phase2` (Phase 2, based on the Phase 1 branch)
 |---|---|---|
 | 1 — Engine research | Document the cutscene engine from source; classify every finding | **Done**, in review ([PR #1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/pull/1)) |
 | 2 — Verification | Tools and test stories that settle the open questions in the game (TEST_PLAN) | Toolkit done. **Snapshot 1 run by the user (2026-12-15)**: all tables read ([SNAPSHOT_1_FINDINGS.md](SNAPSHOT_1_FINDINGS.md)). Visual tests: **Follow-up Lab, not run yet** |
-| Next — add-on steps 1–5 | NMU's priorities 1–9: positions, facing, camera, camera moves, paths (steps 1–2); belts, props, animations, moves (step 3); environments (step 4); audio, lighting, effects (step 5) | Not started. Delivered as a separate add-on mod, because the program and the main mod cannot be rebuilt from this repository ([RESEARCH_REPORT.md §7.1](RESEARCH_REPORT.md#71-how-new-features-reach-the-game-finding-2026-12-15)) |
+| Next — add-on steps 1–5 | NMU's priorities 1–9: positions, facing, camera, camera moves, paths (steps 1–2); belts, props, animations, moves (step 3); environments (step 4); audio, lighting, effects (step 5) | **Step 1 built (2026-12-16)**: the add-on `nmu_directing.nrm` with POS, FACE and CAM, a four-wrestler demo, `NMU-Directing-M1.zip` ([directing/README.md](directing/README.md)). CI: built from source, static checks and the .bat test pass. **Not yet seen in the game.** Steps 2–5 not started. Delivered as a separate add-on mod, because the program and the main mod cannot be rebuilt from this repository ([RESEARCH_REPORT.md §7.1](RESEARCH_REPORT.md#71-how-new-features-reach-the-game-finding-2026-12-15)) |
 
 **Objective (clarified 2026-12-15):** extend the existing Story Mode JSON system inside the game. There will be no
 standalone studio, editor or separate application. Every change stays backward compatible: existing stories play
@@ -92,5 +92,6 @@ cameras and controlled moves, 5 walking paths, 6 environments (Commissioner's Of
 | Which set becomes the Commissioner's Office | Hall (doors, facing spots) / locker room (8 spots) | Decide from the snapshot's marks (SNAPSHOT_1_FINDINGS §6) and production footage |
 | Art policy | NMU-original low-poly art | Required: no redistributed game assets |
 | Scene-only story nodes (a segment without a match) | Optional; needs a main-mod change, so an upstream question / keep throw-away matches | Keep throw-away matches for now |
-| Start of roadmap step 1 (add-on: priorities 1–3) | Now / after more tests | NMU's go-ahead needed; no test is required first. Scope refined by EXTERNAL_RESEARCH §3 (second camera path via the F6 mod's matrix override) |
+| Milestone 1 in-game test | T1–T4 in directing/README.md §2 | Run it next; it gates step 2 |
+| Start of roadmap step 2 (camera moves, walk paths) | After the milestone 1 test | NMU's go-ahead needed. TV production requirements are queued with steps 2, 3 and 5 (RESEARCH_REPORT §7.4) |
 | Upstream relationship | Keep NMU changes as small, separate files and hooks | Recommended, to merge future upstream releases |

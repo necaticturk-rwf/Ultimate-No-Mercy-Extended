@@ -355,12 +355,25 @@ this fork**. Both story compilers are inside the program: the game compiles stor
 1. **Step 1 — add-on skeleton + priorities 1–3** in one build, built and packaged by GitHub Actions (the mod tool
    from the repository's source, zig from PyPI), with a `.bat` that copies it into the game's `mods` folder and one
    test story. Its first in-game test also proves that a new add-on loads beside the main mod.
+   **Built (2026-12-16): [directing/README.md](directing/README.md)** (POS, FACE, CAM; download `NMU-Directing-M1.zip`).
+   Statically checked; REQUIRES IN-GAME TEST (TEST_PLAN §9.0).
 2. **Step 2 — priorities 4 and 5.**
 3. **Step 3 — priorities 7 and 8** (catalogue first; the new-animation spike decides 8c).
 4. **Step 4 — priority 6**, after the delivery spike; a placeholder office first.
 5. **Step 5 — priority 9.**
 
 Every step starts only on NMU's go-ahead.
+
+**Television production requirements (NMU, 2026-12-16): future priority, not in milestone 1.** Each is investigated
+when the milestone it belongs to begins:
+
+| Requirement | Belongs with |
+|---|---|
+| Wrestler-specific entrance music cues during cutscenes; music start and stop independent of steps | Step 5 (audio). Starting point: the main mod's custom-theme player and effects 7 / 8 / 9 (EFFECTS_REFERENCE) |
+| Natural ring promo interruptions; character reactions to arrivals | Step 2 (walk paths, timed facing turns) and step 3 (reaction animations) |
+| Better stage-to-ring continuity; controlled entrance duration where feasible | Step 2 (paths from the stage marks to the ring) and the entrance code (`start_scene_entrance`) |
+| Broadcast-oriented camera framing | Step 2 (camera moves, framing helpers from the match camera: EXTERNAL_RESEARCH §2.2) |
+| Clean segment endings | Step 2 / 5: fades and the transition effects (X14 in the Experimental Lab) |
 
 ## 8. Evidence gaps
 

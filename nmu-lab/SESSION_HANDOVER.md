@@ -107,7 +107,16 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
-**Next, on the user's go-ahead: roadmap step 1.**
+**Milestone 1 (roadmap step 1) is built (2026-12-16)** in `nmu-lab/directing/`: `src/nmu_directing.c` (hooks ovl_b
+`func_8010CE9C` entry + return and `func_8010DE5C` entry; POS / FACE / CAM blocks as `raw` words `7E00cc00` + values
+`7C00dddd` / `7D00dddd`), `build.sh`, the demo story, the `.bat` files, `tools/check.py` (static checks, including the
+add-on's code on a model of the interpreter) and `.github/workflows/nmu-directing.yml` (pre-release `nmu-directing-m1`).
+Branch `claude/peaceful-einstein-p3z5tg`, based on the Phase 2 branch. **Next: the user's in-game test (TEST_PLAN
+§9.0 row 1), then step 2 on the user's go-ahead.** If the add-on does not load, read `NoMercyRecompiled.log` for the
+loader's line on the two hooked functions (`CannotBeHooked` / `InvalidHook` would mean the port registers them as not
+hookable).
+
+**Earlier plan for step 1 (kept for reference):**
 1. Write the add-on (priorities 1–3).
    * Hooks: `run_scene_commands` `0x8010D29C`, `put_scene_slot_on_mark` `0x8010CE9C`, frame hook `func_800012B0`.
    * Commands travel as JSON `raw` steps, each placed before an ordinary fallback step.
