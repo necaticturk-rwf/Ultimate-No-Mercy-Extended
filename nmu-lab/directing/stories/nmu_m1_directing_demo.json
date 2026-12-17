@@ -1,7 +1,7 @@
 {
-  "$comment": "NMU Directing M1.2 demo. Four wrestlers in the ring on directed spots and facings: Vince on the left facing the other three, who stand on an arc 120-145 units apart facing him. Shots: the game's wide, a custom wide (head to toe), a medium two-shot, an upper-body close-up, the game's wide again. Each POS / CAM block is the run of raw steps right after an ordinary step, which is its fallback without the add-on. The match has no scripted result. Reference: nmu-lab/directing/README.md.",
-  "title": "NMU Directing M1.2: four in the ring",
-  "menu": "NMU M1.2 DIRECTING DEMO",
+  "$comment": "NMU Directing M1.2b demo (only this story changed since M1.2; same add-on). Four wrestlers on directed spots and facings: Vince on the left facing the other three on an arc 120-145 units apart. Everyone stands; only the one speaking uses the speaking animation (the compiler's say steps: the speaker gets mic in the ring, the one before him stand again); Vince stands again after his last line. Shots keep every head below the speech bubble (the bubble covers the top 27% of the screen): the game's wide, a custom wide, a medium two-shot, an upper-body close-up, the game's wide again. The match has no scripted result. Reference: nmu-lab/directing/NMU_DIRECTING_REFERENCE.md.",
+  "title": "NMU Directing M1.2b: four in the ring",
+  "menu": "NMU M1.2B DIRECTING DEMO",
   "championship": "world",
   "cast": {
     "vin": ["vince_mcmahon", "shane_mcmahon"],
@@ -14,7 +14,7 @@
     "demo": {
       "scene": [
         {"place": "ring"},
-        {"who": "vin", "do": "mic", "at": 1},
+        {"who": "vin", "do": "stand", "at": 1},
         {"raw": "7E000100"}, {"raw": "7D000150"}, {"raw": "7C000090"}, {"raw": "7D000040"}, {"raw": "7C000078"},
         {"who": "stv", "do": "stand", "at": 2},
         {"raw": "7E000100"}, {"raw": "7D000040"}, {"raw": "7C000090"}, {"raw": "7C000055"}, {"raw": "7C000229"},
@@ -24,20 +24,21 @@
         {"raw": "7E000100"}, {"raw": "7C000170"}, {"raw": "7C000090"}, {"raw": "7D000060"}, {"raw": "7C000274"},
         {"camera": "wide"},
         {"wait": 190},
-        {"who": "vin", "camera": false, "say": "M1.2-1  I called the three of you\nout here for one reason."},
+        {"who": "vin", "camera": false, "say": "M1.2b-1  I called the three of you\nout here for one reason."},
         {"camera": "wide"},
-        {"raw": "7E000200"}, {"raw": "7D000010"}, {"raw": "7C000250"}, {"raw": "7D000640"}, {"raw": "7C000010"}, {"raw": "7C000180"}, {"raw": "7D000010"},
-        {"who": "vin", "camera": false, "say": "M1.2-2  One title shot. Three of\nyou. Only one of you gets it."},
+        {"raw": "7E000200"}, {"raw": "7D000010"}, {"raw": "7C000260"}, {"raw": "7D000700"}, {"raw": "7C000010"}, {"raw": "7C000215"}, {"raw": "7D000010"},
+        {"who": "vin", "camera": false, "say": "M1.2b-2  One title shot. Three of\nyou. Only one of you gets it."},
         {"camera": "two", "on": ["vin", "stv"]},
-        {"raw": "7E000200"}, {"raw": "7C000040"}, {"raw": "7C000290"}, {"raw": "7D000270"}, {"raw": "7D000100"}, {"raw": "7C000210"}, {"raw": "7D000010"},
-        {"who": "stv", "camera": false, "say": "M1.2-3  Vince, you can take your\ntitle shot and shove it."},
+        {"raw": "7E000200"}, {"raw": "7C000068"}, {"raw": "7C000270"}, {"raw": "7D000322"}, {"raw": "7D000100"}, {"raw": "7C000245"}, {"raw": "7D000010"},
+        {"who": "stv", "camera": false, "say": "M1.2b-3  Vince, you can take your\ntitle shot and shove it."},
         {"camera": "close", "on": "vin"},
-        {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000240"}, {"raw": "7D000080"}, {"raw": "7D000150"}, {"raw": "7C000245"}, {"raw": "7D000040"},
-        {"who": "vin", "camera": false, "say": "M1.2-4  Watch your mouth, Austin.\nYou work for me."},
+        {"raw": "7E000200"}, {"raw": "7C000049"}, {"raw": "7C000250"}, {"raw": "7D000133"}, {"raw": "7D000150"}, {"raw": "7C000252"}, {"raw": "7D000040"},
+        {"who": "vin", "camera": false, "say": "M1.2b-4  Watch your mouth, Austin.\nYou work for me."},
         {"camera": "wide"},
-        {"wait": 190},
-        {"who": "vin", "camera": false, "say": "M1.2-5  Tonight, all three of you.\nMain event. Winner gets the shot."},
-        {"say": "M1.2-END  End of the demo. A: the\nmatch (a normal one, no set result)."}
+        {"who": "vin", "camera": false, "say": "M1.2b-5  Tonight, all three of you.\nMain event. Winner gets the shot."},
+        {"who": "vin", "do": "stand"},
+        {"wait": 60},
+        {"say": "M1.2b-END  End of the demo. A: the\nmatch (a normal one, no set result)."}
       ],
       "match": {"type": "single", "slots": ["player", ["rck", "big_show"]]},
       "requirement": "Demo finished. The match is a normal\nmatch; you can quit the game here."

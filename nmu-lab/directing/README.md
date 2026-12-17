@@ -27,6 +27,10 @@ WHAT CHANGED:
   M1.2  CAM now takes the same coordinates as POS (the add-on mirrors x for the camera). The demo's shots are planned
         with the game's lens, and it starts and ends on the game's own wide shot, so positions and facings can be
         judged without any custom camera.
+  M1.2b (story only, same add-on) M1.2 in the game: positions, facings and shots much better, but Vince looked as if
+        talking when silent (placed with "mic", kept in it through waits) and some bubbles covered faces. The demo now
+        places everyone with "stand", returns the last speaker to "stand", and frames every head below the bubble.
+        Rules and examples: NMU_DIRECTING_REFERENCE.md (Turkish).
 
 
 1. INSTALL (Windows)
@@ -49,20 +53,21 @@ To remove:
 
 T1  Start the game. It should start as usual.
 T2  Play one of your own existing stories for a minute. It should play as before.
-T3  Story Mode -> "NMU M1.2 DIRECTING DEMO" (pick any wrestler). Each speech bubble starts with a code.
+T3  Story Mode -> "NMU M1.2B DIRECTING DEMO" (pick any wrestler). Each speech bubble starts with a code.
     The layout, seen from the game's wide shot: Vince on the left, facing right toward the other three; Austin,
     The Rock and Chyna on a shallow arc to his right (Austin nearest him, Chyna at the far right), each facing Vince.
     About 120-145 units (two-thirds of a wrestler's height) between neighbours; nobody should touch anybody.
-      M1.2-1  THE GAME'S OWN wide shot (it glides for 3 seconds first). Judge positions and facings here.
-      M1.2-2  custom wide from the hard-camera side, lower and closer: all four from head to toe.
-      M1.2-3  medium two-shot of Vince and Austin, from the knees or thighs up, facing each other.
-      M1.2-4  upper-body close-up of Vince, from his front-left.
-      M1.2-5  back to the game's own wide shot. M1.2-END, then the match.
+      M1.2b-1 THE GAME'S OWN wide shot (it glides for 3 seconds first). Judge positions and facings here.
+      M1.2b-2 custom wide: all four from head to toe, every head below the bubble.
+      M1.2b-3 medium two-shot of Vince and Austin, from the knees or thighs up, facing each other.
+      M1.2b-4 upper-body close-up of Vince, from his front-left, his face below the bubble.
+      M1.2b-5 back to the game's own wide shot. M1.2b-END, then the match.
+    Only the one speaking should hold the mic and move as if talking; everyone else just stands.
     The match after the demo is a normal match with no set result: quit the game there if you like.
 T4  (optional) Run "2 - Remove the add-on only.bat", play the demo again, then "1 - Install NMU Directing.bat".
 
 Afterwards please send:
-  * the recording, or a few words per code (M1.2-1 ... M1.2-5): right place? right facing? right camera?
+  * the recording, or a few words per code (M1.2b-1 ... M1.2b-5): right place? right facing? right camera?
   * the game's log file NoMercyRecompiled.log (in %LOCALAPPDATA%\NoMercyRecompiled, or in the game folder if you
     use portable.txt). It shows whether the add-on loaded. It may contain your Windows user name in folder paths.
 

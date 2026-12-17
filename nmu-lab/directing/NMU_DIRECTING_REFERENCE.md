@@ -1,0 +1,210 @@
+# NMU Directing — Story Mode sahne yönetimi teknik referansı
+
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.1.2, milestone 1.2) için: komutlar, koordinat sistemi,
+kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici animasyon kuralları ve çalışan JSON
+örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
+
+## 0. Doğrulama durumu
+
+| Konu | Durum |
+|---|---|
+| Eklentinin yüklenmesi ve kancaların çalışması | **Oyunda doğrulandı** (M1.1 ve M1.2 log'ları: `0 hook(s) left to the live recompiler`) |
+| POS ile konum ve yön | **Oyunda doğrulandı** (M1.2 kaydı: dört güreşçi istenen yerde ve yönde, oyunun kendi geniş çekiminde) |
+| CAM'in yönü ve ölçeği (ayna x, 33° lens) | **Oyunda doğrulandı** (M1.2 kaydı: çekimler hesaplanan kadraja uydu) |
+| Konuşma balonuna göre kadraj kuralı (§5) ve M1.2b demosundaki yeni CAM değerleri | Yalnızca hesap ve statik kontrol. **Oyunda denenmedi.** |
+| Konuşmacı/dinleyici kuralları (§6) | Derleyicinin kaynak kodundan ve derlenmiş komutlardan doğrulandı (KAYNAK). Görünümleri M1.2b testinde görülecek |
+| FACE (yerinde dönüş) | Yalnızca statik. Oyunda henüz görülmedi |
+
+## 1. Kurulum (değişmedi)
+
+`NMU-Directing-M1.2.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`). Eklenti yoksa ya da bir
+komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
+
+## 2. Komutlar (tam biçim)
+
+Her komut, sıradan bir adımın **hemen arkasına** yazılan `raw` adımlarından oluşur. O sıradan adım komutun
+yedeğidir.
+
+| Komut | Başlık | Değerler | Nereye |
+|---|---|---|---|
+| POS | `7E000100` | x, y, z, yön (4 değer) | bir aktör adımının (`who` + `do`) hemen arkasına |
+| FACE | `7E000300` | yön (1 değer) | bir aktör adımının hemen arkasına |
+| CAM | `7E000200` | göz x, y, z, bakış x, y, z (6 değer) | bir kamera adımının (`camera`) hemen arkasına |
+
+**Değer yazımı:** `7C00dddd` = +dddd, `7D00dddd` = −dddd. Dört hane **ondalık** okunur (0000–9999).
+Örnek: −150 → `{"raw": "7D000150"}`, 90 → `{"raw": "7C000090"}`, 0 → `{"raw": "7C000000"}`.
+
+**Kurallar:**
+- **R1 – yedek:** Komuttan önceki adım her zaman anlamlı olmalı (eklenti yoksa o oynar).
+- **R2 – işaret anahtardır:** POS/FACE, aktör adımının işaretine (`at` ile seçilen spot) bağlanır. Aynı güreşçi aynı
+  sahnede aynı işarete her konduğunda (her `say` satırında, her `do` adımında) yönlendirilen yerde kalır. Farklı bir
+  `at` vermek ya da yürüme/giriş animasyonu bunu bitirir.
+- **R3:** POS'tan sonra aynı işarette FACE yalnızca yönü değiştirir, konum korunur. Başka bir işarette FACE, o
+  işaretin oyundaki konumunu kullanır.
+- **R4:** CAM bir sonraki kamera komutuna kadar sürer. `say` adımı `"camera": false` almazsa kendi kamera komutunu
+  ekler ve CAM'i bozar. **Özel kameralı sahnede her `say` adımına `"camera": false` yaz.**
+- **R5:** `place` adımının `cast` listesi POS alamaz. `place` adımını yalnız yaz, sonra her güreşçi için bir aktör
+  adımı + POS.
+- **R6:** POS/FACE yalnızca yerinde duran animasyonlarda uygulanır (stand, mic, talk, point vb.). Yürüme, koşma ve
+  girişler bunları yok sayar.
+- **R7:** `if` / `then` / `else` içinde aynı güreşçiyi iki dalda aynı yedek işarete farklı POS ile koyma (eklenti
+  yanlış olanı seçebilir).
+- **R8:** Her güreşçiye ayrı yedek işaret (`at` 1, 2, 3, 4) ver. Eklenti güreşçiyi işaretini bir kareliğine
+  değiştirerek yerleştirir; aynı anda aynı işaretteki iki güreşçi aynı yeri paylaşır.
+- **R9:** Güreşçiler arasında merkezden merkeze en az 110–120 birim bırak (bir güreşçi ~60 birim geniş). Dönüşü
+  (FACE) bir kamera adımının hemen arkasına koy; dönüş kesmede olur, ekranda kimse yerinde dönmez.
+- **R10 – maç sonucu:** Hikâyelere NMU'nun onayı olmadan zorunlu maç sonucu (maçta `"script"` ile `"do": "end"` / `"winner"`)
+  eklenmez.
+
+## 3. Koordinat sistemi
+
+- Birimler oyunun kendi birimleridir. **y yukarı.** Ring zemini **y = 90**. İplerin içi: |x| ve |z| **205'ten küçük**.
+- **Yön (derece):** 0 = +z, 90 = +x, 180 = −z, 270 = −x. Bir noktaya bakmak için
+  `yön = atan2(dx, dz)` (derece; dx, dz güreşçiden hedefe).
+- **Ekran yönü:** oyunun kendi geniş çekimi −z tarafından (sert kamera) +z'ye (sahne ve Titantron) bakar. Bu
+  çekimde **+x ekranın sağındadır.**
+- **CAM de aynı koordinatları kullanır.** Oyunun kamerası x'i ters tutar (`frame_scene_shot`, kaynak). Eklenti bunu
+  kendisi çevirir. Senin yapman gereken bir şey yok, CAM'i POS ile aynı sistemde yaz.
+- Kulis mekânlarının kendi koordinatları vardır; oradaki oyun işaretleri (`nmu-lab/SNAPSHOT_1_FINDINGS.md` §6)
+  başlangıç noktasıdır.
+
+**Güreşçi ölçüleri (ölçüm, kesin değil):** boy ~180 birim. Ringde: kafa üstü y ≈ 268, yüz y ≈ 250, göğüs y ≈ 220,
+bel y ≈ 195, diz y ≈ 140, ayak y = 90.
+
+## 4. Lens ve kamera mesafesi kuralları
+
+Sahne kamerası **33° dikey görüş açısı, 4:3** (kaynak: `apply_menu_camera`, `menu_camera_fov` = 33). Konudaki görüntü:
+
+- **yükseklik = 0,59 × uzaklık**
+- **genişlik = 0,79 × uzaklık**
+
+| Çekim | Konuya uzaklık (yatay) | Göz y | Bakış y | Kadraj |
+|---|---|---|---|---|
+| Grup geniş (4 kişi, baştan ayağa) | 650–750 | 250–270 | ~215 | dört kişi, ayaklar altta, kafalar balonun altında |
+| Orta ikili (two-shot) | 350–400 (ikilinin ortasına) | 260–280 | ~245 | dizlerden yukarı |
+| Üst gövde yakın (promo close-up) | 210–230 | 245–255 | ~252 | belden yukarı, yüz ekranın ortasında |
+
+- **Yatay:** grubun kenardan kenara genişliği ekran genişliğinin en fazla %80'i olsun: `uzaklık >= genişlik / 0,63`.
+  Demodaki dört kişi ~380 birim → en az 600; demoda 700.
+- **İpler:** kamera ring dışındaysa ve iplere 150 birimden yakınsa göz y en az 270 olsun (üst ip yaklaşık y 190–200).
+  Daha uzakta (geniş çekim) ipler bacakların önünden geçer; oyunun kendi geniş çekimi de böyledir.
+- **Kameranın konumu:** hiçbir güreşçiye 100 birimden yakın olmasın (demoda en yakın: 140). Konuşan kişiyi önden ya da
+  önden 20–40° yandan çek, arkadan çekme. Bakış açısını bulmak için: konuşanın baktığı yön ile kameraya doğru yön
+  arasındaki açı 0° (tam önden) ile 60° arasında olsun.
+- **Oyunun kendi geniş çekimi** (`"camera": "wide"`, CAM'siz): göz (0, 379, −1046). 3 saniyelik (182 kare) bir
+  kaymadır; ardından `{"wait": 190}` ile bitmesini bekle.
+
+## 5. Konuşma balonu kuralları
+
+Ölçüm (M1.2 kaydı, 1280×960): balon ekranın **üstünden %10–%23** arasını kaplar, gölgesiyle **%7–%25**, kuyruğu
+**%27**'ye iner. Genişliği metnin en uzun satırına bağlıdır: ~34 karakterlik satırda ekranın %23–%77'si; daha uzun
+satırda neredeyse tam genişlik. **Her yüz ve kafa üstü ekranın üstünden en az %33 aşağıda olmalı.**
+
+**Hızlı kural (kafa üstü balonun altında kalsın):**
+
+```
+bakış y  >=  268 − uzaklık / 10
+```
+
+Örnekler: uzaklık 700 → bakış y ≥ 198 (demoda 215); 330 → ≥ 235 (demoda 245); 220 → ≥ 246 (demoda 252).
+
+**Ayaklar da görünsün istersen** (geniş çekim): `bakış y <= 90 + 0,27 × uzaklık` (700'de ≤ 279).
+
+Bu formül yaklaşıktır (kamera neredeyse yatay bakarken). Gerekirse kamerayı biraz uzaklaştır ve bakış noktasını yükselt: güreşçiler kadrajda aşağı iner, balonun altına
+kalır. Bu, televizyondaki "üst bant boş" kompozisyonudur.
+
+## 6. Konuşmacı ve dinleyici animasyon kuralları
+
+Derleyicinin davranışı (`mod/gen/storyc.py`, `frame()`, KAYNAK):
+
+1. `{"who": X, "say": ...}` X'e konuşma animasyonu verir: ring ve sahne mekânlarında `mic` (3), kulis
+   mekânlarında `talk` (4). `"do"` verilirse onu kullanır.
+2. Konuşmacı değişince **bir önceki konuşmacı `stand`'e döner**, ama yalnızca `mic` ya da `talk` yapıyorsa.
+3. Bir aktör adımı (`{"who": X, "do": ...}`) animasyonu o adıma kadar sürdürür.
+
+**Bundan çıkan kurallar:**
+- **K1:** Sahneye herkesi `"do": "stand"` ile koy. `mic` bir konuşma animasyonudur; `mic` ile konan kişi konuşmasa
+  da konuşuyormuş gibi görünür (M1.2'deki Vince sorunu).
+- **K2:** Konuşmacının son repliğinden sonra onu açıkça `stand`'e döndür: `{"who": "vin", "do": "stand"}`. Aksi
+  hâlde bir sonraki konuşmacıya kadar (ya da sahne sonuna kadar) konuşma animasyonunda kalır.
+- **K3:** Konuşmacısız balon (`{"say": "..."}`, `who` yok) kimsenin animasyonunu değiştirmez. Öncesinde son
+  konuşmacıyı `stand`'e döndür.
+- **K4:** `say` adımına `"do"` ile tepki/vurgu animasyonu verirsen (`point`, `shout` …) kural 2 onu sıfırlamaz;
+  repliğin ardından `{"who": X, "do": "stand"}` ekle.
+- **K5:** Bunların hepsi aynı işarette olduğu için POS/FACE ile verilen konum ve yön korunur (R2). Aktör adımında
+  `at` verme (ya da aynı `at`'ı ver).
+- **K6:** Konuşmacı değişiminde güreşçiler yerinde kalır. Dönmesi gereken varsa (dinleyici konuşana dönsün) FACE'i
+  kamera kesmesinin arkasına koy (R9).
+- **K7 – tepki animasyonları:** belgelenmiş adlar `shrug`, `rub face`, `turn away`, `point`, `shout`, `fist up`,
+  `arms up`, `bring it`, `hurt`. Görünümleri oyunda henüz doğrulanmadı. **`laugh` kullanma:** 14 numaralı animasyon
+  gülme değil, maçtaki "hamleden sonra sersemleme" animasyonudur (çöküyormuş gibi görünür; KAYNAK). Tepkiden sonra
+  `stand`'e döndür.
+- **K8:** Mikrofon, animasyonla birlikte gelir: `stand`'e dönen kişinin elindeki mikrofon kaybolur. Bu oyunun kendi
+  hikâyelerinde de böyledir.
+
+## 7. Çalışan JSON örnekleri
+
+### 7.1 Konum, yön ve özel kamera (M1.2'de oyunda doğrulandı)
+
+```json
+{"place": "ring"},
+{"who": "vin", "do": "stand", "at": 1},
+{"raw": "7E000100"}, {"raw": "7D000150"}, {"raw": "7C000090"}, {"raw": "7D000040"}, {"raw": "7C000078"},
+{"who": "stv", "do": "stand", "at": 2},
+{"raw": "7E000100"}, {"raw": "7D000040"}, {"raw": "7C000090"}, {"raw": "7C000055"}, {"raw": "7C000229"},
+{"camera": "wide"}, {"wait": 190},
+{"who": "vin", "camera": false, "say": "Line one\nline two."}
+```
+
+Vince (−150, 90, −40) yönü 78°, Austin (−40, 90, 55) yönü 229°: birbirlerine bakarlar. M1.2'de Vince ilk anda
+`mic` ile konmuştu; bu örnek K1'e göre `stand` kullanır.
+
+### 7.2 Balon kurallarına uygun üç özel çekim (M1.2b; statik, oyunda denenmedi)
+
+```json
+{"camera": "wide"},
+{"raw": "7E000200"}, {"raw": "7D000010"}, {"raw": "7C000260"}, {"raw": "7D000700"},
+{"raw": "7C000010"}, {"raw": "7C000215"}, {"raw": "7D000010"},
+{"who": "vin", "camera": false, "say": "Group wide: eye (-10,260,-700), look (10,215,-10)."},
+
+{"camera": "two", "on": ["vin", "stv"]},
+{"raw": "7E000200"}, {"raw": "7C000068"}, {"raw": "7C000270"}, {"raw": "7D000322"},
+{"raw": "7D000100"}, {"raw": "7C000245"}, {"raw": "7D000010"},
+{"who": "stv", "camera": false, "say": "Two-shot: eye (68,270,-322), look (-100,245,-10)."},
+
+{"camera": "close", "on": "vin"},
+{"raw": "7E000200"}, {"raw": "7C000049"}, {"raw": "7C000250"}, {"raw": "7D000133"},
+{"raw": "7D000150"}, {"raw": "7C000252"}, {"raw": "7D000040"},
+{"who": "vin", "camera": false, "say": "Close-up: eye (49,250,-133), look (-150,252,-40)."}
+```
+
+### 7.3 Konuşmacı sırası (K1–K3)
+
+```json
+{"who": "vin", "camera": false, "say": "Vince talks (mic)."},
+{"who": "stv", "camera": false, "say": "Austin talks; Vince is back to stand."},
+{"who": "vin", "camera": false, "say": "Vince talks; Austin is back to stand."},
+{"who": "vin", "do": "stand"},
+{"say": "A bubble with no speaker: everybody stands."}
+```
+
+### 7.4 Kesmede dönüş (FACE; statik, oyunda denenmedi)
+
+```json
+{"camera": "close", "on": "stv"},
+{"who": "vin", "do": "stand"},
+{"raw": "7E000300"}, {"raw": "7C000045"}
+```
+
+Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (R3).
+
+### 7.5 Tam demo
+
+`nmu-lab/directing/stories/nmu_m1_directing_demo.json` (M1.2b): dört kişilik ring sahnesi, beş çekim, yukarıdaki
+bütün kurallarla.
+
+## 8. Henüz yok (sonraki milestone'lar)
+
+Kamera hareketleri (kayma, takip), yürüme yolları, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar. Yol
+haritası: `nmu-lab/RESEARCH_REPORT.md` §7.

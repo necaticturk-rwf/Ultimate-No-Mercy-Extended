@@ -107,6 +107,13 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**M1.2b (2026-12-17), story only.** The user's M1.2 test: positions, facings and shots much better. Two faults, both
+in the demo's choreography, fixed in the JSON alone (add-on unchanged, not rebuilt): Vince was placed with `mic` and
+stayed in it through waits and the end bubble (the compiler resets only the previous speaker, and only from mic/talk);
+bubbles (top ~27 % of the screen) covered heads. The user wants every production rule in Turkish in one file:
+[directing/NMU_DIRECTING_REFERENCE.md](directing/NMU_DIRECTING_REFERENCE.md). All talk with the user is in Turkish
+from now on. M1.2b not yet seen in the game.
+
 **Milestone 1.2 (2026-12-17) replaces M1.1.** The user's M1.1 test: the hooks ran (log: "0 hook(s) left to the live
 recompiler"), but every custom shot was a close-up of legs. Causes (source): the scene lens is 33° high, 4:3 (picture
 0.59 × distance high, 0.79 × wide; M1.1 assumed 2.5× wider from a wrong comment in `mod/src/tron.c`), and the camera's
