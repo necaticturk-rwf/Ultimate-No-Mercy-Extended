@@ -1,7 +1,7 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.3.0, milestone 3) için: komutlar (M1: POS, FACE, CAM;
-M2: WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC), giriş ve yayın kuralları, koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.3.1, milestone 3.1) için: komutlar (M1: POS, FACE, CAM;
+M2: WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX), giriş ve yayın kuralları, koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
 konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
 
 ## 0. Doğrulama durumu
@@ -15,13 +15,14 @@ konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak
 | Konuşmacı/dinleyici kuralları (§6) | KAYNAK (derleyici); M2 demosunda kullanıldı, **M2 oyun testinde sorun bildirilmedi** |
 | FACE (yerinde dönüş) | Yalnızca statik. Oyunda henüz görülmedi (M2 demosunda yoktu) |
 | M2: WALK, TURN, GLIDE, ORBIT, FOLLOW | **Oyunda doğrulandı** (M2 testi, 2026-12-17, kullanıcı raporu: yürüyüşler, dönüşler, kamera hareketleri ve takip doğal; sorun yok). Ayrıca kaynak + kare kare statik simülasyon |
-| M3: MUSIC | Kaynak kod + statik denetim (çağrıların sırası ve zamanı, tema dosyalı ve dosyasız iki durumda). **Oyunda hiç görülmedi** |
-| Sahne setinde (`place stage`) POS, WALK, FOLLOW | Statik. Sahne setinin zemini ve sınırları oyunda görülmedi (§3.1) |
+| M3: MUSIC, yönetilen giriş, promo kesintisi (§2.2, §2.3) | **Oyunda olumlu test edildi** (M3 testi, 2026-12-17, kullanıcı raporu ve sesli kayıt: girişler, promo kesintisi ve sahne geçişleri iyi çalışıyor; müzik başladı, kesmelerde sürdü, kısılarak bitti). Tek düzeltme isteği ses dengesiydi → M3.1. Tema dosyalı güreşçi bu testte yoktu (yalnızca statik) |
+| Sahne setinde (`place stage`) POS, WALK, FOLLOW | M3 testinde kullanıldı, **sorun bildirilmedi**. Setin sınırları ölçülmedi (§3.1) |
+| M3.1: CROWD, MIX, sessiz bekleme (§2.4) | Kaynak kod + statik denetim (çağrıların sırası, zamanı ve düzeyi). **Oyunda doğrulanmadı**: ses dengesinin ve seyirci tepkisinin nasıl duyulduğu henüz test edilmedi |
 
 ## 1. Kurulum
 
-`NMU-Directing-M3.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M3). Eklenti yoksa ya da bir
+`NMU-Directing-M3.1.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M3.1). Eklenti yoksa ya da bir
 komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 
 ## 2. Komutlar (tam biçim)
@@ -40,6 +41,8 @@ yedeğidir.
 | ORBIT (M2) | `7E000700` | merkez x, y, z, yarıçap, göz y, başlangıç açısı, bitiş açısı, kare sayısı (8 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
 | FOLLOW (M2) | `7E000800` | güreşçi (0–3), kip (0/1), göz x, y, z, bakış y (6 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
 | MUSIC (M3) | `7E000900` | güreşçi (0–3: onun giriş müziği başlar; −1: müzik durur), kısma süresi (kare, 0–600; yalnızca durdururken) (2 değer) | beklemeyen sıradan bir adımın hemen arkasına; önerilen `{"raw": "5B000000"}` (§2.2) |
+| CROWD (M3.1) | `7E000A00` | tepki (69–88), düzey (0–128; 0: oyunun düzeyi), gecikme (kare, 0–600) (3 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.4) |
+| MIX (M3.1) | `7E000B00` | müzik düzeyi (−1: dokunma, 0: oyunun düzeyi, 1–256), seyirci döngüsü düzeyi (−1, 0, 1–128) (2 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.4) |
 
 **Yön değerleri (POS, FACE, WALK, TURN):** derece (0–359). **1000–1003** = sahnedeki 0–3 numaralı güreşçiye doğru
 (o anki konumuna göre hesaplanır; eklenti M2). WALK'ta **−1** = yürüdüğü yöne bakmaya devam.
@@ -145,9 +148,10 @@ Yerinde, karede 4,2° döner (90° yaklaşık 21 kare); konumu değişmez. Anın
   müzik balon açılırken başlar. Anlık işaret için `5B000000` kullan.
 - **R23:** MUSIC'i `if` / `then` / `else` içine koyma (eklenti dalın atlanıp atlanmadığını bilmez).
 - **R24:** Oyuncu sahneyi atlarsa (skip) MUSIC uygulanmaz.
-- **R25:** Ses düzeyi **desteklenmiyor** (oyunun müzik çağrısındaki düzey değerinin anlamı bilinmiyor; programın
-  oynatıcısı oyunun ses ayarıyla çalar). Başlangıçta yavaş açılma (fade-in) kontrol edilemez: oyunun şarkısı oyunun
-  kendi başlatma değerleriyle (`func_80017C64(şarkı, 0x20, 0x50)`, sahne müziği), tema dosyası hemen başlar.
+- **R25 (M3.1'de güncellendi):** Oyunun şarkısının düzeyi MIX ile ayarlanır (§2.4). Klasördeki **tema dosyasının**
+  düzeyi **desteklenmiyor** (programın oynatıcısının düzey ayarı yok; oyunun ses ayarıyla çalar). Başlangıçta yavaş
+  açılma (fade-in) kontrol edilemez: oyunun şarkısı oyunun kendi başlatma değerleriyle (`func_80017C64(şarkı, 0x20,
+  0x50)`, sahne müziği), tema dosyası hemen başlar.
 - **R26:** Chris Benoit (0x201; No Mercy Plus açıkken Big Show) için yalnızca oyunun şarkısı çalar: hangi klasörün onun
   olduğunu yalnızca ana mod bilir.
 - **R27:** Bir takımın müziği için takımın bir üyesini seç (tek güreşçi, tek şarkı).
@@ -172,11 +176,60 @@ Yerinde, karede 4,2° döner (90° yaklaşık 21 kare); konumu değişmez. Anın
 - **Giriş süresi:** oyunun kendi girişinde değiştirilemez. Yönetilen girişte süreyi sen belirlersin (yürüyüş uzunluğu,
   `wait`).
 
-**Promo kesintisi tarifi** (demodaki sıra): konuşan susar (`{"who": X, "do": "stand"}`) → MUSIC başlat → kısa `wait`
-(30–40) → tepki çekimi (CAM, yüzü görecek yandan-önden) + TURN sahneye (ringde sahne +z yönünde: yön ≈ 0) →
+**Promo kesintisi tarifi** (demodaki sıra): konuşan susar (`{"who": X, "do": "stand"}`) → MUSIC başlat → MIX + CROWD
+(gecikme 90–120) → sessiz bekleme (`{"who": X, "do": "stand", "wait": 40}`, R28) → tepki çekimi (CAM, yüzü görecek yandan-önden) + TURN sahneye (ringde sahne +z yönünde: yön ≈ 0) →
 `place stage` + gelen güreşçi POS + `{"camera": "wide"}` + `tron` → FOLLOW + WALK sahnenin önüne → `place ring` +
 köşede POS + FOLLOW + WALK karşısındakine (son yön 1000–1003) → ikili çekim + TURN → MUSIC `−1, 120` + `{"wait": 120}`
-→ diyalog.
+→ diyalog. Gelen güreşçinin müziği sürerken bütün beklemeleri sessiz bekleme yap (R28).
+
+## 2.4 Seyirci tepkisi ve ses dengesi (M3.1)
+
+**M3 testindeki sorunun nedeni (KAYNAK + kayıt):** her `{"wait": n}` adımı oyunun 3 numaralı efektidir. Beklediği her
+karede oyunun seyirci tepkisini (tepki 79, `play_crowd_cue(0x4F)`, `wait_scene_command`: lifted.cpp:137305) çalar; ses
+biterse yeniden başlatır. Düzeyi alana göredir (128 / 112 / 80). M3 demosunda Austin'in müziği başlar başlamaz gelen
+`{"wait": 40}` bu sesi müziğin üstüne bindirdi. Güreşçi adımının kendi beklemesi (`{"who": X, "do": "stand", "wait": n}`)
+hiçbir ses çalmaz.
+
+```json
+{"who": "vin", "do": "stand"},
+{"raw": "5B000000"}, {"raw": "7E000900"}, {"raw": "7C000001"}, {"raw": "7C000000"},
+{"raw": "5B000000"}, {"raw": "7E000B00"}, {"raw": "7C000160"}, {"raw": "7C000048"},
+{"raw": "5B000000"}, {"raw": "7E000A00"}, {"raw": "7C000079"}, {"raw": "7C000080"}, {"raw": "7C000100"},
+{"who": "vin", "do": "stand", "wait": 40},
+...
+{"raw": "5B000000"}, {"raw": "7E000900"}, {"raw": "7D000001"}, {"raw": "7C000120"},
+{"raw": "5B000000"}, {"raw": "7E000B00"}, {"raw": "7D000001"}, {"raw": "7C000000"},
+{"wait": 120}
+```
+
+Sırasıyla: Austin'in müziği başlar; MIX müziği 160'a çıkarır, seyirci döngüsünü 48'e indirir; CROWD 100 kare (~1,7 sn)
+sonra tepki 79'u 80 düzeyinde çalar; Vince sessizce 40 kare bekler. Sonda müzik 120 karede kısılır, MIX seyirci
+döngüsünü oyunun düzeyine döndürür ve `{"wait": 120}` oyunun kendi tepkisini çalar.
+
+- **CROWD – bir seyirci tepkisi.** Tepki numarası 69–88 (oyunun güreşçi seslerinin çaldığı tepkiler, 0x45–0x58;
+  `play_wrestler_sound`, KAYNAK). Düzey 1–128; 0 = oyunun alana göre düzeyi. Gecikme: adım çalıştıktan sonra beklenen
+  kare (0 = hemen). Oyunun kendi fonksiyonu çalar (`play_crowd_cue`), düzeyi oyunun kendi fonksiyonu kurar
+  (`set_sound_volume`).
+- **MIX – müzik ve seyirci döngüsünün düzeyi.** Müzik: oyunun çalan şarkısı ve **bundan sonra başlayan şarkılar**. 128
+  aşağı yukarı oyunun normal düzeyidir (akışlı şarkılarda müzik ayarına göre 96 / 128 / 144, KAYNAK). `0` = şarkının
+  MIX'ten önceki düzeyi. Seyirci döngüsü (sürekli kalabalık uğultusu, ses 0x57): 1–128; `0` = oyunun düzeyi. Döngünün
+  düzeyini oyun alan değişince yeniden kurarsa eklenti seninkini tekrar uygular.
+- **Bitiş:** MUSIC `−1` müziğin MIX düzeyini bitirir (kısılmaya dokunmaz). Sahne bittiğinde (kararma ya da yeni sahne)
+  bekleyen CROWD'lar iptal olur, seyirci döngüsü oyunun düzeyine döner.
+
+**Ses kuralları:**
+- **R28:** Müziğin net duyulmasını istediğin yerde `{"wait": n}` yerine **sessiz bekleme** kullan:
+  `{"who": X, "do": "stand", "wait": n}` (X, o an sahnede duran bir güreşçi; yeri ve yönü korunur, R2). Seyirci tepkisi
+  istediğin yerde CROWD (kendi zamanın ve düzeyin) ya da `{"wait": n}` (oyunun kendi tepkisi).
+- **R29:** CROWD ve MIX, MUSIC gibi `5B000000` arkasına yazılır, adım çalıştıktan sonraki karede uygulanır (R22).
+  `if` / `then` / `else` içine koyma (R23); sahne atlanırsa uygulanmaz (R24).
+- **R30:** **Hangi tepki numarasının alkış, yuhalama ya da başka bir ses olduğu bilinmiyor** (ses tablosu ROM'da):
+  REQUIRES IN-GAME TEST. 79, sahne beklemesinin tepkisidir (M3 kaydında duyulan ses). Aynı tepki zaten çalıyorsa yeniden
+  başlamaz, yalnızca düzeyi değişir.
+- **R31:** Müzik düzeyi 128'in üstü sesi yükseltir; oyunun kendi sınırı 256 (`set_music_volume`). Bozulma olup
+  olmadığı oyunda denenmedi: **160–176 ile başla.**
+- **R32:** Klasördeki tema dosyası çalarken MIX'in müzik değeri etkisizdir (R25); seyirci değerleri çalışır.
+- **R33:** Aynı anda en fazla 4 gecikmeli CROWD bekleyebilir; fazlası yok sayılır.
 
 ## 3. Koordinat sistemi
 
@@ -378,15 +431,17 @@ Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (
 
 ### 7.5 Tam demolar
 
-- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M3**, şu anki, canon dışı): Vince'in oyunun kendi girişi,
-  ringde müziğin kısılması ve push-in promo, Austin'in müziğiyle kesinti, tepki çekimi + TURN, sahnede `tron` ve
-  yürüyüş, ringde yürüyüş, ikili çekim, müziğin kısılması, diyalog. §2.2 ve §2.3 bu demodan.
+- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M3.1**, şu anki, canon dışı): M3 demosu, ses dengesiyle.
+  Vince'in oyunun kendi girişi, ringde müziğin kısılması ve push-in promo, Austin'in müziğiyle kesinti (MIX + CROWD +
+  sessiz beklemeler), tepki çekimi + TURN, sahnede `tron` ve yürüyüş, ringde yürüyüş, ikili çekim, müziğin kısılması,
+  diyalog. §2.2–§2.4 bu demodan.
+- M3 demosu (sesli kayıtla oyunda olumlu test edildi): git geçmişinde, commit `8cb4016`.
 - M2 demosu (iki kişilik ring; §2.1 ve §4.1 örnekleri, oyunda doğrulandı): git geçmişinde, commit `5df54e4`.
 - M1.2b demosu (dört kişi, beş çekim): git geçmişinde, commit `409e7e7`.
 
 ## 8. Henüz yok (sonraki milestone'lar)
 
-Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin, rampa), kesintisiz sahne → ring yürüyüşü, ses
-düzeyi, oyunun kendi girişinde özel kamera, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon
+Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin, rampa), kesintisiz sahne → ring yürüyüşü, tema
+dosyasının ses düzeyi, seyirci tepkilerinin türleri (R30), oyunun kendi girişinde özel kamera, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon
 dosyaları. Yol haritası:
 `nmu-lab/RESEARCH_REPORT.md` §7.

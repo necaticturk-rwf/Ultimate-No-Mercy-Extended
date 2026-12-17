@@ -23,6 +23,10 @@
  *     MUS frame what a b c            (milestone 3) a call the add-on made: "media" recomp_arcade_entrance_media(a, b, c),
  *                                     "song" func_8000AAF4(a, b), "play" func_80017C64(a, b, c)
  *     SONG frame v                    scene_song after the add-on's hook, when it changed
+ *     SND frame cue c h               (milestone 3.1) play_crowd_cue(c), its sound now under handle h
+ *     SND frame vol h v               set_sound_volume(h, v)
+ *     SND frame music h               the game's song (scene_song) now plays under handle h (0: none)
+ *     SND frame loop h                the crowd's loop: handle h at the scene's start (level 128)
  *     RUN frame pos                   run_scene_commands starts at pos this frame
  *     CUT frame                       a place command ran this frame (the frame's camera is the last place's)
  *   "N <slot> <hex>": the scene's cast word for slot (text_cast_names); "T <id>": Superstar id has a theme file.
@@ -61,6 +65,34 @@ s32 func_80017C64(s32 song, s32 fade, s32 level) {
 }
 
 /* The stand-in mark table: mark m at (1000 + m, 2000 + m, 3000 + m), facing m x 8 */
+/* (milestone 3.1) The sound calls CROWD and MIX make: logged, on a model of the sound channels (channel 0 the crowd's
+ * loop, 1 the game's song, 2-15 the cues in turn). Cue c plays sound 0x100 + c; cue 70 plays sound 0x46, which goes
+ * round its three handles. */
+#define SIM_CHANNELS 0x80310000u
+static s32 next_handle = 1000, cue_channel = 2;
+static void channel_set(int k, s32 h) {
+    u32 ch = SIM_CHANNELS + 0x13Cu * (u32)k;
+    MEM(s32, ch + 4u) = h ? 1 : 0; MEM(s32, ch + 0x44u) = h; MEM(s16, ch + 0x9Eu) = 0x80;
+}
+void func_80017568(s32 cue) {
+    s32 sound = MEM(s16, CUE_SOUNDS + 2u * (u32)cue), h = next_handle++;
+    channel_set(cue_channel, h);
+    cue_channel = cue_channel == 15 ? 2 : cue_channel + 1;
+    if (sound == 0x46) {
+        s32 t = MEM(s16, CUE_TURN);
+        MEM(s32, CUE_ROTATING + 4u * (u32)t) = h;
+        MEM(s16, CUE_TURN) = (s16)((t + 1) % 3);
+    } else if (sound >= 0) MEM(s32, CUE_HANDLES + 4u * (u32)sound) = h;
+    printf("SND %d cue %d %d\n", frame_no, cue, h);
+}
+s32 func_80027884(s32 h, s32 v) {
+    printf("SND %d vol %d %d\n", frame_no, h, v);
+    s32 n = 0;
+    for (u32 k = 0; k < 16; k++)
+        if (MEM(s32, SIM_CHANNELS + 0x13Cu * k + 0x44u) == h) { MEM(s16, SIM_CHANNELS + 0x13Cu * k + 0x9Eu) = (s16)v; n++; }
+    return n;
+}
+
 static void stock_marks(void) {
     for (u32 m = 0; m < N_MARKS; m++) {
         MEM(s16, MARKS + 8u * m) = (s16)(1000 + m);
@@ -242,8 +274,13 @@ static void play(s32 start) {
     MEM(u32, SHOT) = 0x100u;                             /* (the last scene's shot, taken) */
     MEM(u16, ONSCREEN) = 0;
     MEM(s16, SCENE_SONG) = 0;                            /* (the scene's set-up: lifted.cpp case 41) */
-    s16 song = 0;
+    s16 song = 0, playing = 0;
     for (int a = 0; a < 4; a++) I32(WALK_STATE, a) = -1;
+    MEM(u32, CHANNELS) = SIM_CHANNELS; MEM(s32, N_CHANNELS) = 16;
+    for (int k = 0; k < 16; k++) channel_set(k, 0);
+    channel_set(0, 900); MEM(s32, AMBIENT_HANDLE) = 900; MEM(s16, AMBIENT_LEVEL) = 0x80; MEM(s32, MUSIC_HANDLE) = 0;
+    printf("SND 0 loop 900\n");
+    for (int c = 0; c < 128; c++) MEM(s16, CUE_SOUNDS + 2u * (u32)c) = (s16)(c == 70 ? 0x46 : 0x100 + c);
     s32 pos = start;
     int first = 1;
     wait_kind = W_NONE; timer = 0;
@@ -256,6 +293,13 @@ static void play(s32 start) {
         MEM(float, 0x80104490u) = -12345.0f;
         nmu_on_scene_stage(0);
         if (MEM(s16, SCENE_SONG) != song) { song = MEM(s16, SCENE_SONG); printf("SONG %d %d\n", frame_no, song); }
+        if (song > 0 && song != playing) {               /* play_scene_music: a new song, a new handle */
+            playing = song; channel_set(1, next_handle); MEM(s32, MUSIC_HANDLE) = next_handle++;
+            printf("SND %d music %d\n", frame_no, MEM(s32, MUSIC_HANDLE));
+        } else if (song == 0 && playing) {               /* song 0: the music stops at once */
+            playing = 0; channel_set(1, 0); MEM(s32, MUSIC_HANDLE) = 0;
+            printf("SND %d music 0\n", frame_no);
+        } else if (song < 0) playing = -1;               /* (a fade: it plays on, fading; the next song is new) */
         u32 after = MEM(u32, SHOT);
         float e[3], l[3];
         for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k) + 0.0f; l[k] = MEM(float, 0x8010449Cu + 4u * k) + 0.0f; }   /* (+ 0: no "-0" in the trace) */

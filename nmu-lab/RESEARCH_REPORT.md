@@ -380,10 +380,12 @@ when the milestone it belongs to begins:
 | Clean segment endings | Step 2 / 5: fades and the transition effects (X14 in the Experimental Lab) |
 
 **Milestone 3 (2026-12-17)** took up the entrance and music rows: MUSIC (a wrestler's entrance theme started or faded
-out at any step, folder themes included; volume not supported), promo interruptions and arrivals with M2's TURN /
+out at any step, folder themes included), promo interruptions and arrivals with M2's TURN /
 WALK / FOLLOW, and the entrance options and limits in [directing/NMU_DIRECTING_REFERENCE.md](directing/NMU_DIRECTING_REFERENCE.md)
 §2.2–2.3. A seamless stage→ramp→ring walk is not feasible now (separate sets, unknown ramp geometry): TV cuts instead.
-Not yet seen in the game.
+Tested in the game with good results (2026-12-17). **Milestone 3.1** added the game's crowd reactions at a set time and
+level and the levels of the game's song and the crowd loop (CROWD, MIX; reference §2.4); a folder theme file's volume
+stays unsupported. Not yet heard in the game.
 
 ## 8. Evidence gaps
 

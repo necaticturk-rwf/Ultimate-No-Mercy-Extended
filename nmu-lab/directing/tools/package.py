@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""package.py: the Windows download for NMU Directing, milestone 3.
+"""package.py: the Windows download for NMU Directing, milestone 3.1.
 
     python3 nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist [--validation FILE ...]
 
-Writes dist/NMU-Directing-M3.zip: one folder, NMU-Directing-M3, with the three .bat files, READ ME.txt, the command reference and files\
+Writes dist/NMU-Directing-M3.1.zip: one folder, NMU-Directing-M3.1, with the three .bat files, READ ME.txt, the command reference and files\
 (the add-on, the demo story, the .bat helper, the validation logs). Text files get Windows line ends. No game files.
 """
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.dirname(HERE)
-TOP = "NMU-Directing-M3"
+TOP = "NMU-Directing-M3.1"
 
 
 def crlf(data):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 3). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 3.1). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -17,7 +17,10 @@
    closer than CAM_NEAR to anyone, a FOLLOW keeps its wrestler in the picture, a GLIDE ends on its framing, and no one
    speaks with his back to the camera. Milestone 3: every MUSIC acts once, in order, the frame after its step ran, with
    exactly the calls the rules give (a theme file of his: asked, then started the next frame; else the game's song;
-   a stop: the game's fade and the player's), with a theme file for the second wrestler and without one.
+   a stop: the game's fade and the player's), with a theme file for the second wrestler and without one. Milestone 3.1:
+   every CROWD plays its cue once, its delay after its step, at its level; every MIX sets its levels once on each new
+   handle of the game's song and of the crowd's loop, never on a song fading out, and the scene's end gives the loop
+   the game's level back.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
@@ -38,8 +41,9 @@ ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and
 OVL_B = 0x81210
 HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
 LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
-SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2}   # POS, CAM, FACE, TURN, GLIDE, ORBIT, FOLLOW, MUSIC (WALK: 3 n + 1)
-NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW", 9: "MUSIC"}
+SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2}   # ..., MUSIC, CROWD, MIX (WALK: 3 n + 1)
+NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW", 9: "MUSIC",
+         10: "CROWD", 11: "MIX"}
 IMPORTS = {"recomp_arcade_entrance_media"}
 CAST = [0x0100, 0x1101, 0x0102, 0x0103]           # the host test's cast words: Superstar 0x100 + slot, slot 1 in costume 1
 TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
@@ -109,8 +113,12 @@ def structure(ws):
                 errs.append("command %d: %s not right after a walk or run command" % (i, NAMES[b[0]]))
             if b[0] in (2, 7, 8) and prev >> 4 != 6:
                 errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
-            if b[0] == 9 and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
-                errs.append("command %d: MUSIC not right after an ordinary step" % i)
+            if b[0] in (9, 10, 11) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
+                errs.append("command %d: %s not right after an ordinary step" % (i, NAMES[b[0]]))
+            if b[0] == 10 and not (69 <= b[1][0] <= 88 and 0 <= b[1][1] <= 128 and 0 <= b[1][2] <= 600):
+                errs.append("command %d: CROWD %s: cue 69 to 88, level 0 to 128, delay 0 to 600 frames" % (i, b[1]))
+            if b[0] == 11 and not (-1 <= b[1][0] <= 256 and -1 <= b[1][1] <= 128):
+                errs.append("command %d: MIX %s: music -1 to 256, ambience -1 to 128" % (i, b[1]))
             if b[0] == 9 and (b[1][0] not in (-1, 0, 1, 2, 3) or not 0 <= b[1][1] <= 600):
                 errs.append("command %d: MUSIC %s: wrestler -1 to 3, fade 0 to 600 frames" % (i, b[1]))
             if b[0] == 6 and not (i >= 8 and ws[i - 7] >> 24 == 0x7E and block(ws, i - 7) and block(ws, i - 7)[0] == 2
@@ -477,6 +485,117 @@ def music_checks(ws, trace, themes):
     return fails, notes
 
 
+def sound_checks(ws, trace):
+    """Milestone 3.1: the CROWD and MIX blocks' calls (host_test SND lines) against the rules, written apart from the C
+    code: frame by frame, pending reactions first, then the levels on new handles, then the blocks seen this frame (their
+    step ran the frame before). A list of failures, and notes."""
+    runs = [(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("RUN ")]
+    snd = [g.split()[1:] for g in trace if g.startswith("SND ")]
+    got = [(int(x[0]), x[1], int(x[2]), int(x[3])) for x in snd if x[1] in ("cue", "vol")]
+    musics = [(int(x[0]), int(x[2])) for x in snd if x[1] == "music"]
+    loop = [int(x[2]) for x in snd if x[1] == "loop"]
+    fails = []
+    if len(loop) != 1 or not runs:
+        return ["one scene expected (%d loops, %d runs)" % (len(loop), len(runs))], []
+    seen = {}
+    for j in range(1, len(ws)):
+        b = block(ws, j)
+        if not b or b[0] not in (9, 10, 11) or ws[j - 1] >> 28 == 7:
+            continue
+        ran = [f for f, p in runs if p <= j - 1]
+        if ran:
+            seen.setdefault(ran[-1] + 1, []).append(b)
+    vol = {loop[0]: 128}
+    for f, h in musics:
+        vol.setdefault(h, 128)
+    want, pend = [], [[0, 0, 0] for _ in range(4)]
+    mus = {"want": -1, "h": 0, "orig": -1}
+    amb = {"want": -1, "h": 0, "game": -1}
+
+    def setv(f, h, v):
+        want.append((f, "vol", h, v))
+        vol[h] = v
+
+    def cue(f, c, lv):
+        want.append((f, "cue", c, None))
+        if lv > 0:
+            want.append((f, "vol", "cue", lv))
+
+    def music_now(f):
+        h = 0
+        for mf, mh in musics:
+            if mf < f:
+                h = mh
+        return h
+
+    def keep(f):
+        h = music_now(f)
+        if mus["want"] > 0 and h and h != mus["h"]:
+            mus["h"], mus["orig"] = h, vol[h]
+            setv(f, h, mus["want"])
+        if amb["want"] > 0 and (loop[0] != amb["h"] or amb["game"] != 128):
+            amb["h"], amb["game"] = loop[0], 128
+            setv(f, loop[0], amb["want"])
+
+    for f in range(runs[-1][0] + 1):
+        for p in pend:
+            if p[2] > 0:
+                p[2] -= 1
+                if p[2] == 0:
+                    cue(f, p[0], p[1])
+        keep(f)
+        for kind, v in seen.get(f, []):
+            if kind == 10 and 69 <= v[0] <= 88 and 0 <= v[1] <= 128 and 0 <= v[2] <= 600:
+                if v[2] == 0:
+                    cue(f, v[0], v[1])
+                else:
+                    free = [p for p in pend if p[2] <= 0]
+                    if free:
+                        free[0][:] = [v[0], v[1], v[2]]
+            elif kind == 11:
+                h = music_now(f)
+                if v[0] == 0:
+                    if mus["h"] and mus["h"] == h:
+                        setv(f, h, mus["orig"])
+                    mus.update(want=-1, h=0, orig=-1)
+                elif 0 < v[0] <= 256:
+                    mus["want"] = v[0]
+                    if mus["h"] and mus["h"] == h:
+                        setv(f, h, v[0])
+                    else:
+                        mus["h"] = 0
+                if v[1] == 0:
+                    if amb["h"] == loop[0]:
+                        setv(f, loop[0], 128)
+                    amb.update(want=-1, h=0, game=-1)
+                elif 0 < v[1] <= 128:
+                    amb.update(want=v[1], h=0)
+                keep(f)
+            elif kind == 9 and v[0] == -1:
+                mus.update(want=-1, h=0, orig=-1)
+    if amb["want"] > 0 and amb["h"] == loop[0]:
+        want.append((None, "vol", loop[0], 128))     # (the scene's end: the loop's own level again)
+    if len(got) != len(want):
+        fails.append("%d sound call(s), %d expected: %s | expected %s" % (len(got), len(want), got, want))
+    last_cue = None
+    for g, w in zip(got, want):
+        h = last_cue if w[2] == "cue" else w[2]
+        ok = g[1] == w[1] and (w[0] is None or g[0] == w[0]) and \
+            (g[2] == w[2] if w[1] == "cue" else (g[2] == h and g[3] == w[3]))
+        if g[1] == "cue":
+            last_cue = g[3]
+        if not ok:
+            fails.append("frame %d: %s %d %d, expected %s" % (g[0], g[1], g[2], g[3], w))
+            break
+    for f, bs in seen.items():                       # (on its own: a song fading out is never given a level)
+        for kind, v in bs:
+            fading = music_now(f) if kind == 9 and v[0] == -1 and v[1] > 0 else 0
+            if fading and any(g[1] == "vol" and g[2] == fading and g[0] >= f for g in got):
+                fails.append("frame %d: a level set on song handle %d while it fades out" % (f, fading))
+    notes = ["CROWD / MIX calls: " + "; ".join("frame %d %s %d %d" % g for g in got)] if got else []
+    return fails, notes
+
+
 def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=()):
     with open(path, "w") as f:
         for w, fl in zip(ws, flags):
@@ -557,7 +676,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M3: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M3.1: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -608,6 +727,11 @@ def main(argv):
         res(not mfails, "demo (%s, %s): every MUSIC acts once, in order, the frame after its step, with the rules' calls%s"
             % (when, "a theme file for wrestler 1" if themes else "no theme files", "" if not mfails else ": " + "; ".join(mfails)))
         lines.extend("      " + n for n in mnotes)
+        sfails, snotes = sound_checks(ws, tr)
+        res(not sfails, "demo (%s): every CROWD plays its cue once, its delay after its step, at its level; every MIX "
+            "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
+            % (when, "" if not sfails else ": " + "; ".join(sfails)))
+        lines.extend("      " + n for n in snotes)
         got = got or tr
     custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
     custom_s = sum(1 for g in got if " custom " in g)
@@ -630,7 +754,8 @@ def main(argv):
         ows = words_of(opk)
         og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"), 0, 1)
         others += 1
-        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ")) for g in og) or \
+        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ")) or
+               (g.startswith("SND ") and g.split()[2] in ("cue", "vol", "music")) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
     res(not changed, "existing stories: the add-on changes nothing in %d of them (%d not compiled here)%s"

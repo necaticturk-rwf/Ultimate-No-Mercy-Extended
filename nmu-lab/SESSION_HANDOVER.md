@@ -107,6 +107,19 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 3.1 (2026-12-17), add-on 0.3.1.** The M3 recording's "booing" over Austin's theme is the scene wait's crowd
+reaction: every `{"wait": n}` (effect 3) calls `play_crowd_cue(0x4F)` each frame while it waits (lifted.cpp:137305),
+and the demo had `{"wait": 40}` right after his MUSIC. A wrestler step's own wait (`{"who": X, "do": "stand", "wait": n}`)
+plays nothing. New blocks after a `5B000000` step, acted on once like MUSIC: CROWD `7E000A00` (cue 69–88, level 0–128,
+delay 0–600 frames; `play_crowd_cue`, then `set_sound_volume` on the cue's handle, 0x80076280 + 4 × sound) and MIX
+`7E000B00` (music −1 / 0 / 1–256 on the song handle 0x80043620, set by start_music and by the main mod's
+media_play_sound; crowd loop −1 / 0 / 1–128 on 0x800484E4). Each level is set once per new handle (so a fade is never
+overridden; `play_song_mod_copy` sets no level after a song's start); MUSIC −1 ends the music level; the scene's end
+gives the loop the game's level (0x800484F2). The demo: MIX 160 / 48 and CROWD 79 / 80 / 100 frames at Austin's music,
+silent holds until the face-off, MIX −1 / 0 after the fade. Static checks model CROWD and MIX on a sound channel model.
+Release `nmu-directing-m3-1`. **Not yet heard in the game.** Unknown: which cue is a cheer or a boo (the ROM's table),
+whether a level above 128 distorts, whether a theme script resets a channel's volume.
+
 **Milestone 3 (2026-12-17), add-on 0.3.0.** The user tested M2 in the game (walks, turns, camera moves, follow: natural,
 no problems; recording not analysed, on the user's word) and asked for M3 (entrance and broadcast). New block MUSIC
 `7E000900` (who 0–3 / −1, fade frames) after a no-op step (`5B000000`, effect 11). Start: the wrestler's entrance song
@@ -119,8 +132,10 @@ volume, a seamless stage→ramp→ring walk (separate sets, ramp geometry unknow
 the game's own entrance. Untested: ring entrance animation 1. Demo (non-canon): Vince's own entrance, ring promo with
 fade, Austin's music interrupt, reaction TURN, stage `tron` + walk, ring walk-up, face-off with fade. Static checks add
 the MUSIC call sequence and timing (with and without a theme file) and model entrances (seq 0x2B) and place cuts.
-Release `nmu-directing-m3`. **Not yet seen in the game.** Open: whether the game's entrance leaves its song playing
-after it ends; the stage set's floor beyond its marks (z −500 … −660 used).
+Release `nmu-directing-m3`. **Tested in the game with good results (user's report and audio recording, 2026-12-17):**
+entrances, the promo interruption and the scene transitions work; Vince's entrance song played on in the ring until
+MUSIC faded it; Austin's song (the game's, no folder theme) carried across the cuts and faded. The only request: the
+sound balance (M3.1). The stage set's limits beyond its marks were not measured (z −500 … −660 used, no problem seen).
 
 **Milestone 2 (2026-12-17), add-on 0.2.0.** **Verified in the game (user's report, 2026-12-17).** The user skipped the M1.2b test and asked for M2 (roadmap step 2):
 walks, turns, camera moves. New blocks (same `raw` word format): WALK `7E0004nn` (nn points x y z, then facing), TURN

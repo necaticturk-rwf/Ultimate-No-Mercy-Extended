@@ -1,4 +1,4 @@
-/* NMU Directing 0.3.0 (milestone 3): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.3.1 (milestone 3.1): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -17,6 +17,10 @@
  *   after any ordinary step that does not wait (milestone 3; the raw step 5B000000, effect 11, does nothing at all):
  *     MUSIC  7E000900  wrestler  fade         0-3: that wrestler's entrance theme starts; -1: the music stops,
  *                                             fading over fade frames (0: at once)
+ *     CROWD  7E000A00  cue  level  delay      (milestone 3.1) one of the game's crowd reactions (cue 69-88: its scene
+ *                                             waits play 79) delay frames (0-600) later, at level 1-128 (0: the game's)
+ *     MIX    7E000B00  music  ambience        (milestone 3.1) the game's song's level 1-256 (128: the bank's own) and the
+ *                                             crowd loop's 1-128, from now on; 0: the game's level again; -1: unchanged
  *
  *   a value: 7C00dddd = +dddd, 7D00dddd = -dddd, the four digits read as a decimal number (0 to 9999).
  *   a facing in WALK / TURN: degrees; 1000-1003 toward wrestler 0-3 (the scene's wrestlers in the order its steps
@@ -118,7 +122,8 @@ typedef signed int s32;
 #define STAND 2                 /* scene animation 2: stand (storyc.py ANIMS) */
 #define RUN 22                  /* the run: 12 units a frame (walk_scene_actor_to_target) */
 
-enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8, B_MUSIC = 9 };
+enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8, B_MUSIC = 9,
+       B_CROWD = 10, B_MIX = 11 };
 typedef struct { int kind, n; s32 v[3 * MAX_POINTS + 1]; } Block;
 
 static u32 word(s32 i) { return MEM(u32, SCRIPTS + 4u * (u32)i); }
@@ -158,7 +163,7 @@ static int block_at(s32 i, Block* b) {
     } else {
         if (cnt != 0) return 0;
         n = kind == B_POS ? 4 : kind == B_CAM ? 6 : kind == B_FACE ? 1 : kind == B_TURN ? 1 : kind == B_GLIDE ? 7 :
-            kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : kind == B_MUSIC ? 2 : 0;
+            kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : kind == B_MUSIC ? 2 : kind == B_CROWD ? 3 : kind == B_MIX ? 2 : 0;
         if (n == 0) return 0;
     }
     for (int k = 0; k < n; k++)
@@ -678,7 +683,124 @@ static void music_stop(s32 frames) {
     stop_player(frames);
 }
 
-/* The MUSIC blocks whose step ran since the last frame (before pos), each once, in order */
+/* ---- Crowd and mix (milestone 3.1) ----------------------------------------------------------------------------- */
+
+/* Every scene wait ({"wait": n}, effect 3) plays crowd cue 0x4F each frame while it waits (wait_scene_command:
+ * lifted.cpp:137305; play_crowd_cue restarts it whenever it has ended), at the level for the area (0x80 / 0x70 / 0x50 by
+ * camera_area 0x800A8968). A wrestler step's own wait ({"who": .., "do": "stand", "wait": n}) plays nothing. CROWD plays
+ * one cue (play_crowd_cue, func_80017568: the sound crowd_cue_sounds[cue], 0x80048238; its handle at 0x80076280 + 4 x
+ * sound, sound 0x46 round the three at 0x80076558) and sets its level (set_sound_volume, func_80027884: the channels'
+ * volume, +0x9E). MIX sets the level of the game's song (its handle at 0x80043620: start_music for a streamed song, the
+ * main mod's media_play_sound for one of the music bank, mod/src/media.c) and of the crowd's loop (sound 0x57, handle
+ * 0x800484E4: keep_ambient_sound_playing, which gives it the area's level again only when that level changes,
+ * 0x800484F2). Each is set once on each new handle: a fade (a stop, a song's change) is never overridden. The program's
+ * own player (a theme file in his folder) has no level to set. */
+#ifdef NMU_HOST_TEST
+void func_80017568(s32 cue);
+s32 func_80027884(s32 handle, s32 volume);
+#else
+extern void func_80017568(s32 cue);                      /* play_crowd_cue */
+extern s32 func_80027884(s32 handle, s32 volume);        /* set_sound_volume: every channel of that sound */
+#endif
+#define CUE_SOUNDS     0x80048238u  /* s16 crowd_cue_sounds[cue]: the sound a cue plays */
+#define CUE_HANDLES    0x80076280u  /* s32 sound_handles[sound] */
+#define CUE_ROTATING   0x80076558u  /* s32 crowd_cue_rotating_handles x 3: sound 0x46's */
+#define CUE_TURN       0x800484F4u  /* s16 crowd_cue_handle_turn: the one sound 0x46 takes next */
+#define MUSIC_HANDLE   0x80043620u  /* s32: the game's song */
+#define AMBIENT_HANDLE 0x800484E4u  /* s32 ambient_sound_handle: the crowd's loop */
+#define AMBIENT_LEVEL  0x800484F2u  /* s16 ambient_sound_level: the level the game gave it */
+#define CHANNELS       0x8008D28Cu  /* sound_channels: 0x13C bytes each (+0x4 its script: 0 free, +0x44 handle, +0x9E volume) */
+#define N_CHANNELS     0x8008D284u  /* s32 sound_channel_count */
+#define CUE_FIRST 69
+#define CUE_LAST  88                /* the cues the wrestlers' sounds 0x145-0x158 play (play_wrestler_sound) */
+#define MAX_PENDING 4
+
+typedef struct { s32 cue, level, left; } Pending;
+static Pending pending[MAX_PENDING];
+static s32 mus_want = -1, mus_handle, mus_orig = -1;   /* MIX's song level, the handle it is on and that handle's own */
+static s32 amb_want = -1, amb_handle, amb_game = -1;   /* MIX's loop level, the handle and the game's level it replaced */
+
+/* A playing sound's level (its first channel), -1 if none plays it */
+static s32 channel_volume(s32 h) {
+    s32 n = MEM(s32, N_CHANNELS);
+    u32 ch = MEM(u32, CHANNELS);
+    if (h == 0 || ch == 0 || n <= 0 || n > 64) return -1;
+    for (s32 i = 0; i < n; i++, ch += 0x13Cu)
+        if (MEM(s32, ch + 0x44u) == h && MEM(s32, ch + 0x4u) != 0) return MEM(s16, ch + 0x9Eu);
+    return -1;
+}
+
+static void crowd_now(s32 cue, s32 level) {
+    s32 sound = MEM(s16, CUE_SOUNDS + 2u * (u32)cue);
+    if (sound < 0) return;
+    func_80017568(cue);
+    if (level <= 0) return;
+    s32 h = sound == 0x46 ? MEM(s32, CUE_ROTATING + 4u * (u32)((MEM(s16, CUE_TURN) + 2) % 3))
+                          : MEM(s32, CUE_HANDLES + 4u * (u32)sound);
+    if (channel_volume(h) >= 0) func_80027884(h, level);
+}
+
+static void crowd(s32 cue, s32 level, s32 delay) {
+    if (cue < CUE_FIRST || cue > CUE_LAST || level < 0 || level > 128 || delay < 0 || delay > 600) return;
+    if (delay == 0) { crowd_now(cue, level); return; }
+    for (int k = 0; k < MAX_PENDING; k++)
+        if (pending[k].left <= 0) { pending[k].cue = cue; pending[k].level = level; pending[k].left = delay; return; }
+}
+
+static void tick_crowd(void) {
+    for (int k = 0; k < MAX_PENDING; k++)
+        if (pending[k].left > 0 && --pending[k].left == 0) crowd_now(pending[k].cue, pending[k].level);
+}
+
+/* MIX's levels on the handles playing now, each new one once */
+static void keep_mix(void) {
+    if (mus_want > 0) {
+        s32 h = MEM(s32, MUSIC_HANDLE), v = h != mus_handle ? channel_volume(h) : -1;
+        if (v >= 0) { mus_handle = h; mus_orig = v; func_80027884(h, mus_want); }
+    }
+    if (amb_want > 0) {
+        s32 h = MEM(s32, AMBIENT_HANDLE), g = MEM(s16, AMBIENT_LEVEL);
+        if ((h != amb_handle || g != amb_game) && channel_volume(h) >= 0) {
+            amb_handle = h; amb_game = g; func_80027884(h, amb_want);
+        }
+    }
+}
+
+/* MIX's song level ends; put_back: the song playing gets its own level again */
+static void music_level_off(int put_back) {
+    if (put_back && mus_handle != 0 && mus_handle == MEM(s32, MUSIC_HANDLE) && channel_volume(mus_handle) >= 0)
+        func_80027884(mus_handle, mus_orig);
+    mus_want = -1; mus_handle = 0; mus_orig = -1;
+}
+
+static void ambience_level_off(void) {
+    s32 h = MEM(s32, AMBIENT_HANDLE);
+    if (amb_handle != 0 && amb_handle == h && channel_volume(h) >= 0) func_80027884(h, MEM(s16, AMBIENT_LEVEL));
+    amb_want = -1; amb_handle = 0; amb_game = -1;
+}
+
+static void mix(s32 music, s32 ambience) {
+    if (music == 0) music_level_off(1);
+    else if (music > 0 && music <= 256) {
+        mus_want = music;
+        if (mus_handle != 0 && mus_handle == MEM(s32, MUSIC_HANDLE) && channel_volume(mus_handle) >= 0)
+            func_80027884(mus_handle, mus_want);
+        else mus_handle = 0;
+    }
+    if (ambience == 0) ambience_level_off();
+    else if (ambience > 0 && ambience <= 128) { amb_want = ambience; amb_handle = 0; }
+    keep_mix();
+}
+
+/* A scene's end or a new scene: nothing waits, the loop gets the game's level, the song's level is forgotten (it may be
+ * fading out) */
+static void sound_reset(void) {
+    for (int k = 0; k < MAX_PENDING; k++) pending[k].left = 0;
+    music_level_off(0);
+    if (amb_want > 0) ambience_level_off();
+}
+
+/* The MUSIC, CROWD and MIX blocks whose step ran since the last frame (before pos), each once, in order */
 static void play_music(s32 pos) {
     if (theme_next >= 0) {
         own_theme = (recomp_arcade_entrance_media((u32)theme_next, 1, 1) & NATIVE_THEME) != 0;   /* sound only */
@@ -688,9 +810,12 @@ static void play_music(s32 pos) {
     if (music_seen < 0 || music_seen > pos) music_seen = pos;
     for (s32 i = music_seen; i < pos; i++) {
         Block b;
-        if (is_end(word(i)) || (word(i) >> 28) == 7 || !block_at(i + 1, &b) || b.kind != B_MUSIC) continue;
+        if (is_end(word(i)) || (word(i) >> 28) == 7 || !block_at(i + 1, &b)) continue;
+        if (b.kind == B_CROWD) { crowd(b.v[0], b.v[1], b.v[2]); continue; }
+        if (b.kind == B_MIX) { mix(b.v[0], b.v[1]); continue; }
+        if (b.kind != B_MUSIC) continue;
         if (b.v[0] >= 0 && b.v[0] <= 3) music_start((int)b.v[0]);
-        else if (b.v[0] == -1) music_stop(b.v[1] > 0 ? b.v[1] : 0);
+        else if (b.v[0] == -1) { music_level_off(0); music_stop(b.v[1] > 0 ? b.v[1] : 0); }
     }
     music_seen = pos;
 }
@@ -700,6 +825,7 @@ RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
     s32 seq = MEM(s32, FE_SEQ);
     if ((seq == 0x2E || seq == 0x29) && (own_theme || theme_next >= 0))
         stop_player(seq == 0x2E ? 30 : 0);      /* the scene fades out, or a new one: a theme this add-on started stops */
+    if (seq == 0x2E || seq == 0x29) sound_reset();
 }
 
 /* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
@@ -714,6 +840,8 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
         for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
         music_seen = -1;
     }
+    tick_crowd();
+    keep_mix();
     s32 pos = MEM(s16, SCRIPT_POS);
     if (pos < 0) return;
     s32 start = script_start(pos);
