@@ -1,11 +1,25 @@
 /* host_test.c: the add-on's own code (src/nmu_directing.c, built with NMU_HOST_TEST) on a simulated memory, driven by a
- * simple model of a story scene's frames (lifted.cpp): the scene overlay's frame (func_80106AB0, the add-on's first
- * hook), update_scene_view (build_pending_scene_stage: its second hook; then frame_scene_shot), then run_scene_commands,
- * whose put_scene_slot_on_mark reads the scene marks. Static check only: it shows what the add-on does with real compiler
- * output, not how the game looks.
+ * model of a story scene's frames (lifted.cpp), frame by frame:
  *
- *   host_test COMMANDS_FILE      lines "C <hex word> <flags>" (flags: 1 entrance animation, 2 walk animation), then
- *                                "S <start>" for each scene to play. Prints the trace (see check.py).
+ *   the scene overlay's frame (func_80106AB0: the add-on's first hook);
+ *   play_scene_script: update_scene_view (build_pending_scene_stage: the add-on's second hook; then frame_scene_shot),
+ *     wait_scene_command (a wrestler's walk wait: his walk state 0x80106450, lifted.cpp:137185-137205; a frame count;
+ *     a speech bubble: "A" after a while), then run_scene_commands (put_scene_slot_on_mark reads the scene marks);
+ *   the scene wrestlers' update (update_story_scene_actor -> place_or_walk_scene_actor / walk_scene_actor_to_target,
+ *     lifted.cpp:177249-177342 and 177552-177570, ported here line by line: speeds, turns, the step's direction).
+ *
+ * Where the wrestlers' update falls in the frame isn't known from play_scene_script; "O 1" puts it first, "O 0" (the
+ * default) last: the checks run both. Static check only: it shows what the add-on does with real compiler output, not
+ * how the game looks.
+ *
+ *   host_test COMMANDS_FILE   lines "C <hex word> <flags>" (flags: 1 entrance animation, 2 walk animation),
+ *                             "O <0|1>" (the order above), "D <frames>" (a speech bubble's A: 90 frames after it opens),
+ *                             then "S <start>" for each scene to play. Prints the trace (see check.py):
+ *     SCENE, PLACE, SHOT, END, NOTE   the events check.py's model of the rules predicts
+ *     LIVE a x y z f                  wrestler a's place just before a PLACE of him (what a "live" placement must keep)
+ *     F frame a x y z f anim state    each frame, each wrestler on screen, after the frame
+ *     C frame ex ey ez lx ly lz       each frame the add-on wrote the camera: its eye and look point, in mark space
+ *     DONE frame a x y z f            a walk command's wait ended (there and facing)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,10 +29,15 @@
 #define NMU_HOST_TEST 1
 #include "../src/nmu_directing.c"
 
-#define PLACES 0x8015C850u      /* scene_places: {f32 x, y, z; s32 facing} x 8; 0-3 the wrestlers, 4-7 their walk targets */
+#define PLACES  0x8015C850u     /* scene_places: {f32 x, y, z; s32 facing} x 8; 0-3 the wrestlers, 4-7 their walk targets */
+#define PHASES  0x80106620u     /* s32 entrance_actor_phases x 4: a walk's legs */
+#define LEG     0x801056A8u     /* s32 preview_man_animation x 4: the walk's leg now */
+#define RECS    0x80300000u     /* (the simulated wrestlers' records) */
+#define PI_D    3.14159265358979323846
 
 unsigned char* nmu_host_mem;
 static int flags_of[65536];
+static int order, a_delay = 90, frame_no;
 
 /* The stand-in mark table: mark m at (1000 + m, 2000 + m, 3000 + m), facing m x 8 */
 static void stock_marks(void) {
@@ -36,6 +55,9 @@ static int marks_stock(void) {
     return 1;
 }
 
+#define REC(a, off, t) MEM(t, RECS + 0x318u * (u32)(a) + (off))
+#define I32(base, a) MEM(s32, (base) + 4u * (u32)(a))
+
 /* put_scene_slot_on_mark, the game's: the slot from the mark table as it is now */
 static void put(int slot, int mark, s32 at) {
     u32 p = PLACES + 16u * (u32)slot, k = MARKS + 8u * (u32)mark;
@@ -48,23 +70,142 @@ static void put(int slot, int mark, s32 at) {
                MEM(float, p + 8u), MEM(s32, p + 12u));
 }
 
-/* The frame's start: the overlay frame hook (the marks must be the game's after it), then update_scene_view */
-static void frame_start(s32 pos) {
-    nmu_on_overlay_frame();
-    if (!marks_stock()) printf("LEAK marks still changed at a frame's start\n");
-    MEM(s16, SCRIPT_POS) = (s16)pos;
-    u32 before = MEM(u32, SHOT);
-    for (u32 k = 0; k < 3; k++) MEM(float, 0x80104490u + 4u * k) = -12345.0f;
-    nmu_on_scene_stage(0);
-    u32 after = MEM(u32, SHOT);
-    if (!(before & 0x100u) && after == 0x100u) {
-        float e[3], l[3];
-        for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k) + 0.0f; l[k] = MEM(float, 0x8010449Cu + 4u * k) + 0.0f; }   /* (+ 0: no "-0" in the trace) */
-        printf("SHOT %d custom eye %.0f %.0f %.0f dir %.4f %.4f %.4f\n", pos, e[0], e[1], e[2],
-               (l[0] - e[0]) / 500.0f, (l[1] - e[1]) / 500.0f, (l[2] - e[2]) / 500.0f);
-    } else if (!(after & 0x100u)) {
-        printf("SHOT %d fallback %u mask %u\n", pos, MEM(u32, SHOT_ARG), after & 0xFu);
-        MEM(u32, SHOT) = after | 0x100u;                 /* frame_scene_shot takes the game's shot */
+/* ---- The game's wrestler update (ported from lifted.cpp) ---- */
+static s32 g_atan(s32 across, s32 along) {          /* integer_atan2: 4096 a turn, -1 for (0, 0) */
+    if (!across && !along) return -1;
+    return (s32)lround(atan2((double)across, (double)along) * 4096.0 / (2.0 * PI_D)) & 4095;
+}
+static s32 g_turn(s32 a, s32 b, s32 step) {          /* turn_angle_toward_by */
+    s32 t = a;
+    if (t != b) {
+        if (!((t - b) & 0x800)) { t -= step; if ((t - b) & 0x800) t = b; }
+        else { t += step; if (!((t - b) & 0x800)) t = b; }
+    }
+    return t & 0xFFF;
+}
+static void walk_to_target(int a) {                  /* walk_scene_actor_to_target */
+    s32 anim = MEM(s16, ACTOR_ANIM + 2u * (u32)a), speed;
+    if (anim == 0x16) speed = 0xC;
+    else if (anim == 0xA || anim == 0x22 || anim == 0x28) speed = 4;
+    else return;
+    u32 t = TARGETS + 16u * (u32)a;
+    float x = REC(a, 0x254, float), y = REC(a, 0x258, float), z = REC(a, 0x25C, float);
+    s32 dx = (s32)(MEM(float, t) - x), dz = (s32)(MEM(float, t + 8u) - z), dy = (s32)(MEM(float, t + 4u) - y);
+    s32 ang = g_atan(dx, dz), step = 0, arrived, avg;
+    if (ang >= 0) {
+        REC(a, 0x260, s32) = g_turn(REC(a, 0x260, s32), ang, 0x40);
+        step = (s32)sqrtf((float)(dx * dx + dz * dz));
+        arrived = step < speed;
+        if (speed < step) step = speed;
+        u32 s0 = (u32)ang + (u32)REC(a, 0x260, s32);
+        avg = (s32)(s0 + (s0 >> 31)) >> 1;
+    } else {
+        arrived = 1;
+        avg = REC(a, 0x260, s32);
+    }
+    double h = (double)avg * 0.087890625 * PI_D / 180.0;  /* gu_position_f about y; transform_point (0, dy, step) */
+    REC(a, 0x254, float) = (float)(x + step * sin(h));
+    REC(a, 0x258, float) = y + (float)dy;
+    REC(a, 0x25C, float) = (float)(z + step * cos(h));
+    if (arrived) {
+        REC(a, 0x260, s32) = g_turn(REC(a, 0x260, s32), MEM(s32, t + 12u), 0x80);
+        if (REC(a, 0x260, s32) == MEM(s32, t + 12u)) I32(WALK_STATE, a) = 2;
+    }
+}
+static void update_wrestlers(void) {                 /* update_story_scene_actor -> place_or_walk_scene_actor */
+    for (int a = 0; a < 4; a++) {
+        if (!((MEM(u16, ONSCREEN) >> a) & 1)) continue;
+        if (I32(WALK_STATE, a) == 0) {
+            u32 p = PLACES + 16u * (u32)a;
+            REC(a, 0x254, float) = MEM(float, p); REC(a, 0x258, float) = MEM(float, p + 4u);
+            REC(a, 0x25C, float) = MEM(float, p + 8u); REC(a, 0x260, s32) = MEM(s32, p + 12u);
+            I32(WALK_STATE, a) = 1;
+            continue;
+        }
+        if (I32(WALK_STATE, a) > 0) walk_to_target(a);
+    }
+}
+
+/* ---- wait_scene_command and run_scene_commands (the parts a story scene uses) ---- */
+enum { W_NONE, W_ACTOR, W_TEXT, W_FRAMES };
+static int wait_kind, wait_actor, wait_count, timer;
+
+static int wait_done(void) {
+    if (wait_kind == W_ACTOR) {
+        int a = wait_actor;
+        s32 anim = MEM(s16, ACTOR_ANIM + 2u * (u32)a);
+        if (wait_count >= 0) return timer >= wait_count;
+        if (!(MEM(u16, ANIM_FLAGS + 4u * (u32)anim) & 0x800)) return 1;
+        if (I32(WALK_STATE, a) >= 2) {
+            s32 leg = I32(LEG, a) + 1;
+            I32(LEG, a) = leg;
+            if (I32(PHASES, a) >= leg) { put(a + 4, I32(ACTOR_MARK, a) + leg, -1); I32(WALK_STATE, a) = 1; return 0; }
+            printf("DONE %d %d %.2f %.2f %.2f %d\n", frame_no, a, REC(a, 0x254, float), REC(a, 0x258, float),
+                   REC(a, 0x25C, float), REC(a, 0x260, s32));
+            return 1;
+        }
+        return 0;
+    }
+    if (wait_kind == W_TEXT) return timer >= (wait_count < 0 ? a_delay : wait_count);
+    if (wait_kind == W_FRAMES) return timer >= wait_count;
+    return 1;
+}
+
+/* Returns the position after the waiting command, or -1 at the end */
+static s32 run(s32 pos) {
+    s32 i = pos;
+    wait_kind = W_NONE;
+    for (;;) {
+        u32 w = word(i), op = w >> 28, lo = (w >> 24) & 0xF, wt = (w >> 16) & 0xFF, prm = w & 0xFFFF;
+        if (op == 0 || op >= 0xB) { printf("END %d\n", i); return -1; }
+        int waits = wt != 0, kind = W_FRAMES;
+        switch (op) {
+        case 1: MEM(u16, ONSCREEN) = 0; break;           /* a place: no one on screen */
+        case 2:
+            if (lo > 3) { printf("BAD actor nibble at %d\n", i); return -1; }
+            if (((MEM(u16, ONSCREEN) >> lo) & 1) && I32(WALK_STATE, lo) > 0)   /* (on screen before: where he is) */
+                printf("LIVE %u %.2f %.2f %.2f %d\n", lo, REC(lo, 0x254, float), REC(lo, 0x258, float), REC(lo, 0x25C, float),
+                       REC(lo, 0x260, s32));
+            MEM(u16, ONSCREEN) |= (u16)(1u << lo);
+            MEM(s16, ACTOR_ANIM + 2u * lo) = (s16)(prm & 0xFF);
+            I32(ACTOR_MARK, lo) = (s32)(prm >> 8);
+            I32(PHASES, lo) = 0; I32(LEG, lo) = 0;
+            kind = W_ACTOR; wait_actor = (int)lo;
+            if (flags_of[i] & 1) { I32(WALK_STATE, lo) = -1; waits = 0; break; }   /* (an entrance: not modelled) */
+            if (I32(WALK_STATE, lo) == -1) I32(WALK_STATE, lo) = 0;
+            put((int)lo, (int)(prm >> 8), i);
+            I32(WALK_STATE, lo) = 0;
+            if (flags_of[i] & 2) {
+                u32 nx = word(i + 1);
+                I32(LEG, lo) = 1;
+                if ((nx >> 24) == (w >> 24) && (nx & 0xFF) == (prm & 0xFF)) {
+                    i++;
+                    I32(PHASES, lo) = (s32)((nx & 0xFFFF) >> 8) - (s32)(prm >> 8);
+                    wt = (nx >> 16) & 0xFF; waits = wt != 0;
+                } else I32(PHASES, lo) = 1;
+                put((int)lo + 4, (int)(prm >> 8) + 1, i);
+            }
+            break;
+        case 3: kind = W_TEXT; break;
+        case 4: case 0xA: waits = 1; kind = W_TEXT; wt = 0xFF; break;
+        case 5: if (lo == 0 || lo == 1 || lo == 2 || lo == 7 || lo == 8) waits = 0; break;
+        case 6: MEM(u32, SHOT) = lo; MEM(u32, SHOT_ARG) = prm; break;
+        case 7:
+            waits = 0;
+            if (wt && (lo & 8)) {                        /* a choice test: the game's own (story_scene_cond) */
+                int hit = MEM(u8, CHOICE) == prm, skip = (lo & 1) ? !hit : hit;
+                if (skip) i += (s32)wt;
+            } else if (wt) printf("NOTE condition at %d (skip %u) assumed not taken\n", i, wt);
+            break;
+        case 8: case 9: waits = 0; break;
+        default: break;
+        }
+        if (waits) {
+            wait_kind = kind;
+            wait_count = wt == 0xFF ? -1 : (int)wt;
+            return i + 1;
+        }
+        i++;
     }
 }
 
@@ -73,47 +214,45 @@ static void play(s32 start) {
     MEM(s32, FE_SEQ) = 0x29;
     MEM(s16, SKIPPED) = 0;
     MEM(u32, SHOT) = 0x100u;                             /* (the last scene's shot, taken) */
+    MEM(u16, ONSCREEN) = 0;
+    for (int a = 0; a < 4; a++) I32(WALK_STATE, a) = -1;
     s32 pos = start;
-    for (int runs = 0; runs < 10000; runs++) {
-        frame_start(pos);
-        MEM(s32, FE_SEQ) = 0x2A;
-        s32 i = pos;
-        int ended = 0;
-        for (;;) {                                       /* run_scene_commands */
-            u32 w = word(i), op = w >> 28, lo = (w >> 24) & 0xF, wt = (w >> 16) & 0xFF, prm = w & 0xFFFF;
-            if (op == 0 || op >= 0xB) { printf("END %d\n", i); ended = 1; break; }
-            int waits = wt != 0;
-            switch (op) {
-            case 2:
-                if (lo > 3) { printf("BAD actor nibble at %d\n", i); return; }
-                if (!(flags_of[i] & 1)) {
-                    put((int)lo, (int)(prm >> 8), i);
-                    if (flags_of[i] & 2) {
-                        u32 nx = word(i + 1);
-                        int first = (int)(prm >> 8), last = first + 1;
-                        if ((nx >> 24) == (w >> 24) && (nx & 0xFF) == (prm & 0xFF)) { i++; waits = ((nx >> 16) & 0xFF) != 0; }
-                        put((int)lo + 4, last, i);
-                    }
-                }
-                break;
-            case 4: case 0xA: waits = 1; break;
-            case 5: if (lo == 0 || lo == 1 || lo == 2 || lo == 7 || lo == 8) waits = 0; break;
-            case 6: MEM(u32, SHOT) = lo; MEM(u32, SHOT_ARG) = prm; break;
-            case 7:
-                waits = 0;
-                if (wt && (lo & 8)) {                    /* a choice test: the game's own (story_scene_cond) */
-                    int hit = MEM(u8, CHOICE) == prm, skip = (lo & 1) ? !hit : hit;
-                    if (skip) i += (s32)wt;
-                } else if (wt) printf("NOTE condition at %d (skip %u) assumed not taken\n", i, wt);
-                break;
-            case 8: case 9: waits = 0; break;
-            default: break;
-            }
-            if (waits) break;
-            i++;
+    int first = 1;
+    wait_kind = W_NONE; timer = 0;
+    for (frame_no = 0; frame_no < 40000; frame_no++) {
+        nmu_on_overlay_frame();
+        if (!marks_stock()) printf("LEAK marks still changed at a frame's start\n");
+        if (order == 1) update_wrestlers();
+        MEM(s16, SCRIPT_POS) = (s16)pos;
+        u32 before = MEM(u32, SHOT);
+        MEM(float, 0x80104490u) = -12345.0f;
+        nmu_on_scene_stage(0);
+        u32 after = MEM(u32, SHOT);
+        float e[3], l[3];
+        for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k) + 0.0f; l[k] = MEM(float, 0x8010449Cu + 4u * k) + 0.0f; }   /* (+ 0: no "-0" in the trace) */
+        if (!(before & 0x100u) && after == 0x100u)
+            printf("SHOT %d custom eye %.0f %.0f %.0f dir %.4f %.4f %.4f\n", pos, e[0], e[1], e[2],
+                   (l[0] - e[0]) / 500.0f, (l[1] - e[1]) / 500.0f, (l[2] - e[2]) / 500.0f);
+        else if (!(after & 0x100u)) {
+            printf("SHOT %d fallback %u mask %u\n", pos, MEM(u32, SHOT_ARG), after & 0xFu);
+            MEM(u32, SHOT) = after | 0x100u;             /* frame_scene_shot takes the game's shot */
         }
-        if (ended) break;
-        pos = i + 1;
+        if (e[0] != -12345.0f)                           /* (the look point 500 on: back to a point on that line) */
+            printf("C %d %.2f %.2f %.2f %.4f %.4f %.4f\n", frame_no, -e[0], e[1], e[2], -(l[0] - e[0]) / 500.0f,
+                   (l[1] - e[1]) / 500.0f, (l[2] - e[2]) / 500.0f);
+        int go = first || wait_done();
+        if (first) { MEM(s32, FE_SEQ) = 0x2A; first = 0; }
+        if (go) {
+            pos = run(pos);
+            timer = 0;
+            if (pos < 0) break;
+        }
+        if (order == 0) update_wrestlers();
+        for (int a = 0; a < 4; a++)
+            if (((MEM(u16, ONSCREEN) >> a) & 1) && I32(WALK_STATE, a) > 0)
+                printf("F %d %d %.2f %.2f %.2f %d %d %d\n", frame_no, a, REC(a, 0x254, float), REC(a, 0x258, float),
+                       REC(a, 0x25C, float), REC(a, 0x260, s32), MEM(s16, ACTOR_ANIM + 2u * (u32)a), I32(WALK_STATE, a));
+        timer++;
     }
     nmu_on_overlay_frame();                              /* the frame after the scene */
     if (!marks_stock()) printf("LEAK marks still changed after the scene\n");
@@ -125,6 +264,7 @@ int main(int argc, char** argv) {
     FILE* f = fopen(argv[1], "r");
     if (!f || !nmu_host_mem) { perror(argv[1]); return 2; }
     stock_marks();
+    MEM(u32, ACTORS) = RECS;
     char kind[4];
     unsigned long a, b;
     s32 n = 0;
@@ -135,6 +275,8 @@ int main(int argc, char** argv) {
             if ((a >> 28) == 2)                          /* the scene animation table's flags for this command's animation */
                 MEM(u16, ANIM_FLAGS + 4u * (u32)(a & 0xFF)) = (u16)((b & 1) ? 0x100 : (b & 2) ? 0x800 : 0);
         }
+        else if (kind[0] == 'O' && fscanf(f, "%lu", &a) == 1) order = (int)a;
+        else if (kind[0] == 'D' && fscanf(f, "%lu", &a) == 1) a_delay = (int)a;
         else if (kind[0] == 'S' && fscanf(f, "%lu", &a) == 1) play((s32)a);
         else { fprintf(stderr, "bad line\n"); return 2; }
     }

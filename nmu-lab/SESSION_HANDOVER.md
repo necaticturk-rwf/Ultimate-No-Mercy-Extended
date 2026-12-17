@@ -107,6 +107,22 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 2 (2026-12-17), add-on 0.2.0.** The user skipped the M1.2b test and asked for M2 (roadmap step 2):
+walks, turns, camera moves. New blocks (same `raw` word format): WALK `7E0004nn` (nn points x y z, then facing), TURN
+`7E000500`, GLIDE `7E000600` (after a CAM), ORBIT `7E000700`, FOLLOW `7E000800`; facing 1000–1003 = toward slot 0–3.
+* Walks use the game's own walk command (`"do": "walk"/"run"`, `"wait": true`, fallback mark M → M+1). Each frame the
+  add-on writes the walker's target (`0x8015C890`) as a "carrot" 256 units ahead along a facing it steers itself (the
+  game's own step aims at the plain average of facing and way to go: wrong by 180° across 0); it vetoes the game's
+  "arrived" state until its own last point and facing; within one step of the last point it puts him on it (the game's
+  last step can stop a unit short for good). After the walk, standing steps on mark M+1 keep him where he is (LIVE).
+* Camera moves re-write the main mod's custom shot (`story_cam_cut` writes) each frame until the next camera command.
+* Checks: `test/host_test.c` simulates the add-on frame by frame against ports of `walk_scene_actor_to_target`,
+  `wait_scene_command` and `run_scene_commands`, in both orders of wrestler update vs. commands (order not known);
+  `check.py` adds frame checks (walk ends, no jump or backward step, 100-unit spacing, camera without jumps, heads below
+  the bubble, a walking wrestler in the custom shot). Demo: two wrestlers, codes M2-1…M2-END. Release `nmu-directing-m2`.
+  **Not yet seen in the game.** Open: the scene frame rate (assumed ~60/s from M1.2's 182-frame wide shot), the look of
+  the gradual turns, parallel walks (not supported), raised paths (untested).
+
 **M1.2b (2026-12-17), story only.** The user's M1.2 test: positions, facings and shots much better. Two faults, both
 in the demo's choreography, fixed in the JSON alone (add-on unchanged, not rebuilt): Vince was placed with `mic` and
 stayed in it through waits and the end bubble (the compiler resets only the previous speaker, and only from mic/talk);

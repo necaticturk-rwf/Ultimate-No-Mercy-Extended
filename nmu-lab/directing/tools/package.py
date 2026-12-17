@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""package.py: the Windows download for NMU Directing, milestone 1.2.
+"""package.py: the Windows download for NMU Directing, milestone 2.
 
     python3 nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist [--validation FILE ...]
 
-Writes dist/NMU-Directing-M1.2.zip: one folder, NMU-Directing-M1.2, with the three .bat files, READ ME.txt and files\
+Writes dist/NMU-Directing-M2.zip: one folder, NMU-Directing-M2, with the three .bat files, READ ME.txt, the command reference and files\
 (the add-on, the demo story, the .bat helper, the validation logs). Text files get Windows line ends. No game files.
 """
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.dirname(HERE)
-TOP = "NMU-Directing-M1.2"
+TOP = "NMU-Directing-M2"
 
 
 def crlf(data):
@@ -37,6 +37,7 @@ def main(argv):
     items = [(os.path.join(win, n), n, True) for n in sorted(os.listdir(win)) if n.endswith(".bat")]
     items += [
         (os.path.join(DIR, "README.md"), "READ ME.txt", True),
+        (os.path.join(DIR, "NMU_DIRECTING_REFERENCE.md"), "NMU_DIRECTING_REFERENCE.md", True),
         (os.path.join(win, "nmu_directing_tool.cmd"), "files/nmu_directing_tool.cmd", True),
         (nrm, "files/nmu_directing.nrm", False),
         (os.path.join(DIR, "stories", "nmu_m1_directing_demo.json"), "files/nmu_m1_directing_demo.json", True),

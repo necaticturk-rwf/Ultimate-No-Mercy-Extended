@@ -1,15 +1,23 @@
-/* NMU Directing 0.1.2 (milestone 1.2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.2.0 (milestone 2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
  *
  *   after an actor step ("who" / "do" / "at" or "mark"):
- *     POS   7E000100  x  y  z  facing      the wrestler at (x, y, z), facing in degrees
- *     FACE  7E000300  facing               the same place, another facing
+ *     POS    7E000100  x  y  z  facing         the wrestler at (x, y, z), facing in degrees
+ *     FACE   7E000300  facing                  the same place, another facing
+ *   after a walk or run step ("do": "walk" / "run" with a "mark"; milestone 2):
+ *     WALK   7E0004nn  x y z (nn times)  facing  from where he stands, through nn points (1-8), then facing
+ *     TURN   7E000500  facing                  a turn where he stands, with steps
  *   after a camera step ("camera"):
- *     CAM   7E000200  ex ey ez  lx ly lz   a fixed camera at eye (ex, ey, ez) looking at (lx, ly, lz)
+ *     CAM    7E000200  ex ey ez  lx ly lz      a fixed camera at eye (ex, ey, ez) looking at (lx, ly, lz)
+ *     CAM, then GLIDE  7E000600  ex ey ez  lx ly lz  frames     from the CAM framing to this one (milestone 2)
+ *     ORBIT  7E000700  lx ly lz  radius  ey  from  to  frames   around a point (milestone 2)
+ *     FOLLOW 7E000800  wrestler  mode  ex ey ez  ly             with a wrestler (milestone 2)
  *
  *   a value: 7C00dddd = +dddd, 7D00dddd = -dddd, the four digits read as a decimal number (0 to 9999).
+ *   a facing in WALK / TURN: degrees; 1000-1003 toward wrestler 0-3 (the scene's wrestlers in the order its steps
+ *   first name them); in WALK, -1 keeps the way he walked.
  *
  * To the game every one of these words is the scene script's op 0x7_ with byte 1 = 0: a choice test that skips no
  * command (run_scene_commands: lifted.cpp:135021-135032; the main mod's story_scene_cond: mod/src/story.c, F & 8 set,
@@ -17,19 +25,31 @@
  * add-on, the fallback step plays exactly as written.
  *
  * Where it runs (milestone 1.1). The scene functions of 0.87.0 are converted C++ (lifted.cpp) and call each other
- * directly, so a hook on one of them runs only where it was compiled in: lifted_changed.inc's lift_hook_places. Milestone
- * 1 hooked put_scene_slot_on_mark and update_scene_view, which have no such place: the game loaded the hooks and never
- * called them (the M1 recording: every wrestler on his fallback mark, every shot the game's own). This version uses two
- * places that are compiled in, the same ones the other mods hook, so nothing about how they run changes:
+ * directly, so a hook on one of them runs only where it was compiled in: lifted_changed.inc's lift_hook_places. This
+ * add-on uses two places that are compiled in, the same ones the other mods hook, so nothing about how they run changes:
  *
  *   func_80106AB0 entry  the scene overlay's frame (aki_quickmatch hooks it): the marks this add-on changed are put back
  *   func_8010DD38 entry  build_pending_scene_stage (the main mod hooks it), called by update_scene_view once a frame,
- *                        before frame_scene_shot takes a new shot and before the frame's run_scene_commands
+ *                        before frame_scene_shot takes a new shot and before the frame's wait_scene_command and
+ *                        run_scene_commands (play_scene_script: lifted.cpp:138560-138565)
  *
  * Wrestlers: just before the commands run, the add-on writes each directed place into the scene mark its actor command
  * names (0x801259AC: s16 x, y, z, facing), so the game's own put_scene_slot_on_mark copies it; the next frame puts the
  * mark back. Camera: when a camera command has just set a new shot and a CAM block follows it, the main mod's own
  * custom-shot writes (story_cam_cut) take the shot instead, with x mirrored into the camera's coordinates.
+ *
+ * Walks (milestone 2) are the game's own: walk_scene_actor_to_target (lifted.cpp:177249) moves a wrestler whose scene
+ * animation is a walk (10, 34, 40: 4 units a frame; run 22: 12) toward his walk target (place slot 4 + wrestler,
+ * 0x8015C890), and once there turns him to the target's facing and sets his walk state (0x80106450) to 2, which ends
+ * the walk command's wait (wait_scene_command, lifted.cpp:137185-137205). Each frame, before wait_scene_command, the
+ * add-on moves that target along its points and sets his facing, the way the game's walk itself turns him (0x40 a
+ * frame), so the game's step always goes the way he faces: its step direction is the plain average of his facing and
+ * the target's direction, which points backwards when the two lie either side of 0 (+z). A walk state 2 before the
+ * last point and facing is put back to 1. Done, and the script past it, the wrestler stands (scene animation 2). A
+ * standing step for him afterwards on the walk's end mark leaves him where he is.
+ *
+ * Camera moves (milestone 2): each frame the add-on writes the camera again (the same writes as CAM), until the next
+ * camera command.
  *
  * The scene camera's lens (apply_menu_camera, menu_camera_fov 33): 33 degrees high, 4:3, so the picture is 0.59 x the
  * distance high and 0.79 x the distance wide. A standing wrestler is about 180 units tall (floor y 90).
@@ -66,12 +86,25 @@ typedef signed int s32;
 #define CHOICE     0x80097ED2u  /* u8 scene_choice: the answer a choice test (op 0x7_ with F & 8) compares */
 #define SHOT       0x80133C68u  /* scene_shot: low nibble the wrestlers to look at, 0x100 = the shot taken */
 #define SHOT_ARG   0x80133C60u  /* scene_shot_camera_arg: the shot ID frame_scene_shot takes next */
+/* (milestone 2) */
+#define ACTORS     0x80106128u  /* scene_actors: the four scene wrestlers' records, 0x318 bytes each */
+#define A_X        0x254u       /*   +0x254 x, +0x258 y, +0x25C z (f32), +0x260 facing (s32, 4096 a turn) */
+#define A_FACING   0x260u
+#define ONSCREEN   0x80133C48u  /* u16 scene_onscreen_mask: bit n, wrestler n is on screen */
+#define ACTOR_ANIM 0x8015CCCCu  /* s16 scene_actor_animations x 4 (show_scene_cast plays them each frame) */
+#define ACTOR_MARK 0x80106688u  /* s32 actor_marks x 4: the mark his last actor command named */
+#define WALK_STATE 0x80106450u  /* s32 entrance_walk_path x 4: 0 to be placed, 1 placed / walking, 2 there and facing */
+#define TARGETS    0x8015C890u  /* scene_actor_walk_targets: place slots 4-7 {f32 x, y, z; s32 facing} */
 
 #define MAX_SCAN 1024           /* commands searched at most (a scene is far shorter) */
 #define MAX_SAVED 16            /* marks changed at once (four wrestlers; a run seldom places one twice) */
+#define MAX_POINTS 8            /* a WALK's points */
+#define TOWARD 1000             /* a facing 1000-1003: toward wrestler 0-3 */
+#define STAND 2                 /* scene animation 2: stand (storyc.py ANIMS) */
+#define RUN 22                  /* the run: 12 units a frame (walk_scene_actor_to_target) */
 
-enum { B_POS = 1, B_CAM = 2, B_FACE = 3 };
-typedef struct { int kind; s32 v[6]; } Block;
+enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8 };
+typedef struct { int kind, n; s32 v[3 * MAX_POINTS + 1]; } Block;
 
 static u32 word(s32 i) { return MEM(u32, SCRIPTS + 4u * (u32)i); }
 /* END, and the ops the interpreter treats as END (0xB0-0xF0): a script's last command */
@@ -98,16 +131,25 @@ static int value_of(u32 w, s32* out) {
     return 1;
 }
 
-/* A directing block at position i: its header and every value word must be well formed, or it is ignored */
+/* A directing block at position i: its header (7E 00 kind count) and every value word must be well formed, or it is
+ * ignored. The count byte is a WALK's number of points (1-8), 0 for every other block. */
 static int block_at(s32 i, Block* b) {
     u32 h = word(i);
-    if ((h >> 16) != 0x7E00 || (h & 0xFF) != 0) return 0;
-    int kind = (int)((h >> 8) & 0xFF);
-    int n = kind == B_POS ? 4 : kind == B_CAM ? 6 : kind == B_FACE ? 1 : 0;
-    if (n == 0) return 0;
+    if ((h >> 16) != 0x7E00) return 0;
+    int kind = (int)((h >> 8) & 0xFF), cnt = (int)(h & 0xFF), n;
+    if (kind == B_WALK) {
+        if (cnt < 1 || cnt > MAX_POINTS) return 0;
+        n = 3 * cnt + 1;
+    } else {
+        if (cnt != 0) return 0;
+        n = kind == B_POS ? 4 : kind == B_CAM ? 6 : kind == B_FACE ? 1 : kind == B_TURN ? 1 : kind == B_GLIDE ? 7 :
+            kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : 0;
+        if (n == 0) return 0;
+    }
     for (int k = 0; k < n; k++)
         if (!value_of(word(i + 1 + k), &b->v[k])) return 0;
     b->kind = kind;
+    b->n = n;
     return 1;
 }
 
@@ -117,30 +159,109 @@ static s32 facing_of(s32 deg) {
     return u & 4095;
 }
 
-/* ---- Wrestlers: POS and FACE ------------------------------------------------------------------------------------ */
+/* ---- Small maths (no library in a mod) -------------------------------------------------------------------------- */
+
+static float cam_sqrt(float v) { if (v <= 0) return 0; float x = v > 1 ? v : 1; for (int i = 0; i < 20; i++) x = 0.5f * (x + v / x); return x; }
+static float cam_atan2_deg(float y, float x) {
+    float ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+    if (ax < 1e-6f && ay < 1e-6f) return 0;
+    int swap = ay > ax;
+    float t = swap ? ax / ay : ay / ax, t2 = t * t;
+    float a = t * (0.9998660f + t2 * (-0.3302995f + t2 * (0.1801410f + t2 * (-0.0851330f + t2 * 0.0208351f))));
+    if (swap) a = 1.5707963f - a;
+    if (x < 0) a = 3.1415927f - a;
+    if (y < 0) a = -a;
+    return a * 57.29578f;
+}
+/* The game's facing (0-4095) of the way (dx, dz) */
+static s32 units_toward(float dx, float dz) {
+    float d = cam_atan2_deg(dx, dz);
+    s32 u = (s32)(d * (4096.0f / 360.0f) + (d >= 0 ? 0.5f : -0.5f));
+    return u & 4095;
+}
+/* sin and cos of a facing in 4096ths of a turn (a 7th-degree polynomial on a quarter turn: within 0.0002) */
+static float sin_units(s32 u) {
+    u &= 4095;
+    int q = u >> 10;
+    float t = (float)(u & 1023) * (1.5707963f / 1024.0f);
+    if (q & 1) t = 1.5707963f - t;
+    float t2 = t * t, s = t * (1.0f - t2 * (1.0f / 6.0f - t2 * (1.0f / 120.0f - t2 * (1.0f / 5040.0f))));
+    return q >= 2 ? -s : s;
+}
+static float cos_units(s32 u) { return sin_units(u + 1024); }
+/* turn_angle_toward_by (lifted.cpp): a toward b by step the short way round, stopping on it */
+static s32 turn_toward(s32 a, s32 b, s32 step) {
+    if (a != b) {
+        if (!((a - b) & 0x800)) { a -= step; if ((a - b) & 0x800) a = b; }
+        else { a += step; if (!((a - b) & 0x800)) a = b; }
+    }
+    return a & 4095;
+}
+static s32 units_apart(s32 a, s32 b) { s32 d = (a - b) & 4095; return d > 2048 ? 4096 - d : d; }
+
+/* ---- The scene's wrestlers (milestone 2) ------------------------------------------------------------------------ */
+
+static u32 actor_rec(int a) {
+    u32 base = MEM(u32, ACTORS);
+    if (base < 0x80000000u || base >= 0x80800000u) return 0;
+    return base + 0x318u * (u32)a;
+}
+static int on_screen(int a) { return (MEM(u16, ONSCREEN) >> a) & 1; }
+/* His place now: x, y, z and facing (0-4095), or 0 when he isn't on screen */
+static int live(int a, float* x, float* y, float* z, s32* f) {
+    u32 r;
+    if (a < 0 || a > 3 || !on_screen(a) || !(r = actor_rec(a))) return 0;
+    *x = MEM(float, r + A_X); *y = MEM(float, r + A_X + 4u); *z = MEM(float, r + A_X + 8u);
+    *f = MEM(s32, r + A_FACING) & 4095;
+    return 1;
+}
+/* A facing value of WALK / TURN for wrestler a: degrees, or toward wrestler 0-3 (1000-1003). 0: none (toward someone
+ * not on screen, or himself) */
+static int goal_of(int a, s32 v, s32* out) {
+    if (v >= TOWARD && v <= TOWARD + 3) {
+        float x, y, z, bx, by, bz;
+        s32 f, bf;
+        int b = (int)(v - TOWARD);
+        if (b == a || !live(a, &x, &y, &z, &f) || !live(b, &bx, &by, &bz, &bf)) return 0;
+        if ((bx - x) * (bx - x) + (bz - z) * (bz - z) < 1.0f) return 0;
+        *out = units_toward(bx - x, bz - z);
+        return 1;
+    }
+    *out = facing_of(v);
+    return 1;
+}
+
+/* ---- Wrestlers: POS and FACE, and where a directed walk left him ------------------------------------------------- */
 
 static int is_actor(u32 w) { return (w >> 28) == 2 && ((w >> 24) & 0xF) <= 3; }
 static s32 mark_of(u32 w) { return (s32)((w >> 8) & 0xFF); }
 static u32 anim_flags(u32 w) { return MEM(u16, ANIM_FLAGS + 4u * (w & 0xFFu)); }
 /* An actor command that puts its wrestler on its mark: not an entrance, not a walk */
 static int stands(u32 w) { return (anim_flags(w) & 0xF00u) == 0; }
+static int walks(u32 w) { return is_actor(w) && (anim_flags(w) & 0x700u) == 0 && (anim_flags(w) & 0x800u) != 0; }
+/* A walk command at i with a WALK or TURN block after it (it ends on its mark + 1: one command, the block after it) */
+static int directed_walk(s32 i, Block* b) {
+    return walks(word(i)) && block_at(i + 1, b) && (b->kind == B_WALK || b->kind == B_TURN);
+}
 
 /* The directed place of the standing actor command at i: its own block, or the last one before it for the same
  * wrestler on the same mark in the same script (the compilers place a wrestler again for each line: storyc.py frame();
- * and everyone after a narration: restore()). A FACE keeps the place a POS gave him before it on that mark. Any other
- * mark, a walk or an entrance for him in between ends it: the game's own place again. */
-typedef struct { int has_pos, has_face; s32 x, y, z, deg; } Dir;
+ * and everyone after a narration: restore()). A FACE keeps the place a POS gave him before it on that mark. Milestone
+ * 2: a directed walk (WALK, TURN) that ended on this mark leaves him where he is now (live). Any other mark, any other
+ * walk or an entrance for him in between ends it: the game's own place again. */
+typedef struct { int has_pos, has_face, live; s32 x, y, z, deg; } Dir;
 static int directed(s32 i, s32 start, Dir* d) {
     u32 w0 = word(i);
     u32 who = (w0 >> 24) & 0xF;
     s32 m = mark_of(w0);
-    d->has_pos = d->has_face = 0;
+    d->has_pos = d->has_face = d->live = 0;
     d->x = d->y = d->z = d->deg = 0;
     for (s32 j = i, n = 0; j >= start && n < MAX_SCAN; j--, n++) {
         u32 w = word(j);
         if (!is_actor(w) || ((w >> 24) & 0xF) != who) continue;
-        if (mark_of(w) != m || !stands(w)) break;
         Block b;
+        if (j != i && directed_walk(j, &b) && mark_of(w) + 1 == m) { d->live = 1; break; }
+        if (mark_of(w) != m || !stands(w)) break;
         if (!block_at(j + 1, &b)) continue;
         if (b.kind == B_FACE && !d->has_face) { d->deg = b.v[0]; d->has_face = 1; }
         if (b.kind == B_POS) {
@@ -150,7 +271,7 @@ static int directed(s32 i, s32 start, Dir* d) {
             break;
         }
     }
-    return d->has_pos || d->has_face;
+    return d->has_pos || d->has_face || d->live;
 }
 
 /* The marks changed for the coming run, with what they held */
@@ -166,12 +287,12 @@ static void restore_marks(void) {
 }
 
 static s16 clamp16(s32 v) { return (s16)(v < -32768 ? -32768 : v > 32767 ? 32767 : v); }
+static s32 round_f(float v) { return (s32)(v + (v >= 0 ? 0.5f : -0.5f)); }
 
-/* The mark the command at i names, set to its directed place (the last one written wins: a wrestler placed twice in a
- * run ends where the second puts him) */
-static void direct_mark(s32 i, const Dir* d) {
-    s32 m = mark_of(word(i));
-    if (m >= N_MARKS) return;
+/* Mark m set to a place (the last one written wins: a wrestler placed twice in a run ends where the second puts him).
+ * has_pos / has_face 0: that part stays the game's own. */
+static void set_mark(s32 m, int has_pos, s32 x, s32 y, s32 z, int has_face, s32 f) {
+    if (m < 0 || m >= N_MARKS) return;
     u32 at = MARKS + 8u * (u32)m;
     int k = 0;
     while (k < n_saved && saved[k].mark != m) k++;
@@ -182,10 +303,38 @@ static void direct_mark(s32 i, const Dir* d) {
         n_saved++;
     }
     const s16* stock = saved[k].v;
-    MEM(s16, at) = d->has_pos ? clamp16(d->x) : stock[0];
-    MEM(s16, at + 2u) = d->has_pos ? clamp16(d->y) : stock[1];
-    MEM(s16, at + 4u) = d->has_pos ? clamp16(d->z) : stock[2];
-    MEM(u16, at + 6u) = d->has_face ? (u16)facing_of(d->deg) : (u16)stock[3];
+    MEM(s16, at) = has_pos ? clamp16(x) : stock[0];
+    MEM(s16, at + 2u) = has_pos ? clamp16(y) : stock[1];
+    MEM(s16, at + 4u) = has_pos ? clamp16(z) : stock[2];
+    MEM(u16, at + 6u) = has_face ? (u16)(f & 4095) : (u16)stock[3];
+}
+
+/* The mark the standing command at i names, set to its directed place */
+static void direct_mark(s32 i, const Dir* d) {
+    u32 w = word(i);
+    if (d->live) {
+        float x, y, z;
+        s32 f;
+        if (!live((int)((w >> 24) & 0xF), &x, &y, &z, &f)) return;   /* (not on screen: the game's own mark) */
+        set_mark(mark_of(w), 1, round_f(x), round_f(y), round_f(z), 1, d->has_face ? facing_of(d->deg) : f);
+        return;
+    }
+    set_mark(mark_of(w), d->has_pos, d->x, d->y, d->z, d->has_face, facing_of(d->deg));
+}
+
+/* A directed walk about to start: he sets off from where he stands (its mark), toward its first target (mark + 1).
+ * Not on screen yet: he comes in from the walk's own mark. */
+static void direct_walk(s32 i, const Block* b) {
+    u32 w = word(i);
+    int a = (int)((w >> 24) & 0xF);
+    s32 m = mark_of(w), f, g;
+    float x, y, z;
+    if (!live(a, &x, &y, &z, &f)) return;
+    set_mark(m, 1, round_f(x), round_f(y), round_f(z), 1, f);
+    if (b->kind == B_WALK)
+        set_mark(m + 1, 1, b->v[0], b->v[1], b->v[2], 1, units_toward((float)b->v[0] - x, (float)b->v[2] - z));
+    else
+        set_mark(m + 1, 1, round_f(x), round_f(y), round_f(z), 1, goal_of(a, b->v[0], &g) ? turn_toward(f, g, 0x30) : f);
 }
 
 /* A condition (op 0x7_) with a skip count: 1 it skips, 0 it doesn't, -1 not known here (the main mod's story tests).
@@ -208,10 +357,10 @@ static int stops(u32 w) {
 }
 
 /* The commands the next run_scene_commands call runs, from pos to the first one that waits: every standing actor
- * command with a directed place gets it in its mark. A condition it can't decide: both ways (the commands it may skip
- * are looked at, and don't end the look). */
-static void prepare_run(s32 pos) {
-    s32 start = script_start(pos), maybe_to = -1, i = pos;
+ * command with a directed place gets it in its mark, and every directed walk its start and first target. A condition
+ * it can't decide: both ways (the commands it may skip are looked at, and don't end the look). */
+static void prepare_run(s32 pos, s32 start) {
+    s32 maybe_to = -1, i = pos;
     for (int n = 0; n < MAX_SCAN; n++) {
         u32 w = word(i);
         if (is_end(w)) return;
@@ -225,7 +374,9 @@ static void prepare_run(s32 pos) {
         }
         if (is_actor(w)) {
             Dir d;
+            Block b;
             if (stands(w) && directed(i, start, &d)) direct_mark(i, &d);
+            else if (directed_walk(i, &b)) direct_walk(i, &b);
             if (anim_flags(w) & 0x800u) {                    /* a walk takes the next command too when it is his next point */
                 u32 nx = word(i + 1);
                 if ((nx >> 24) == (w >> 24) && (nx & 0xFFu) == (w & 0xFFu)) w = nx, i++;
@@ -238,23 +389,125 @@ static void prepare_run(s32 pos) {
     }
 }
 
-/* ---- Camera: CAM ------------------------------------------------------------------------------------------------ */
+/* ---- Walks and turns (milestone 2) ------------------------------------------------------------------------------ */
+
+#define TURN_STEP   0x30        /* a turn on the spot: 4.2 degrees a frame (90 degrees in about a third of a second) */
+#define WALK_TURN   0x40        /* turning while walking: the game's own walk (walk_scene_actor_to_target) */
+#define SET_OFF     0x200       /* more than 45 degrees off the way to go: he turns on the spot first */
+#define SHARP       0x400       /* a corner sharper than 90 degrees: he stops and turns there */
+#define LAST_LEG    0x100       /* he walks onto the last point only when facing it within 22.5 degrees */
+#define CARROT      256.0f      /* how far ahead his target is put while he walks */
+
+typedef struct { s32 cmd; int leg, phase; s32 hold; } Walker;   /* phase 0 turn to set off, 1 walk, 2 the last point, 3 done */
+static Walker walkers[4];
+
+static void set_target(int a, float x, float y, float z, s32 f) {
+    u32 t = TARGETS + 16u * (u32)a;
+    MEM(float, t) = x; MEM(float, t + 4u) = y; MEM(float, t + 8u) = z; MEM(s32, t + 12u) = f & 4095;
+}
+
+/* The last actor command for wrestler a that has run (before pos) */
+static s32 last_actor_cmd(int a, s32 pos, s32 start) {
+    for (s32 j = pos - 1, n = 0; j >= start && n < MAX_SCAN; j--, n++) {
+        u32 w = word(j);
+        if (is_actor(w) && (int)((w >> 24) & 0xF) == a) return j;
+    }
+    return -1;
+}
+
+/* One frame of wrestler a's directed walk or turn (the command at W->cmd, its block b). Returns 1 while it isn't done. */
+static int steer(int a, Walker* W, const Block* b, s32 anim) {
+    float x, y, z;
+    s32 f, g;
+    if (!live(a, &x, &y, &z, &f)) return 0;
+    if (b->kind == B_TURN) {
+        if (!goal_of(a, b->v[0], &g)) g = f;
+        set_target(a, x, y, z, turn_toward(f, g, TURN_STEP));      /* (where he stands: the game only turns him) */
+        return f != g;
+    }
+    int n = (b->n - 1) / 3;
+    float speed = anim == RUN ? 12.0f : 4.0f;
+    for (int guard = 0; guard < 2 * MAX_POINTS + 4; guard++) {
+        const s32* p = &b->v[3 * W->leg];
+        float px = (float)p[0], py = (float)p[1], pz = (float)p[2], dx = px - x, dz = pz - z;
+        float d = cam_sqrt(dx * dx + dz * dz);
+        s32 h = d >= 1.0f ? units_toward(dx, dz) : f;
+        int last = W->leg == n - 1;
+        if (W->phase == 0) {                                     /* turn on the spot toward the point */
+            if (d < 1.0f) { if (last) { W->phase = 2; W->hold = f; continue; } W->leg++; continue; }
+            if (units_apart(f, h) <= (last && d < speed * 10.0f ? LAST_LEG : SET_OFF)) {
+                W->phase = last && d < speed * 10.0f ? 2 : 1;
+                W->hold = h;
+                continue;
+            }
+            set_target(a, x, y, z, turn_toward(f, h, TURN_STEP));
+            return 1;
+        }
+        if (W->phase == 1) {
+            if (!last && d < speed * 6.0f) {                     /* a corner: on to the next point */
+                W->leg++;
+                const s32* q = &b->v[3 * W->leg];
+                float qx = (float)q[0] - x, qz = (float)q[2] - z;
+                if (qx * qx + qz * qz >= 1.0f && units_apart(f, units_toward(qx, qz)) > SHARP) W->phase = 0;
+                continue;
+            }
+            if (last && d < speed * 10.0f) { W->phase = units_apart(f, h) <= LAST_LEG ? 2 : 0; W->hold = h; continue; }
+            s32 f2 = turn_toward(f, h, WALK_TURN);
+            u32 r = actor_rec(a);
+            if (r) MEM(s32, r + A_FACING) = f2;
+            float k = d > speed ? speed / d : 1.0f;              /* (a height between points: a little each frame) */
+            set_target(a, x + CARROT * sin_units(f2), y + (py - y) * k, z + CARROT * cos_units(f2), f2);
+            return 1;
+        }
+        /* phase 2: onto the last point; there, turn to the facing asked for. Within one step of it he is put on it
+         * (the game's own last step, aimed between the way to go and his facing, can stop a unit short for good). */
+        if (d < speed) {
+            u32 r = actor_rec(a);
+            if (r) { MEM(float, r + A_X) = px; MEM(float, r + A_X + 8u) = pz; }
+            x = px; z = pz; d = 0.0f;
+        }
+        if (b->v[b->n - 1] == -1) g = W->hold;
+        else if (!goal_of(a, b->v[b->n - 1], &g)) g = W->hold;
+        set_target(a, px, py, pz, turn_toward(f, g, TURN_STEP));
+        if (d >= 1.0f) W->hold = h;
+        return !(d < 1.0f && f == g);
+    }
+    return 0;
+}
+
+/* Each frame: the directed walks and turns under way. A walk state 2 (there and facing) before the add-on's last point
+ * and facing goes back to 1, so the walk command's wait goes on; once done, and the script past the walk command, he
+ * stands. */
+static void steer_walks(s32 pos, s32 start) {
+    for (int a = 0; a < 4; a++) {
+        Walker* W = &walkers[a];
+        s32 anim = MEM(s16, ACTOR_ANIM + 2u * (u32)a);
+        Block b;
+        s32 j = -1;
+        if (on_screen(a) && anim >= 0 && anim < 61 && (MEM(u16, ANIM_FLAGS + 4u * (u32)anim) & 0x800u))
+            j = last_actor_cmd(a, pos, start);
+        if (j < 0 || (s32)(word(j) & 0xFFu) != anim || mark_of(word(j)) != MEM(s32, ACTOR_MARK + 4u * (u32)a) ||
+            !directed_walk(j, &b)) {
+            W->cmd = -1;
+            continue;
+        }
+        if (W->cmd != j) { W->cmd = j; W->leg = 0; W->phase = 0; W->hold = 0; }
+        u32 st = WALK_STATE + 4u * (u32)a;
+        if (MEM(s32, st) == 0) continue;                         /* (he is put on his start place this frame) */
+        if (W->phase == 3) {
+            if (MEM(s32, st) == 2 && pos - 1 != j) { MEM(s16, ACTOR_ANIM + 2u * (u32)a) = STAND; W->cmd = -1; }
+            continue;
+        }
+        if (steer(a, W, &b, anim)) { if (MEM(s32, st) == 2) MEM(s32, st) = 1; }
+        else W->phase = 3;
+    }
+}
+
+/* ---- Camera: CAM, and the moves (milestone 2) ------------------------------------------------------------------- */
 
 /* The main mod's own custom shot (mod/src/story.c story_cam_cut: the Titantron and announce-table close-ups), the
  * same writes: the game's camera at eye (ex, ey, ez), turned to look at (lx, ly, lz), the shot taken, no wrestler to
  * follow, so it stays until the next camera command. */
-static float cam_sqrt(float v) { if (v <= 0) return 0; float x = v > 1 ? v : 1; for (int i = 0; i < 20; i++) x = 0.5f * (x + v / x); return x; }
-static float cam_atan2_deg(float y, float x) {
-    float ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
-    if (ax < 1e-6f && ay < 1e-6f) return 0;
-    int swap = ay > ax;
-    float t = swap ? ax / ay : ay / ax, t2 = t * t;
-    float a = t * (0.9998660f + t2 * (-0.3302995f + t2 * (0.1801410f + t2 * (-0.0851330f + t2 * 0.0208351f))));
-    if (swap) a = 1.5707963f - a;
-    if (x < 0) a = 3.1415927f - a;
-    if (y < 0) a = -a;
-    return a * 57.29578f;
-}
 static void cam_cut(float ex, float ey, float ez, float lx, float ly, float lz) {
     float dx = lx - ex, dy = ly - ey, dz = lz - ez, n = cam_sqrt(dx * dx + dy * dy + dz * dz);
     if (n < 1.0f) return;                                /* (eye on the look point: no direction, the game's shot stays) */
@@ -276,12 +529,61 @@ static void cam_cut(float ex, float ey, float ez, float lx, float ly, float lz) 
     MEM(u32, SHOT) = 0x100u;
     MEM(s32, 0x80106138u) = 0;
 }
+/* CAM is written in the scene marks' coordinates, like POS. The scene camera's x is the mirror of the marks' x:
+ * frame_scene_shot aims the game's own shots at minus each actor's x (lifted.cpp, frame_scene_shot: var_f24 -=
+ * scene_look_point's x), and the game's close shots of off-centre marks fit only that way (camera table, snapshot 1). */
+static void cam_marks(const float* e, const float* l) { cam_cut(-e[0], e[1], e[2], -l[0], l[1], l[2]); }
+
+typedef struct { int kind; s32 t, frames; float a[6], b[6]; int who, mode; float s[3]; int primed; } CamMove;
+static CamMove move;
+
+static float ease(s32 t, s32 n) {                         /* smoothstep: starts and ends gently */
+    if (n <= 0 || t >= n) return 1.0f;
+    float u = (float)t / (float)n;
+    return u * u * (3.0f - 2.0f * u);
+}
+
+/* One frame of the camera move under way (the shot is ours as long as no camera command has run since; first: the
+ * frame it starts, the shot not yet taken) */
+static void move_camera(int first) {
+    if (!move.kind) return;
+    if (!first && MEM(u32, SHOT) != 0x100u) { move.kind = 0; return; }
+    float e[3], l[3];
+    if (move.kind == B_GLIDE) {
+        float s = ease(move.t, move.frames);
+        for (int k = 0; k < 3; k++) {
+            e[k] = move.a[k] + (move.b[k] - move.a[k]) * s;
+            l[k] = move.a[3 + k] + (move.b[3 + k] - move.a[3 + k]) * s;
+        }
+    } else if (move.kind == B_ORBIT) {                   /* a: look x y z, radius, eye y; b: from, to (degrees) */
+        float s = ease(move.t, move.frames), deg = move.b[0] + (move.b[1] - move.b[0]) * s;
+        s32 u = (s32)(deg * (4096.0f / 360.0f) + (deg >= 0 ? 0.5f : -0.5f));
+        e[0] = move.a[0] + move.a[3] * sin_units(u); e[1] = move.a[4]; e[2] = move.a[2] + move.a[3] * cos_units(u);
+        l[0] = move.a[0]; l[1] = move.a[1]; l[2] = move.a[2];
+    } else {                                             /* FOLLOW: a: eye x y z, look y */
+        float x, y, z;
+        s32 f;
+        if (live(move.who, &x, &y, &z, &f)) {
+            if (!move.primed) { move.s[0] = x; move.s[2] = z; move.primed = 1; }
+            move.s[0] += (x - move.s[0]) * 0.15f;
+            move.s[2] += (z - move.s[2]) * 0.15f;
+        }
+        if (!move.primed) { move.kind = 0; return; }   /* (not on screen: the fallback shot) */
+        l[0] = move.s[0]; l[1] = move.a[3]; l[2] = move.s[2];
+        if (move.mode == 1) { e[0] = move.s[0] + move.a[0]; e[1] = move.a[1]; e[2] = move.s[2] + move.a[2]; }
+        else { e[0] = move.a[0]; e[1] = move.a[1]; e[2] = move.a[2]; }
+    }
+    cam_marks(e, l);
+    if (move.kind != B_FOLLOW && ++move.t > move.frames) move.kind = 0;   /* (there: the camera stays) */
+}
 
 /* A new shot waiting (frame_scene_shot takes it this frame): the camera command that set it is the last one before the
- * script position with its wrestlers and shot ID; a CAM block after it takes the shot instead. */
-static void take_shot(s32 pos) {
+ * script position with its wrestlers and shot ID; a CAM block after it takes the shot instead, and a move after the CAM
+ * (or in its place) starts, its first frame now. Any move under way ends here. Returns 1 when there was a new shot. */
+static int take_shot(s32 pos) {
     u32 shot = MEM(u32, SHOT);
-    if (shot & 0x100u) return;
+    if (shot & 0x100u) return 0;
+    move.kind = 0;
     u32 want = 0x60000000u | ((shot & 0xFu) << 24), arg = MEM(u32, SHOT_ARG) & 0xFFFFu;
     s32 i = pos - 1, found = -1;
     for (int n = 0; n < MAX_SCAN && i >= 0; n++, i--) {
@@ -289,13 +591,26 @@ static void take_shot(s32 pos) {
         if (is_end(w)) break;
         if ((w & 0xFF000000u) == want && (w & 0xFFFFu) == arg) { found = i; break; }
     }
-    Block b;
-    /* CAM is written in the scene marks' coordinates, like POS. The scene camera's x is the mirror of the marks' x:
-     * frame_scene_shot aims the game's own shots at minus each actor's x (lifted.cpp, frame_scene_shot: var_f24 -=
-     * scene_look_point's x), and the game's close shots of off-centre marks fit only that way (camera table, snapshot
-     * 1). Milestone 1.1 passed x unchanged, so its cameras stood on the wrong side of the ring. */
-    if (found >= 0 && block_at(found + 1, &b) && b.kind == B_CAM)
-        cam_cut(-(float)b.v[0], (float)b.v[1], (float)b.v[2], -(float)b.v[3], (float)b.v[4], (float)b.v[5]);
+    Block b, m;
+    if (found < 0 || !block_at(found + 1, &b)) return 1;
+    if (b.kind == B_CAM) {
+        float e[3] = { (float)b.v[0], (float)b.v[1], (float)b.v[2] }, l[3] = { (float)b.v[3], (float)b.v[4], (float)b.v[5] };
+        cam_marks(e, l);
+        if (block_at(found + 8, &m) && m.kind == B_GLIDE && m.v[6] > 0) {
+            move.kind = B_GLIDE; move.t = 0; move.frames = m.v[6];
+            for (int k = 0; k < 6; k++) { move.a[k] = (float)b.v[k]; move.b[k] = (float)m.v[k]; }
+        }
+    } else if (b.kind == B_ORBIT && b.v[7] > 0) {
+        move.kind = B_ORBIT; move.t = 0; move.frames = b.v[7];
+        for (int k = 0; k < 5; k++) move.a[k] = (float)b.v[k];
+        move.b[0] = (float)b.v[5]; move.b[1] = (float)b.v[6];
+    } else if (b.kind == B_FOLLOW && b.v[0] >= 0 && b.v[0] <= 3) {
+        move.kind = B_FOLLOW; move.who = (int)b.v[0]; move.mode = b.v[1] == 1; move.primed = 0;
+        for (int k = 0; k < 3; k++) move.a[k] = (float)b.v[2 + k];
+        move.a[3] = (float)b.v[5];
+    }
+    move_camera(1);
+    return 1;
 }
 
 /* ---- The two hooks ---------------------------------------------------------------------------------------------- */
@@ -306,15 +621,23 @@ RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
     restore_marks();
 }
 
-/* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's commands run (also
- * play_scene_script's entrance step). */
+/* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
+ * and commands (also play_scene_script's entrance step). */
 RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     (void)a0;
     restore_marks();
     s32 seq = MEM(s32, FE_SEQ);
     if (seq < 0x29 || seq > 0x2B || MEM(s16, SKIPPED) != 0) return;
+    if (seq == 0x29) {                                   /* a scene's set-up: nothing under way from the last one */
+        move.kind = 0;
+        for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
+    }
     s32 pos = MEM(s16, SCRIPT_POS);
     if (pos < 0) return;
-    if (seq != 0x2B) take_shot(pos);
-    prepare_run(pos);
+    s32 start = script_start(pos);
+    if (seq != 0x2B) {
+        if (!take_shot(pos)) move_camera(0);
+        steer_walks(pos, start);
+    }
+    prepare_run(pos, start);
 }

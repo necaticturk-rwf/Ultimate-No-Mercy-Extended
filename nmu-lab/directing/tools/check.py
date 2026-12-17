@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 1.1). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 2). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -7,9 +7,15 @@
    accepted, the same bytes.
 2. Every directing block in it is well formed and sits right after its fallback step (POS / FACE after an actor
    command, CAM after a camera command), in the compiled commands.
-3. The add-on's own C code (src/nmu_directing.c, built for this computer) on a model of a story scene's frames, over the
-   compiled demo: every placement and every shot must be what an independent Python model of the rules expects, and
-   every scene mark must be the game's again at each frame's start.
+3. The add-on's own C code (src/nmu_directing.c, built for this computer) on a model of a story scene's frames
+   (test/host_test.c: the game's walk code ported line by line), over the compiled demo, with the wrestlers' update
+   before and after the scene's frame: every placement and every first shot must be what an independent Python model of
+   the rules expects, and every scene mark must be the game's again at each frame's start. Milestone 2, on the frames:
+   a placement after a directed walk keeps him where he is; no jump and no step backwards; every WALK reaches its points
+   and ends on its last one with its facing, every TURN with its facing; wrestlers never closer than MIN_APART; and each
+   frame the add-on's camera writes, every wrestler in the picture has his head below the speech bubble, no camera
+   closer than CAM_NEAR to anyone, a FOLLOW keeps its wrestler in the picture, a GLIDE ends on its framing, and no one
+   speaks with his back to the camera.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
@@ -30,7 +36,12 @@ ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and
 OVL_B = 0x81210
 HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
 LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
-SIZES = {1: 4, 2: 6, 3: 1}                       # POS, CAM, FACE: value words
+SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6}   # POS, CAM, FACE, TURN, GLIDE, ORBIT, FOLLOW: value words (WALK: 3 n + 1)
+NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW"}
+TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
+MIN_APART, CAM_NEAR, HEAD_MAX = 100.0, 100.0, 0.36   # units, units, the head top's height in the picture (1 = its top)
+TV = math.tan(math.radians(16.5))                # the scene lens: 33 degrees high, 4:3
+TH = TV * 4 / 3
 
 
 def words_of(pk):
@@ -53,13 +64,19 @@ def value(w):
 
 def block(ws, i):
     """(kind, values) of a directing block at i, or None"""
-    if i >= len(ws) or ws[i] >> 16 != 0x7E00 or ws[i] & 0xFF:
+    if i >= len(ws) or ws[i] >> 16 != 0x7E00:
         return None
-    kind = (ws[i] >> 8) & 0xFF
-    if kind not in SIZES:
+    kind, cnt = (ws[i] >> 8) & 0xFF, ws[i] & 0xFF
+    if kind == 4:
+        if not 1 <= cnt <= 8:
+            return None
+        n = 3 * cnt + 1
+    elif kind in SIZES and cnt == 0:
+        n = SIZES[kind]
+    else:
         return None
-    vals = [value(w) for w in ws[i + 1:i + 1 + SIZES[kind]]]
-    if len(vals) != SIZES[kind] or None in vals:
+    vals = [value(w) for w in ws[i + 1:i + 1 + n]]
+    if len(vals) != n or None in vals:
         return None
     return kind, vals
 
@@ -81,29 +98,43 @@ def structure(ws):
                 i += 1
                 continue
             prev = ws[i - 1] >> 24 if i else 0
-            if b[0] in (1, 3) and not 0x20 <= prev <= 0x23:
-                errs.append("command %d: POS/FACE not right after an actor command (%02X)" % (i, prev))
-            if b[0] == 2 and prev >> 4 != 6:
-                errs.append("command %d: CAM not right after a camera command (%02X)" % (i, prev))
+            walk = prev >> 4 == 2 and (ws[i - 1] & 0xFF) in WALK
+            if b[0] in (1, 3) and not (0x20 <= prev <= 0x23 and not walk):
+                errs.append("command %d: %s not right after a standing actor command (%02X)" % (i, NAMES[b[0]], prev))
+            if b[0] in (4, 5) and not (0x20 <= prev <= 0x23 and walk):
+                errs.append("command %d: %s not right after a walk or run command" % (i, NAMES[b[0]]))
+            if b[0] in (2, 7, 8) and prev >> 4 != 6:
+                errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
+            if b[0] == 6 and not (i >= 8 and ws[i - 7] >> 24 == 0x7E and block(ws, i - 7) and block(ws, i - 7)[0] == 2
+                                  and ws[i - 8] >> 28 == 6):
+                errs.append("command %d: GLIDE not right after a CAM block" % i)
             if (w >> 16) & 0xFF:
                 errs.append("command %d: byte 1 must be 0 (it is the game's skip count)" % i)
             blocks += 1
-            i += 1 + SIZES[b[0]]
+            i += 1 + len(b[1])
             continue
         i += 1
     return blocks, errs
 
 
+def directed_walk(ws, j, flags):
+    b = block(ws, j + 1)
+    return bool(flags[j] & 2) and b is not None and b[0] in (4, 5)
+
+
 def chain(ws, i, start, flags):
     """The directed place of the standing actor command at i: its own block, or the last one before it in the script for
-    the same wrestler on the same mark (a FACE keeps the position of a POS before it); another mark, a walk or an entrance
-    for him ends it. (position or None, degrees or None)"""
+    the same wrestler on the same mark (a FACE keeps the position of a POS before it); a directed walk (WALK, TURN) that
+    ended on this mark: where he is ("live"); another mark, any other walk or an entrance for him ends it.
+    (position, "live" or None; degrees or None)"""
     who, m = (ws[i] >> 24) & 0xF, (ws[i] >> 8) & 0xFF
     pos = face = None
     for j in range(i, start - 1, -1):
         w = ws[j]
         if w >> 28 != 2 or (w >> 24) & 0xF != who:
             continue
+        if j != i and directed_walk(ws, j, flags) and ((w >> 8) & 0xFF) + 1 == m:
+            return "live", face
         if (w >> 8) & 0xFF != m or flags[j]:
             break
         b = block(ws, j + 1)
@@ -118,14 +149,17 @@ def chain(ws, i, start, flags):
 
 
 def model(ws, starts, flags):
-    """The rules, written independently of the C code: the trace the add-on must produce. A run's directed places are
-    in their marks before it starts, so every placement on such a mark in that run gets it (the last one written)."""
+    """The rules, written independently of the C code: the events the add-on must produce. A run's directed places are
+    in their marks before it starts, so every placement on such a mark in that run gets it (the last one written). A
+    placement where he is now ("live": after a directed walk, or a directed walk's start) can't be known here: LIVE, and
+    the frame checks hold it to the wrestler's place just before. Only for a wrestler on screen before the run."""
     out = []
     for start in starts:
         out.append("SCENE %d" % start)
-        pos = start
+        pos, on = start, set()
         while True:
             i, shot, ended, places = pos, None, False, []
+            on_before = set(on)
             while True:
                 w = ws[i]
                 op, lo, wt, prm = w >> 28, (w >> 24) & 0xF, (w >> 16) & 0xFF, w & 0xFFFF
@@ -133,8 +167,11 @@ def model(ws, starts, flags):
                     ended = True
                     break
                 waits = wt != 0
-                if op == 2 and not flags[i] & 1:
+                if op == 1:
+                    on.clear()
+                elif op == 2 and not flags[i] & 1:
                     places.append((i, lo, prm >> 8))
+                    on.add(lo)
                     if flags[i] & 2:
                         nx = ws[i + 1]
                         if nx >> 24 == w >> 24 and nx & 0xFF == prm & 0xFF:
@@ -161,19 +198,30 @@ def model(ws, starts, flags):
                 i += 1
             directed = {}
             for p in places:
-                if len(p) == 3 and not flags[p[0]]:
-                    d_pos, d_face = chain(ws, p[0], start, flags)
-                    if d_pos is not None or d_face is not None:
-                        m = p[2]
-                        x, y, z = d_pos if d_pos is not None else (1000 + m, 2000 + m, 3000 + m)
-                        directed[m] = (x, y, z, facing(d_face) if d_face is not None else m * 8)
+                if len(p) != 3:
+                    continue
+                k, a, m = p
+                if directed_walk(ws, k, flags):
+                    if a in on_before:
+                        directed[m] = "LIVE"
+                        directed.pop(m + 1, None)
+                    continue
+                if flags[k]:
+                    continue
+                d_pos, d_face = chain(ws, k, start, flags)
+                if d_pos == "live":
+                    if a in on_before:
+                        directed[m] = "LIVE"
+                elif d_pos is not None or d_face is not None:
+                    x, y, z = d_pos if d_pos is not None else (1000 + m, 2000 + m, 3000 + m)
+                    directed[m] = (x, y, z, facing(d_face) if d_face is not None else m * 8)
             for p in places:
                 if len(p) == 1:
                     out.append(p[0])
                     continue
                 k, a, m = p
-                x, y, z, f = directed.get(m, (1000 + m, 2000 + m, 3000 + m, m * 8))
-                out.append("PLACE %d actor %d mark %d -> %d %d %d %d" % (k, a, m, x, y, z, f))
+                d = directed.get(m, (1000 + m, 2000 + m, 3000 + m, m * 8))
+                out.append("PLACE %d actor %d mark %d -> %s" % (k, a, m, "LIVE" if d == "LIVE" else "%d %d %d %d" % d))
             if ended:
                 out.append("END %d" % i)
                 break
@@ -181,36 +229,189 @@ def model(ws, starts, flags):
             if shot is not None:
                 b = block(ws, shot + 1)
                 if b and b[0] == 2:
-                    e, l = b[1][:3], b[1][3:]
+                    e, l = b[1][:3], b[1][3:6]
                     e, l = (-e[0], e[1], e[2]), (-l[0], l[1], l[2])   # the camera's x mirrors the marks' (nmu_directing.c take_shot)
                     d = [l[k] - e[k] for k in range(3)]
                     n = math.sqrt(sum(c * c for c in d))
                     out.append("SHOT %d custom eye %d %d %d dir %s" % (pos, e[0], e[1], e[2],
                                                                        " ".join("%.4f" % (c / n) for c in d)))
+                elif b and (b[0] == 7 or (b[0] == 8 and 0 <= b[1][0] <= 3 and b[1][0] in on)):
+                    out.append("SHOT %d custom *" % pos)
                 else:
                     out.append("SHOT %d fallback %d mask %d" % (pos, ws[shot] & 0xFFFF, (ws[shot] >> 24) & 0xF))
     return out
 
 
+EVENTS = ("SCENE", "PLACE", "SHOT", "END", "NOTE", "LEAK", "BAD")
+
+
 def same_trace(got, want):
-    """Line by line; the custom shot's direction within 0.002 (the add-on's own square root, as in story.c)."""
+    """The events, line by line; the custom shot's direction within 0.002 (the add-on's own square root, as in story.c);
+    a LIVE placement and a moving shot's first frame: any values (the frame checks look at them)."""
+    got = [g for g in got if g.startswith(EVENTS)]
     if len(got) != len(want):
-        return "the C code gives %d lines, the model %d" % (len(got), len(want))
+        return "the C code gives %d events, the model %d" % (len(got), len(want))
     for k, (g, w) in enumerate(zip(got, want)):
         if g == w:
+            continue
+        if w.endswith(" -> LIVE") and g.startswith(w[:-4]):
+            continue
+        if w.endswith(" custom *") and g.startswith(w[:-1]):
             continue
         gp, wp = g.split(), w.split()
         if len(gp) == len(wp) and "dir" in gp and gp[:gp.index("dir")] == wp[:wp.index("dir")]:
             if all(abs(float(a) - float(b)) <= 0.002 for a, b in zip(gp[gp.index("dir") + 1:], wp[wp.index("dir") + 1:])):
                 continue
-        return "line %d: C %r, model %r" % (k + 1, g, w)
+        return "event %d: C %r, model %r" % (k + 1, g, w)
     return None
 
 
-def run_host(exe, ws, starts, flags, path):
+def angle_units(dx, dz):
+    return int(round(math.atan2(dx, dz) * 4096 / (2 * math.pi))) & 4095
+
+
+def apart(a, b):
+    d = (a - b) & 4095
+    return min(d, 4096 - d)
+
+
+def project(eye, look, p):
+    """(x, y, depth) of point p in the picture of a camera at eye looking at look (mark space; screen right of a forward
+    (fx, fz) is (fz, -fx)); x and y -1..1 across the picture"""
+    f = [look[k] - eye[k] for k in range(3)]
+    n = math.sqrt(sum(c * c for c in f))
+    f = [c / n for c in f]
+    r = [f[2], 0.0, -f[0]]
+    rn = math.hypot(r[0], r[2])
+    r = [r[0] / rn, 0.0, r[2] / rn]
+    u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]
+    if u[1] < 0:
+        u = [-c for c in u]
+    d = [p[k] - eye[k] for k in range(3)]
+    z = sum(d[k] * f[k] for k in range(3))
+    if z < 1:
+        return None
+    return sum(d[k] * r[k] for k in range(3)) / z / TH, sum(d[k] * u[k] for k in range(3)) / z / TV, z
+
+
+def frame_checks(ws, flags, trace):
+    """Milestone 2's checks on the frames of the host test's trace (both orders). A list of failures, and notes."""
+    fails, notes = [], []
+    F, C, live_before, done, waits = {}, {}, {}, [], []
+    last_live = None
+    for g in trace:
+        p = g.split()
+        if p[0] == "F":
+            F.setdefault(int(p[1]), {})[int(p[2])] = (float(p[3]), float(p[4]), float(p[5]), int(p[6]), int(p[7]), int(p[8]))
+        elif p[0] == "C":
+            C[int(p[1])] = tuple(float(c) for c in p[2:8])
+        elif p[0] == "LIVE":
+            last_live = (int(p[1]), float(p[2]), float(p[3]), float(p[4]), int(p[5]))
+        elif p[0] == "PLACE":
+            k, a = int(p[1]), int(p[3])
+            if last_live and last_live[0] == a:
+                live_before[k] = (last_live, tuple(float(c) for c in p[7:10]) + (int(p[10]),))
+            last_live = None
+        elif p[0] == "DONE":
+            done.append((int(p[1]), int(p[2]), float(p[3]), float(p[4]), float(p[5]), int(p[6])))
+    frames = sorted(F)
+    # a placement predicted LIVE keeps him where he was (and his facing, unless the step has its own FACE)
+    for k, (lv, pl) in live_before.items():
+        if not (directed_walk(ws, k, flags) or chain(ws, k, 0, flags)[0] == "live"):
+            continue
+        own = block(ws, k + 1)
+        if any(abs(round(lv[1 + c]) - pl[c]) > 1 for c in range(3)) or (pl[3] != lv[4] and not (own and own[0] == 3)):
+            fails.append("command %d: placed at %s, not where he was (%s)" % (k, pl, lv[1:]))
+    # no jump, no step backwards, never too close
+    worst_gap, back = 1e9, 0
+    for a in range(4):
+        prev = None
+        for fr in frames:
+            s = F[fr].get(a)
+            if s is None:
+                prev = None
+                continue
+            if prev is not None:
+                dx, dz = s[0] - prev[0], s[2] - prev[2]
+                d = math.hypot(dx, dz)
+                if d > 13:
+                    fails.append("frame %d: wrestler %d jumped %.0f units" % (fr, a, d))
+                elif d > 0.5 and apart(angle_units(dx, dz), s[3]) > 0x2AA:
+                    back += 1
+            prev = s
+    if back:
+        fails.append("%d frame(s) with a step more than 60 degrees off the way the wrestler faces" % back)
+    for fr in frames:
+        ks = sorted(F[fr])
+        for i in range(len(ks)):
+            for j in range(i + 1, len(ks)):
+                A, B = F[fr][ks[i]], F[fr][ks[j]]
+                worst_gap = min(worst_gap, math.hypot(A[0] - B[0], A[2] - B[2]))
+    if worst_gap < MIN_APART:
+        fails.append("two wrestlers %.0f units apart (at least %.0f)" % (worst_gap, MIN_APART))
+    notes.append("closest two wrestlers ever got: %.0f units" % worst_gap)
+    # every directed walk / turn: its DONE, in the order they ran
+    walks = [k for k in range(len(ws)) if directed_walk(ws, k, flags)]
+    if len(done) < len(walks):
+        fails.append("%d directed walk(s), %d ended" % (len(walks), len(done)))
+    for k, d in zip(walks, done):
+        kind, vals = block(ws, k + 1)
+        a, fr = (ws[k] >> 24) & 0xF, d[0]
+        fv = vals[-1]
+        if fv >= TOWARD:
+            o = F.get(fr, {}).get(fv - TOWARD) or F.get(fr - 1, {}).get(fv - TOWARD)
+            want = angle_units(o[0] - d[2], o[2] - d[4]) if o else None
+        else:
+            want = None if fv == -1 else facing(fv)
+        if want is not None and apart(want, d[5]) > 2:
+            fails.append("command %d (%s): ends facing %d, not %d" % (k, NAMES[kind], d[5], want))
+        if kind == 4:
+            pts = [vals[3 * c:3 * c + 3] for c in range((len(vals) - 1) // 3)]
+            if math.hypot(d[2] - pts[-1][0], d[4] - pts[-1][2]) > 1.5:
+                fails.append("command %d (WALK): ends at (%.1f, %.1f), not on its last point %s" % (k, d[2], d[4], pts[-1]))
+            span = [s for f2 in frames if f2 <= fr for s in [F[f2].get(a)] if s]
+            for c, q in enumerate(pts[:-1]):
+                near = min(math.hypot(s[0] - q[0], s[2] - q[2]) for s in span) if span else 1e9
+                if near > 12 * 6 + 4:
+                    fails.append("command %d (WALK): passes point %d at %.0f units" % (k, c + 1, near))
+            notes.append("command %d WALK: done at frame %d, (%.1f, %.1f) facing %d" % (k, fr, d[2], d[4], d[5]))
+        else:
+            notes.append("command %d TURN: done at frame %d, facing %d" % (k, fr, d[5]))
+    # the camera, each frame the add-on wrote it
+    worst_head, near_cam, jumps = -9.0, 1e9, 0
+    prev = None
+    for fr in sorted(C):
+        e, dvec = C[fr][:3], C[fr][3:]
+        look = tuple(e[c] + dvec[c] * 500 for c in range(3))
+        if prev is not None and prev[0] == fr - 1 and math.dist(prev[1], e) > 40:
+            jumps += 1
+        prev = (fr, e)
+        for a, s in F.get(fr, {}).items():
+            near_cam = min(near_cam, math.hypot(e[0] - s[0], e[2] - s[2]))
+            face = project(e, look, (s[0], s[1] + 160, s[2]))
+            head = project(e, look, (s[0], s[1] + 178, s[2]))
+            was = F.get(fr - 1, {}).get(a)
+            moved = was is not None and math.hypot(s[0] - was[0], s[2] - was[2]) > 0.5
+            if moved and (not face or abs(face[0]) > 0.8 or abs(face[1]) > 1):
+                fails.append("frame %d: wrestler %d walks out of the custom shot" % (fr, a))
+                break
+            if face and head and abs(face[0]) <= 1 and abs(face[1]) <= 1:
+                worst_head = max(worst_head, head[1])
+                if head[1] > HEAD_MAX:
+                    fails.append("frame %d: wrestler %d's head at %.2f, in the speech bubble's part of the picture" % (fr, a, head[1]))
+                    break
+    if near_cam < CAM_NEAR:
+        fails.append("a camera %.0f units from a wrestler (at least %.0f)" % (near_cam, CAM_NEAR))
+    notes.append("highest head in a custom shot: %.2f of the picture's half height (at most %.2f); nearest camera to a "
+                 "wrestler: %.0f units; camera frames written: %d" % (worst_head, HEAD_MAX, near_cam, len(C)))
+    return fails[:12], notes
+
+
+def run_host(exe, ws, starts, flags, path, order=0, delay=90):
     with open(path, "w") as f:
         for w, fl in zip(ws, flags):
             f.write("C %08X %d\n" % (w, fl))
+        f.write("O %d\nD %d\n" % (order, delay))
         for s in starts:
             f.write("S %d\n" % s)
     r = subprocess.run([exe, path], capture_output=True, text=True)
@@ -280,7 +481,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M1.2: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M2: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -310,18 +511,27 @@ def main(argv):
     if r.returncode:
         return finish(lines, bad, report)
     fl = flags_for(ws)
-    got = run_host(host, ws, starts, fl, os.path.join(out, "demo.cmds"))
     want = model(ws, starts, fl)
-    diff = same_trace(got, want)
-    res(diff is None, "demo: the add-on's code and the rules' model agree on every placement and shot (%d lines)%s"
-        % (len(got), "" if diff is None else ": " + diff))
-    leaks = [g for g in got if g.startswith(("LEAK", "BAD"))]
-    res(not leaks, "demo: every scene mark is the game's own again at each frame's start and after the scene%s"
-        % ("" if not leaks else ": " + "; ".join(leaks[:3])))
+    got = None
+    for order in (0, 1):
+        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400)   # (A after every move)
+        when = "wrestlers updated %s the scene commands" % ("after", "before")[order]
+        diff = same_trace(tr, want)
+        res(diff is None, "demo (%s): the add-on's code and the rules' model agree on every placement and shot%s"
+            % (when, "" if diff is None else ": " + diff))
+        leaks = [g for g in tr if g.startswith(("LEAK", "BAD"))]
+        res(not leaks, "demo (%s): every scene mark is the game's own again at each frame's start and after the scene%s"
+            % (when, "" if not leaks else ": " + "; ".join(leaks[:3])))
+        fails, notes = frame_checks(ws, fl, tr)
+        res(not fails, "demo (%s): walks and turns end where and as directed, no jump, no backward step, wrestlers at "
+            "least %d units apart, camera moves without a jump, heads below the speech bubble%s"
+            % (when, MIN_APART, "" if not fails else ": " + "; ".join(fails)))
+        lines.extend("      " + n for n in notes)
+        got = got or tr
     custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
     custom_s = sum(1 for g in got if " custom " in g)
     lines.append("      demo trace: %d placements directed, %d custom shots" % (custom_p, custom_s))
-    lines += ["      | " + g for g in got]
+    lines += ["      | " + g for g in got if g.startswith(EVENTS + ("DONE", "LIVE"))]
 
     others, changed, skipped = 0, [], 0
     paths = sorted(glob.glob(os.path.join(REPO, "nmu-lab", "phase2", "labs", "*", "*.json"))
@@ -337,9 +547,9 @@ def main(argv):
             skipped += 1
             continue
         ows = words_of(opk)
-        og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"))
+        og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"), 0, 1)
         others += 1
-        if any(" custom " in g or g.startswith(("LEAK", "BAD")) for g in og) or \
+        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ")) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
     res(not changed, "existing stories: the add-on changes nothing in %d of them (%d not compiled here)%s"

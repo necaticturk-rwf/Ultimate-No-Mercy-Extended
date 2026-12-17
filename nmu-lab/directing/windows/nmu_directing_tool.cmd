@@ -1,5 +1,5 @@
 @echo off
-rem NMU Directing (milestone 1) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
+rem NMU Directing (milestone 2) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
 rem
 rem   call nmu_directing_tool.cmd install     copies files\nmu_directing.nrm into the game's assets\mods folder and the
 rem                                          demo story into the game's stories folder
@@ -9,13 +9,13 @@ rem
 rem Safety rules:
 rem   * Writes or deletes only nmu_directing.nrm (in the game's assets\mods folder and in the game's own mods folders)
 rem     and nmu_m1_directing_demo.json (in the game's stories folder).
-rem   * A story file of that name that is not this package's (it lacks the text "NMU Directing M1") is never replaced
+rem   * A story file of that name that is not this package's (it lacks the text "NMU Directing M", which every demo of this package has) is never replaced
 rem     or deleted.
 rem   * Saves, settings, mods.json and every other game file are never touched.
 rem No parenthesised blocks with paths in them: a folder name with ")" would break them. Paths always in quotes.
 
 for %%I in ("%~dp0..") do set "PKG=%%~fI"
-set "NMU_MARK=NMU Directing M1"
+set "NMU_MARK=NMU Directing M"
 set "NMU_NRM=nmu_directing.nrm"
 set "NMU_DEMO=nmu_m1_directing_demo.json"
 if "%~1"=="" exit /b 2

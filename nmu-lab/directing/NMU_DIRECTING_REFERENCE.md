@@ -1,8 +1,8 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.1.2, milestone 1.2) için: komutlar, koordinat sistemi,
-kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici animasyon kuralları ve çalışan JSON
-örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.2.0, milestone 2) için: komutlar (M1: POS, FACE, CAM;
+M2: WALK, TURN, GLIDE, ORBIT, FOLLOW), koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
+konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
 
 ## 0. Doğrulama durumu
 
@@ -14,11 +14,12 @@ kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici an
 | Konuşma balonuna göre kadraj kuralı (§5) ve M1.2b demosundaki yeni CAM değerleri | Yalnızca hesap ve statik kontrol. **Oyunda denenmedi.** |
 | Konuşmacı/dinleyici kuralları (§6) | Derleyicinin kaynak kodundan ve derlenmiş komutlardan doğrulandı (KAYNAK). Görünümleri M1.2b testinde görülecek |
 | FACE (yerinde dönüş) | Yalnızca statik. Oyunda henüz görülmedi |
+| M2: WALK, TURN, GLIDE, ORBIT, FOLLOW | Kaynak kod + statik denetim: eklentinin C kodu, oyunun yürüme kodunun (`walk_scene_actor_to_target`, `wait_scene_command`) birebir kopyasıyla kare kare simüle edildi (güreşçi güncellemesi komutlardan önce ve sonra, iki sırada da). **Oyunda hiç görülmedi.** Görünüm, akıcılık ve hız M2 demosuyla görülecek |
 
-## 1. Kurulum (değişmedi)
+## 1. Kurulum
 
-`NMU-Directing-M1.2.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`). Eklenti yoksa ya da bir
+`NMU-Directing-M2.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M2). Eklenti yoksa ya da bir
 komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 
 ## 2. Komutlar (tam biçim)
@@ -31,6 +32,16 @@ yedeğidir.
 | POS | `7E000100` | x, y, z, yön (4 değer) | bir aktör adımının (`who` + `do`) hemen arkasına |
 | FACE | `7E000300` | yön (1 değer) | bir aktör adımının hemen arkasına |
 | CAM | `7E000200` | göz x, y, z, bakış x, y, z (6 değer) | bir kamera adımının (`camera`) hemen arkasına |
+| WALK (M2) | `7E0004nn` | nokta sayısı nn = `01`–`08`; her nokta x, y, z; sonra son yön (3·nn + 1 değer) | `"do": "walk"` ya da `"run"` adımının hemen arkasına (`"wait": true` ile) |
+| TURN (M2) | `7E000500` | yön (1 değer) | `"do": "walk"` adımının hemen arkasına (`"wait": true` ile) |
+| GLIDE (M2) | `7E000600` | bitiş göz x, y, z, bitiş bakış x, y, z, kare sayısı (7 değer) | bir CAM'in hemen arkasına |
+| ORBIT (M2) | `7E000700` | merkez x, y, z, yarıçap, göz y, başlangıç açısı, bitiş açısı, kare sayısı (8 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
+| FOLLOW (M2) | `7E000800` | güreşçi (0–3), kip (0/1), göz x, y, z, bakış y (6 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
+
+**Yön değerleri (POS, FACE, WALK, TURN):** derece (0–359). **1000–1003** = sahnedeki 0–3 numaralı güreşçiye doğru
+(o anki konumuna göre hesaplanır; eklenti M2). WALK'ta **−1** = yürüdüğü yöne bakmaya devam.
+**Güreşçi numarası:** sahnede adı ilk geçen güreşçi 0, ikinci 1, … (`place`'in `cast` listesi, `who`, `with`, `on`
+sırasıyla; derleyici `gather`, KAYNAK).
 
 **Değer yazımı:** `7C00dddd` = +dddd, `7D00dddd` = −dddd. Dört hane **ondalık** okunur (0000–9999).
 Örnek: −150 → `{"raw": "7D000150"}`, 90 → `{"raw": "7C000090"}`, 0 → `{"raw": "7C000000"}`.
@@ -46,8 +57,8 @@ yedeğidir.
   ekler ve CAM'i bozar. **Özel kameralı sahnede her `say` adımına `"camera": false` yaz.**
 - **R5:** `place` adımının `cast` listesi POS alamaz. `place` adımını yalnız yaz, sonra her güreşçi için bir aktör
   adımı + POS.
-- **R6:** POS/FACE yalnızca yerinde duran animasyonlarda uygulanır (stand, mic, talk, point vb.). Yürüme, koşma ve
-  girişler bunları yok sayar.
+- **R6:** POS/FACE yalnızca yerinde duran animasyonlarda uygulanır (stand, mic, talk, point vb.). Yürüme ve koşma
+  için WALK/TURN kullanılır; girişler hepsini yok sayar.
 - **R7:** `if` / `then` / `else` içinde aynı güreşçiyi iki dalda aynı yedek işarete farklı POS ile koyma (eklenti
   yanlış olanı seçebilir).
 - **R8:** Her güreşçiye ayrı yedek işaret (`at` 1, 2, 3, 4) ver. Eklenti güreşçiyi işaretini bir kareliğine
@@ -56,6 +67,49 @@ yedeğidir.
   (FACE) bir kamera adımının hemen arkasına koy; dönüş kesmede olur, ekranda kimse yerinde dönmez.
 - **R10 – maç sonucu:** Hikâyelere NMU'nun onayı olmadan zorunlu maç sonucu (maçta `"script"` ile `"do": "end"` / `"winner"`)
   eklenmez.
+
+## 2.1 Hareket komutları (M2)
+
+**WALK – yol boyunca yürüme/koşma.** Örnek: Austin üç noktadan geçip Rock'a (0 numara) bakarak durur.
+
+```json
+{"who": "stv", "do": "walk", "mark": 96, "wait": true},
+{"raw": "7E000403"}, {"raw": "7C000170"}, {"raw": "7C000090"}, {"raw": "7C000050"}, {"raw": "7C000120"}, {"raw": "7C000090"}, {"raw": "7D000030"}, {"raw": "7C000050"}, {"raw": "7C000090"}, {"raw": "7D000020"}, {"raw": "7C001000"},
+{"who": "stv", "do": "stand"}
+```
+
+- Yürüyüş güreşçinin **o anki yerinden** başlar (ekranda değilse yedek işaretten, `mark`). Noktalar sırayla izlenir;
+  son noktada durur ve son yöne yerinde döner.
+- **Hız oyunun kendisi:** `walk` karede 4 birim, `run` karede 12 birim (`walk_scene_actor_to_target`, KAYNAK). Animasyon
+  oyunun kendi yürüme/koşma animasyonudur.
+- **Dönüşler:** gideceği yöne 45°'den fazla ters duruyorsa önce yerinde döner (karede 4,2°). Yürürken karede en çok
+  5,6° döner, bu yüzden noktalar arasında yumuşak bir kavis çizer. 90°'den keskin köşede durup döner. Son noktaya
+  ancak ona 22,5° içinde bakarken girer.
+- **Yedek (eklenti yoksa):** oyunun kendi yürüyüşü, işaret `mark` → `mark + 1`. Zararsız çiftler: `9`→`10` ve `1`→`2`
+  (aynı noktada döner), `96`→`97` ((0, 150)'den ring ortasına yürür).
+- Bittikten sonra güreşçinin işareti `mark + 1` olur (derleyici). O işaretteki her sonraki duran adım (`stand`, `say`,
+  …) **onu yürüyüşün bıraktığı yerde ve yönde tutar** (yalnızca o adımın kendi FACE'i yönü değiştirir).
+- Yürüyüşten sonra açıkça `{"who": X, "do": "stand"}` yaz (eklenti yoksa da durur).
+
+**TURN – yerinde doğal dönüş.** Örnek: Rock yerinde Austin'e (1 numara) döner.
+
+```json
+{"who": "rck", "do": "walk", "mark": 9, "wait": true},
+{"raw": "7E000500"}, {"raw": "7C001001"},
+{"who": "rck", "do": "stand"}
+```
+
+Yerinde, karede 4,2° döner (90° yaklaşık 21 kare); konumu değişmez. Anında dönüş için (kamera kesmesinde) FACE.
+
+**Hareket kuralları:**
+- **R11:** WALK ve TURN'ü her zaman `"wait": true` ile yaz. Kare sayılı bekleme denenmedi.
+- **R12:** Güreşçi yürürken ya da dönerken **A'ya basma**: A bu beklemeyi bitirir, güreşçi olduğu yerde durur.
+- **R13:** Çarpışma önleme yok. Yolları, kimsenin içinden geçmeyecek ve kimseye 100 birimden fazla yaklaşmayacak
+  biçimde planla (yolu ve hedefi diğer güreşçilerden en az 110 birim uzak tut).
+- **R14:** `mark` ve `mark + 1` başka bir güreşçinin aynı anda kullandığı işaret olmasın (R8).
+- **R15:** Noktaların y'si zemin yüksekliği olsun (ringde 90). Ring ile zemin arası (yükseklik değişimi) M2'de
+  denenmedi.
+- **R16:** Aynı anda iki güreşçinin birlikte yürümesi M2'de desteklenmiyor (her yürüyüş kendi bekleme adımında biter).
 
 ## 3. Koordinat sistemi
 
@@ -94,6 +148,52 @@ Sahne kamerası **33° dikey görüş açısı, 4:3** (kaynak: `apply_menu_camer
   arasındaki açı 0° (tam önden) ile 60° arasında olsun.
 - **Oyunun kendi geniş çekimi** (`"camera": "wide"`, CAM'siz): göz (0, 379, −1046). 3 saniyelik (182 kare) bir
   kaymadır; ardından `{"wait": 190}` ile bitmesini bekle.
+
+## 4.1 Hareketli kameralar (M2)
+
+**GLIDE – iki özel kamera arasında yumuşak hareket.** CAM başlangıcı, GLIDE bitişi verir; başta ve sonda yavaşlayarak
+(ease-in/out) `kare sayısı` karede gider, sonra **bitiş konumunda kalır**. Push-in örneği (Rock konuşurken 300 karede
+yaklaşma):
+
+```json
+{"camera": "close", "on": "rck"},
+{"raw": "7E000200"}, {"raw": "7C000105"}, {"raw": "7C000270"}, {"raw": "7D000306"}, {"raw": "7D000060"}, {"raw": "7C000240"}, {"raw": "7D000020"},
+{"raw": "7E000600"}, {"raw": "7C000045"}, {"raw": "7C000258"}, {"raw": "7D000202"}, {"raw": "7D000060"}, {"raw": "7C000250"}, {"raw": "7D000020"}, {"raw": "7C000300"},
+{"who": "rck", "camera": false, "say": "..."}
+```
+
+Pull-out: bitişi uzağa koy. Yatay/dikey hareket: yalnızca göz x'ini ya da y'sini değiştir (bakış noktası da kayarsa
+"truck/pedestal", sabit kalırsa "pan/tilt" gibi görünür).
+
+**ORBIT – bir noktanın çevresinde yay.** Göz, merkezin çevresinde `yarıçap` uzaklıkta ve `göz y` yüksekliğinde,
+`başlangıç açısı`ndan `bitiş açısı`na gider; hep merkeze bakar. Açı yön gibi ölçülür: **180 = göz sert kamera
+tarafında (−z)**, 90 = +x tarafında. Örnek: ikilinin önünde 196°'den 164°'e 360 karede:
+
+```json
+{"camera": "two", "on": ["rck", "stv"]},
+{"raw": "7E000700"}, {"raw": "7D000005"}, {"raw": "7C000222"}, {"raw": "7D000020"}, {"raw": "7C000580"}, {"raw": "7C000262"}, {"raw": "7C000196"}, {"raw": "7C000164"}, {"raw": "7C000360"}
+```
+
+**FOLLOW – güreşçiyi takip.** `kip 0`: kamera (göz x, y, z)'de durur, güreşçiyi kadrajda tutmak için döner (bakış
+yüksekliği `bakış y`). `kip 1`: kamera onunla birlikte gider; göz = güreşçinin konumu + (göz x, göz z), yükseklik
+göz y. Hafif gecikmeyle (her karede farkın %15'i) izler. Bir sonraki kamera adımına kadar sürer. Örnek (WALK'tan
+hemen önce, Austin = 1 numara, kip 0):
+
+```json
+{"camera": "close", "on": "stv"},
+{"raw": "7E000800"}, {"raw": "7C000001"}, {"raw": "7C000000"}, {"raw": "7D000030"}, {"raw": "7C000264"}, {"raw": "7D000400"}, {"raw": "7C000232"}
+```
+
+**Kamera kuralları:**
+- **R17:** Bir hareket, bir sonraki kamera adımına kadar sürer; yeni kamera adımı onu keser. `say` adımlarına
+  `"camera": false` yaz (R4), yoksa hareketi keser.
+- **R18:** Süreler oyun karesi cinsindendir. Oyunun kendi geniş çekimi 182 karede ~3 saniye sürüyor (M1.2 kaydı), yani
+  yaklaşık **60 kare = 1 saniye** (ölçüm, kesin değil).
+- **R19:** Hareketin **her karesi** §5'in balon kuralına ve §4'ün mesafe kurallarına uysun: başlangıç ve bitiş ayrı ayrı
+  hesaplanır (yaklaşırken bakış y'yi yükselt). Kamera kimseye 100 birimden yakın geçmesin.
+- **R20:** FOLLOW'da güreşçi ekranda değilse oyunun yedek çekimi oynar. Kip 0'da yolun tamamı kadrajın ortadaki %80'inde
+  kalacak bir göz seç (yolun ortasından yaklaşık 400–500 birim).
+- **R21:** Yedek (eklenti yoksa): hareketin önündeki kamera adımı, oyunun kendi çekimiyle.
 
 ## 5. Konuşma balonu kuralları
 
@@ -199,12 +299,14 @@ Vince (−150, 90, −40) yönü 78°, Austin (−40, 90, 55) yönü 229°: birb
 
 Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (R3).
 
-### 7.5 Tam demo
+### 7.5 Tam demolar
 
-`nmu-lab/directing/stories/nmu_m1_directing_demo.json` (M1.2b): dört kişilik ring sahnesi, beş çekim, yukarıdaki
-bütün kurallarla.
+- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M2**, şu anki): iki kişilik ring sahnesi; POS, CAM +
+  GLIDE (push-in), WALK + FOLLOW, TURN + GLIDE (pull-out), ORBIT. Yukarıdaki §2.1 ve §4.1 örnekleri bu demodan.
+- M1.2b demosu (dört kişi, beş çekim): git geçmişinde, commit `409e7e7`.
 
 ## 8. Henüz yok (sonraki milestone'lar)
 
-Kamera hareketleri (kayma, takip), yürüme yolları, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar. Yol
-haritası: `nmu-lab/RESEARCH_REPORT.md` §7.
+Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin), çarpışma önleme, bağımsız giriş müziği,
+4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon dosyaları. Yol haritası:
+`nmu-lab/RESEARCH_REPORT.md` §7.
