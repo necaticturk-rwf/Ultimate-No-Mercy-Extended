@@ -1,7 +1,7 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.2.0, milestone 2) için: komutlar (M1: POS, FACE, CAM;
-M2: WALK, TURN, GLIDE, ORBIT, FOLLOW), koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.3.0, milestone 3) için: komutlar (M1: POS, FACE, CAM;
+M2: WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC), giriş ve yayın kuralları, koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
 konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
 
 ## 0. Doğrulama durumu
@@ -11,15 +11,17 @@ konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak
 | Eklentinin yüklenmesi ve kancaların çalışması | **Oyunda doğrulandı** (M1.1 ve M1.2 log'ları: `0 hook(s) left to the live recompiler`) |
 | POS ile konum ve yön | **Oyunda doğrulandı** (M1.2 kaydı: dört güreşçi istenen yerde ve yönde, oyunun kendi geniş çekiminde) |
 | CAM'in yönü ve ölçeği (ayna x, 33° lens) | **Oyunda doğrulandı** (M1.2 kaydı: çekimler hesaplanan kadraja uydu) |
-| Konuşma balonuna göre kadraj kuralı (§5) ve M1.2b demosundaki yeni CAM değerleri | Yalnızca hesap ve statik kontrol. **Oyunda denenmedi.** |
-| Konuşmacı/dinleyici kuralları (§6) | Derleyicinin kaynak kodundan ve derlenmiş komutlardan doğrulandı (KAYNAK). Görünümleri M1.2b testinde görülecek |
-| FACE (yerinde dönüş) | Yalnızca statik. Oyunda henüz görülmedi |
-| M2: WALK, TURN, GLIDE, ORBIT, FOLLOW | Kaynak kod + statik denetim: eklentinin C kodu, oyunun yürüme kodunun (`walk_scene_actor_to_target`, `wait_scene_command`) birebir kopyasıyla kare kare simüle edildi (güreşçi güncellemesi komutlardan önce ve sonra, iki sırada da). **Oyunda hiç görülmedi.** Görünüm, akıcılık ve hız M2 demosuyla görülecek |
+| Konuşma balonuna göre kadraj kuralı (§5) | Hesap + statik kontrol; M2 demosunda kullanıldı, **M2 oyun testinde sorun bildirilmedi** |
+| Konuşmacı/dinleyici kuralları (§6) | KAYNAK (derleyici); M2 demosunda kullanıldı, **M2 oyun testinde sorun bildirilmedi** |
+| FACE (yerinde dönüş) | Yalnızca statik. Oyunda henüz görülmedi (M2 demosunda yoktu) |
+| M2: WALK, TURN, GLIDE, ORBIT, FOLLOW | **Oyunda doğrulandı** (M2 testi, 2026-12-17, kullanıcı raporu: yürüyüşler, dönüşler, kamera hareketleri ve takip doğal; sorun yok). Ayrıca kaynak + kare kare statik simülasyon |
+| M3: MUSIC | Kaynak kod + statik denetim (çağrıların sırası ve zamanı, tema dosyalı ve dosyasız iki durumda). **Oyunda hiç görülmedi** |
+| Sahne setinde (`place stage`) POS, WALK, FOLLOW | Statik. Sahne setinin zemini ve sınırları oyunda görülmedi (§3.1) |
 
 ## 1. Kurulum
 
-`NMU-Directing-M2.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M2). Eklenti yoksa ya da bir
+`NMU-Directing-M3.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M3). Eklenti yoksa ya da bir
 komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 
 ## 2. Komutlar (tam biçim)
@@ -37,6 +39,7 @@ yedeğidir.
 | GLIDE (M2) | `7E000600` | bitiş göz x, y, z, bitiş bakış x, y, z, kare sayısı (7 değer) | bir CAM'in hemen arkasına |
 | ORBIT (M2) | `7E000700` | merkez x, y, z, yarıçap, göz y, başlangıç açısı, bitiş açısı, kare sayısı (8 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
 | FOLLOW (M2) | `7E000800` | güreşçi (0–3), kip (0/1), göz x, y, z, bakış y (6 değer) | bir kamera adımının hemen arkasına (CAM yerine) |
+| MUSIC (M3) | `7E000900` | güreşçi (0–3: onun giriş müziği başlar; −1: müzik durur), kısma süresi (kare, 0–600; yalnızca durdururken) (2 değer) | beklemeyen sıradan bir adımın hemen arkasına; önerilen `{"raw": "5B000000"}` (§2.2) |
 
 **Yön değerleri (POS, FACE, WALK, TURN):** derece (0–359). **1000–1003** = sahnedeki 0–3 numaralı güreşçiye doğru
 (o anki konumuna göre hesaplanır; eklenti M2). WALK'ta **−1** = yürüdüğü yöne bakmaya devam.
@@ -111,6 +114,70 @@ Yerinde, karede 4,2° döner (90° yaklaşık 21 kare); konumu değişmez. Anın
   denenmedi.
 - **R16:** Aynı anda iki güreşçinin birlikte yürümesi M2'de desteklenmiyor (her yürüyüş kendi bekleme adımında biter).
 
+## 2.2 Müzik komutu (M3)
+
+**MUSIC – bir güreşçinin giriş müziği, istenen anda.** Örnek: Austin'in (1 numara) müziği başlar; sonra 120 karede
+(~2 sn) kısılarak biter.
+
+```json
+{"raw": "5B000000"}, {"raw": "7E000900"}, {"raw": "7C000001"}, {"raw": "7C000000"},
+...
+{"raw": "5B000000"}, {"raw": "7E000900"}, {"raw": "7D000001"}, {"raw": "7C000120"},
+{"wait": 120}
+```
+
+- `{"raw": "5B000000"}` oyunun 11 numaralı efekt komutudur ve **hiçbir şey yapmaz** (KAYNAK: efekt 11–15 boş). MUSIC'in
+  yedeği budur: eklenti yoksa müzik değişmez, hikâye bozulmaz.
+- **Hangi şarkı:** oyunun o güreşçinin girişinde çaldığı şarkı (`func_8000AAF4`, ana modun yaması: kendi müzik yuvaları
+  ve klasör temaları). Klasöründe tema dosyası (`theme.mp3` … `theme.bin`) olan güreşçide o dosya, programın kendi
+  oynatıcısıyla yalnızca ses olarak çalar (`recomp_arcade_entrance_media`; ana modun ringde aynı iş için kullandığı yol,
+  KAYNAK). Kostüm, sahnedeki kostümüdür.
+- **Durdurma:** `−1, kare` oyunun kendi müzik kısmasıyla (`func_80017C64(0, kare, 0)`, oyunun maçta kullandığı yol) ve
+  tema dosyasını aynı sürede kısar. `−1, 0` hemen keser.
+- **Süreklilik:** müzik kamera kesmelerinde, `place` ile mekân değişiminde, yürüyüşlerde ve `tron` adımında sürer
+  (bunların hiçbiri sahne müziğine dokunmaz, KAYNAK). Yeni bir sahne (yeni düğüm) müziği keser (oyunun sahne kurulumu).
+  Eklentinin başlattığı tema dosyası sahne kararırken 30 karede kısılır.
+- **Başlatma, önceki müziği keser:** yeni güreşçinin müziği başlarken çalan müzik hemen biter. Yumuşak geçiş için önce
+  `−1, kare` + `{"wait": kare}`.
+
+**Müzik kuralları:**
+- **R22:** MUSIC, önündeki adım çalıştıktan **sonraki karede** uygulanır. Önündeki adım bekleyen bir adımsa (ör. `say`)
+  müzik balon açılırken başlar. Anlık işaret için `5B000000` kullan.
+- **R23:** MUSIC'i `if` / `then` / `else` içine koyma (eklenti dalın atlanıp atlanmadığını bilmez).
+- **R24:** Oyuncu sahneyi atlarsa (skip) MUSIC uygulanmaz.
+- **R25:** Ses düzeyi **desteklenmiyor** (oyunun müzik çağrısındaki düzey değerinin anlamı bilinmiyor; programın
+  oynatıcısı oyunun ses ayarıyla çalar). Başlangıçta yavaş açılma (fade-in) kontrol edilemez: oyunun şarkısı oyunun
+  kendi başlatma değerleriyle (`func_80017C64(şarkı, 0x20, 0x50)`, sahne müziği), tema dosyası hemen başlar.
+- **R26:** Chris Benoit (0x201; No Mercy Plus açıkken Big Show) için yalnızca oyunun şarkısı çalar: hangi klasörün onun
+  olduğunu yalnızca ana mod bilir.
+- **R27:** Bir takımın müziği için takımın bir üyesini seç (tek güreşçi, tek şarkı).
+
+## 2.3 Girişler ve yayın akışı (M3)
+
+| Yol | Ne yapar | Sınır |
+|---|---|---|
+| `{"who": X, "do": "entrance", "wait": true}` (mevcut) | Oyunun kendi tam girişi: müziği, Titantron videosu, kendi kameraları | Yalnızca `place stage`; süresi oyunun; giriş boyunca özel kamera yok (eklenti girişte kameraya dokunmaz) |
+| `{"who": X, "do": "tag entrance", "with": Y, "wait": true}` (mevcut) | İki kişilik takım girişi | Aynı; Y sahnenin cast sırasında X'ten hemen sonra gelmeli |
+| **Yönetilen giriş** (M3: MUSIC + `tron` + WALK/FOLLOW) | Müzik istediğin anda; sahnede ekranda video ve balon; kendi kameranla sahnenin önüne yürüyüş; kesmeyle ringe; ringde WALK | Kesintisiz sahne → rampa → ring yürüyüşü yok (aşağıda) |
+
+- **Kesintisiz sahne → rampa → ring: teknik olarak mümkün değil (şimdilik).** Sahne ve ring ayrı setlerdir (`place`),
+  rampanın geometrisi ve yüksekliği bilinmiyor, sahnelerde ringe tırmanma hareketi yok. **En doğal alternatif, TV
+  kesmesi:** sahnede yürüyüş (FOLLOW) → ringde köşeden yürüyüş (FOLLOW). Demodaki yol budur.
+- **`tron` adımı** (mevcut): sahnede (`place stage`) setin kendi ekranında videosunu oynatır; müziğe dokunmaz. Ringde,
+  kendi ekranı olmayan arenada oyunun tam ekran Titantron kesmesine düşer; o kesme oyunun 0x37 şarkısını çalar ve
+  MUSIC'i bozar. **Müzikli bir girişte `tron`'u sahnede kullan.** `tron` her zaman bir `say` ister; video balon
+  kapanınca durur.
+- **Ring giriş animasyonu (animasyon 1, "ring entrance"):** oyunda bir yolu var (`start_scene_entrance`, KAYNAK) ama
+  denenmedi: **REQUIRES IN-GAME TEST.** Demoda kullanılmadı.
+- **Giriş süresi:** oyunun kendi girişinde değiştirilemez. Yönetilen girişte süreyi sen belirlersin (yürüyüş uzunluğu,
+  `wait`).
+
+**Promo kesintisi tarifi** (demodaki sıra): konuşan susar (`{"who": X, "do": "stand"}`) → MUSIC başlat → kısa `wait`
+(30–40) → tepki çekimi (CAM, yüzü görecek yandan-önden) + TURN sahneye (ringde sahne +z yönünde: yön ≈ 0) →
+`place stage` + gelen güreşçi POS + `{"camera": "wide"}` + `tron` → FOLLOW + WALK sahnenin önüne → `place ring` +
+köşede POS + FOLLOW + WALK karşısındakine (son yön 1000–1003) → ikili çekim + TURN → MUSIC `−1, 120` + `{"wait": 120}`
+→ diyalog.
+
 ## 3. Koordinat sistemi
 
 - Birimler oyunun kendi birimleridir. **y yukarı.** Ring zemini **y = 90**. İplerin içi: |x| ve |z| **205'ten küçük**.
@@ -122,6 +189,16 @@ Yerinde, karede 4,2° döner (90° yaklaşık 21 kare); konumu değişmez. Anın
   kendisi çevirir. Senin yapman gereken bir şey yok, CAM'i POS ile aynı sistemde yaz.
 - Kulis mekânlarının kendi koordinatları vardır; oradaki oyun işaretleri (`nmu-lab/SNAPSHOT_1_FINDINGS.md` §6)
   başlangıç noktasıdır.
+
+### 3.1 Sahne seti (`place stage`, M3)
+
+- Zemin **y = 0** (ringdeki 90 değil). Sahnenin önü **−z** (ringe ve kameraya doğru); 180 = öne bakış.
+- Oyunun işaretleri (Snapshot 1): spot 1 = işaret 33 (0, 0, −600), spot 2 = 34 (−40, 0, −640), spot 3 = 35 (40, 0,
+  −560), spot 4 = 36 (−40, 0, −640, yön 45), spot 5 = 37 (40, 0, −560, yön 225).
+- Sahnenin kenarları ve arkası **bilinmiyor**: güvenli bölge, bu işaretlerin çevresi (z −500 … −660, x −60 … 60).
+  Demodaki yürüyüş (0, −500) → (−20, −660); kamera (130, 165, −1100), bakış y 135 (FOLLOW kip 0). Oyunun kendi sahne
+  çekimleri de 480–500 birim uzaktan bakar.
+- Sahnede kafa üstü y ≈ 178, yüz ≈ 160 (ringdekinden 90 aşağı); §4–§5 kuralları bu yüksekliklerle uygulanır.
 
 **Güreşçi ölçüleri (ölçüm, kesin değil):** boy ~180 birim. Ringde: kafa üstü y ≈ 268, yüz y ≈ 250, göğüs y ≈ 220,
 bel y ≈ 195, diz y ≈ 140, ayak y = 90.
@@ -301,12 +378,15 @@ Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (
 
 ### 7.5 Tam demolar
 
-- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M2**, şu anki): iki kişilik ring sahnesi; POS, CAM +
-  GLIDE (push-in), WALK + FOLLOW, TURN + GLIDE (pull-out), ORBIT. Yukarıdaki §2.1 ve §4.1 örnekleri bu demodan.
+- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M3**, şu anki, canon dışı): Vince'in oyunun kendi girişi,
+  ringde müziğin kısılması ve push-in promo, Austin'in müziğiyle kesinti, tepki çekimi + TURN, sahnede `tron` ve
+  yürüyüş, ringde yürüyüş, ikili çekim, müziğin kısılması, diyalog. §2.2 ve §2.3 bu demodan.
+- M2 demosu (iki kişilik ring; §2.1 ve §4.1 örnekleri, oyunda doğrulandı): git geçmişinde, commit `5df54e4`.
 - M1.2b demosu (dört kişi, beş çekim): git geçmişinde, commit `409e7e7`.
 
 ## 8. Henüz yok (sonraki milestone'lar)
 
-Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin), çarpışma önleme, bağımsız giriş müziği,
-4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon dosyaları. Yol haritası:
+Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin, rampa), kesintisiz sahne → ring yürüyüşü, ses
+düzeyi, oyunun kendi girişinde özel kamera, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon
+dosyaları. Yol haritası:
 `nmu-lab/RESEARCH_REPORT.md` §7.

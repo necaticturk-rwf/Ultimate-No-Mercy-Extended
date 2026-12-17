@@ -107,7 +107,22 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
-**Milestone 2 (2026-12-17), add-on 0.2.0.** The user skipped the M1.2b test and asked for M2 (roadmap step 2):
+**Milestone 3 (2026-12-17), add-on 0.3.0.** The user tested M2 in the game (walks, turns, camera moves, follow: natural,
+no problems; recording not analysed, on the user's word) and asked for M3 (entrance and broadcast). New block MUSIC
+`7E000900` (who 0–3 / −1, fade frames) after a no-op step (`5B000000`, effect 11). Start: the wrestler's entrance song
+(`func_8000AAF4`, the main mod's patch) as `scene_song` (`0x80133C88`, played each frame by `play_scene_music`); a
+folder theme file instead plays through the exe's `recomp_arcade_entrance_media(id, 1, 1)` (sound only), started one
+frame after `scene_song = 0` so the main mod's `music_off` cannot cut it. Stop: `func_80017C64(0, frames, 0)` plus the
+player's stop over the same frames. Each MUSIC acts once, the frame after its step ran (`music_seen`). The scene's fade
+out (seq 0x2E) or a new set-up stops a theme the add-on started. One import (`*`), still two hooks. Not supported:
+volume, a seamless stage→ramp→ring walk (separate sets, ramp geometry unknown: TV cuts instead), custom cameras inside
+the game's own entrance. Untested: ring entrance animation 1. Demo (non-canon): Vince's own entrance, ring promo with
+fade, Austin's music interrupt, reaction TURN, stage `tron` + walk, ring walk-up, face-off with fade. Static checks add
+the MUSIC call sequence and timing (with and without a theme file) and model entrances (seq 0x2B) and place cuts.
+Release `nmu-directing-m3`. **Not yet seen in the game.** Open: whether the game's entrance leaves its song playing
+after it ends; the stage set's floor beyond its marks (z −500 … −660 used).
+
+**Milestone 2 (2026-12-17), add-on 0.2.0.** **Verified in the game (user's report, 2026-12-17).** The user skipped the M1.2b test and asked for M2 (roadmap step 2):
 walks, turns, camera moves. New blocks (same `raw` word format): WALK `7E0004nn` (nn points x y z, then facing), TURN
 `7E000500`, GLIDE `7E000600` (after a CAM), ORBIT `7E000700`, FOLLOW `7E000800`; facing 1000–1003 = toward slot 0–3.
 * Walks use the game's own walk command (`"do": "walk"/"run"`, `"wait": true`, fallback mark M → M+1). Each frame the
@@ -120,8 +135,7 @@ walks, turns, camera moves. New blocks (same `raw` word format): WALK `7E0004nn`
   `wait_scene_command` and `run_scene_commands`, in both orders of wrestler update vs. commands (order not known);
   `check.py` adds frame checks (walk ends, no jump or backward step, 100-unit spacing, camera without jumps, heads below
   the bubble, a walking wrestler in the custom shot). Demo: two wrestlers, codes M2-1…M2-END. Release `nmu-directing-m2`.
-  **Not yet seen in the game.** Open: the scene frame rate (assumed ~60/s from M1.2's 182-frame wide shot), the look of
-  the gradual turns, parallel walks (not supported), raised paths (untested).
+  Open: parallel walks (not supported), raised paths (untested).
 
 **M1.2b (2026-12-17), story only.** The user's M1.2 test: positions, facings and shots much better. Two faults, both
 in the demo's choreography, fixed in the JSON alone (add-on unchanged, not rebuilt): Vince was placed with `mic` and

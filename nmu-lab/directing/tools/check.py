@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 2). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 3). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -15,11 +15,13 @@
    and ends on its last one with its facing, every TURN with its facing; wrestlers never closer than MIN_APART; and each
    frame the add-on's camera writes, every wrestler in the picture has his head below the speech bubble, no camera
    closer than CAM_NEAR to anyone, a FOLLOW keeps its wrestler in the picture, a GLIDE ends on its framing, and no one
-   speaks with his back to the camera.
+   speaks with his back to the camera. Milestone 3: every MUSIC acts once, in order, the frame after its step ran, with
+   exactly the calls the rules give (a theme file of his: asked, then started the next frame; else the game's song;
+   a stop: the game's fade and the player's), with a theme file for the second wrestler and without one.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
-   function, no import; and each hook is a place compiled into 0.87.0's converted code (lifted_changed.inc
+   function, one import (the program's recomp_arcade_entrance_media); and each hook is a place compiled into 0.87.0's converted code (lifted_changed.inc
    lift_hook_places). A hook anywhere else in a converted function is never called: that is why milestone 1 did nothing.
 """
 
@@ -36,8 +38,10 @@ ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and
 OVL_B = 0x81210
 HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
 LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
-SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6}   # POS, CAM, FACE, TURN, GLIDE, ORBIT, FOLLOW: value words (WALK: 3 n + 1)
-NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW"}
+SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2}   # POS, CAM, FACE, TURN, GLIDE, ORBIT, FOLLOW, MUSIC (WALK: 3 n + 1)
+NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW", 9: "MUSIC"}
+IMPORTS = {"recomp_arcade_entrance_media"}
+CAST = [0x0100, 0x1101, 0x0102, 0x0103]           # the host test's cast words: Superstar 0x100 + slot, slot 1 in costume 1
 TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
 MIN_APART, CAM_NEAR, HEAD_MAX = 100.0, 100.0, 0.36   # units, units, the head top's height in the picture (1 = its top)
 TV = math.tan(math.radians(16.5))                # the scene lens: 33 degrees high, 4:3
@@ -105,6 +109,10 @@ def structure(ws):
                 errs.append("command %d: %s not right after a walk or run command" % (i, NAMES[b[0]]))
             if b[0] in (2, 7, 8) and prev >> 4 != 6:
                 errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
+            if b[0] == 9 and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
+                errs.append("command %d: MUSIC not right after an ordinary step" % i)
+            if b[0] == 9 and (b[1][0] not in (-1, 0, 1, 2, 3) or not 0 <= b[1][1] <= 600):
+                errs.append("command %d: MUSIC %s: wrestler -1 to 3, fade 0 to 600 frames" % (i, b[1]))
             if b[0] == 6 and not (i >= 8 and ws[i - 7] >> 24 == 0x7E and block(ws, i - 7) and block(ws, i - 7)[0] == 2
                                   and ws[i - 8] >> 28 == 6):
                 errs.append("command %d: GLIDE not right after a CAM block" % i)
@@ -298,6 +306,7 @@ def frame_checks(ws, flags, trace):
     """Milestone 2's checks on the frames of the host test's trace (both orders). A list of failures, and notes."""
     fails, notes = [], []
     F, C, live_before, done, waits = {}, {}, {}, [], []
+    cuts = {int(g.split()[1]) for g in trace if g.startswith("CUT ")}   # (a place cut: no jump to count, a stale camera)
     last_live = None
     for g in trace:
         p = g.split()
@@ -328,7 +337,7 @@ def frame_checks(ws, flags, trace):
         prev = None
         for fr in frames:
             s = F[fr].get(a)
-            if s is None:
+            if s is None or fr in cuts or fr - 1 in cuts:   # (the wrestlers' update after the cut: either order)
                 prev = None
                 continue
             if prev is not None:
@@ -381,6 +390,9 @@ def frame_checks(ws, flags, trace):
     worst_head, near_cam, jumps = -9.0, 1e9, 0
     prev = None
     for fr in sorted(C):
+        if fr in cuts:
+            prev = None
+            continue
         e, dvec = C[fr][:3], C[fr][3:]
         look = tuple(e[c] + dvec[c] * 500 for c in range(3))
         if prev is not None and prev[0] == fr - 1 and math.dist(prev[1], e) > 40:
@@ -407,11 +419,73 @@ def frame_checks(ws, flags, trace):
     return fails[:12], notes
 
 
-def run_host(exe, ws, starts, flags, path, order=0, delay=90):
+def music_checks(ws, trace, themes):
+    """Milestone 3: the MUSIC blocks' calls (host_test MUS / SONG / RUN lines) against the rules, written apart from the C
+    code. A list of failures, and notes."""
+    runs = [(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("RUN ")]
+    got = [tuple(g.split()[1:]) for g in trace if g.startswith("MUS ")]
+    songs = [int(g.split()[2]) for g in trace if g.startswith("SONG ")]
+    want, want_songs, song, own, fails = [], [], 0, False, []
+
+    def to(v):
+        nonlocal song
+        if v != song:
+            want_songs.append(v)
+            song = v
+    for j in range(1, len(ws)):
+        b = block(ws, j)
+        if not b or b[0] != 9 or ws[j - 1] >> 28 == 7:
+            continue
+        ran = [f for f, p in runs if p <= j - 1]
+        if not ran:
+            fails.append("command %d: MUSIC's step never ran" % j)
+            continue
+        fr = ran[-1] + 1                          # (the frame after the run that took its step)
+        who, fade = b[1]
+        if 0 <= who <= 3:
+            sid, c = CAST[who] & 0xFFF, (CAST[who] >> 12) & 3
+            if sid != 0x201:
+                want.append((fr, "media", sid, 1, 2))
+            if sid != 0x201 and sid in themes:
+                to(0)
+                want.append((fr + 1, "media", sid, 1, 1))
+                to(-1)
+                own = True
+            else:
+                want += [(fr, "media", 0, 0, 0), (fr, "song", sid, c)]
+                to(0x20 + (sid & 0x1F))
+                own = False
+        elif who == -1:
+            if fade > 0:
+                want.append((fr, "play", 0, fade, 0))
+                to(-1)
+            else:
+                to(0)
+            want.append((fr, "media", fade, 0, 0))
+            own = False
+    if own:
+        want.append((None, "media", 30, 0, 0))     # (the scene's fade out: a theme this add-on started)
+    if len(got) != len(want):
+        fails.append("%d MUSIC call(s), %d expected: %s" % (len(got), len(want), " | ".join(" ".join(g) for g in got)))
+    for g, w in zip(got, want):
+        if tuple(int(x) for x in g[2:]) != tuple(w[2:]) or g[1] != w[1] or (w[0] is not None and int(g[0]) != w[0]):
+            fails.append("frame %s: %s, expected frame %s: %s" % (g[0], " ".join(g[1:]), w[0], " ".join(map(str, w[1:]))))
+            break
+    if songs != want_songs:
+        fails.append("scene_song %s, expected %s" % (songs, want_songs))
+    notes = ["MUSIC calls: " + "; ".join("frame %s %s" % (g[0], " ".join(g[1:])) for g in got)] if got else []
+    return fails, notes
+
+
+def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=()):
     with open(path, "w") as f:
         for w, fl in zip(ws, flags):
             f.write("C %08X %d\n" % (w, fl))
         f.write("O %d\nD %d\n" % (order, delay))
+        for a, w in enumerate(CAST):
+            f.write("N %d %X\n" % (a, w))
+        for t in themes:
+            f.write("T %X\n" % t)
         for s in starts:
             f.write("S %d\n" % s)
     r = subprocess.run([exe, path], capture_output=True, text=True)
@@ -453,9 +527,11 @@ def check_nrm(path):
     errs = []
     if at != len(data):
         errs.append("mod_syms.bin did not read as expected")
-    if repl or imports or deps or exports or callbacks or events:
-        errs.append("replacements %d, imports %d, dependencies %d, exports %d, callbacks %d, events %d: all must be 0"
-                    % (repl, imports, deps, exports, callbacks, events))
+    if repl or exports or callbacks or events:
+        errs.append("replacements %d, exports %d, callbacks %d, events %d: all must be 0" % (repl, exports, callbacks, events))
+    names = {n for n in IMPORTS if n.encode() in data}
+    if imports != len(IMPORTS) or names != IMPORTS:
+        errs.append("imports %d (%s), expected exactly %s" % (imports, ", ".join(sorted(names)) or "-", ", ".join(sorted(IMPORTS))))
     if got != HOOKS:
         errs.append("hooks %s, expected %s" % (sorted(got), sorted(HOOKS)))
     places = compiled_places()
@@ -481,7 +557,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M2: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M3: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -514,7 +590,8 @@ def main(argv):
     want = model(ws, starts, fl)
     got = None
     for order in (0, 1):
-        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400)   # (A after every move)
+        themes = (CAST[1] & 0xFFF,) if order == 0 else ()    # (a theme file for wrestler 1, then none)
+        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400, themes)   # (A after every move)
         when = "wrestlers updated %s the scene commands" % ("after", "before")[order]
         diff = same_trace(tr, want)
         res(diff is None, "demo (%s): the add-on's code and the rules' model agree on every placement and shot%s"
@@ -527,6 +604,10 @@ def main(argv):
             "least %d units apart, camera moves without a jump, heads below the speech bubble%s"
             % (when, MIN_APART, "" if not fails else ": " + "; ".join(fails)))
         lines.extend("      " + n for n in notes)
+        mfails, mnotes = music_checks(ws, tr, themes)
+        res(not mfails, "demo (%s, %s): every MUSIC acts once, in order, the frame after its step, with the rules' calls%s"
+            % (when, "a theme file for wrestler 1" if themes else "no theme files", "" if not mfails else ": " + "; ".join(mfails)))
+        lines.extend("      " + n for n in mnotes)
         got = got or tr
     custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
     custom_s = sum(1 for g in got if " custom " in g)
@@ -549,7 +630,7 @@ def main(argv):
         ows = words_of(opk)
         og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"), 0, 1)
         others += 1
-        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ")) for g in og) or \
+        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ")) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
     res(not changed, "existing stories: the add-on changes nothing in %d of them (%d not compiled here)%s"
@@ -558,7 +639,7 @@ def main(argv):
     if nrm:
         errs = check_nrm(nrm)
         res(not errs, "%s: two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), each a place compiled into "
-            "0.87.0's converted code, nothing replaced, nothing imported%s"
+            "0.87.0's converted code, nothing replaced, one import (recomp_arcade_entrance_media)%s"
             % (os.path.basename(nrm), "" if not errs else ": " + "; ".join(errs)))
     return finish(lines, bad, report)
 

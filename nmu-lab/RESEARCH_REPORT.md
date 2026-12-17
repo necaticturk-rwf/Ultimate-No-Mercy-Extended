@@ -379,6 +379,12 @@ when the milestone it belongs to begins:
 | Broadcast-oriented camera framing | Step 2 (camera moves, framing helpers from the match camera: EXTERNAL_RESEARCH §2.2) |
 | Clean segment endings | Step 2 / 5: fades and the transition effects (X14 in the Experimental Lab) |
 
+**Milestone 3 (2026-12-17)** took up the entrance and music rows: MUSIC (a wrestler's entrance theme started or faded
+out at any step, folder themes included; volume not supported), promo interruptions and arrivals with M2's TURN /
+WALK / FOLLOW, and the entrance options and limits in [directing/NMU_DIRECTING_REFERENCE.md](directing/NMU_DIRECTING_REFERENCE.md)
+§2.2–2.3. A seamless stage→ramp→ring walk is not feasible now (separate sets, unknown ramp geometry): TV cuts instead.
+Not yet seen in the game.
+
 ## 8. Evidence gaps
 
 * `data\storyscenes\SCENES.md`, `data\storyscenes\shots\*`, `data\storyup\*`, `data\arenaport\*`: the developer's rig

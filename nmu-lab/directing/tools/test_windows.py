@@ -10,7 +10,7 @@ the player's that has the demo's file name, and work with the package unzipped o
 """
 import hashlib, os, shutil, subprocess, sys, zipfile
 
-TOP = "NMU-Directing-M2"
+TOP = "NMU-Directing-M3"
 NRM, DEMO = "nmu_directing.nrm", "nmu_m1_directing_demo.json"
 
 
@@ -28,7 +28,7 @@ def tree(*roots):
 
 def main(argv):
     pkg, work, report = argv
-    lines, bad = ["NMU Directing M2: .bat test on Windows with a stand-in game folder", ""], 0
+    lines, bad = ["NMU Directing M3: .bat test on Windows with a stand-in game folder", ""], 0
 
     def ok(cond, text):
         nonlocal bad

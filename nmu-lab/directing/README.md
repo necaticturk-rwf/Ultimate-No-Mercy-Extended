@@ -1,13 +1,13 @@
-NMU DIRECTING - MILESTONE 2
+NMU DIRECTING - MILESTONE 3
 ===========================
 
 Ultimate No Mercy 0.87.0 (Windows) için bir eklenti (add-on). Story Mode'a, zaten kullandığın hikâye JSON'u içinde
 yazılan yönetmen komutları ekler:
 
-  M1'den (değişmedi):  POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
-  M2'de yeni:          WALK (yürüme/koşma yolu), TURN (yerinde doğal dönüş),
-                       GLIDE (iki kamera arasında yumuşak hareket), ORBIT (bir noktanın çevresinde kamera yayı),
-                       FOLLOW (yürüyen güreşçiyi takip eden kamera)
+  M1 (değişmedi):  POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
+  M2 (değişmedi):  WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
+  M3'te yeni:      MUSIC (bir güreşçinin kendi giriş müziğini istenen adımda başlatma; müziği hemen ya da
+                   istenen sürede kısarak durdurma)
 
 Bu komutları kullanmayan hikâyeler eskisi gibi oynar. Oyunun programına ve ana moda dokunulmaz: eklenti, oyunun mods
 klasöründen yüklediği tek bir dosyadır. Komutların tam biçimi, sınırları ve örnekleri: NMU_DIRECTING_REFERENCE.md
@@ -15,52 +15,58 @@ klasöründen yüklediği tek bir dosyadır. Komutların tam biçimi, sınırlar
 
 DURUM: GitHub'da otomatik olarak derlendi ve denetlendi (iki 0.87.0 hikâye derleyicisi, eklentinin kodu demonun
 derlenmiş komutları üzerinde kare kare simülasyonla, mevcut 93 hikâye değişmeden, iki kanca 0.87.0'ın derlenmiş
-yerlerinde, .bat dosyaları). M2'NİN YENİ KOMUTLARI OYUNDA HENÜZ HİÇ GÖRÜLMEDİ. Oyunda doğrulanmış olanlar yalnızca
-M1.2'den: eklentinin yüklenmesi, POS ile konum/yön ve CAM'in yönü/ölçeği.
+yerlerinde, .bat dosyaları). Oyunda doğrulananlar: M1.2 (POS, CAM) ve M2 (WALK, TURN, GLIDE, ORBIT, FOLLOW).
+M3'ÜN MUSIC KOMUTU VE GİRİŞ DEMOSU OYUNDA HENÜZ HİÇ GÖRÜLMEDİ.
 
 
 1. KURULUM
 ----------
 
-1. NMU-Directing-M2.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör) çıkar.
+1. NMU-Directing-M3.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör) çıkar.
 2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. İki dosya kopyalanır:
      assets\mods\nmu_directing.nrm         eklenti (oyun açılırken kendi mods klasörüne kopyalar)
-     stories\nmu_m1_directing_demo.json    demo hikâye (dosya adı aynı kaldı; içindeki demo artık M2)
-   Başka hiçbir şeye dokunulmaz: kayıt, ayar ya da senin bir hikâyen değişmez. M1.x kurulumunun üzerine yazar.
+     stories\nmu_m1_directing_demo.json    demo hikâye (dosya adı aynı kaldı; içindeki demo artık M3)
+   Başka hiçbir şeye dokunulmaz: kayıt, ayar ya da senin bir hikâyen değişmez. Önceki sürümün üzerine yazar.
 
 Kaldırmak için:
   "2 - Remove the add-on only.bat"   yalnızca eklenti silinir; demo kalır ve yedek adımlarını oynar
   "3 - Remove everything.bat"        eklenti ve demo hikâye silinir
 
 
-2. OYUNDA TEST (yaklaşık 3 dakika; istersen OBS ile kaydet)
-------------------------------------------------------------
+2. OYUNDA TEST (yaklaşık 3-4 dakika; sesli OBS kaydı önerilir)
+---------------------------------------------------------------
 
-Story Mode -> "NMU M2 DIRECTING DEMO" (herhangi bir güreşçi). Her balon bir kodla başlar.
-Kurulum: The Rock solda, yüzü yarı yarıya sert kameraya dönük; Austin sağ arka köşeye yakın, Rock'a bakıyor.
+Story Mode -> "NMU M3 DIRECTING DEMO" (herhangi bir güreşçi). Canon dışı bir segment: Vince McMahon ve
+Stone Cold Steve Austin. Balonlar bir kodla başlar; balonsuz bölümler aşağıda yazıyor.
 
-  M2-1   M1 özellikleri (POS) + OYUNUN KENDİ geniş çekimi. Konumlar ve yönler burada.
-  M2-2   YENİ: CAM + GLIDE. Rock konuşurken kamera 5 saniyede yavaşça ona yaklaşır (push-in), sonra durur.
-         A'ya kamera durduktan sonra bas.
-  M2-3   (balon yok) YENİ: WALK + FOLLOW. Austin üç noktalı kıvrımlı bir yoldan Rock'ın önüne yürür; kamera
-         yerinde kalıp onu takip eder. Austin Rock'a yaklaşık 110 birim kala durur ve ona döner.
-  M2-4   YENİ: TURN + GLIDE. Rock yerinde Austin'e döner; kamera ikiliden 4 saniyede uzaklaşır (pull-out).
-  M2-5   YENİ: ORBIT. Kamera ikilinin önünde 6 saniyede yavaş bir yay çizer.
-  M2-END Oyunun kendi geniş çekimi; ardından normal maç (sonucu ayarlı değil, istersen oyunu kapat).
+  M3-1   (balon yok) Vince'in OYUNUN KENDİ girişi: sahne, müziği, Titantron, oyunun kendi kameraları.
+  M3-2   Ring: önce oyunun geniş çekimi. 2 saniye sonra YENİ: MUSIC, Vince'in müziği 1,5 saniyede kısılarak
+         biter. Vince konuşurken kamera yavaşça ona yaklaşır (M2'deki push-in).
+  M3-3   Vince'in ikinci cümlesi.
+  M3-4   (balon yok) Vince susar. YENİ: MUSIC, Austin'in giriş müziği başlar. Kamera Vince'e yandan-önden bakar;
+         Vince yerinde sahneye doğru döner (TURN).
+  M3-5   Sahne: Austin, sahnenin ekranında kendi videosuyla (oyunun mevcut "tron" adımı). Müzik kesmeye rağmen
+         sürmeli. Sonra (balon yok) Austin sahnenin önüne yürür, kamera onu takip eder.
+  (balon yok) Ring: Austin köşeden Vince'in önüne yürür, kamera onu takip eder.
+  M3-8   Yüz yüze: Vince Austin'e döner, kamera ikiliden uzaklaşır; YENİ: MUSIC, Austin'in müziği 2 saniyede
+         kısılarak biter. Sonra Austin konuşur.
+  M3-9   Vince cevap verir.
+  M3-END Oyunun kendi geniş çekimi; ardından normal maç (sonucu ayarlı değil, istersen oyunu kapat).
 
 Dikkat edilecekler:
-  * Yürüyüş: ışınlanma, kayma, geri geri yürüme ya da iç içe geçme olmamalı. Austin durduktan sonra M2-4 ve M2-5
-    boyunca aynı yerde kalmalı.
-  * Kamera: sıçramadan yumuşak hareket; hiçbir kafa balonun altında kalmamalı; kimse kadrajdan çıkmamalı.
-  * Yalnızca konuşan mikrofonla konuşur; diğeri sadece durur.
+  * Müzik: Vince'in müziği M3-2'de yumuşakça bitiyor mu? Austin'in müziği M3-4'te doğru şarkı mı, sahne kesmesinde
+    (M3-5) ve ringe dönüşte kesilmeden sürüyor mu? M3-8'de yumuşakça bitiyor mu? İki müzik üst üste çalıyor mu?
+  * Austin'in klasöründe kendi tema dosyası (theme.mp3 vb.) varsa o çalmalı; yoksa oyunun kendi şarkısı.
+  * Sahne: Austin sahnede havada ya da bir duvarın içinde mi duruyor? Sahnenin önüne yürüyüşü doğal mı?
+  * Yalnızca konuşan mikrofonla konuşur; diğeri sadece durur. Hiçbir kafa balonun altında kalmamalı.
   * Kimse yürürken ya da dönerken A'ya BASMA: A bu beklemeyi bitirir ve güreşçi olduğu yerde durur.
-  * Demodan sonraki maçın girişi temiz olmalı (M1.1'deki yeşil/mavi bozulma tekrar ediyor mu?).
+  * Demodan sonraki maçın girişi ve müziği temiz olmalı (demonun müziği maça taşmamalı).
 
 Sonra gönder:
-  * kayıt, ya da her kod için birkaç söz (M2-1 ... M2-5): doğru mu, doğal mı?
+  * sesli kayıt, ya da her kod için birkaç söz.
   * oyunun log dosyası NoMercyRecompiled.log (%LOCALAPPDATA%\NoMercyRecompiled içinde, ya da portable.txt
-    kullanıyorsan oyun klasöründe). Eklentinin yüklendiğini gösterir. Klasör yollarında Windows kullanıcı adın
-    görünebilir.
+    kullanıyorsan oyun klasöründe). Müziğin hangi yoldan çaldığını ("[media] song of 0x...") gösterir. Klasör
+    yollarında Windows kullanıcı adın görünebilir.
 
 
 3. NASIL ÇALIŞIR (kayıt için)
@@ -68,9 +74,12 @@ Sonra gönder:
 
 Oyuna göre her yönetmen sözcüğü, hiçbir şeyi atlamayan bir sahne "seçim testidir" (op 0x7_); oyun onu yok sayar.
 Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı, oyunda çalıştığı görüldü):
-  func_80106AB0 girişi (sahne katmanının karesi): eklentinin değiştirdiği işaretler oyunun değerlerine döner.
-  func_8010DD38 girişi (build_pending_scene_stage; update_scene_view her karede, çekim alınmadan ve karenin sahne
-    komutları çalışmadan önce çağırır): eklenti çalışacak komutları okur, yönlendirilen yerleri sahne işaretlerine
-    yazar, yürüyen güreşçinin hedefini her karede günceller (oyunun kendi yürüme animasyonu ve hızıyla) ve özel
-    kamerayı, ana modun kendi özel çekim yazımlarıyla (story_cam_cut) her karede yeniden yazar.
+  func_80106AB0 girişi (sahne katmanının karesi): eklentinin değiştirdiği işaretler oyunun değerlerine döner;
+    sahne kararırken eklentinin başlattığı tema dosyası durur.
+  func_8010DD38 girişi (update_scene_view her karede, çekim alınmadan ve karenin sahne komutları çalışmadan önce
+    çağırır): yönlendirilen yerler, yürüyüşler, özel kamera ve (M3) MUSIC.
+MUSIC oyunun kendi sahne müziğini kullanır (scene_song; play_scene_music her karede çalar). Şarkı, oyunun girişte
+çaldığı şarkıdır: func_8000AAF4, ana modun kendi müzik yuvaları ve klasör temalarıyla. Klasöründe tema dosyası olan
+güreşçinin teması programın kendi oynatıcısıyla çalar (recomp_arcade_entrance_media, ana modun ringde kullandığı
+yol). Kısarak durdurma oyunun kendi müzik kısmasıdır (func_80017C64).
 Kaynak: nmu-lab/directing/src/nmu_directing.c. Denetimler: nmu-lab/directing/tools/check.py.

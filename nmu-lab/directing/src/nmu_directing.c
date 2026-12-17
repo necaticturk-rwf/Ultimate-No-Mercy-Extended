@@ -1,4 +1,4 @@
-/* NMU Directing 0.2.0 (milestone 2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.3.0 (milestone 3): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -14,6 +14,9 @@
  *     CAM, then GLIDE  7E000600  ex ey ez  lx ly lz  frames     from the CAM framing to this one (milestone 2)
  *     ORBIT  7E000700  lx ly lz  radius  ey  from  to  frames   around a point (milestone 2)
  *     FOLLOW 7E000800  wrestler  mode  ex ey ez  ly             with a wrestler (milestone 2)
+ *   after any ordinary step that does not wait (milestone 3; the raw step 5B000000, effect 11, does nothing at all):
+ *     MUSIC  7E000900  wrestler  fade         0-3: that wrestler's entrance theme starts; -1: the music stops,
+ *                                             fading over fade frames (0: at once)
  *
  *   a value: 7C00dddd = +dddd, 7D00dddd = -dddd, the four digits read as a decimal number (0 to 9999).
  *   a facing in WALK / TURN: degrees; 1000-1003 toward wrestler 0-3 (the scene's wrestlers in the order its steps
@@ -50,6 +53,15 @@
  *
  * Camera moves (milestone 2): each frame the add-on writes the camera again (the same writes as CAM), until the next
  * camera command.
+ *
+ * Music (milestone 3) is the game's own scene music: play_scene_music (lifted.cpp:138367) plays the song in scene_song
+ * (0x80133C88) every frame (func_80017C64(song, 0x20, 0x50); 0 stops it, below 0 leaves the music alone, as after an
+ * entrance). MUSIC's wrestler's song is the one his entrance plays: func_8000AAF4(Superstar, costume), which the main mod
+ * patches (mod/recomp/hooks_recomp.c: roster_entrance_song, with its music slots and folder themes). A theme file in his
+ * folder (theme.mp3 ... theme.bin) plays the way the main mod plays a ring song of his: the program's own player,
+ * recomp_arcade_entrance_media(folder, 1, 1), sound only (exe arcade_media.cpp). A stop fades the game's song with
+ * func_80017C64(0, frames, 0) (the game's own fades: lifted.cpp:83778) and the player's over the same time. The music
+ * goes on through camera cuts and place steps (none of them touches scene_song); a new scene's set-up stops it.
  *
  * The scene camera's lens (apply_menu_camera, menu_camera_fov 33): 33 degrees high, 4:3, so the picture is 0.59 x the
  * distance high and 0.79 x the distance wide. A standing wrestler is about 180 units tall (floor y 90).
@@ -95,6 +107,9 @@ typedef signed int s32;
 #define ACTOR_MARK 0x80106688u  /* s32 actor_marks x 4: the mark his last actor command named */
 #define WALK_STATE 0x80106450u  /* s32 entrance_walk_path x 4: 0 to be placed, 1 placed / walking, 2 there and facing */
 #define TARGETS    0x8015C890u  /* scene_actor_walk_targets: place slots 4-7 {f32 x, y, z; s32 facing} */
+/* (milestone 3) */
+#define SCENE_SONG 0x80133C88u  /* s16 scene_song: play_scene_music plays it each frame; 0 stops the music; below 0 nothing */
+#define CAST       0x800BD900u  /* u16 text_cast_names x 4: the scene's wrestlers, Superstar | costume << 12 (story.c SO_TRON) */
 
 #define MAX_SCAN 1024           /* commands searched at most (a scene is far shorter) */
 #define MAX_SAVED 16            /* marks changed at once (four wrestlers; a run seldom places one twice) */
@@ -103,7 +118,7 @@ typedef signed int s32;
 #define STAND 2                 /* scene animation 2: stand (storyc.py ANIMS) */
 #define RUN 22                  /* the run: 12 units a frame (walk_scene_actor_to_target) */
 
-enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8 };
+enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8, B_MUSIC = 9 };
 typedef struct { int kind, n; s32 v[3 * MAX_POINTS + 1]; } Block;
 
 static u32 word(s32 i) { return MEM(u32, SCRIPTS + 4u * (u32)i); }
@@ -143,7 +158,7 @@ static int block_at(s32 i, Block* b) {
     } else {
         if (cnt != 0) return 0;
         n = kind == B_POS ? 4 : kind == B_CAM ? 6 : kind == B_FACE ? 1 : kind == B_TURN ? 1 : kind == B_GLIDE ? 7 :
-            kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : 0;
+            kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : kind == B_MUSIC ? 2 : 0;
         if (n == 0) return 0;
     }
     for (int k = 0; k < n; k++)
@@ -617,8 +632,74 @@ static int take_shot(s32 pos) {
 
 /* Each frame of the scene overlay, first: the marks are the game's again before anything else reads them (the victory
  * scene's first commands run before any update_scene_view). */
+/* ---- Music (milestone 3) ---------------------------------------------------------------------------------------- */
+
+#ifdef NMU_HOST_TEST
+s32 func_8000AAF4(u32 id, s32 costume);
+s32 func_80017C64(s32 song, s32 fade, s32 level);
+int recomp_arcade_entrance_media(u32 id, u32 variant, int on);
+#else
+extern s32 func_8000AAF4(u32 id, s32 costume);           /* a Superstar's entrance song (the main mod's patch) */
+extern s32 func_80017C64(s32 song, s32 fade, s32 level); /* play_music_song: a song, or 0: the music stops over fade */
+RECOMP_IMPORT("*", int recomp_arcade_entrance_media(u32 id, u32 variant, int on));
+#endif
+#define NATIVE_THEME 1          /* recomp_arcade_entrance_media's answer: a theme file of his plays */
+#define ID_BENOIT 0x201u        /* Benoit's box, or Big Show's while No Mercy Plus is in (the main mod's roster_folder_number):
+                                   which folder is his isn't known here, so only the game's song plays for him */
+
+static s32 music_seen = -1;     /* the script position up to which MUSIC blocks were acted on */
+static int own_theme;           /* a theme file this add-on started is playing */
+static s32 theme_next = -1;     /* a folder (Superstar ID) whose theme starts next frame */
+
+/* The program's player stops (its theme, whoever started it: the main mod's entrance or this add-on; nothing playing:
+ * nothing happens -- exe arcade_media.cpp entrance_media, on = 0) */
+static void stop_player(s32 frames) {
+    theme_next = -1;
+    own_theme = 0;
+    recomp_arcade_entrance_media((u32)frames, 0, 0);
+}
+
+static void music_start(int a) {
+    u32 w = MEM(u16, CAST + 2u * (u32)a), id = w & 0xFFFu;
+    if (!id) return;
+    if (id != ID_BENOIT && (recomp_arcade_entrance_media(id, 1, 2) & NATIVE_THEME)) {   /* (only asked) */
+        MEM(s16, SCENE_SONG) = 0;               /* the game's song and the player stop this frame (the main mod's own */
+        theme_next = (s32)id;                   /* music_off with it), his theme file starts the next */
+        return;
+    }
+    stop_player(0);
+    s32 song = func_8000AAF4(id, (s32)((w >> 12) & 3u));
+    if (song > 0) MEM(s16, SCENE_SONG) = (s16)song;
+}
+
+static void music_stop(s32 frames) {
+    if (frames > 0) { func_80017C64(0, frames, 0); MEM(s16, SCENE_SONG) = -1; }
+    else MEM(s16, SCENE_SONG) = 0;
+    stop_player(frames);
+}
+
+/* The MUSIC blocks whose step ran since the last frame (before pos), each once, in order */
+static void play_music(s32 pos) {
+    if (theme_next >= 0) {
+        own_theme = (recomp_arcade_entrance_media((u32)theme_next, 1, 1) & NATIVE_THEME) != 0;   /* sound only */
+        theme_next = -1;
+        MEM(s16, SCENE_SONG) = -1;
+    }
+    if (music_seen < 0 || music_seen > pos) music_seen = pos;
+    for (s32 i = music_seen; i < pos; i++) {
+        Block b;
+        if (is_end(word(i)) || (word(i) >> 28) == 7 || !block_at(i + 1, &b) || b.kind != B_MUSIC) continue;
+        if (b.v[0] >= 0 && b.v[0] <= 3) music_start((int)b.v[0]);
+        else if (b.v[0] == -1) music_stop(b.v[1] > 0 ? b.v[1] : 0);
+    }
+    music_seen = pos;
+}
+
 RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
     restore_marks();
+    s32 seq = MEM(s32, FE_SEQ);
+    if ((seq == 0x2E || seq == 0x29) && (own_theme || theme_next >= 0))
+        stop_player(seq == 0x2E ? 30 : 0);      /* the scene fades out, or a new one: a theme this add-on started stops */
 }
 
 /* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
@@ -631,6 +712,7 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     if (seq == 0x29) {                                   /* a scene's set-up: nothing under way from the last one */
         move.kind = 0;
         for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
+        music_seen = -1;
     }
     s32 pos = MEM(s16, SCRIPT_POS);
     if (pos < 0) return;
@@ -638,6 +720,7 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     if (seq != 0x2B) {
         if (!take_shot(pos)) move_camera(0);
         steer_walks(pos, start);
+        play_music(seq == 0x29 ? start : pos);
     }
     prepare_run(pos, start);
 }

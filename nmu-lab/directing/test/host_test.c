@@ -20,6 +20,12 @@
  *     F frame a x y z f anim state    each frame, each wrestler on screen, after the frame
  *     C frame ex ey ez lx ly lz       each frame the add-on wrote the camera: its eye and look point, in mark space
  *     DONE frame a x y z f            a walk command's wait ended (there and facing)
+ *     MUS frame what a b c            (milestone 3) a call the add-on made: "media" recomp_arcade_entrance_media(a, b, c),
+ *                                     "song" func_8000AAF4(a, b), "play" func_80017C64(a, b, c)
+ *     SONG frame v                    scene_song after the add-on's hook, when it changed
+ *     RUN frame pos                   run_scene_commands starts at pos this frame
+ *     CUT frame                       a place command ran this frame (the frame's camera is the last place's)
+ *   "N <slot> <hex>": the scene's cast word for slot (text_cast_names); "T <id>": Superstar id has a theme file.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +44,21 @@
 unsigned char* nmu_host_mem;
 static int flags_of[65536];
 static int order, a_delay = 90, frame_no;
+static int has_theme[0x1000];
+
+/* (milestone 3) The calls MUSIC makes: logged. The exe's player: a theme file for the IDs "T" names (only asked: on = 2) */
+int recomp_arcade_entrance_media(u32 id, u32 variant, int on) {
+    printf("MUS %d media %u %u %d\n", frame_no, id, variant, on);
+    return on && id < 0x1000 && has_theme[id] ? 1 : 0;
+}
+s32 func_8000AAF4(u32 id, s32 costume) {
+    printf("MUS %d song %u %d\n", frame_no, id, costume);
+    return id < 0x1000 && has_theme[id] ? 0x5F : (s32)(0x20 + (id & 0x1F));   /* (0x5F: the main mod's MEDIA_SONG, silent) */
+}
+s32 func_80017C64(s32 song, s32 fade, s32 level) {
+    printf("MUS %d play %d %d %d\n", frame_no, song, fade, level);
+    return 0;
+}
 
 /* The stand-in mark table: mark m at (1000 + m, 2000 + m, 3000 + m), facing m x 8 */
 static void stock_marks(void) {
@@ -160,7 +181,7 @@ static s32 run(s32 pos) {
         if (op == 0 || op >= 0xB) { printf("END %d\n", i); return -1; }
         int waits = wt != 0, kind = W_FRAMES;
         switch (op) {
-        case 1: MEM(u16, ONSCREEN) = 0; break;           /* a place: no one on screen */
+        case 1: MEM(u16, ONSCREEN) = 0; printf("CUT %d\n", frame_no); break;   /* a place: no one on screen */
         case 2:
             if (lo > 3) { printf("BAD actor nibble at %d\n", i); return -1; }
             if (((MEM(u16, ONSCREEN) >> lo) & 1) && I32(WALK_STATE, lo) > 0)   /* (on screen before: where he is) */
@@ -171,7 +192,12 @@ static s32 run(s32 pos) {
             I32(ACTOR_MARK, lo) = (s32)(prm >> 8);
             I32(PHASES, lo) = 0; I32(LEG, lo) = 0;
             kind = W_ACTOR; wait_actor = (int)lo;
-            if (flags_of[i] & 1) { I32(WALK_STATE, lo) = -1; waits = 0; break; }   /* (an entrance: not modelled) */
+            if (flags_of[i] & 1) {                       /* an entrance: the game's own (seq 0x2B), 60 frames here */
+                I32(WALK_STATE, lo) = -1;
+                MEM(s32, FE_SEQ) = 0x2B;
+                waits = 1; kind = W_FRAMES; wt = 60;
+                break;
+            }
             if (I32(WALK_STATE, lo) == -1) I32(WALK_STATE, lo) = 0;
             put((int)lo, (int)(prm >> 8), i);
             I32(WALK_STATE, lo) = 0;
@@ -215,6 +241,8 @@ static void play(s32 start) {
     MEM(s16, SKIPPED) = 0;
     MEM(u32, SHOT) = 0x100u;                             /* (the last scene's shot, taken) */
     MEM(u16, ONSCREEN) = 0;
+    MEM(s16, SCENE_SONG) = 0;                            /* (the scene's set-up: lifted.cpp case 41) */
+    s16 song = 0;
     for (int a = 0; a < 4; a++) I32(WALK_STATE, a) = -1;
     s32 pos = start;
     int first = 1;
@@ -227,6 +255,7 @@ static void play(s32 start) {
         u32 before = MEM(u32, SHOT);
         MEM(float, 0x80104490u) = -12345.0f;
         nmu_on_scene_stage(0);
+        if (MEM(s16, SCENE_SONG) != song) { song = MEM(s16, SCENE_SONG); printf("SONG %d %d\n", frame_no, song); }
         u32 after = MEM(u32, SHOT);
         float e[3], l[3];
         for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k) + 0.0f; l[k] = MEM(float, 0x8010449Cu + 4u * k) + 0.0f; }   /* (+ 0: no "-0" in the trace) */
@@ -243,6 +272,8 @@ static void play(s32 start) {
         int go = first || wait_done();
         if (first) { MEM(s32, FE_SEQ) = 0x2A; first = 0; }
         if (go) {
+            MEM(s32, FE_SEQ) = 0x2A;                     /* (after an entrance: back to the commands) */
+            printf("RUN %d %d\n", frame_no, pos);
             pos = run(pos);
             timer = 0;
             if (pos < 0) break;
@@ -254,6 +285,7 @@ static void play(s32 start) {
                        REC(a, 0x25C, float), REC(a, 0x260, s32), MEM(s16, ACTOR_ANIM + 2u * (u32)a), I32(WALK_STATE, a));
         timer++;
     }
+    MEM(s32, FE_SEQ) = 0x2E;                             /* the scene fades out */
     nmu_on_overlay_frame();                              /* the frame after the scene */
     if (!marks_stock()) printf("LEAK marks still changed after the scene\n");
 }
@@ -277,6 +309,8 @@ int main(int argc, char** argv) {
         }
         else if (kind[0] == 'O' && fscanf(f, "%lu", &a) == 1) order = (int)a;
         else if (kind[0] == 'D' && fscanf(f, "%lu", &a) == 1) a_delay = (int)a;
+        else if (kind[0] == 'N' && fscanf(f, "%lu %lx", &a, &b) == 2 && a < 4) MEM(u16, CAST + 2u * (u32)a) = (u16)b;
+        else if (kind[0] == 'T' && fscanf(f, "%lx", &a) == 1 && a < 0x1000) has_theme[a] = 1;
         else if (kind[0] == 'S' && fscanf(f, "%lu", &a) == 1) play((s32)a);
         else { fprintf(stderr, "bad line\n"); return 2; }
     }

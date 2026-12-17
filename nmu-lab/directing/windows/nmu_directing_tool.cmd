@@ -1,5 +1,5 @@
 @echo off
-rem NMU Directing (milestone 2) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
+rem NMU Directing (milestone 3) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
 rem
 rem   call nmu_directing_tool.cmd install     copies files\nmu_directing.nrm into the game's assets\mods folder and the
 rem                                          demo story into the game's stories folder
