@@ -355,8 +355,11 @@ this fork**. Both story compilers are inside the program: the game compiles stor
 1. **Step 1 — add-on skeleton + priorities 1–3** in one build, built and packaged by GitHub Actions (the mod tool
    from the repository's source, zig from PyPI), with a `.bat` that copies it into the game's `mods` folder and one
    test story. Its first in-game test also proves that a new add-on loads beside the main mod.
-   **Built (2026-12-16): [directing/README.md](directing/README.md)** (POS, FACE, CAM; download `NMU-Directing-M1.zip`).
-   Statically checked; REQUIRES IN-GAME TEST (TEST_PLAN §9.0).
+   **Built (2026-12-16): [directing/README.md](directing/README.md)** (POS, FACE, CAM). In-game (2026-12-17): the add-on
+   loads, but M1's hooks never ran — 0.87.0's converted scene code calls functions directly, so a hook runs only at a
+   place compiled into `lifted_changed.inc` `lift_hook_places` (SOURCE VERIFIED; log: hooks left to the live
+   recompiler). **M1.1** hooks two such places (`NMU-Directing-M1.1.zip`); REQUIRES IN-GAME TEST (TEST_PLAN §9.0).
+   Later steps can only hook listed places, or the places the main mod already hooks.
 2. **Step 2 — priorities 4 and 5.**
 3. **Step 3 — priorities 7 and 8** (catalogue first; the new-animation spike decides 8c).
 4. **Step 4 — priority 6**, after the delivery spike; a placeholder office first.

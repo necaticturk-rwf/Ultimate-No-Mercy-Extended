@@ -1,11 +1,11 @@
-/* NMU Directing, milestone 1: an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.1.1 (milestone 1.1): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
  *
- *   after an actor step ("who" / "do" / "mark"):
+ *   after an actor step ("who" / "do" / "at" or "mark"):
  *     POS   7E000100  x  y  z  facing      the wrestler at (x, y, z), facing in degrees
- *     FACE  7E000300  facing               the step's own mark, another facing
+ *     FACE  7E000300  facing               the same place, another facing
  *   after a camera step ("camera"):
  *     CAM   7E000200  ex ey ez  lx ly lz   a fixed camera at eye (ex, ey, ez) looking at (lx, ly, lz)
  *
@@ -16,9 +16,20 @@
  * so never one of its scene ops). The compilers emit 0x78 and 0x79 only, and 0x70-0x77 for scene ops. Without this
  * add-on, the fallback step plays exactly as written.
  *
- * Hooks (ovl_b, functions the main mod does not replace; nmu-lab/RESEARCH_REPORT.md §7.1):
- *   func_8010CE9C put_scene_slot_on_mark(slot, mark)  entry + return: a wrestler's place slot after the game set it
- *   func_8010DE5C update_scene_view()                 entry: once a frame, before frame_scene_shot takes a new shot
+ * Where it runs (milestone 1.1). The scene functions of 0.87.0 are converted C++ (lifted.cpp) and call each other
+ * directly, so a hook on one of them runs only where it was compiled in: lifted_changed.inc's lift_hook_places. Milestone
+ * 1 hooked put_scene_slot_on_mark and update_scene_view, which have no such place: the game loaded the hooks and never
+ * called them (the M1 recording: every wrestler on his fallback mark, every shot the game's own). This version uses two
+ * places that are compiled in, the same ones the other mods hook, so nothing about how they run changes:
+ *
+ *   func_80106AB0 entry  the scene overlay's frame (aki_quickmatch hooks it): the marks this add-on changed are put back
+ *   func_8010DD38 entry  build_pending_scene_stage (the main mod hooks it), called by update_scene_view once a frame,
+ *                        before frame_scene_shot takes a new shot and before the frame's run_scene_commands
+ *
+ * Wrestlers: just before the commands run, the add-on writes each directed place into the scene mark its actor command
+ * names (0x801259AC: s16 x, y, z, facing), so the game's own put_scene_slot_on_mark copies it; the next frame puts the
+ * mark back. Camera: when a camera command has just set a new shot and a CAM block follows it, the main mod's own
+ * custom-shot writes (story_cam_cut) take the shot instead.
  */
 
 #ifdef NMU_HOST_TEST
@@ -31,7 +42,6 @@ typedef signed int s32;
 extern unsigned char* nmu_host_mem;
 #define MEM(t, a) (*(volatile t*)(nmu_host_mem + ((u32)(a) - 0x80000000u)))
 #define RECOMP_HOOK(f)
-#define RECOMP_HOOK_RETURN(f)
 #else
 #include "modding.h"
 typedef unsigned char u8;
@@ -44,12 +54,18 @@ typedef signed int s32;
 
 /* Game variables (tools/lift/fields.json; lifted.cpp) */
 #define SCRIPTS    0x80125CF8u  /* scene_script_commands: the scene scripts, 4-byte commands (the main mod copies a story's here) */
-#define SCRIPT_POS 0x80133C40u  /* s16 victory_scene: the script position; during run_scene_commands its start, after it the next one */
-#define PLACES     0x8015C850u  /* scene_places: {f32 x, y, z; s32 facing} x 8; 0-3 the wrestlers, 4-7 their walk targets */
+#define SCRIPT_POS 0x80133C40u  /* s16 victory_scene: the position the next run_scene_commands starts at */
+#define MARKS      0x801259ACu  /* scene_marks: {s16 x, y, z; u16 facing} x 99 */
+#define N_MARKS    99
+#define ANIM_FLAGS 0x8012588Eu  /* scene_animation_flags: u16 at + 4 x animation; & 0x700 an entrance, & 0x800 a walk */
+#define FE_SEQ     0x800A872Cu  /* s32 front_end_sequence: 0x29 a story scene's set-up, 0x2A its commands, 0x2B an entrance in it */
+#define SKIPPED    0x80133C46u  /* s16 scene_skipped: nonzero while the player skips the scene (every command then runs at once) */
+#define CHOICE     0x80097ED2u  /* u8 scene_choice: the answer a choice test (op 0x7_ with F & 8) compares */
 #define SHOT       0x80133C68u  /* scene_shot: low nibble the wrestlers to look at, 0x100 = the shot taken */
 #define SHOT_ARG   0x80133C60u  /* scene_shot_camera_arg: the shot ID frame_scene_shot takes next */
 
 #define MAX_SCAN 1024           /* commands searched at most (a scene is far shorter) */
+#define MAX_SAVED 16            /* marks changed at once (four wrestlers; a run seldom places one twice) */
 
 enum { B_POS = 1, B_CAM = 2, B_FACE = 3 };
 typedef struct { int kind; s32 v[6]; } Block;
@@ -100,76 +116,123 @@ static s32 facing_of(s32 deg) {
 
 /* ---- Wrestlers: POS and FACE ------------------------------------------------------------------------------------ */
 
-/* A wrestler's directed place. It holds for every later placement on the same fallback mark in the same script (the
- * compilers place the speaker again for each line: storyc.py frame(); and everyone after a narration: restore()). */
-typedef struct { int on, has_pos; s32 mark, script; float x, y, z; s32 facing; } Hold;
-static Hold hold[4];
-static s32 run_at = -1;     /* the script call being matched: its start position */
-static s32 next_from[4];    /* per wrestler: where the search for his next actor command starts in that call */
-static s32 last_script = -1, last_pos = -1;
-static s32 put_slot = -1, put_mark = -1;
+static int is_actor(u32 w) { return (w >> 28) == 2 && ((w >> 24) & 0xF) <= 3; }
+static s32 mark_of(u32 w) { return (s32)((w >> 8) & 0xFF); }
+static u32 anim_flags(u32 w) { return MEM(u16, ANIM_FLAGS + 4u * (w & 0xFFu)); }
+/* An actor command that puts its wrestler on its mark: not an entrance, not a walk */
+static int stands(u32 w) { return (anim_flags(w) & 0xF00u) == 0; }
 
-/* The actor command for wrestler a and this mark that is running now: the next one in the call, in script order */
-static s32 find_actor_cmd(int a, s32 mark) {
-    s32 i = next_from[a];
-    for (int n = 0; n < MAX_SCAN; n++, i++) {
-        u32 w = word(i);
-        if (is_end(w)) return -1;
-        if ((w >> 24) == (u32)(0x20 | a) && (s32)((w >> 8) & 0xFF) == mark) {
-            next_from[a] = i + 1;
-            return i;
-        }
-    }
-    return -1;
-}
-
-RECOMP_HOOK("func_8010CE9C") void nmu_on_place(s32 slot, s32 mark) {
-    put_slot = slot;
-    put_mark = mark;
-}
-
-RECOMP_HOOK_RETURN("func_8010CE9C") void nmu_on_placed(void) {
-    s32 a = put_slot, m = put_mark;
-    put_slot = -1;
-    if (a < 0 || a > 3) return;                          /* (4-7: walk targets, not in milestone 1) */
-    s32 pos = MEM(s16, SCRIPT_POS);
-    if (pos < 0) return;
-    s32 script = script_start(pos);
-    if (script == last_script && pos < last_pos)         /* the same scene again from the start: nothing held */
-        for (int k = 0; k < 4; k++) hold[k].on = 0;
-    last_script = script;
-    last_pos = pos;
-    if (pos != run_at) {                                 /* a new call of the script */
-        run_at = pos;
-        for (int k = 0; k < 4; k++) next_from[k] = pos;
-    }
-    Hold* h = &hold[a];
-    Block b;
-    s32 i = find_actor_cmd(a, m);
-    if (i >= 0 && block_at(i + 1, &b) && (b.kind == B_POS || b.kind == B_FACE)) {
-        /* FACE on the mark of a directed place keeps that place; on any other mark, the mark's own place */
-        int keep = b.kind == B_FACE && h->on && h->has_pos && h->mark == m && h->script == script;
-        h->on = 1;
-        h->mark = m;
-        h->script = script;
+/* The directed place of the standing actor command at i: its own block, or the last one before it for the same
+ * wrestler on the same mark in the same script (the compilers place a wrestler again for each line: storyc.py frame();
+ * and everyone after a narration: restore()). A FACE keeps the place a POS gave him before it on that mark. Any other
+ * mark, a walk or an entrance for him in between ends it: the game's own place again. */
+typedef struct { int has_pos, has_face; s32 x, y, z, deg; } Dir;
+static int directed(s32 i, s32 start, Dir* d) {
+    u32 w0 = word(i);
+    u32 who = (w0 >> 24) & 0xF;
+    s32 m = mark_of(w0);
+    d->has_pos = d->has_face = 0;
+    d->x = d->y = d->z = d->deg = 0;
+    for (s32 j = i, n = 0; j >= start && n < MAX_SCAN; j--, n++) {
+        u32 w = word(j);
+        if (!is_actor(w) || ((w >> 24) & 0xF) != who) continue;
+        if (mark_of(w) != m || !stands(w)) break;
+        Block b;
+        if (!block_at(j + 1, &b)) continue;
+        if (b.kind == B_FACE && !d->has_face) { d->deg = b.v[0]; d->has_face = 1; }
         if (b.kind == B_POS) {
-            h->has_pos = 1;
-            h->x = (float)b.v[0]; h->y = (float)b.v[1]; h->z = (float)b.v[2];
-            h->facing = facing_of(b.v[3]);
-        } else {
-            h->has_pos = keep;
-            h->facing = facing_of(b.v[0]);
+            if (!d->has_face) { d->deg = b.v[3]; d->has_face = 1; }
+            d->x = b.v[0]; d->y = b.v[1]; d->z = b.v[2];
+            d->has_pos = 1;
+            break;
         }
     }
-    if (!h->on) return;
-    if (h->script != script || h->mark != m) { h->on = 0; return; }   /* another mark or another scene: the game's own */
-    u32 p = PLACES + 16u * (u32)a;
-    if (h->has_pos) {
-        MEM(float, p) = h->x;
-        MEM(float, p + 4u) = h->y;
-        MEM(float, p + 8u) = h->z;
+    return d->has_pos || d->has_face;
+}
+
+/* The marks changed for the coming run, with what they held */
+typedef struct { s32 mark; s16 v[4]; } Saved;
+static Saved saved[MAX_SAVED];
+static int n_saved;
+
+static void restore_marks(void) {
+    while (n_saved > 0) {
+        Saved* s = &saved[--n_saved];
+        for (u32 k = 0; k < 4; k++) MEM(s16, MARKS + 8u * (u32)s->mark + 2u * k) = s->v[k];
     }
-    MEM(s32, p + 12u) = h->facing;
+}
+
+static s16 clamp16(s32 v) { return (s16)(v < -32768 ? -32768 : v > 32767 ? 32767 : v); }
+
+/* The mark the command at i names, set to its directed place (the last one written wins: a wrestler placed twice in a
+ * run ends where the second puts him) */
+static void direct_mark(s32 i, const Dir* d) {
+    s32 m = mark_of(word(i));
+    if (m >= N_MARKS) return;
+    u32 at = MARKS + 8u * (u32)m;
+    int k = 0;
+    while (k < n_saved && saved[k].mark != m) k++;
+    if (k == n_saved) {
+        if (n_saved == MAX_SAVED) return;
+        saved[k].mark = m;
+        for (u32 c = 0; c < 4; c++) saved[k].v[c] = MEM(s16, at + 2u * c);
+        n_saved++;
+    }
+    const s16* stock = saved[k].v;
+    MEM(s16, at) = d->has_pos ? clamp16(d->x) : stock[0];
+    MEM(s16, at + 2u) = d->has_pos ? clamp16(d->y) : stock[1];
+    MEM(s16, at + 4u) = d->has_pos ? clamp16(d->z) : stock[2];
+    MEM(u16, at + 6u) = d->has_face ? (u16)facing_of(d->deg) : (u16)stock[3];
+}
+
+/* A condition (op 0x7_) with a skip count: 1 it skips, 0 it doesn't, -1 not known here (the main mod's story tests).
+ * The choice test is the game's own (story_scene_cond: F & 8, the answer against the parameter; F & 1 inverts). */
+static int cond_skips(u32 w) {
+    u32 f = (w >> 24) & 0xF;
+    if (!(f & 8)) return -1;
+    int hit = MEM(u8, CHOICE) == (w & 0xFFFFu);
+    return (f & 1) ? !hit : hit;
+}
+
+/* Whether the command stops the run after it (run_scene_commands' block_81: byte 1 nonzero, as each op leaves it).
+ * -1: an op this add-on doesn't follow (0x80-0xA0, the save's): it stops looking there. */
+static int stops(u32 w) {
+    u32 op = w >> 28, f = (w >> 24) & 0xF, wt = (w >> 16) & 0xFF;
+    if (op == 4) return 1;                                   /* a question: always */
+    if (op == 5 && (f == 0 || f == 1 || f == 2 || f == 7 || f == 8)) return 0;   /* these effects never wait */
+    if (op >= 8) return -1;
+    return wt != 0;
+}
+
+/* The commands the next run_scene_commands call runs, from pos to the first one that waits: every standing actor
+ * command with a directed place gets it in its mark. A condition it can't decide: both ways (the commands it may skip
+ * are looked at, and don't end the look). */
+static void prepare_run(s32 pos) {
+    s32 start = script_start(pos), maybe_to = -1, i = pos;
+    for (int n = 0; n < MAX_SCAN; n++) {
+        u32 w = word(i);
+        if (is_end(w)) return;
+        if ((w >> 28) == 7) {
+            u32 skip = (w >> 16) & 0xFF;
+            int c = skip ? cond_skips(w) : 0;
+            if (c == 1) { i += 1 + (s32)skip; continue; }
+            if (c < 0 && i + (s32)skip > maybe_to) maybe_to = i + (s32)skip;
+            i++;
+            continue;
+        }
+        if (is_actor(w)) {
+            Dir d;
+            if (stands(w) && directed(i, start, &d)) direct_mark(i, &d);
+            if (anim_flags(w) & 0x800u) {                    /* a walk takes the next command too when it is his next point */
+                u32 nx = word(i + 1);
+                if ((nx >> 24) == (w >> 24) && (nx & 0xFFu) == (w & 0xFFu)) w = nx, i++;
+            }
+        }
+        int s = stops(w);
+        if (s < 0) return;
+        if (s && i > maybe_to) return;
+        i++;
+    }
 }
 
 /* ---- Camera: CAM ------------------------------------------------------------------------------------------------ */
@@ -211,13 +274,12 @@ static void cam_cut(float ex, float ey, float ez, float lx, float ly, float lz) 
     MEM(s32, 0x80106138u) = 0;
 }
 
-RECOMP_HOOK("func_8010DE5C") void nmu_on_scene_view(void) {
-    run_at = -1;                                         /* (a script call after this is a new one) */
+/* A new shot waiting (frame_scene_shot takes it this frame): the camera command that set it is the last one before the
+ * script position with its wrestlers and shot ID; a CAM block after it takes the shot instead. */
+static void take_shot(s32 pos) {
     u32 shot = MEM(u32, SHOT);
-    if (shot & 0x100u) return;                           /* no new shot waiting */
-    s32 pos = MEM(s16, SCRIPT_POS);
+    if (shot & 0x100u) return;
     u32 want = 0x60000000u | ((shot & 0xFu) << 24), arg = MEM(u32, SHOT_ARG) & 0xFFFFu;
-    /* the camera command that set this shot: the last one before the script position with its actors and shot ID */
     s32 i = pos - 1, found = -1;
     for (int n = 0; n < MAX_SCAN && i >= 0; n++, i--) {
         u32 w = word(i);
@@ -227,4 +289,25 @@ RECOMP_HOOK("func_8010DE5C") void nmu_on_scene_view(void) {
     Block b;
     if (found >= 0 && block_at(found + 1, &b) && b.kind == B_CAM)
         cam_cut((float)b.v[0], (float)b.v[1], (float)b.v[2], (float)b.v[3], (float)b.v[4], (float)b.v[5]);
+}
+
+/* ---- The two hooks ---------------------------------------------------------------------------------------------- */
+
+/* Each frame of the scene overlay, first: the marks are the game's again before anything else reads them (the victory
+ * scene's first commands run before any update_scene_view). */
+RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
+    restore_marks();
+}
+
+/* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's commands run (also
+ * play_scene_script's entrance step). */
+RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
+    (void)a0;
+    restore_marks();
+    s32 seq = MEM(s32, FE_SEQ);
+    if (seq < 0x29 || seq > 0x2B || MEM(s16, SKIPPED) != 0) return;
+    s32 pos = MEM(s16, SCRIPT_POS);
+    if (pos < 0) return;
+    if (seq != 0x2B) take_shot(pos);
+    prepare_run(pos);
 }

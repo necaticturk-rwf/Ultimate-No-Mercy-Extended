@@ -107,7 +107,16 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
-**Milestone 1 (roadmap step 1) is built (2026-12-16)** in `nmu-lab/directing/`: `src/nmu_directing.c` (hooks ovl_b
+**Milestone 1.1 (2026-12-17) replaces M1.** The user's M1 recording and log: the add-on loaded ("Loading mod
+nmu_directing") but its 3 hooks went to the live recompiler and never ran, because 0.87.0's converted scene functions
+call `func_8010CE9C` / `func_8010DE5C` directly and neither has a compiled place in `lifted_changed.inc`
+`lift_hook_places` (the same failure `tools/lift/lift.py` records for 0.79.0). **Rule for every later step: hook only a
+function place listed in `lift_hook_places`** (`check.py --nrm` enforces it). M1.1 hooks `func_80106AB0` entry (puts
+back changed marks) and `func_8010DD38` entry (writes directed places into the scene marks the next commands use, and
+takes CAM shots); new demo layout with 106+ units between wrestlers. Release `nmu-directing-m1-1`. Not yet seen in the
+game.
+
+**Milestone 1 (roadmap step 1) was built (2026-12-16)** in `nmu-lab/directing/`: `src/nmu_directing.c` (M1 hooked ovl_b
 `func_8010CE9C` entry + return and `func_8010DE5C` entry; POS / FACE / CAM blocks as `raw` words `7E00cc00` + values
 `7C00dddd` / `7D00dddd`), `build.sh`, the demo story, the `.bat` files, `tools/check.py` (static checks, including the
 add-on's code on a model of the interpreter) and `.github/workflows/nmu-directing.yml` (pre-release `nmu-directing-m1`).

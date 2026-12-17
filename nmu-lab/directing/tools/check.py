@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 1). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 1.1). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -7,13 +7,16 @@
    accepted, the same bytes.
 2. Every directing block in it is well formed and sits right after its fallback step (POS / FACE after an actor
    command, CAM after a camera command), in the compiled commands.
-3. The add-on's own C code (src/nmu_directing.c, built for this computer) on a model of the scene interpreter, over the
-   compiled demo: every placement and every shot must be what an independent Python model of the rules expects.
+3. The add-on's own C code (src/nmu_directing.c, built for this computer) on a model of a story scene's frames, over the
+   compiled demo: every placement and every shot must be what an independent Python model of the rules expects, and
+   every scene mark must be the game's again at each frame's start.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
-5. The built .nrm (with --nrm): exactly the three hooks (ovl_b func_8010CE9C entry and return, func_8010DE5C entry), no
-   replaced function, no import.
+5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
+   function, no import; and each hook is a place compiled into 0.87.0's converted code (lifted_changed.inc
+   lift_hook_places). A hook anywhere else in a converted function is never called: that is why milestone 1 did nothing.
 """
+
 import glob, json, math, os, struct, subprocess, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +28,8 @@ import storylib  # noqa: E402
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
 ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and 40: SNAPSHOT_1_FINDINGS.md
 OVL_B = 0x81210
-HOOKS = {(OVL_B, 0x8010CE9C, 0), (OVL_B, 0x8010CE9C, 1), (OVL_B, 0x8010DE5C, 0)}
+HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
+LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
 SIZES = {1: 4, 2: 6, 3: 1}                       # POS, CAM, FACE: value words
 
 
@@ -90,43 +94,47 @@ def structure(ws):
     return blocks, errs
 
 
+def chain(ws, i, start, flags):
+    """The directed place of the standing actor command at i: its own block, or the last one before it in the script for
+    the same wrestler on the same mark (a FACE keeps the position of a POS before it); another mark, a walk or an entrance
+    for him ends it. (position or None, degrees or None)"""
+    who, m = (ws[i] >> 24) & 0xF, (ws[i] >> 8) & 0xFF
+    pos = face = None
+    for j in range(i, start - 1, -1):
+        w = ws[j]
+        if w >> 28 != 2 or (w >> 24) & 0xF != who:
+            continue
+        if (w >> 8) & 0xFF != m or flags[j]:
+            break
+        b = block(ws, j + 1)
+        if b and b[0] == 3 and face is None:
+            face = b[1][0]
+        if b and b[0] == 1:
+            if face is None:
+                face = b[1][3]
+            pos = tuple(b[1][:3])
+            break
+    return pos, face
+
+
 def model(ws, starts, flags):
-    """The rules, written independently of the C code: the trace the add-on must produce."""
+    """The rules, written independently of the C code: the trace the add-on must produce. A run's directed places are
+    in their marks before it starts, so every placement on such a mark in that run gets it (the last one written)."""
     out = []
     for start in starts:
         out.append("SCENE %d" % start)
-        hold = {}
         pos = start
         while True:
-            i, shot = pos, None
-            ended = False
+            i, shot, ended, places = pos, None, False, []
             while True:
                 w = ws[i]
                 op, lo, wt, prm = w >> 28, (w >> 24) & 0xF, (w >> 16) & 0xFF, w & 0xFFFF
                 if op == 0 or op >= 0xB:
-                    out.append("END %d" % i)
                     ended = True
                     break
                 waits = wt != 0
                 if op == 2 and not flags[i] & 1:
-                    a, m = lo, prm >> 8
-                    b = block(ws, i + 1)
-                    if b and b[0] == 1:
-                        hold[a] = (m, tuple(b[1][:3]), facing(b[1][3]))
-                    elif b and b[0] == 3:
-                        h = hold.get(a)
-                        keep = h and h[0] == m and h[1] is not None
-                        hold[a] = (m, h[1] if keep else None, facing(b[1][0]))
-                    h = hold.get(a)
-                    if h and h[0] != m:
-                        hold.pop(a)
-                        h = None
-                    x, y, z, f = 1000 + m, 2000 + m, 3000 + m, m * 8
-                    if h:
-                        if h[1] is not None:
-                            x, y, z = h[1]
-                        f = h[2]
-                    out.append("PLACE %d actor %d mark %d -> %d %d %d %d" % (i, a, m, x, y, z, f))
+                    places.append((i, lo, prm >> 8))
                     if flags[i] & 2:
                         nx = ws[i + 1]
                         if nx >> 24 == w >> 24 and nx & 0xFF == prm & 0xFF:
@@ -140,14 +148,34 @@ def model(ws, starts, flags):
                     shot = i
                 elif op == 7:
                     waits = False
-                    if wt:
-                        out.append("NOTE condition at %d (skip %d) assumed not taken" % (i, wt))
+                    if wt and lo & 8:
+                        hit = prm == 0                       # (the test's answer: 0 here, as the host test's memory)
+                        if (not hit) if lo & 1 else hit:
+                            i += wt
+                    elif wt:
+                        places.append(("NOTE condition at %d (skip %d) assumed not taken" % (i, wt),))
                 elif op in (8, 9):
                     waits = False
                 if waits:
                     break
                 i += 1
+            directed = {}
+            for p in places:
+                if len(p) == 3 and not flags[p[0]]:
+                    d_pos, d_face = chain(ws, p[0], start, flags)
+                    if d_pos is not None or d_face is not None:
+                        m = p[2]
+                        x, y, z = d_pos if d_pos is not None else (1000 + m, 2000 + m, 3000 + m)
+                        directed[m] = (x, y, z, facing(d_face) if d_face is not None else m * 8)
+            for p in places:
+                if len(p) == 1:
+                    out.append(p[0])
+                    continue
+                k, a, m = p
+                x, y, z, f = directed.get(m, (1000 + m, 2000 + m, 3000 + m, m * 8))
+                out.append("PLACE %d actor %d mark %d -> %d %d %d %d" % (k, a, m, x, y, z, f))
             if ended:
+                out.append("END %d" % i)
                 break
             pos = i + 1
             if shot is not None:
@@ -198,6 +226,15 @@ def flags_for(ws):
     return fl
 
 
+def compiled_places():
+    """The hook places 0.87.0's converted functions call (lifted_changed.inc lift_hook_places; the mod copies' left out)"""
+    import re
+    text = open(LIFT_PLACES, encoding="utf-8", errors="replace").read()
+    return {(int(s, 16), int(v, 16), int(at)) for s, v, at, fn in
+            re.findall(r"\{0x([0-9A-F]{8})u, 0x([0-9A-F]{8})u, ([01]), (\w+), \(size_t\)-1\}", text)
+            if not fn.startswith("modrep_")}
+
+
 def check_nrm(path):
     data = zipfile.ZipFile(path).read("mod_syms.bin")
     if data[:8] != b"N64RSYMS" or struct.unpack_from("<I", data, 8)[0] != 1:
@@ -219,6 +256,11 @@ def check_nrm(path):
                     % (repl, imports, deps, exports, callbacks, events))
     if got != HOOKS:
         errs.append("hooks %s, expected %s" % (sorted(got), sorted(HOOKS)))
+    places = compiled_places()
+    for h in sorted(got):
+        if h not in places:
+            errs.append("hook %08X %s is not a place compiled into the converted game code: it would never run"
+                        % (h[1], "return" if h[2] else "entry"))
     man = json.loads(zipfile.ZipFile(path).read("mod.json"))
     if man.get("id") != "nmu_directing" or man.get("game_id") != "wwfnomercy":
         errs.append("manifest id / game_id")
@@ -237,7 +279,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M1: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M1.1: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -272,6 +314,9 @@ def main(argv):
     diff = same_trace(got, want)
     res(diff is None, "demo: the add-on's code and the rules' model agree on every placement and shot (%d lines)%s"
         % (len(got), "" if diff is None else ": " + diff))
+    leaks = [g for g in got if g.startswith(("LEAK", "BAD"))]
+    res(not leaks, "demo: every scene mark is the game's own again at each frame's start and after the scene%s"
+        % ("" if not leaks else ": " + "; ".join(leaks[:3])))
     custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
     custom_s = sum(1 for g in got if " custom " in g)
     lines.append("      demo trace: %d placements directed, %d custom shots" % (custom_p, custom_s))
@@ -293,15 +338,17 @@ def main(argv):
         ows = words_of(opk)
         og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"))
         others += 1
-        if any(" custom " in g for g in og) or any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
+        if any(" custom " in g or g.startswith(("LEAK", "BAD")) for g in og) or \
+                any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
     res(not changed, "existing stories: the add-on changes nothing in %d of them (%d not compiled here)%s"
         % (others, skipped, "" if not changed else ": changed " + ", ".join(changed)))
 
     if nrm:
         errs = check_nrm(nrm)
-        res(not errs, "%s: three hooks (ovl_b func_8010CE9C entry + return, func_8010DE5C entry), nothing replaced, "
-            "nothing imported%s" % (os.path.basename(nrm), "" if not errs else ": " + "; ".join(errs)))
+        res(not errs, "%s: two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), each a place compiled into "
+            "0.87.0's converted code, nothing replaced, nothing imported%s"
+            % (os.path.basename(nrm), "" if not errs else ": " + "; ".join(errs)))
     return finish(lines, bad, report)
 
 

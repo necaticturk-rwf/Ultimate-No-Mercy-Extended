@@ -162,7 +162,7 @@ moves, paths; RESEARCH_REPORT §7.3):
 
 | # | When | Test | Time |
 |---|---|---|---|
-| 1 | **Now: milestone 1 is built** (`NMU-Directing-M1.zip`, [directing/README.md](directing/README.md) §2) | **T1** the game starts with the add-on; **T2** one of NMU's own stories still plays; **T3** the demo `NMU M1 DIRECTING DEMO`: four wrestlers at given XYZ and facings, one turn (FACE), six custom cameras (codes M1-1 … M1-6); **T4** optional: the demo without the add-on (its fallback). Send the recording or notes and `NoMercyRecompiled.log`. **It gates every later step.** A raised y (apron, steps, the floor outside the ring) and turns by walking move to step 2's test story | about 10 min |
+| 1 | **Now: milestone 1.1** (`NMU-Directing-M1.1.zip`, [directing/README.md](directing/README.md) §2). The M1 run (2026-12-17) showed the add-on loading but its hooks never running | **T1** the game starts with the add-on; **T2** one of NMU's own stories still plays; **T3** the demo `NMU M1.1 DIRECTING DEMO`: four wrestlers at given XYZ and facings, turns on camera cuts (FACE), six custom cameras (codes M1.1-1 … M1.1-6); **T4** optional: the demo without the add-on (its fallback). Send the recording or notes and `NoMercyRecompiled.log`. **It gates every later step.** A raised y (apron, steps, the floor outside the ring) and turns by walking move to step 2's test story | about 10 min |
 | 2 | Before roadmap step 3 (priorities 7–8) | **F02** (pairs) and **F03–F05** (names of the 25 unknown animations) | about 15 min |
 | 3 | Any time, optional | F01, X15, X14, F06, F08–F10, X01, X09, X10 | |
 
