@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 3.1). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 4). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -20,7 +20,12 @@
    a stop: the game's fade and the player's), with a theme file for the second wrestler and without one. Milestone 3.1:
    every CROWD plays its cue once, its delay after its step, at its level; every MIX sets its levels once on each new
    handle of the game's song and of the crowd's loop, never on a song fading out, and the scene's end gives the loop
-   the game's level back.
+   the game's level back. Milestone 4: no actor step and no place step names a wrestler while an ANIM or MOVE plays on
+   him (until "ANIM wrestler 0"); every ANIM, MOVE and BELT acts once, the frame after its step (plus an ANIM's delay);
+   on the host test's made-up bones (two-man files sharing one origin, then each at its own man; a facing turning a
+   pose's sides either way): no body ever jumps (a move's start, its hold, a get-up, a give-back), a MOVE's two bodies
+   start 73.5 apart, a held receiver lies still where his move left him, and a BELT sets its bits and the belt model.
+   The crowd-cue test story: both compilers, the same bytes, every CROWD once at its delay.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
@@ -37,13 +42,16 @@ sys.path.insert(0, os.path.join(REPO, "nmu-lab", "phase2", "tools"))
 import storylib  # noqa: E402
 
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
+CROWD_TEST = os.path.join(DIR, "stories", "nmu_m4_crowd_test.json")
+FILES = (1737, 9458)                             # ANIM / MOVE: animation files 10000 + value, 0x2DD9-0x4C02
+PAIR_FRONT = 73.5
 ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and 40: SNAPSHOT_1_FINDINGS.md
 OVL_B = 0x81210
 HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
 LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
-SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2}   # ..., MUSIC, CROWD, MIX (WALK: 3 n + 1)
+SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2, 12: 4, 13: 5, 14: 2}   # (WALK: 3 n + 1)
 NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW", 9: "MUSIC",
-         10: "CROWD", 11: "MIX"}
+         10: "CROWD", 11: "MIX", 12: "ANIM", 13: "MOVE", 14: "BELT"}
 IMPORTS = {"recomp_arcade_entrance_media"}
 CAST = [0x0100, 0x1101, 0x0102, 0x0103]           # the host test's cast words: Superstar 0x100 + slot, slot 1 in costume 1
 TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
@@ -113,12 +121,21 @@ def structure(ws):
                 errs.append("command %d: %s not right after a walk or run command" % (i, NAMES[b[0]]))
             if b[0] in (2, 7, 8) and prev >> 4 != 6:
                 errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
-            if b[0] in (9, 10, 11) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
+            if b[0] in (9, 10, 11, 12, 13, 14) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
                 errs.append("command %d: %s not right after an ordinary step" % (i, NAMES[b[0]]))
             if b[0] == 10 and not (69 <= b[1][0] <= 88 and 0 <= b[1][1] <= 128 and 0 <= b[1][2] <= 600):
                 errs.append("command %d: CROWD %s: cue 69 to 88, level 0 to 128, delay 0 to 600 frames" % (i, b[1]))
             if b[0] == 11 and not (-1 <= b[1][0] <= 256 and -1 <= b[1][1] <= 128):
                 errs.append("command %d: MIX %s: music -1 to 256, ambience -1 to 128" % (i, b[1]))
+            v = b[1]
+            if b[0] == 12 and not (0 <= v[0] <= 3 and (v[1] in (0, -9) or FILES[0] <= v[1] <= FILES[1]) and v[2] in (0, 1)
+                                   and 0 <= v[3] <= 600):
+                errs.append("command %d: ANIM %s: wrestler 0-3, animation 0, -9 or %d-%d, end 0 or 1, delay 0-600" % ((i, v) + FILES))
+            if b[0] == 13 and not (0 <= v[0] <= 3 and 0 <= v[1] <= 3 and v[0] != v[1] and FILES[0] <= v[2] <= FILES[1]
+                                   and FILES[0] <= v[3] <= FILES[1] and v[4] in (0, 1)):
+                errs.append("command %d: MOVE %s: two different wrestlers 0-3, animations %d-%d, end 0 or 1" % ((i, v) + FILES))
+            if b[0] == 14 and not (0 <= v[0] <= 3 and -1 <= v[1] <= 8):
+                errs.append("command %d: BELT %s: wrestler 0-3, belt -1 to 8" % (i, v))
             if b[0] == 9 and (b[1][0] not in (-1, 0, 1, 2, 3) or not 0 <= b[1][1] <= 600):
                 errs.append("command %d: MUSIC %s: wrestler -1 to 3, fade 0 to 600 frames" % (i, b[1]))
             if b[0] == 6 and not (i >= 8 and ws[i - 7] >> 24 == 0x7E and block(ws, i - 7) and block(ws, i - 7)[0] == 2
@@ -138,6 +155,33 @@ def directed_walk(ws, j, flags):
     return bool(flags[j] & 2) and b is not None and b[0] in (4, 5)
 
 
+def moves(b, who):
+    """An ANIM or MOVE block that plays an animation on wrestler who, or gives him the scene's own back"""
+    return bool(b) and ((b[0] == 12 and b[1][0] == who) or (b[0] == 13 and who in b[1][:2]))
+
+
+def anim_rules(ws, starts):
+    """Milestone 4: while an ANIM or MOVE plays on a wrestler (from its block to "ANIM wrestler 0"), no actor command
+    names him and no place command comes (an actor command restarts the animation he plays; the compiler's narration and
+    "if" steps place everyone again)"""
+    errs = []
+    for start in starts:
+        on, i = set(), start
+        while i < len(ws) and not (ws[i] >> 28 == 0 or ws[i] >> 28 >= 0xB):
+            w = ws[i]
+            b = block(ws, i + 1) if w >> 28 != 7 else None
+            if w >> 28 == 2 and (w >> 24) & 0xF in on:
+                errs.append("command %d: an actor command for wrestler %d while an ANIM / MOVE plays on him" % (i, (w >> 24) & 0xF))
+            if w >> 28 == 1 and on:
+                errs.append("command %d: a place command while ANIM / MOVE plays on wrestler(s) %s" % (i, sorted(on)))
+            if b and b[0] == 12:
+                (on.discard if b[1][1] == 0 else on.add)(b[1][0])
+            if b and b[0] == 13:
+                on.update(b[1][:2])
+            i += 1
+    return errs
+
+
 def chain(ws, i, start, flags):
     """The directed place of the standing actor command at i: its own block, or the last one before it in the script for
     the same wrestler on the same mark (a FACE keeps the position of a POS before it); a directed walk (WALK, TURN) that
@@ -147,6 +191,8 @@ def chain(ws, i, start, flags):
     pos = face = None
     for j in range(i, start - 1, -1):
         w = ws[j]
+        if j != i and w >> 28 not in (2, 7) and moves(block(ws, j + 1), who):   # (milestone 4: where his animation left him)
+            return "live", face
         if w >> 28 != 2 or (w >> 24) & 0xF != who:
             continue
         if j != i and directed_walk(ws, j, flags) and ((w >> 8) & 0xFF) + 1 == m:
@@ -339,13 +385,17 @@ def frame_checks(ws, flags, trace):
         own = block(ws, k + 1)
         if any(abs(round(lv[1 + c]) - pl[c]) > 1 for c in range(3)) or (pl[3] != lv[4] and not (own and own[0] == 3)):
             fails.append("command %d: placed at %s, not where he was (%s)" % (k, pl, lv[1:]))
-    # no jump, no step backwards, never too close
+    # no jump, no step backwards, never too close (milestone 4: not for a wrestler while an ANIM / MOVE of the add-on
+    # plays on him, nor the frame it gives him back, his body moved to where it lies: the body checks see to those; and
+    # not between the two of a MOVE, who stand a lock-up apart)
+    animated = anim_frames(trace)
+    pairs = {frozenset(block(ws, j)[1][:2]) for j in range(len(ws)) if block(ws, j) and block(ws, j)[0] == 13}
     worst_gap, back = 1e9, 0
     for a in range(4):
         prev = None
         for fr in frames:
             s = F[fr].get(a)
-            if s is None or fr in cuts or fr - 1 in cuts:   # (the wrestlers' update after the cut: either order)
+            if s is None or fr in cuts or fr - 1 in cuts or fr in animated[a]:   # (the wrestlers' update after the cut: either order)
                 prev = None
                 continue
             if prev is not None:
@@ -362,11 +412,14 @@ def frame_checks(ws, flags, trace):
         ks = sorted(F[fr])
         for i in range(len(ks)):
             for j in range(i + 1, len(ks)):
+                if frozenset((ks[i], ks[j])) in pairs or fr in animated[ks[i]] or fr in animated[ks[j]]:
+                    continue
                 A, B = F[fr][ks[i]], F[fr][ks[j]]
                 worst_gap = min(worst_gap, math.hypot(A[0] - B[0], A[2] - B[2]))
     if worst_gap < MIN_APART:
         fails.append("two wrestlers %.0f units apart (at least %.0f)" % (worst_gap, MIN_APART))
-    notes.append("closest two wrestlers ever got: %.0f units" % worst_gap)
+    notes.append("closest two wrestlers ever got: %s" % ("%.0f units" % worst_gap if worst_gap < 1e8 else
+                                                          "- (only a MOVE's two here, who stand a lock-up apart)"))
     # every directed walk / turn: its DONE, in the order they ran
     walks = [k for k in range(len(ws)) if directed_walk(ws, k, flags)]
     if len(done) < len(walks):
@@ -407,6 +460,8 @@ def frame_checks(ws, flags, trace):
             jumps += 1
         prev = (fr, e)
         for a, s in F.get(fr, {}).items():
+            if fr in animated[a]:          # (milestone 4: under an animation his place says nothing of where his head is)
+                continue
             near_cam = min(near_cam, math.hypot(e[0] - s[0], e[2] - s[2]))
             face = project(e, look, (s[0], s[1] + 160, s[2]))
             head = project(e, look, (s[0], s[1] + 178, s[2]))
@@ -596,7 +651,100 @@ def sound_checks(ws, trace):
     return fails, notes
 
 
-def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=()):
+def anim_frames(trace):
+    """The frames each wrestler is under an animation of the add-on, the frame it gives him back included (OV lines)"""
+    out, since = [set() for _ in range(4)], [None] * 4
+    last = max([int(g.split()[1]) for g in trace if g.startswith(("F ", "B "))] or [0])
+    for g in trace:
+        if g.startswith("OV "):
+            f, a, on = (int(x) for x in g.split()[1:4])
+            if on and since[a] is None:
+                since[a] = f
+            elif not on and since[a] is not None:
+                out[a].update(range(since[a], f + 1))
+                since[a] = None
+    for a in range(4):
+        if since[a] is not None:
+            out[a].update(range(since[a], last + 1))
+    return out
+
+
+def m4_checks(ws, trace):
+    """Milestone 4, against the rules written apart from the C code: each ANIM / MOVE / BELT acts once, the frame after
+    its step ran (plus an ANIM's delay); no body jumps (B lines: the made-up bones' middle, more than 13 units in a frame,
+    a place cut aside); a MOVE's two bodies start a lock-up (73.5) apart; a held receiver lies still, away from where he
+    started, until he is given another animation; a BELT's bits and its model call."""
+    runs = [(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("RUN ")]
+    ov = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("OV ")]
+    belts = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("BELT ")]
+    costs = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("COST ")]
+    cuts = {int(g.split()[1]) for g in trace if g.startswith("CUT ")}
+    placed = {(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("F ")}
+    body = {}
+    for g in trace:
+        if g.startswith("B "):
+            f, a = int(g.split()[1]), int(g.split()[2])
+            body[(f, a)] = (float(g.split()[3]), float(g.split()[4]))
+    fails, notes, want_ov, want_belt = [], [], [], []
+    for j in range(1, len(ws)):
+        b = block(ws, j)
+        if not b or b[0] not in (12, 13, 14) or ws[j - 1] >> 28 == 7:
+            continue
+        ran = [f for f, p in runs if p <= j - 1]
+        if not ran:
+            continue
+        v, f = b[1], ran[-1] + 1
+        if b[0] == 12:
+            want_ov.append((f + v[3], v[0], 0 if v[1] == 0 else 1, 0 if v[1] == 0 else (v[1] if v[1] == -9 else 10000 + v[1]),
+                            0 if v[1] == 0 else v[2], j))
+        elif b[0] == 13:
+            want_ov += [(f, v[0], 1, 10000 + v[2], v[4], j), (f, v[1], 1, 10000 + v[3], v[4], j)]
+            pa, pb = body.get((f, v[0])), body.get((f, v[1]))
+            if not pa or not pb:
+                fails.append("MOVE at %d: no bodies at frame %d" % (j, f))
+            else:
+                d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                notes.append("MOVE at %d (frame %d): the two bodies %.1f apart" % (j, f, d))
+                if abs(d - PAIR_FRONT) > 3:
+                    fails.append("MOVE at %d: the two bodies start %.1f apart, not %.1f" % (j, d, PAIR_FRONT))
+            if v[4] == 1:                                 # a held receiver: still, away from his start
+                after = [o[0] for o in ov if o[1] == v[1] and o[0] > f]
+                end = (after[0] if after else max(fr for fr, a in body if a == v[1]) + 1) - 1
+                p0, p1, p2 = body.get((f, v[1])), body.get((end - 20, v[1])), body.get((end, v[1]))
+                if not (p0 and p1 and p2):
+                    fails.append("MOVE at %d: the receiver's body not followed to frame %d" % (j, end))
+                else:
+                    moved, still = math.hypot(p2[0] - p0[0], p2[1] - p0[1]), math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+                    notes.append("held receiver: %.1f from where he started, %.2f moved in the last 20 frames" % (moved, still))
+                    if moved < 40 or still > 0.5:
+                        fails.append("MOVE at %d: the receiver isn't held where his move left him (%.1f, %.2f)" % (j, moved, still))
+        else:
+            want_belt.append((f, v[0], v[1] if v[1] >= 0 else 9, j))
+    got_ov = sorted(ov)
+    if [w[:5] for w in sorted(want_ov)] != got_ov:
+        fails.append("animation changes %s, expected %s" % (got_ov, [w[:5] for w in sorted(want_ov)]))
+    if [w[:3] for w in want_belt] != belts:
+        fails.append("belt model calls %s, expected %s" % (belts, [w[:3] for w in want_belt]))
+    for f, a, bt, j in want_belt:
+        c = [x for x in costs if x[0] == f and x[1] == a]
+        if not c or (c[-1][2] >> 8) & 0x1F != (bt + 1 if bt < 9 else 0):
+            fails.append("BELT at %d: scene_men_costumes[%d] at frame %d: %s" % (j, a, f, c))
+    worst = (0.0, None)
+    for a in range(4):
+        frs = sorted(fr for fr, x in body if x == a)
+        for f0, f1 in zip(frs, frs[1:]):
+            if f1 != f0 + 1 or f1 in cuts or f0 in cuts or (f0, a) not in placed:   # (drawn before his first placing: the host's)
+                continue
+            d = math.hypot(body[(f1, a)][0] - body[(f0, a)][0], body[(f1, a)][1] - body[(f0, a)][1])
+            if d > worst[0]:
+                worst = (d, (f1, a))
+            if d > 13:
+                fails.append("frame %d: wrestler %d's body jumped %.0f units" % (f1, a, d))
+    notes.append("largest body step in a frame: %.1f units%s" % (worst[0], " (frame %d, wrestler %d)" % worst[1] if worst[1] else ""))
+    return fails[:8], notes
+
+
+def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=(), extra=""):
     with open(path, "w") as f:
         for w, fl in zip(ws, flags):
             f.write("C %08X %d\n" % (w, fl))
@@ -605,6 +753,7 @@ def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=()):
             f.write("N %d %X\n" % (a, w))
         for t in themes:
             f.write("T %X\n" % t)
+        f.write(extra)
         for s in starts:
             f.write("S %d\n" % s)
     r = subprocess.run([exe, path], capture_output=True, text=True)
@@ -676,7 +825,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M3.1: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -697,6 +846,9 @@ def main(argv):
     nblocks, errs = structure(ws)
     res(not errs and nblocks > 0, "demo: %d directing blocks, each well formed and right after its fallback step%s"
         % (nblocks, "" if not errs else ": " + "; ".join(errs)))
+    aerrs = anim_rules(ws, starts)
+    res(not aerrs, "demo: no actor or place step names a wrestler while an ANIM / MOVE plays on him%s"
+        % ("" if not aerrs else ": " + "; ".join(aerrs)))
 
     host = os.path.join(out, "host_test")
     cc = os.environ.get("CC", "gcc")
@@ -710,7 +862,8 @@ def main(argv):
     got = None
     for order in (0, 1):
         themes = (CAST[1] & 0xFFF,) if order == 0 else ()    # (a theme file for wrestler 1, then none)
-        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400, themes)   # (A after every move)
+        pair = "P %d\nH %d\nK 1\n" % (order, order)        # (the two-man files: one origin, then each his own)
+        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400, themes, pair)   # (A after every move)
         when = "wrestlers updated %s the scene commands" % ("after", "before")[order]
         diff = same_trace(tr, want)
         res(diff is None, "demo (%s): the add-on's code and the rules' model agree on every placement and shot%s"
@@ -732,11 +885,34 @@ def main(argv):
             "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
             % (when, "" if not sfails else ": " + "; ".join(sfails)))
         lines.extend("      " + n for n in snotes)
+        afails, anotes = m4_checks(ws, tr)
+        res(not afails, "demo (%s; %s, a facing turning a pose's sides %s): every ANIM / MOVE / BELT acts once, the frame "
+            "after its step; no body jumps; the MOVE's bodies start %.1f apart; the held receiver lies still where his move "
+            "left him; the belt's bits and model%s" % (when, ("two-man files sharing one origin", "each two-man file at its own man")[order],
+                                                       ("one way", "the other way")[order], PAIR_FRONT,
+                                                       "" if not afails else ": " + "; ".join(afails)))
+        lines.extend("      " + n for n in anotes)
         got = got or tr
     custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
     custom_s = sum(1 for g in got if " custom " in g)
     lines.append("      demo trace: %d placements directed, %d custom shots" % (custom_p, custom_s))
     lines += ["      | " + g for g in got if g.startswith(EVENTS + ("DONE", "LIVE"))]
+
+    cst = json.load(open(CROWD_TEST, encoding="utf-8"))
+    cpy, cperr = storylib.py_compile(cst, os.path.basename(CROWD_TEST))
+    ccpp, ccerr = storylib.cpp_compile(exe, roster, CROWD_TEST, os.path.join(out, "crowd.pack"))
+    res(cpy is not None and cpy == ccpp, "crowd test: both compilers accept it and make the same bytes (%s)%s"
+        % (len(cpy) if cpy else "-", "" if cpy is not None and cpy == ccpp else ": %s / %s" % (cperr, ccerr)))
+    if cpy is not None:
+        cpk = storylib.py_pack(cst, os.path.basename(CROWD_TEST))
+        cws, cstarts = words_of(cpk), starts_of(cpk)
+        cn, cerrs = structure(cws)
+        ctr = run_host(host, cws, cstarts, flags_for(cws), os.path.join(out, "crowd.cmds"), 0, 60)
+        csf, csn = sound_checks(cws, ctr)
+        cues = [int(g.split()[3]) for g in ctr if g.startswith("SND ") and g.split()[2] == "cue"]
+        ok = not cerrs and not csf and cues == list(range(69, 89))
+        res(ok, "crowd test: %d blocks well formed; cues %s played once each, in order, 20 frames after each bubble%s"
+            % (cn, "69-88" if cues == list(range(69, 89)) else cues, "" if ok else ": " + "; ".join(cerrs + csf)))
 
     others, changed, skipped = 0, [], 0
     paths = sorted(glob.glob(os.path.join(REPO, "nmu-lab", "phase2", "labs", "*", "*.json"))
@@ -754,7 +930,7 @@ def main(argv):
         ows = words_of(opk)
         og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"), 0, 1)
         others += 1
-        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ")) or
+        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ", "OV ", "BELT ")) or
                (g.startswith("SND ") and g.split()[2] in ("cue", "vol", "music")) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)

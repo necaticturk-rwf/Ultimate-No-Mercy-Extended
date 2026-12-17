@@ -107,6 +107,39 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 4 (2026-12-17), add-on 0.4.0.** The user tested M3.1 in the game: "Sonuç gayet başarılı" (sound balance
+verified). M4 asked for moves in cutscenes, synchronized two-man moves, knockdowns, staying down, getting up, belts
+(carried, raised) and objects if feasible; emotional reactions explicitly not now.
+* **How scene animation works (SOURCE):** `show_scene_cast` writes `scene_cast_values` (0x80104CD8) each frame just
+  before the stage hook; `start_actor_animation` restarts a changed value at frame 0; `pose_and_light_scene_actor`
+  plays `actor_animation_file`'s file, looping (lifted.cpp:74443, 177615–177727). Values 0x2DD9–0x4C02 are played as
+  that file, so every match animation file is reachable. −9 = table 0x800F62C0 by the end pose of +0x302 (ROM data).
+  The scene passes the driver flags = anim_change low byte (2: settle over 5 frames, no keep-place).
+* **New blocks** after `5B000000`: ANIM `7E000C00` (who, file − 10000 / −9 / 0 release, end 1 hold / 0 loop, delay
+  0–600), MOVE `7E000D00` (attacker, receiver, two files, end), BELT `7E000E00` (who, belt 0–8 / −1).
+  Add-on externs (relocations in `syms/dump.toml`): `func_80012130` (animation driver; the main mod patches it to the
+  native driver, so the call lands there), `func_800E609C` (actor_animation_file), `func_80025C98` (set_belt_model).
+  Still 2 hooks and 1 import.
+* **No teleport:** at a change the add-on runs the driver on the new file's frame 0 itself (in the stage hook, before
+  the draw) and moves the record's place so the bones (0x805254A0 + slot × 0xB24, +124 i, world x/z +0x54/+0x5C) stay;
+  a lying-to-lying change also keeps the facing (tested both rotation signs). MOVE tests both pair conventions at frame 0
+  (shared origin as `native_test/src/main.cpp` paired(); receiver 73.5 in front facing back) and keeps the one with the
+  bodies apart.
+* **Files (value = file − 10000):** Stunner 4318/4319, Rock Bottom 4330/4331, clothesline 3381/3383, suplex 3235/3237,
+  punch 5044, hit 5031, kick 6867, get-up 2153/2158 (`native_test/tools/export.py:20`). Chokeslam: move 1520 known,
+  files unknown (ROM move records).
+* **Belts:** `scene_men_costumes` bits 8–12 = belt + 1, plus `set_belt_model(a, a, belt)` when his model is ready;
+  the belt hangs on body node 3 (the entrances' carried belt). Belt 0 probably the WWF title; 1–8 unknown. **Raised /
+  in-hand belt and objects deferred to M4.1** (re-parenting to the hand node; item_flags objects need a loaded pool,
+  `attach_part_mesh_from_pool` has no guard; known kinds 7 mic, 28 drink; chair unknown).
+* **Demo** (non-canon, Rock vs Austin): Rock with BELT 0 promos, Austin's music + MIX/CROWD and walk, face-off,
+  MOVE Stunner (hold), Austin released, Rock gets up (2153, hold, release), TURNs, game's wide shot. Plus
+  `stories/nmu_m4_crowd_test.json`: cues 69–88 one per bubble with the loop at 24, to classify R30.
+* **Static checks** (`tools/check.py`): rule R34/R35 (no actor or place step for an animated wrestler), every
+  ANIM/MOVE/BELT once at the right frame, body centroid ≤ 13 units a frame, MOVE bodies 73.5 apart at the start, the
+  held receiver still, belt bits and call, both pair conventions × both facing handednesses (host test inputs P/H/K).
+  Release `nmu-directing-m4`. **Not yet seen in the game.**
+
 **Milestone 3.1 (2026-12-17), add-on 0.3.1.** The M3 recording's "booing" over Austin's theme is the scene wait's crowd
 reaction: every `{"wait": n}` (effect 3) calls `play_crowd_cue(0x4F)` each frame while it waits (lifted.cpp:137305),
 and the demo had `{"wait": 40}` right after his MUSIC. A wrestler step's own wait (`{"who": X, "do": "stand", "wait": n}`)
@@ -117,7 +150,7 @@ media_play_sound; crowd loop −1 / 0 / 1–128 on 0x800484E4). Each level is se
 overridden; `play_song_mod_copy` sets no level after a song's start); MUSIC −1 ends the music level; the scene's end
 gives the loop the game's level (0x800484F2). The demo: MIX 160 / 48 and CROWD 79 / 80 / 100 frames at Austin's music,
 silent holds until the face-off, MIX −1 / 0 after the fade. Static checks model CROWD and MIX on a sound channel model.
-Release `nmu-directing-m3-1`. **Not yet heard in the game.** Unknown: which cue is a cheer or a boo (the ROM's table),
+Release `nmu-directing-m3-1`. **Verified in the game (2026-12-17, user report).** Unknown: which cue is a cheer or a boo (the ROM's table),
 whether a level above 128 distorts, whether a theme script resets a channel's volume.
 
 **Milestone 3 (2026-12-17), add-on 0.3.0.** The user tested M2 in the game (walks, turns, camera moves, follow: natural,

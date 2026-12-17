@@ -1,15 +1,15 @@
 @echo off
-rem NMU Directing (milestone 3.1) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
+rem NMU Directing (milestone 4) - shared helper for the two numbered .bat files. Not meant to be opened by itself.
 rem
 rem   call nmu_directing_tool.cmd install     copies files\nmu_directing.nrm into the game's assets\mods folder and the
-rem                                          demo story into the game's stories folder
+rem                                          two test stories into the game's stories folder
 rem   call nmu_directing_tool.cmd remove all  deletes them again (and the copy the game made in its mods folder)
-rem   call nmu_directing_tool.cmd remove addon  deletes the add-on only: the demo story stays and plays its fallback
+rem   call nmu_directing_tool.cmd remove addon  deletes the add-on only: the stories stay and play their fallback
 rem
 rem Safety rules:
 rem   * Writes or deletes only nmu_directing.nrm (in the game's assets\mods folder and in the game's own mods folders)
-rem     and nmu_m1_directing_demo.json (in the game's stories folder).
-rem   * A story file of that name that is not this package's (it lacks the text "NMU Directing M", which every demo of this package has) is never replaced
+rem     and nmu_m1_directing_demo.json / nmu_m4_crowd_test.json (in the game's stories folder).
+rem   * A story file of those names that is not this package's (it lacks the text "NMU Directing M", which every demo of this package has) is never replaced
 rem     or deleted.
 rem   * Saves, settings, mods.json and every other game file are never touched.
 rem No parenthesised blocks with paths in them: a folder name with ")" would break them. Paths always in quotes.
@@ -18,6 +18,7 @@ for %%I in ("%~dp0..") do set "PKG=%%~fI"
 set "NMU_MARK=NMU Directing M"
 set "NMU_NRM=nmu_directing.nrm"
 set "NMU_DEMO=nmu_m1_directing_demo.json"
+set "NMU_TEST=nmu_m4_crowd_test.json"
 if "%~1"=="" exit /b 2
 goto :cmd_%~1
 
@@ -53,19 +54,23 @@ copy /y "%PKG%\files\%NMU_NRM%" "%NMUGAME%\assets\mods\%NMU_NRM%" >nul
 if errorlevel 1 echo  Could not copy the add-on (is the game running, or the folder read-only?)
 if errorlevel 1 exit /b 1
 if not exist "%NMUGAME%\stories\" mkdir "%NMUGAME%\stories"
-set "NMU_DST=%NMUGAME%\stories\%NMU_DEMO%"
-if not exist "%NMU_DST%" goto :copy_demo
-findstr /c:"%NMU_MARK%" "%NMU_DST%" >nul 2>&1
-if errorlevel 1 echo  Kept, NOT replaced: "%NMU_DST%" is a story of yours with the same name.
-if errorlevel 1 goto :installed
-:copy_demo
-copy /y "%PKG%\files\%NMU_DEMO%" "%NMU_DST%" >nul
-if errorlevel 1 echo  Could not copy the demo story.
-if errorlevel 1 exit /b 1
-:installed
+call :put_story "%NMU_DEMO%" || exit /b 1
+call :put_story "%NMU_TEST%" || exit /b 1
 echo  Game folder: "%NMUGAME%"
 echo  Add-on:      assets\mods\%NMU_NRM%  (the game copies it into its mods folder when it starts)
-echo  Demo story:  stories\%NMU_DEMO%
+echo  Stories:     stories\%NMU_DEMO%, stories\%NMU_TEST%
+exit /b 0
+
+:put_story
+set "NMU_DST=%NMUGAME%\stories\%~1"
+if not exist "%NMU_DST%" goto :copy_story
+findstr /c:"%NMU_MARK%" "%NMU_DST%" >nul 2>&1
+if errorlevel 1 echo  Kept, NOT replaced: "%NMU_DST%" is a story of yours with the same name.
+if errorlevel 1 exit /b 0
+:copy_story
+copy /y "%PKG%\files\%~1" "%NMU_DST%" >nul
+if errorlevel 1 echo  Could not copy the story %~1.
+if errorlevel 1 exit /b 1
 exit /b 0
 
 :cmd_remove
@@ -75,15 +80,20 @@ call :delete "%NMUGAME%\assets\mods\%NMU_NRM%"
 call :delete "%NMUGAME%\mods\%NMU_NRM%"
 if defined LOCALAPPDATA call :delete "%LOCALAPPDATA%\NoMercyRecompiled\mods\%NMU_NRM%"
 if not "%~2"=="all" goto :removed
-set "NMU_DST=%NMUGAME%\stories\%NMU_DEMO%"
-if not exist "%NMU_DST%" goto :removed
-findstr /c:"%NMU_MARK%" "%NMU_DST%" >nul 2>&1
-if errorlevel 1 echo  Kept: "%NMU_DST%" is not this package's story.
-if errorlevel 1 goto :removed
-call :delete "%NMU_DST%"
+call :drop_story "%NMU_DEMO%"
+call :drop_story "%NMU_TEST%"
 :removed
 echo  Game folder: "%NMUGAME%"
 echo  Files removed: %NMU_GONE%
+exit /b 0
+
+:drop_story
+set "NMU_DST=%NMUGAME%\stories\%~1"
+if not exist "%NMU_DST%" exit /b 0
+findstr /c:"%NMU_MARK%" "%NMU_DST%" >nul 2>&1
+if errorlevel 1 echo  Kept: "%NMU_DST%" is not this package's story.
+if errorlevel 1 exit /b 0
+call :delete "%NMU_DST%"
 exit /b 0
 
 :delete

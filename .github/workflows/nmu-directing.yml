@@ -1,8 +1,8 @@
 # NMU Directing (milestone 3.1): builds the Story Mode directing add-on (nmu_directing.nrm) from source with the repository's
 # own N64Recomp mod tool and zig, checks it statically (both 0.87.0 story compilers, the add-on's code on the demo's
 # compiled commands, existing stories unchanged, its hook table), tests the Windows .bat files with a stand-in game folder,
-# and packages NMU-Directing-M3.1.zip. On a push to the development branch the ZIP is also published as the pre-release
-# "nmu-directing-m3-1" (never marked "latest"). Nothing here builds or changes the game. No ROM or game data is used.
+# and packages NMU-Directing-M4.zip. On a push to the development branch the ZIP is also published as the pre-release
+# "nmu-directing-m4" (never marked "latest"). Nothing here builds or changes the game. No ROM or game data is used.
 name: NMU Directing
 
 on:
@@ -44,7 +44,7 @@ jobs:
           nmu-lab/directing/build.sh build
           mkdir -p validation
           {
-            echo "NMU Directing M3.1: build"
+            echo "NMU Directing M4: build"
             echo "zig $("$NMU_ZIG" version), $(ld.lld --version | head -1), RecompModTool from exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp"
             echo "nmu_directing.nrm: $(stat -c %s build/nmu_directing.nrm) bytes, sha256 $(sha256sum build/nmu_directing.nrm | cut -c1-64)"
           } | tee validation/0-build.txt
@@ -80,7 +80,7 @@ jobs:
       - name: The .bat files, end to end, with a stand-in game folder
         run: |
           python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out "$RUNNER_TEMP/pkgtest"
-          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M3.1.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
+          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M4.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
 
       - name: Package
         run: |
@@ -92,7 +92,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: NMU-Directing-M3.1
+          name: NMU-Directing-M4
           path: dist/
           retention-days: 30
 
@@ -101,23 +101,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=nmu-directing-m3-1
+          tag=nmu-directing-m4
           short=$(echo "$GITHUB_SHA" | cut -c1-7)
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **NMU Directing, milestone 3.1**: a Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
-          Wrestler positions, facings, walk paths and turns, fixed and moving custom cameras (glide, orbit, follow) entrance music cues (start / fade out) and, new in 3.1, crowd reactions and music / crowd levels, written as \`raw\` steps in your story JSON.
+          **NMU Directing, milestone 4**: a Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          Wrestler positions, facings, walk paths and turns, fixed and moving custom cameras (glide, orbit, follow), entrance music cues, crowd reactions and levels and, new in 4, the game's animation files on a wrestler (ANIM), two-man moves such as the Stunner (MOVE) and the game's carried belt (BELT), written as \`raw\` steps in your story JSON.
 
-          Download **NMU-Directing-M3.1.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then read \`READ ME.txt\` (Turkish) and \`NMU_DIRECTING_REFERENCE.md\`.
+          Download **NMU-Directing-M4.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then read \`READ ME.txt\` (Turkish) and \`NMU_DIRECTING_REFERENCE.md\`.
 
           Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the demo's commands,
-          existing stories unchanged, the .bat files with a stand-in game folder). Milestone 2 (walks, turns, moving cameras) was verified in the game;
-          milestone 3 (music, the entrance demo) was tested in the game with good results; **the 3.1 sound balance (CROWD, MIX, the demo's silent holds) is not yet verified in the game.**
+          existing stories unchanged, the .bat files with a stand-in game folder). Milestones 2, 3 and 3.1 (walks, turns, moving cameras,
+          music, entrances, sound balance) were tested in the game with good results; **milestone 4 (ANIM, MOVE, BELT: the Stunner demo) is not yet verified in the game.**
           This is a test build, not a game release: no ROM, no game files.
           EOF
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           for i in 1 2 3 4; do
             if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-                 --title "NMU Directing - milestone 3.1 (test build $short)" \
+                 --title "NMU Directing - milestone 4 (test build $short)" \
                  --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
               exit 0
             fi

@@ -3,14 +3,14 @@
 
     python3 nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist [--validation FILE ...]
 
-Writes dist/NMU-Directing-M3.1.zip: one folder, NMU-Directing-M3.1, with the three .bat files, READ ME.txt, the command reference and files\
+Writes dist/NMU-Directing-M4.zip: one folder, NMU-Directing-M4, with the three .bat files, READ ME.txt, the command reference and files\
 (the add-on, the demo story, the .bat helper, the validation logs). Text files get Windows line ends. No game files.
 """
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.dirname(HERE)
-TOP = "NMU-Directing-M3.1"
+TOP = "NMU-Directing-M4"
 
 
 def crlf(data):
@@ -41,6 +41,7 @@ def main(argv):
         (os.path.join(win, "nmu_directing_tool.cmd"), "files/nmu_directing_tool.cmd", True),
         (nrm, "files/nmu_directing.nrm", False),
         (os.path.join(DIR, "stories", "nmu_m1_directing_demo.json"), "files/nmu_m1_directing_demo.json", True),
+        (os.path.join(DIR, "stories", "nmu_m4_crowd_test.json"), "files/nmu_m4_crowd_test.json", True),
     ]
     items += [(v, "files/validation/" + os.path.basename(v), True) for v in vals]
     os.makedirs(out, exist_ok=True)

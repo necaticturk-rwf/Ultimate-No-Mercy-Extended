@@ -10,8 +10,8 @@ the player's that has the demo's file name, and work with the package unzipped o
 """
 import hashlib, os, shutil, subprocess, sys, zipfile
 
-TOP = "NMU-Directing-M3.1"
-NRM, DEMO = "nmu_directing.nrm", "nmu_m1_directing_demo.json"
+TOP = "NMU-Directing-M4"
+NRM, DEMO, TEST = "nmu_directing.nrm", "nmu_m1_directing_demo.json", "nmu_m4_crowd_test.json"
 
 
 def tree(*roots):
@@ -28,7 +28,7 @@ def tree(*roots):
 
 def main(argv):
     pkg, work, report = argv
-    lines, bad = ["NMU Directing M3.1: .bat test on Windows with a stand-in game folder", ""], 0
+    lines, bad = ["NMU Directing M4: .bat test on Windows with a stand-in game folder", ""], 0
 
     def ok(cond, text):
         nonlocal bad
@@ -65,19 +65,21 @@ def main(argv):
         rc, out = run("1 - Install NMU Directing.bat")
         added = os.path.join(game, "assets", "mods", NRM)
         story = os.path.join(game, "stories", DEMO)
+        test = os.path.join(game, "stories", TEST)
         ok(rc == 0 and os.path.exists(added) and open(added, "rb").read() == nrm_bytes,
            tag + "install: the add-on is in assets\\mods")
-        ok(os.path.exists(story), tag + "install: the demo story is in stories")
+        ok(os.path.exists(story) and os.path.exists(test), tag + "install: the demo and the crowd test are in stories")
         after = tree(game, local)
-        ok(all(after.get(p) == h for p, h in before.items()) and set(after) - set(before) == {added, story},
+        ok(all(after.get(p) == h for p, h in before.items()) and set(after) - set(before) == {added, story, test},
            tag + "install: no other file added or changed")
         # the game's own copy of the add-on, as install_bundled_mods would make it when the game starts
         game_copy = os.path.join(cfg, "mods", NRM)
         open(game_copy, "wb").write(nrm_bytes)
         rc, out = run("2 - Remove the add-on only.bat")
-        ok(not os.path.exists(added) and not os.path.exists(game_copy) and os.path.exists(story),
-           tag + "remove the add-on only: both copies of the add-on gone, the demo story kept")
-        ok(tree(game, local) == dict(before, **{story: after[story]}), tag + "remove the add-on only: nothing else changed")
+        ok(not os.path.exists(added) and not os.path.exists(game_copy) and os.path.exists(story) and os.path.exists(test),
+           tag + "remove the add-on only: both copies of the add-on gone, the two stories kept")
+        ok(tree(game, local) == dict(before, **{story: after[story], test: after[test]}),
+           tag + "remove the add-on only: nothing else changed")
         run("1 - Install NMU Directing.bat")
         rc, out = run("3 - Remove everything.bat")
         ok(tree(game, local) == before, tag + "remove everything: the game folder is exactly as before")
@@ -87,7 +89,8 @@ def main(argv):
         open(story, "w").write('{"title": "the player\'s own"}')
         mine = tree(game, local)
         run("1 - Install NMU Directing.bat")
-        ok(open(story).read() == '{"title": "the player\'s own"}', "install: a story of the player's with the same name is kept")
+        ok(open(story).read() == '{"title": "the player\'s own"}' and os.path.exists(test),
+           "install: a story of the player's with the same name is kept, the crowd test still installed")
         run("3 - Remove everything.bat")
         ok(tree(game, local) == mine, "remove everything: the player's story with the same name is kept, the rest as before")
     lines += ["", "test_windows.py: %s" % ("all checks passed" if not bad else "%d check(s) failed" % bad)]

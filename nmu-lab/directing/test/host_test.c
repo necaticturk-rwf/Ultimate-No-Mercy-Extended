@@ -30,6 +30,19 @@
  *     RUN frame pos                   run_scene_commands starts at pos this frame
  *     CUT frame                       a place command ran this frame (the frame's camera is the last place's)
  *   "N <slot> <hex>": the scene's cast word for slot (text_cast_names); "T <id>": Superstar id has a theme file.
+ *
+ * Milestone 4: the scene's animation choice and its loop (show_scene_cast -> scene_cast_values before the add-on's stage
+ * hook; update_story_scene_actor / start_actor_animation and pose_and_light_scene_actor after the commands: a new value
+ * starts at frame 0, an actor command restarts his animation, a frame past the length goes back to 0), and a stand-in
+ * animation driver (func_80012130) that puts 20 bones per wrestler from made-up poses: stock animations stand still at
+ * his place; the files the demo plays (Stunner 0x37EE / 0x37EF, get-up 0x2F79) travel, sit and lie down. "P 0|1": a
+ * two-man move's files share one origin (0) or each sits at its own man (1); "H 0|1": which side a facing turns a pose's
+ * left and right to. "K 1": print the bodies. The poses are made up: this checks what the add-on does with bones, not
+ * what the game's animations look like.
+ *     B frame a x z                   wrestler a's body (his bones' middle) after the frame's draw
+ *     OV frame a on value hold        the add-on's animation for wrestler a changed (after its stage hook)
+ *     COST frame a word               scene_men_costumes[a] changed (after the stage hook)
+ *     BELT frame a b                  set_belt_model(a, a, b)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,6 +62,126 @@ unsigned char* nmu_host_mem;
 static int flags_of[65536];
 static int order, a_delay = 90, frame_no;
 static int has_theme[0x1000];
+
+/* ---- (milestone 4) The animation choice, its loop and a stand-in driver ---- */
+#define NB N_BONES
+static int pair_shared = 1, mirror_side = 0, show_bodies = 0, restart[4];
+static s32 stream_file[4] = { -1, -1, -1, -1 }, stream_last[4];
+typedef struct { float x[NB], z[NB]; } Pose;
+static void pose_stand(Pose* p, float ox, float oz) {
+    for (int k = 0; k < NB; k++) { p->x[k] = ox + (float)((k % 5) - 2) * 5.0f; p->z[k] = oz + (float)((k / 5) - 1.5f) * 4.0f; }
+}
+static void pose_lie(Pose* p, float ox, float oz, int along_x) {   /* (lying: 170 long, its middle 15 to one side) */
+    for (int k = 0; k < NB; k++) {
+        float a = ((float)k - 9.5f) * 9.0f, b = 15.0f + (float)((k % 3) - 1) * 6.0f;
+        p->x[k] = ox + (along_x ? a : b); p->z[k] = oz + (along_x ? b : a);
+    }
+}
+static void pose_turn(Pose* p) { for (int k = 0; k < NB; k++) { p->x[k] = -p->x[k]; p->z[k] = -p->z[k]; } }
+static void pose_mix(Pose* o, const Pose* a, const Pose* b, float t) {
+    for (int k = 0; k < NB; k++) { o->x[k] = a->x[k] + (b->x[k] - a->x[k]) * t; o->z[k] = a->z[k] + (b->z[k] - a->z[k]) * t; }
+}
+static s32 sim_frames(s32 file) {
+    if (file == 0x37EE) return 90;
+    if (file == 0x37EF) return 110;
+    if (file == 0x2F79) return 80;
+    return 60;
+}
+static float ramp(s32 fr, s32 a, s32 b) { return fr <= a ? 0.0f : fr >= b ? 1.0f : (float)(fr - a) / (float)(b - a); }
+/* The made-up poses: his bones in his own frame (+z ahead, +x to one side) */
+static void sim_pose(s32 file, s32 fr, Pose* out) {
+    Pose a, b;
+    if (fr >= sim_frames(file)) fr = sim_frames(file) - 1;
+    if (file == 0x37EE) {                                /* the attacker: a step in, then down to sitting */
+        pose_stand(&a, 0, 0); pose_stand(&b, 0, 12);
+        for (int k = 0; k < NB; k++) b.z[k] = 12 + (b.z[k] - 12) * 0.5f;
+        pose_mix(out, &a, &b, ramp(fr, 10, 70));
+    } else if (file == 0x37EF) {                         /* the receiver: in front, then knocked back and down */
+        pose_stand(&a, 0, 0);                            /* (in his own frame: he faces +z, falls back to -z) */
+        pose_lie(&b, 0, -66.5f, 0);
+        if (pair_shared) {                               /* (one origin: his frame turned to face the attacker, 73.5 out) */
+            pose_turn(&a); pose_turn(&b);
+            for (int k = 0; k < NB; k++) { a.z[k] += 73.5f; b.z[k] += 73.5f; }
+        }
+        pose_mix(out, &a, &b, ramp(fr, 30, 70));
+    } else if (file == 0x2F79) {                         /* the get-up: lying across, then up a little ahead */
+        pose_lie(&a, 10, 0, 1); pose_stand(&b, 0, 20);
+        pose_mix(out, &a, &b, ramp(fr, 10, 70));
+    } else pose_stand(out, 0, 0);                        /* everything else: standing still */
+}
+static void bones_put(int slot, const Pose* p, float px, float pz, s32 f) {
+    double t = (double)(f & 4095) * 2.0 * PI_D / 4096.0;
+    float s = (float)sin(t), c = (float)cos(t), side = mirror_side ? -1.0f : 1.0f;
+    for (int k = 0; k < NB; k++) {
+        u32 b = BONES + 0xB24u * (u32)slot + 124u * bone_ids[k];
+        float lx = p->x[k] * side, lz = p->z[k];
+        MEM(float, b + 0x54u) = px + lx * c + lz * s;    /* (+z ahead goes where the facing points: (sin, cos)) */
+        MEM(float, b + 0x5Cu) = pz - lx * s + lz * c;
+    }
+}
+void func_80012130(s32 slot, s32 file, s32 frame, u32 place, s32 extra, s32 flags, s32 turn_x, s32 turn_z) {
+    (void)extra; (void)flags; (void)turn_x; (void)turn_z;
+    if (slot < 0 || slot > 3) { printf("BAD driver slot %d\n", slot); return; }
+    if (file != stream_file[slot]) { stream_file[slot] = file; stream_last[slot] = -1; }
+    if (frame != stream_last[slot] && frame < sim_frames(file)) stream_last[slot] = frame;
+    Pose p;
+    sim_pose(file, stream_last[slot] < 0 ? 0 : stream_last[slot], &p);
+    bones_put(slot, &p, MEM(float, place), MEM(float, place + 8u), MEM(s32, place + 12u));
+}
+s32 func_800E609C(u32 record, s32 animation) {          /* actor_animation_file */
+    if (animation == -9) return MEM(u16, record + R_LAST_FILE) == 0x37EF ? 0x2F79 : 0x2DE0;
+    if (animation >= FILE_FIRST && animation <= FILE_LAST) return animation;
+    return 0x2DDE;
+}
+void func_80025C98(s32 belt_slot, s32 wearer, s32 b) {
+    printf("BELT %d %d %d\n", frame_no, wearer, b);
+    if (belt_slot != wearer) printf("BAD belt slot %d wearer %d\n", belt_slot, wearer);
+}
+static s32 stock_value(int a) { return 0x2E00 + MEM(s16, ACTOR_ANIM + 2u * (u32)a); }   /* (a file for each scene animation) */
+static void show_cast(void) {                            /* show_scene_cast's scene_cast_values */
+    for (int a = 0; a < 4; a++)
+        if ((MEM(u16, ONSCREEN) >> a) & 1) MEM(s32, CAST_VALUES + 4u * (u32)a) = stock_value(a);
+}
+static void draw_wrestlers(void) {                       /* update_story_scene_actor's animation part, then the pose */
+    for (int a = 0; a < 4; a++) {
+        u32 r = RECS + 0x318u * (u32)a;
+        if (!((MEM(u16, ONSCREEN) >> a) & 1)) { restart[a] = 0; continue; }
+        s16 want = (s16)MEM(s32, CAST_VALUES + 4u * (u32)a);
+        MEM(s16, r + R_WANTED) = want;
+        if (MEM(s16, r + R_ANIMATION) != want) {
+            MEM(u16, r + R_LAST_FILE) = (u16)MEM(s16, r + R_ANIM_FILE);
+            MEM(s16, r + R_ANIMATION) = want; MEM(s16, r + R_FRAME) = 0;
+        } else if (restart[a]) {
+            MEM(s16, r + R_FRAME) = 0; stream_file[a] = -1;
+        }
+        restart[a] = 0;
+        s32 file = func_800E609C(r, MEM(s16, r + R_ANIMATION));
+        MEM(s16, r + R_ANIM_FILE) = (s16)file;
+        MEM(s16, r + R_LENGTH) = (s16)sim_frames(file);
+        if (MEM(s16, r + R_LENGTH) < MEM(s16, r + R_FRAME)) MEM(s16, r + R_FRAME) = 0;
+        func_80012130(a, file, MEM(s16, r + R_FRAME), r + A_X, 0, MEM(s8, r + R_DRIVE_FLAG), 0, 0);
+        MEM(s16, r + R_FRAME) = (s16)(MEM(s16, r + R_FRAME) + 1);
+        if (show_bodies) {
+            float cx = 0, cz = 0;
+            for (int k = 0; k < NB; k++) {
+                u32 b = BONES + 0xB24u * (u32)a + 124u * bone_ids[k];
+                cx += MEM(float, b + 0x54u); cz += MEM(float, b + 0x5Cu);
+            }
+            printf("B %d %d %.2f %.2f\n", frame_no, a, cx / NB, cz / NB);
+        }
+    }
+}
+static Anim seen_anim[4];
+static u16 seen_cost[4];
+static void note_m4(void) {
+    for (int a = 0; a < 4; a++) {
+        if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || anims[a].hold != seen_anim[a].hold)))
+            printf("OV %d %d %d %d %d\n", frame_no, a, anims[a].on, anims[a].on ? anims[a].value : 0, anims[a].on ? anims[a].hold : 0);
+        seen_anim[a] = anims[a];
+        u16 c = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
+        if (c != seen_cost[a]) { printf("COST %d %d %d\n", frame_no, a, c); seen_cost[a] = c; }
+    }
+}
 
 /* (milestone 3) The calls MUSIC makes: logged. The exe's player: a theme file for the IDs "T" names (only asked: on = 2) */
 int recomp_arcade_entrance_media(u32 id, u32 variant, int on) {
@@ -222,6 +355,7 @@ static s32 run(s32 pos) {
             MEM(u16, ONSCREEN) |= (u16)(1u << lo);
             MEM(s16, ACTOR_ANIM + 2u * lo) = (s16)(prm & 0xFF);
             I32(ACTOR_MARK, lo) = (s32)(prm >> 8);
+            restart[lo] = 1;                             /* (milestone 4: run_scene_commands' actor_stream_restart) */
             I32(PHASES, lo) = 0; I32(LEG, lo) = 0;
             kind = W_ACTOR; wait_actor = (int)lo;
             if (flags_of[i] & 1) {                       /* an entrance: the game's own (seq 0x2B), 60 frames here */
@@ -276,6 +410,14 @@ static void play(s32 start) {
     MEM(s16, SCENE_SONG) = 0;                            /* (the scene's set-up: lifted.cpp case 41) */
     s16 song = 0, playing = 0;
     for (int a = 0; a < 4; a++) I32(WALK_STATE, a) = -1;
+    for (int a = 0; a < 4; a++) {                        /* (milestone 4: built models, nothing played yet) */
+        u32 r = RECS + 0x318u * (u32)a;
+        MEM(s16, r + R_LOADED) = (s16)(0x100 + a); MEM(s16, r + R_LOADING) = 0; MEM(s32, r + R_DRAW) = 4;
+        MEM(s16, r + R_ANIMATION) = -1; MEM(s16, r + R_ANIM_FILE) = 0x2DDE; MEM(s16, r + R_FRAME) = 0;
+        MEM(u8, r + R_DRIVE_FLAG) = 2; restart[a] = 0; stream_file[a] = -1;
+        MEM(u16, MEN_COSTUMES + 2u * (u32)a) = (u16)(a == 1 ? 1 : 0); seen_cost[a] = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
+    }
+    MEM(s32, CAST_VALUES) = MEM(s32, CAST_VALUES + 4) = MEM(s32, CAST_VALUES + 8) = MEM(s32, CAST_VALUES + 12) = 0;
     MEM(u32, CHANNELS) = SIM_CHANNELS; MEM(s32, N_CHANNELS) = 16;
     for (int k = 0; k < 16; k++) channel_set(k, 0);
     channel_set(0, 900); MEM(s32, AMBIENT_HANDLE) = 900; MEM(s16, AMBIENT_LEVEL) = 0x80; MEM(s32, MUSIC_HANDLE) = 0;
@@ -291,7 +433,9 @@ static void play(s32 start) {
         MEM(s16, SCRIPT_POS) = (s16)pos;
         u32 before = MEM(u32, SHOT);
         MEM(float, 0x80104490u) = -12345.0f;
+        show_cast();
         nmu_on_scene_stage(0);
+        note_m4();
         if (MEM(s16, SCENE_SONG) != song) { song = MEM(s16, SCENE_SONG); printf("SONG %d %d\n", frame_no, song); }
         if (song > 0 && song != playing) {               /* play_scene_music: a new song, a new handle */
             playing = song; channel_set(1, next_handle); MEM(s32, MUSIC_HANDLE) = next_handle++;
@@ -323,6 +467,7 @@ static void play(s32 start) {
             if (pos < 0) break;
         }
         if (order == 0) update_wrestlers();
+        draw_wrestlers();
         for (int a = 0; a < 4; a++)
             if (((MEM(u16, ONSCREEN) >> a) & 1) && I32(WALK_STATE, a) > 0)
                 printf("F %d %d %.2f %.2f %.2f %d %d %d\n", frame_no, a, REC(a, 0x254, float), REC(a, 0x258, float),
@@ -355,6 +500,9 @@ int main(int argc, char** argv) {
         else if (kind[0] == 'D' && fscanf(f, "%lu", &a) == 1) a_delay = (int)a;
         else if (kind[0] == 'N' && fscanf(f, "%lu %lx", &a, &b) == 2 && a < 4) MEM(u16, CAST + 2u * (u32)a) = (u16)b;
         else if (kind[0] == 'T' && fscanf(f, "%lx", &a) == 1 && a < 0x1000) has_theme[a] = 1;
+        else if (kind[0] == 'P' && fscanf(f, "%lu", &a) == 1) pair_shared = a == 0;
+        else if (kind[0] == 'H' && fscanf(f, "%lu", &a) == 1) mirror_side = (int)a;
+        else if (kind[0] == 'K' && fscanf(f, "%lu", &a) == 1) show_bodies = (int)a;
         else if (kind[0] == 'S' && fscanf(f, "%lu", &a) == 1) play((s32)a);
         else { fprintf(stderr, "bad line\n"); return 2; }
     }

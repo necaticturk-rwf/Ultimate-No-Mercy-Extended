@@ -385,7 +385,14 @@ WALK / FOLLOW, and the entrance options and limits in [directing/NMU_DIRECTING_R
 §2.2–2.3. A seamless stage→ramp→ring walk is not feasible now (separate sets, unknown ramp geometry): TV cuts instead.
 Tested in the game with good results (2026-12-17). **Milestone 3.1** added the game's crowd reactions at a set time and
 level and the levels of the game's song and the crowd loop (CROWD, MIX; reference §2.4); a folder theme file's volume
-stays unsupported. Not yet heard in the game.
+stays unsupported. Verified in the game (2026-12-17).
+
+**Milestone 4 (2026-12-17)** took up priority 8 and part of 7: any of the game's animation files on a scene wrestler
+(ANIM: hold, loop, delay, release), two-man moves with both bodies aligned (MOVE: Stunner, Rock Bottom, clothesline,
+suplex), knockdowns, staying down and get-ups without a teleport, and the game's carried belt (BELT); reference §2.5.
+Deferred to **M4.1**: a belt in the hand or raised overhead (needs re-parenting), chairs and other objects (a safe
+object-kind catalogue first: an unloaded pool can crash), moves whose files are unknown (the Chokeslam). Emotional
+reaction animations: a later milestone, on NMU's request. Not yet seen in the game.
 
 ## 8. Evidence gaps
 

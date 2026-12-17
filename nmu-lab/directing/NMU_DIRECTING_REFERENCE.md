@@ -1,7 +1,7 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.3.1, milestone 3.1) için: komutlar (M1: POS, FACE, CAM;
-M2: WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX), giriş ve yayın kuralları, koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (0.4.0, milestone 4) için: komutlar (M1: POS, FACE, CAM;
+M2: WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX; M4: ANIM, MOVE, BELT), giriş ve yayın kuralları, koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları,
 konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak kod, JSON ve oyun içi diyaloglar özgün dillerinde bırakıldı.
 
 ## 0. Doğrulama durumu
@@ -17,12 +17,14 @@ konuşmacı/dinleyici animasyon kuralları ve çalışan JSON örnekleri. Kaynak
 | M2: WALK, TURN, GLIDE, ORBIT, FOLLOW | **Oyunda doğrulandı** (M2 testi, 2026-12-17, kullanıcı raporu: yürüyüşler, dönüşler, kamera hareketleri ve takip doğal; sorun yok). Ayrıca kaynak + kare kare statik simülasyon |
 | M3: MUSIC, yönetilen giriş, promo kesintisi (§2.2, §2.3) | **Oyunda olumlu test edildi** (M3 testi, 2026-12-17, kullanıcı raporu ve sesli kayıt: girişler, promo kesintisi ve sahne geçişleri iyi çalışıyor; müzik başladı, kesmelerde sürdü, kısılarak bitti). Tek düzeltme isteği ses dengesiydi → M3.1. Tema dosyalı güreşçi bu testte yoktu (yalnızca statik) |
 | Sahne setinde (`place stage`) POS, WALK, FOLLOW | M3 testinde kullanıldı, **sorun bildirilmedi**. Setin sınırları ölçülmedi (§3.1) |
-| M3.1: CROWD, MIX, sessiz bekleme (§2.4) | Kaynak kod + statik denetim (çağrıların sırası, zamanı ve düzeyi). **Oyunda doğrulanmadı**: ses dengesinin ve seyirci tepkisinin nasıl duyulduğu henüz test edilmedi |
+| M3.1: CROWD, MIX, sessiz bekleme (§2.4) | **Oyunda doğrulandı** (M3.1 testi, 2026-12-17, kullanıcı raporu: "Sonuç gayet başarılı"; Austin'in müziği önce net, seyirci tepkisi sonra). Tepki numaralarının türleri hâlâ bilinmiyor (R30; M4 seyirci testi) |
+| M4: ANIM, MOVE, BELT (§2.5) | Kaynak kod + statik denetim (iki derleyici, kare kare simülasyon: her komut bir kez ve doğru karede, gövde sıçraması yok, ikili hareketin gövdeleri 73,5 birim arayla başlıyor, yerde kalan güreşçi kıpırdamıyor, kemer bitleri ve modeli). **Oyunda doğrulanmadı**: Stunner'ın, yerde kalmanın, kalkışın ve kemerin nasıl göründüğü henüz test edilmedi |
 
 ## 1. Kurulum
 
-`NMU-Directing-M3.1.zip` içindeki `1 - Install NMU Directing.bat` iki dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`) ve demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M3.1). Eklenti yoksa ya da bir
+`NMU-Directing-M4.zip` içindeki `1 - Install NMU Directing.bat` üç dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`), demo hikâye (`stories\nmu_m1_directing_demo.json`; ad aynı kaldı, içerik M4) ve seyirci
+tepkisi testi (`stories\nmu_m4_crowd_test.json`). Eklenti yoksa ya da bir
 komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 
 ## 2. Komutlar (tam biçim)
@@ -43,6 +45,9 @@ yedeğidir.
 | MUSIC (M3) | `7E000900` | güreşçi (0–3: onun giriş müziği başlar; −1: müzik durur), kısma süresi (kare, 0–600; yalnızca durdururken) (2 değer) | beklemeyen sıradan bir adımın hemen arkasına; önerilen `{"raw": "5B000000"}` (§2.2) |
 | CROWD (M3.1) | `7E000A00` | tepki (69–88), düzey (0–128; 0: oyunun düzeyi), gecikme (kare, 0–600) (3 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.4) |
 | MIX (M3.1) | `7E000B00` | müzik düzeyi (−1: dokunma, 0: oyunun düzeyi, 1–256), seyirci döngüsü düzeyi (−1, 0, 1–128) (2 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.4) |
+| ANIM (M4) | `7E000C00` | güreşçi (0–3), animasyon (1737–9458: dosya 10000 + değer; −9: oyunun "bir sonraki" animasyonu; 0: sahnenin kendi animasyonuna dönüş), bitiş (1: son karede kal, 0: döngü), gecikme (kare, 0–600) (4 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
+| MOVE (M4) | `7E000D00` | saldıran (0–3), alan (0–3), saldıranın animasyonu, alanın animasyonu (1737–9458), bitiş (0/1) (5 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
+| BELT (M4) | `7E000E00` | güreşçi (0–3), kemer (0–8: oyunun taşınan kemeri; −1: kemer yok) (2 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
 
 **Yön değerleri (POS, FACE, WALK, TURN):** derece (0–359). **1000–1003** = sahnedeki 0–3 numaralı güreşçiye doğru
 (o anki konumuna göre hesaplanır; eklenti M2). WALK'ta **−1** = yürüdüğü yöne bakmaya devam.
@@ -230,6 +235,95 @@ döngüsünü oyunun düzeyine döndürür ve `{"wait": 120}` oyunun kendi tepki
   olmadığı oyunda denenmedi: **160–176 ile başla.**
 - **R32:** Klasördeki tema dosyası çalarken MIX'in müzik değeri etkisizdir (R25); seyirci değerleri çalışır.
 - **R33:** Aynı anda en fazla 4 gecikmeli CROWD bekleyebilir; fazlası yok sayılır.
+
+## 2.5 Animasyonlar, ikili hareketler ve kemer (M4)
+
+**Nasıl çalışır (KAYNAK).** Sahnedeki güreşçinin animasyonu her karede yeniden seçilir: `show_scene_cast` sahne
+animasyonunu `scene_cast_values`'a (0x80104CD8) yazar, `start_actor_animation` farklıysa onu 0. kareden başlatır,
+`pose_and_light_scene_actor` dosyayı oynatır ve sonunda başa sarar (lifted.cpp:74443, 177615–177727). ANIM bu değeri
+her karede kendi değeriyle değiştirir; "son karede kal" kareyi son karede tutar. Animasyon numarası 0x2DD9–0x4C02
+arasındaysa oyun **o dosyayı** doğrudan oynatır (`actor_animation_file`), yani oyunun maçta kullandığı her hareket dosyası
+sahnede oynatılabilir. Sahne, sürücüye "yerinde tut" bayrağı vermez: hareketin yer değiştirmesi dosyanın içindedir.
+Bir animasyon bitip başkası başladığında eklenti yeni dosyanın 0. karesini çizimden önce oyunun kendi sürücüsüyle
+hesaplar ve güreşçinin yerini kemikleri olduğu yerde kalacak biçimde kaydırır. Bu yüzden animasyon sonunda **ışınlanma
+olmaz**. Yere yatan bir gövdede yönü de korur. Oyunun sürücüsü yeni animasyonun ilk 5 karesinde pozu yumuşatır
+(`settle_keys`, arcade_bones.cpp).
+
+- **ANIM** – bir güreşçiye bir animasyon dosyası. Değer = dosya − 10000 (onluk): 0x37EE = 14318 → `4318`.
+  - `−9`: oyunun, güreşçinin son animasyonunun bitiş pozundan sonra oynattığı animasyon (tablo 0x800F62C0; ör. yerden
+    kalkış). KAYNAK, **oyunda denenmedi**; tablo ROM verisinde, hangi dosyayı seçeceği bilinmiyor.
+  - `0`: güreşçiyi sahneye geri verir; sahnenin kendi animasyonu (son aktör adımındaki, ör. `stand`) kaldığı yerden döner.
+  - Gecikme: komutun adımı çalıştıktan sonra beklenecek kare (aynı anda en fazla 4 gecikmeli ANIM).
+- **MOVE** – iki kişilik hareket: iki dosya aynı karede başlar. Alanın yeri: eklenti 0. karede iki olasılığı da oyunun
+  sürücüsüyle dener ve gövdeler ayrık kalanı seçer:
+  - ortak başlangıç noktası: alan, saldıranın yerinde ve yönünde (repo'daki `native_test` böyle oynatır);
+  - kendi başlangıç noktası: alan, saldıranın 73,5 birim önünde, ona dönük (önden kilitlenme mesafesi).
+- **BELT** – güreşçinin vücuduna oyunun girişlerde taşınan kemerini bağlar (`set_belt_model`, gövde düğümü 3; kostüm
+  bitleri `scene_men_costumes`). Modeli henüz yüklenmemişse oyun, modeli kurarken takar. `−1` kemeri kaldırır.
+  - Kemer `0` büyük olasılıkla WWF şampiyonluk kemeri (`set_belt_carrier` 0'ı bazı güreşçiler için 7 ve 8'e çevirir, KAYNAK).
+  - 1–8'in hangi kemer olduğu **bilinmiyor**.
+  - Kemerin belde mi omuzda mı göründüğü **oyunda görülecek**.
+
+**Bilinen animasyon dosyaları** (değer = dosya − 10000):
+
+| Hareket | Saldıran | Alan | Kaynak |
+|---|---|---|---|
+| Stone Cold Stunner | `4318` (0x37EE) | `4319` (0x37EF) | DOCUMENTED (`native_test/tools/export.py:20`, oyunun hareket kayıtlarından) + Snapshot 1 (sahne ID 32/33) |
+| Rock Bottom | `4330` (0x37FA) | `4331` (0x37FB) | DOCUMENTED (export.py) |
+| Clothesline | `3381` (0x3445) | `3383` (0x3447) | DOCUMENTED (export.py) |
+| Suplex | `3235` (0x33B3) | `3237` (0x33B5) | DOCUMENTED (export.py; alanın dosyası +2) |
+| Yumruk / darbe alma | `5044` (0x3AC4) | `5031` (0x3AB7) | DOCUMENTED (export.py); ikili dosya değil: iki ayrı ANIM |
+| Tekme | `6867` (0x41E3) | – | DOCUMENTED (export.py) |
+| Yerden kalkış | `2153` (0x2F79), `2158` (0x2F7E) | – | DOCUMENTED (export.py; `native_test` ikili hareketten sonra 2153'ü oynatır) |
+| Düşme / yerde | sahne ID 29 (0x3121) / 30 (0x3127) | – | Snapshot 1 (oyunun sahne animasyonları: `do` ile) |
+| Duruş / yürüyüş / koşu | `1737` / `1752` / `7523` | – | DOCUMENTED (export.py) |
+| Chokeslam | **bilinmiyor** | **bilinmiyor** | Hareket numarası belli (Huge Chokeslam 1520, `mod/NOTES.md`), dosyaları ROM'daki hareket kayıtlarında |
+
+```json
+{"raw": "5B000000"}, {"raw": "7E000D00"}, {"raw": "7C000001"}, {"raw": "7C000000"}, {"raw": "7C004318"}, {"raw": "7C004319"}, {"raw": "7C000001"},
+{"wait": 180},
+{"raw": "5B000000"}, {"raw": "7E000C00"}, {"raw": "7C000001"}, {"raw": "7C000000"}, {"raw": "7C000000"}, {"raw": "7C000000"},
+{"wait": 150},
+{"raw": "5B000000"}, {"raw": "7E000C00"}, {"raw": "7C000000"}, {"raw": "7C002153"}, {"raw": "7C000001"}, {"raw": "7C000000"},
+{"wait": 130},
+{"raw": "5B000000"}, {"raw": "7E000C00"}, {"raw": "7C000000"}, {"raw": "7C000000"}, {"raw": "7C000000"}, {"raw": "7C000000"},
+{"who": "rck", "do": "walk", "mark": 9, "wait": true}, {"raw": "7E000500"}, {"raw": "7C001001"}
+```
+
+Sırasıyla:
+1. Austin (1) Rock'a (0) Stunner yapar; ikisi de son karede kalır.
+2. 3 saniye sonra Austin sahneye geri verilir (ayakta durur).
+3. 2,5 saniye sonra Rock kalkış animasyonunu oynar.
+4. Rock geri verilir ve kalktığı yerde Austin'e döner (TURN, §2.1).
+
+**Animasyon kuralları:**
+- **R34:** ANIM ya da MOVE bir güreşçide oynarken, `ANIM güreşçi 0` onu geri verene kadar **o güreşçiyi adlandıran
+  hiçbir aktör adımı** yazma (`who` + `do`, `say` ile `who`). Bir aktör komutu oyunun animasyonunu yeniden başlatır
+  (`actor_stream_restart`).
+- **R35:** Biri animasyondayken `place`, `if` ve anlatıcı balonu (`who`'suz `say`) yazma: derleyici bunlardan sonra
+  herkese aktör komutu yazar. Hareketten önce konuşan her güreşçiyi `{"who": X, "do": "stand"}` ile bitir.
+  `check.py` bunu denetler.
+- **R36 – MOVE'dan önce:** iki güreşçiyi **merkezden merkeze ~74 birim** arayla, yüz yüze koy (ör. x = −40 ve 34; TURN
+  1000+n). Alanın gövdesi saldıranın 73,5 birim önünden başlar; başka bir yerde duruyorsa ilk karede oraya sıçrar.
+  R9'un 110–120 birimi yalnız konuşma içindir; hareketten önce yaklaştır (WALK).
+- **R37:** Yere düşüren hareketlerde alana `bitiş 1` ver: hareket bitince yerde kalır. Kaldırmak için kalkış dosyası
+  (2153) ya da `−9`, sonra `ANIM güreşçi 0`.
+- **R38:** Süreler oyun karesidir (60 kare ≈ 1 sn). Eklenti bir dosyanın kaç kare sürdüğünü önceden bilmez. Hareketin
+  bitmesini `wait` ile bekle; Stunner için 180 kare önerilir, gerçek uzunluğu oyunda görülecek.
+- **R39:** Geri verilen güreşçinin yeri **gövdesinin bıraktığı yerdir**, POS'taki yer değil. Sonra TURN ve WALK kullan,
+  çünkü ikisi de durduğu yerden başlar. POS onu eski yerine ışınlar; POS'u yalnız bir kamera kesmesinde kullan.
+- **R40:** Senkron vuruş için iki ayrı ANIM ve gecikme kullan. Örnek: saldırana `5044` gecikme 0, alana `5031`
+  gecikme 10–15. Gecikme değeri tahmin, oyunda ayarlanacak.
+- **R41:** Kemer hareketler boyunca vücutta kalır. Kemeri **elde tutmak ya da havaya kaldırmak M4'te yok**: kemerin elin
+  düğümüne bağlanması gerekir → M4.1.
+- **R42:** Sandalye ve diğer objeler M4'te yok → M4.1. Oyun objeyi `item_flags` ile ele bağlar, ama menü tarafı yalnız
+  bazı obje havuzlarını yükler. Yüklenmemiş bir havuzdaki obje oyunu çökertebilir (`attach_part_mesh_from_pool`
+  denetim yapmaz, KAYNAK). Bilinenler: 7 mikrofon, 28 içecek; sandalyenin numarası bilinmiyor. Mikrofon zaten oyunun
+  `mic` animasyonuyla geliyor.
+
+**Seyirci tepkisi testi (R30 için):** `stories/nmu_m4_crowd_test.json` ("NMU M4 CROWD TEST"). Seyirci döngüsünü kısar
+(MIX 24), sonra her balonda tek bir tepki çalar: balon açıldıktan 20 kare sonra, oyunun düzeyinde, 69'dan 88'e. Kayıtta
+her numaranın türü (alkış, yuhalama, "oooh", tezahürat vb.) not edilir ve R30 güncellenir.
 
 ## 3. Koordinat sistemi
 
@@ -431,7 +525,12 @@ Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (
 
 ### 7.5 Tam demolar
 
-- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M3.1**, şu anki, canon dışı): M3 demosu, ses dengesiyle.
+- `nmu-lab/directing/stories/nmu_m1_directing_demo.json` (**M4**, şu anki, canon dışı): The Rock kemerle ringde promo
+  yapar (BELT), Austin'in müziği (MUSIC + MIX + CROWD) ve köşeden Rock'ın önüne yürüyüşü (FOLLOW), yüz yüze diyalog,
+  Stunner (MOVE), Rock yerde kalır, Austin geri verilir, Rock kalkar (ANIM 2153) ve Austin'e döner, oyunun geniş çekimi.
+  §2.5 bu demodan.
+- `nmu-lab/directing/stories/nmu_m4_crowd_test.json`: seyirci tepkileri 69–88, tek tek (§2.5).
+- M3.1 demosu (oyunda doğrulandı): git geçmişinde, commit `d41d2b2`. Ses dengesiyle M3 demosu:
   Vince'in oyunun kendi girişi, ringde müziğin kısılması ve push-in promo, Austin'in müziğiyle kesinti (MIX + CROWD +
   sessiz beklemeler), tepki çekimi + TURN, sahnede `tron` ve yürüyüş, ringde yürüyüş, ikili çekim, müziğin kısılması,
   diyalog. §2.2–§2.4 bu demodan.
@@ -442,6 +541,8 @@ Vince kamera kesmesiyle aynı anda 45°'ye döner; konumu POS'taki gibi kalır (
 ## 8. Henüz yok (sonraki milestone'lar)
 
 Aynı anda birden çok yürüyüş, yükseklik değişen yollar (ring–zemin, rampa), kesintisiz sahne → ring yürüyüşü, tema
-dosyasının ses düzeyi, seyirci tepkilerinin türleri (R30), oyunun kendi girişinde özel kamera, 4'ten fazla kişi, aksesuar ve kemerler, yeni mekânlar, yeni animasyon
-dosyaları. Yol haritası:
+dosyasının ses düzeyi, seyirci tepkilerinin türleri (R30), oyunun kendi girişinde özel kamera, 4'ten fazla kişi, yeni mekânlar, yeni animasyon
+dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer objeler (güvenli bir obje kataloğu testiyle),
+Chokeslam gibi dosyası bilinmeyen hareketler. Duygusal tepki animasyonları (şaşırma, öfke, alay, alkış) sonraki bir
+milestone'da. Yol haritası:
 `nmu-lab/RESEARCH_REPORT.md` §7.
