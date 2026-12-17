@@ -192,6 +192,14 @@ aimed at a set that is not loaded.
 * The projection is fixed in the game's camera set-up: `guPerspectiveF` with field of view 33.0, aspect 4/3, near 16,
   far 8192 (`libs/AkiMods/mods/camera/README.md`, "How it works", for No Mercy `func_8000E098`). **[DOCUMENTED]**
   There is no scene command for field of view or zoom. **[NOT SUPPORTED]**
+  The scene camera uses it too: `apply_menu_camera` with `menu_camera_fov` 33 (`0x800F5590`). The picture is
+  0.59 × the distance high and 0.79 × the distance wide. **[SOURCE VERIFIED, 2026-12-17]** (The comment at
+  `mod/src/tron.c:801`, "1.96 x the distance", does not match it; milestone 1.1 used that figure and failed.)
+* **The scene camera's x is the mirror of the scene marks' x.** `frame_scene_shot` aims the game's shots at minus
+  each actor's x (`lifted.cpp`, `var_f24 -= sp10`); the camera table's close shots of the off-centre marks 4, 5 and
+  7 fit only that way (snapshot 1); the M1.1 recording matches it. **[SOURCE VERIFIED + in-game evidence]**
+* A standing wrestler is about 180 units tall (ring floor y 90): the game's close shots aim 146–167 above the floor,
+  and the M1.1 recording's known shots agree. **[estimate from evidence]**
 * The arena-entrance close-up camera sits at about (±215, 320, −1120) looking at the origin
   (`mod/gen/arenas_entrance.py`, docstring). This is the entrance close-up, not a backstage scene. **[DOCUMENTED]**
 

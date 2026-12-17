@@ -182,6 +182,7 @@ def model(ws, starts, flags):
                 b = block(ws, shot + 1)
                 if b and b[0] == 2:
                     e, l = b[1][:3], b[1][3:]
+                    e, l = (-e[0], e[1], e[2]), (-l[0], l[1], l[2])   # the camera's x mirrors the marks' (nmu_directing.c take_shot)
                     d = [l[k] - e[k] for k in range(3)]
                     n = math.sqrt(sum(c * c for c in d))
                     out.append("SHOT %d custom eye %d %d %d dir %s" % (pos, e[0], e[1], e[2],
@@ -279,7 +280,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M1.1: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M1.2: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad

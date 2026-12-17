@@ -358,7 +358,8 @@ this fork**. Both story compilers are inside the program: the game compiles stor
    **Built (2026-12-16): [directing/README.md](directing/README.md)** (POS, FACE, CAM). In-game (2026-12-17): the add-on
    loads, but M1's hooks never ran — 0.87.0's converted scene code calls functions directly, so a hook runs only at a
    place compiled into `lifted_changed.inc` `lift_hook_places` (SOURCE VERIFIED; log: hooks left to the live
-   recompiler). **M1.1** hooks two such places (`NMU-Directing-M1.1.zip`); REQUIRES IN-GAME TEST (TEST_PLAN §9.0).
+   recompiler). **M1.1** hooks two such places: they ran in the game, but its shots were planned with a wrong lens and
+   x axis (CAMERA_REFERENCE §4). **M1.2** fixes both (`NMU-Directing-M1.2.zip`); REQUIRES IN-GAME TEST (TEST_PLAN §9.0).
    Later steps can only hook listed places, or the places the main mod already hooks.
 2. **Step 2 — priorities 4 and 5.**
 3. **Step 3 — priorities 7 and 8** (catalogue first; the new-animation spike decides 8c).

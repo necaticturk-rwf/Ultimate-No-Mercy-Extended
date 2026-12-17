@@ -59,7 +59,7 @@ static void frame_start(s32 pos) {
     u32 after = MEM(u32, SHOT);
     if (!(before & 0x100u) && after == 0x100u) {
         float e[3], l[3];
-        for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k); l[k] = MEM(float, 0x8010449Cu + 4u * k); }
+        for (u32 k = 0; k < 3; k++) { e[k] = MEM(float, 0x80104490u + 4u * k) + 0.0f; l[k] = MEM(float, 0x8010449Cu + 4u * k) + 0.0f; }   /* (+ 0: no "-0" in the trace) */
         printf("SHOT %d custom eye %.0f %.0f %.0f dir %.4f %.4f %.4f\n", pos, e[0], e[1], e[2],
                (l[0] - e[0]) / 500.0f, (l[1] - e[1]) / 500.0f, (l[2] - e[2]) / 500.0f);
     } else if (!(after & 0x100u)) {

@@ -1,4 +1,4 @@
-NMU DIRECTING - MILESTONE 1.1
+NMU DIRECTING - MILESTONE 1.2
 =============================
 
 An add-on mod for Ultimate No Mercy 0.87.0 (Windows). It adds three directing commands to Story Mode, written in the
@@ -15,22 +15,29 @@ STATUS: built and checked automatically on GitHub (both 0.87.0 story compilers, 
 compiled commands, 93 existing stories unchanged, both hooks at places compiled into 0.87.0). NOT YET SEEN IN THE GAME.
 Nothing here is verified in-game until you have played the demo.
 
-WHAT CHANGED SINCE MILESTONE 1: the M1 add-on loaded but its hooks were never called (0.87.0 runs the scene code as
-converted C++, which calls those two functions directly; see section 4). So the M1 recording showed only the fallback:
-the four wrestlers on the ring's ordinary spots, 70-100 units apart, and the game's own shots. M1.1 hooks two places
-that 0.87.0 does call, and its demo uses a new layout (Vince facing the other three, who stand 106 units apart on an
-arc) and new shots that show faces.
+WHAT CHANGED:
+  M1    the add-on loaded but its hooks were never called (section 4). The recording showed only the fallback.
+  M1.1  the hooks ran (log: "0 hook(s) left to the live recompiler"), but every custom shot was far too close and on
+        the wrong side, for two reasons found in the game's code:
+          * the lens: the scene camera is 33 degrees high, 4:3 (apply_menu_camera, menu_camera_fov 33). The picture is
+            0.59 x the distance high and 0.79 x the distance wide. M1.1 was planned for a lens 2.5 times wider.
+          * the x axis: the scene camera's x is the mirror of the marks' x (frame_scene_shot aims at minus each
+            actor's x). M1.1 put the camera at +x when it meant -x.
+        A standing wrestler is also about 180 units tall, not the 120 M1.1 assumed.
+  M1.2  CAM now takes the same coordinates as POS (the add-on mirrors x for the camera). The demo's shots are planned
+        with the game's lens, and it starts and ends on the game's own wide shot, so positions and facings can be
+        judged without any custom camera.
 
 
 1. INSTALL (Windows)
 --------------------
 
-1. Unzip NMU-Directing-M1.1.zip into your Ultimate No Mercy folder (the folder with "Ultimate No Mercy.exe").
+1. Unzip NMU-Directing-M1.2.zip into your Ultimate No Mercy folder (the folder with "Ultimate No Mercy.exe").
 2. Double-click "1 - Install NMU Directing.bat".
    It copies two files:
      assets\mods\nmu_directing.nrm         the add-on (the game copies it into its mods folder when it starts)
      stories\nmu_m1_directing_demo.json    the demo story
-   Nothing else is touched: no save, no setting, no story of yours. Over M1 it simply replaces both files.
+   Nothing else is touched: no save, no setting, no story of yours. Over M1 / M1.1 it simply replaces both files.
 
 To remove:
   "2 - Remove the add-on only.bat"   the demo stays and plays its fallback (the game's own marks and shots)
@@ -42,25 +49,20 @@ To remove:
 
 T1  Start the game. It should start as usual.
 T2  Play one of your own existing stories for a minute. It should play as before.
-T3  Story Mode -> "NMU M1.1 DIRECTING DEMO" (pick any wrestler). Each speech bubble starts with a code
-    (M1.1-1 ... M1.1-6). Seen from the hard camera, Vince stands on the left facing right; Austin (near the camera),
-    The Rock (middle) and Chyna (far side) stand on an arc on the right, facing Vince. Nobody should overlap anybody.
-    What the add-on should do:
-      M1.1-1  wide shot from the hard-camera side, a little left: all four, the three faces toward the camera,
-              Vince side-on.
-      M1.1-2  close shot of Vince from the front.
-      M1.1-3  Vince has turned to Austin: a lower shot from the hard-camera side, all four in view, Vince and
-              Austin facing each other, both three-quarter to the camera.
-      M1.1-4  close shot of The Rock from the front (Austin may show at the edge). Off screen, Vince turns back
-              to the three.
-      M1.1-5  Chyna and The Rock face each other, seen side-on from outside the ropes, above the top rope.
-      M1.1-6  high wide shot: Chyna and The Rock face Vince again.
-    No wrestler should jump, slide or turn while a shot is on screen: every turn happens on a camera cut.
-    Without the add-on the same story shows the four on the ring's ordinary spots with the game's own shots.
+T3  Story Mode -> "NMU M1.2 DIRECTING DEMO" (pick any wrestler). Each speech bubble starts with a code.
+    The layout, seen from the game's wide shot: Vince on the left, facing right toward the other three; Austin,
+    The Rock and Chyna on a shallow arc to his right (Austin nearest him, Chyna at the far right), each facing Vince.
+    About 120-145 units (two-thirds of a wrestler's height) between neighbours; nobody should touch anybody.
+      M1.2-1  THE GAME'S OWN wide shot (it glides for 3 seconds first). Judge positions and facings here.
+      M1.2-2  custom wide from the hard-camera side, lower and closer: all four from head to toe.
+      M1.2-3  medium two-shot of Vince and Austin, from the knees or thighs up, facing each other.
+      M1.2-4  upper-body close-up of Vince, from his front-left.
+      M1.2-5  back to the game's own wide shot. M1.2-END, then the match.
+    The match after the demo is a normal match with no set result: quit the game there if you like.
 T4  (optional) Run "2 - Remove the add-on only.bat", play the demo again, then "1 - Install NMU Directing.bat".
 
 Afterwards please send:
-  * the recording, or a few words per code (M1.1-1 ... M1.1-6): right place? right facing? right camera?
+  * the recording, or a few words per code (M1.2-1 ... M1.2-5): right place? right facing? right camera?
   * the game's log file NoMercyRecompiled.log (in %LOCALAPPDATA%\NoMercyRecompiled, or in the game folder if you
     use portable.txt). It shows whether the add-on loaded. It may contain your Windows user name in folder paths.
 
@@ -110,17 +112,22 @@ Rules:
       commands in both branches (the add-on could pick the wrong one).
   R8  Give each wrestler his own fallback mark. The add-on places a wrestler by changing his mark for one frame, so
       two wrestlers on one mark at the same moment would share a place.
-  R9  Keep wrestlers about 100 units or more apart (centre to centre): a wrestler is about 40 units wide and 120 tall.
+  R9  Keep wrestlers about 110 units or more apart (centre to centre): a wrestler is about 60 units wide and 180 tall.
       Turn a wrestler (FACE) right after a camera step, so the turn happens on the cut.
 
 Coordinates (from the game's own ring marks, snapshot 1; units are the game's):
-  * y is up. The ring floor is y 90. The ropes are about 190 from the centre; the corners near (+-180, +-180).
+  * y is up. The ring floor is y 90. Inside the ropes |x| and |z| are below 205.
   * Facing in degrees: 0 = toward +z, 90 = toward +x, 180 = toward -z, 270 = toward -x.
     To face a point: facing = atan2(dx, dz) in degrees, dx and dz from the wrestler to the point.
   * The game's own wide shot looks from -z toward +z, with the entrance stage behind the ring; in it +x is on the
     right (checked against the game's ring marks in the M1 recording).
-  * Camera heights in the demo are estimates (a standing wrestler's face near y 195, chest near y 175, in the ring).
-    The lens shows about 2 units of width per unit of distance. Adjust by eye.
+  * CAM uses these same coordinates (the add-on mirrors x into the camera's own, see section 4).
+  * The lens: the picture is 0.59 x the distance high and 0.79 x the distance wide (33 degrees, 4:3). So, from a
+    standing wrestler (about 180 tall; chest near y 220, face near y 250):
+      head to toe of a group    distance about 600, from outside the ring, eye y 250, look y 180
+      knees up of two people    distance about 300, eye y 290 (above the top rope when outside the ropes), look y 220
+      upper body of one         distance about 150, eye y 240, look y 245
+    The heights are measured from the M1.1 recording and the game's own close shots, so they are close, not exact.
   * Backstage sets use their own coordinates: the game's marks there (nmu-lab/SNAPSHOT_1_FINDINGS.md section 6) are
     good starting points.
 
@@ -141,5 +148,6 @@ in, the same ones other mods hook:
     and before the frame's scene commands run): the add-on reads the commands about to run, writes each directed place
     into the scene mark that actor command names (the game's own code then puts the wrestler there), and, when a camera
     command has just set a new shot and a CAM follows it, takes the shot with the main mod's own custom-shot writes
-    (story_cam_cut).
+    (story_cam_cut), x mirrored: the game's own shots aim at minus each actor's x (frame_scene_shot), and its close
+    shots of off-centre marks in the camera table (snapshot 1) fit only that way.
 Source: nmu-lab/directing/src/nmu_directing.c. Checks: nmu-lab/directing/tools/check.py.

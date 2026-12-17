@@ -1,4 +1,4 @@
-/* NMU Directing 0.1.1 (milestone 1.1): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.1.2 (milestone 1.2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -29,7 +29,10 @@
  * Wrestlers: just before the commands run, the add-on writes each directed place into the scene mark its actor command
  * names (0x801259AC: s16 x, y, z, facing), so the game's own put_scene_slot_on_mark copies it; the next frame puts the
  * mark back. Camera: when a camera command has just set a new shot and a CAM block follows it, the main mod's own
- * custom-shot writes (story_cam_cut) take the shot instead.
+ * custom-shot writes (story_cam_cut) take the shot instead, with x mirrored into the camera's coordinates.
+ *
+ * The scene camera's lens (apply_menu_camera, menu_camera_fov 33): 33 degrees high, 4:3, so the picture is 0.59 x the
+ * distance high and 0.79 x the distance wide. A standing wrestler is about 180 units tall (floor y 90).
  */
 
 #ifdef NMU_HOST_TEST
@@ -287,8 +290,12 @@ static void take_shot(s32 pos) {
         if ((w & 0xFF000000u) == want && (w & 0xFFFFu) == arg) { found = i; break; }
     }
     Block b;
+    /* CAM is written in the scene marks' coordinates, like POS. The scene camera's x is the mirror of the marks' x:
+     * frame_scene_shot aims the game's own shots at minus each actor's x (lifted.cpp, frame_scene_shot: var_f24 -=
+     * scene_look_point's x), and the game's close shots of off-centre marks fit only that way (camera table, snapshot
+     * 1). Milestone 1.1 passed x unchanged, so its cameras stood on the wrong side of the ring. */
     if (found >= 0 && block_at(found + 1, &b) && b.kind == B_CAM)
-        cam_cut((float)b.v[0], (float)b.v[1], (float)b.v[2], (float)b.v[3], (float)b.v[4], (float)b.v[5]);
+        cam_cut(-(float)b.v[0], (float)b.v[1], (float)b.v[2], -(float)b.v[3], (float)b.v[4], (float)b.v[5]);
 }
 
 /* ---- The two hooks ---------------------------------------------------------------------------------------------- */

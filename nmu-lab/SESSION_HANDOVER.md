@@ -107,7 +107,15 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
-**Milestone 1.1 (2026-12-17) replaces M1.** The user's M1 recording and log: the add-on loaded ("Loading mod
+**Milestone 1.2 (2026-12-17) replaces M1.1.** The user's M1.1 test: the hooks ran (log: "0 hook(s) left to the live
+recompiler"), but every custom shot was a close-up of legs. Causes (source): the scene lens is 33° high, 4:3 (picture
+0.59 × distance high, 0.79 × wide; M1.1 assumed 2.5× wider from a wrong comment in `mod/src/tron.c`), and the camera's
+x mirrors the marks' x (`frame_scene_shot`). M1.2: `take_shot` negates x, so CAM uses POS's coordinates; wrestler
+≈ 180 units tall; demo opens and closes on the game's own wide; its match has no scripted result (the user: no forced
+results in production stories without approval). Release `nmu-directing-m1-2`. A few seconds of garbled picture
+appeared in the M1.1 run's entrance after the scene; cause not found, not seen in M1.
+
+**Milestone 1.1 (2026-12-17) replaced M1.** The user's M1 recording and log: the add-on loaded ("Loading mod
 nmu_directing") but its 3 hooks went to the live recompiler and never ran, because 0.87.0's converted scene functions
 call `func_8010CE9C` / `func_8010DE5C` directly and neither has a compiled place in `lifted_changed.inc`
 `lift_hook_places` (the same failure `tools/lift/lift.py` records for 0.79.0). **Rule for every later step: hook only a
