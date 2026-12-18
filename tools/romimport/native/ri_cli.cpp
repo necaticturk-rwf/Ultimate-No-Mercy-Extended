@@ -54,6 +54,8 @@
 #include <cstdio>
 #include "roster_import.h"
 #include "arena_cli.h"
+#include "nameplates.h"
+#include "plate_preview.h"
 
 using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
@@ -92,6 +94,10 @@ static importer::PolishOptions polish_options(int first, int argc, char** argv) 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
+             "  ri_cli plate-upgrade <game> --confirm\n"
+             "  ri_cli plate-check <rom> | plate-query <game> <arena>\n"
+             "  ri_cli plate-import <game> <rom> (--all | IDs...) --confirm\n"
+             "  ri_cli plate-assign <game> <arena> <ID|wwf> --confirm | plate-undo <game> --confirm\n"
              "  ri_cli arena-scan <game> [--rom file] [--all | IDs...]\n"
              "  ri_cli arena-import <game> [--rom file] (--all | IDs...) --confirm\n"
              "  ri_cli arena-undo <game> --confirm\n"
@@ -112,6 +118,44 @@ int main(int argc, char** argv) {
     std::string cmd = argv[1];
     auto t0 = std::chrono::steady_clock::now();
     try {
+        if(cmd.starts_with("plate-")) {
+            if(cmd=="plate-check" && argc==3) {
+                auto f=plates::source(argv[2]);
+                for(auto& s:plates::shows) {
+                    auto bytes=plates::extract(f,s);
+                    auto preview=plates::preview(s,bytes);
+                    printf("%s %d %zu %s %s\n",s.id,s.arena,bytes.size(),sha256_hex(bytes).c_str(),
+                           sha256_hex(preview).c_str());
+                }
+                return 0;
+            }
+            auto arena=[&] {
+                for(int a=0;a<23;++a) if(std::to_string(a)==argv[3]) return a;
+                fail("Unknown arena");
+            };
+            if(cmd=="plate-query" && argc==4) {
+                int a=arena();
+                try {
+                    auto s=plates::resolve(argv[2],a);
+                    if(s) { plates::load(argv[2],*s); puts(s->id); return 0; }
+                } catch(const std::exception&) {}
+                puts("wwf");
+                return 0;
+            }
+            if(std::string_view(argv[argc-1])!="--confirm") fail("Missing confirmation.");
+            if(cmd=="plate-undo" && argc==4) plates::undo(argv[2]);
+            else if(cmd=="plate-upgrade" && argc==4) plates::upgrade(argv[2]);
+            else if(cmd=="plate-assign" && argc==6) plates::assign(argv[2],arena(),argv[4]);
+            else if(cmd=="plate-import" && argc>=6) {
+                plates::Selection ids;
+                if(argc==6 && std::string_view(argv[4])=="--all") {
+                    for(auto& s:plates::shows) ids.insert(s.id);
+                } else for(int i=4;i<argc-1;++i)
+                    if(!ids.insert(argv[i]).second) fail("Repeated nameplate.");
+                plates::install(argv[2],argv[3],ids);
+            } else fail("Invalid nameplate operation.");
+            return 0;
+        }
         if (cmd.starts_with("arena-")) return importer::arenas::command(argc,argv);
         if (cmd == "roster-scan" && argc == 3) {
             const auto scan = importer::scan_game(argv[2]);

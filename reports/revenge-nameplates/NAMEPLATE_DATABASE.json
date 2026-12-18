@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "game": "WCW/nWo Revenge USA",
+  "sha1": "e1711a2511394b9357b5f1ac8ca5cc17bd674836",
+  "units": "TEX bank indices decimal, rect relative to 160,200 on 320x240",
+  "shows": [
+    {
+      "id": "revenge_nitro",
+      "show": "Monday Nitro",
+      "source_slot": 0,
+      "target_arena": 10,
+      "table_rom": "0x75518",
+      "file": "0x3f",
+      "layers": [
+        {
+          "index": 18,
+          "tile": [
+            64,
+            64
+          ],
+          "rect": [
+            -110,
+            -24,
+            40,
+            40
+          ]
+        },
+        {
+          "index": 19,
+          "tile": [
+            256,
+            16
+          ],
+          "rect": [
+            -70,
+            -24,
+            140,
+            8
+          ]
+        },
+        {
+          "index": 20,
+          "tile": [
+            128,
+            32
+          ],
+          "rect": [
+            -70,
+            -16,
+            140,
+            32
+          ]
+        }
+      ],
+      "bytes": 6288,
+      "tex_sha256": "d7984dafab3621cd7818b71bbb9b670dad14002c580cad1c7020e380ff6c8014",
+      "preview_bgra_sha256": "33fa63afc575d833a15915fed0169b2999b9fb87ac323847ad5f4d90182b72d1",
+      "animation": "fade",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    },
+    {
+      "id": "revenge_halloween_havoc",
+      "show": "Halloween Havoc",
+      "source_slot": 4,
+      "target_arena": 11,
+      "table_rom": "0x755a8",
+      "file": "0x47",
+      "layers": [
+        {
+          "index": 22,
+          "tile": [
+            64,
+            64
+          ],
+          "rect": [
+            -94,
+            24,
+            48,
+            48
+          ]
+        }
+      ],
+      "bytes": 2096,
+      "tex_sha256": "807ee748c7f914179c90349ac003f2b67bda8d24105011b9a824c122aebf58a5",
+      "preview_bgra_sha256": "3f70be2c58aebd3aa2bfe5abe00dab2cc99b4899280c24158765a58be4a784e7",
+      "animation": "rotating logo and sliding name",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    },
+    {
+      "id": "revenge_bash_at_the_beach",
+      "show": "Bash at the Beach",
+      "source_slot": 3,
+      "target_arena": 12,
+      "table_rom": "0x75584",
+      "file": "0x3d",
+      "layers": [
+        {
+          "index": 48,
+          "tile": [
+            16,
+            64
+          ],
+          "rect": [
+            -86,
+            -44,
+            16,
+            64
+          ]
+        },
+        {
+          "index": 48,
+          "tile": [
+            16,
+            64
+          ],
+          "rect": [
+            70,
+            -44,
+            16,
+            64
+          ]
+        }
+      ],
+      "bytes": 1120,
+      "tex_sha256": "1e09aade93755039eba72a7dc3fac5ec92ead84a106de2cd1adab49a7d81e142",
+      "preview_bgra_sha256": "40a77e967fc5b11453bd6cfe12914d23d60bc31400cfd15f635c695ebda42b53",
+      "animation": "mirrored slides",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    },
+    {
+      "id": "revenge_souled_out",
+      "show": "Souled Out",
+      "source_slot": 1,
+      "target_arena": 14,
+      "table_rom": "0x75548",
+      "file": "0x43",
+      "layers": [
+        {
+          "index": 22,
+          "tile": [
+            128,
+            32
+          ],
+          "rect": [
+            -102,
+            -16,
+            172,
+            32
+          ]
+        },
+        {
+          "index": 23,
+          "tile": [
+            64,
+            64
+          ],
+          "rect": [
+            -102,
+            -16,
+            32,
+            32
+          ]
+        }
+      ],
+      "bytes": 4192,
+      "tex_sha256": "4378c8fb05aade4cdd71d8a27753995eb4ff29291241ed43b8204b677bbb3e40",
+      "preview_bgra_sha256": "06096c9b82d4527f73c2ba12e697a762abb97f2139e0134d6836f71cabe54c9f",
+      "animation": "fade",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    },
+    {
+      "id": "revenge_superbrawl",
+      "show": "SuperBrawl",
+      "source_slot": 2,
+      "target_arena": 15,
+      "table_rom": "0x7556c",
+      "file": "0x45",
+      "layers": [
+        {
+          "index": 10,
+          "tile": [
+            128,
+            32
+          ],
+          "rect": [
+            -70,
+            -16,
+            140,
+            32
+          ]
+        }
+      ],
+      "bytes": 2096,
+      "tex_sha256": "8b5b8032ddb49d3aca826b9bfa951cd7c39411a8bb6d0f0b656358bacd868095",
+      "preview_bgra_sha256": "9bca4ff1394fa8bdb975e03356ea701cabe7285142c39bd3d1451f65413729e2",
+      "animation": "flip, drop, bounce",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    },
+    {
+      "id": "revenge_starrcade",
+      "show": "Starrcade",
+      "source_slot": 5,
+      "target_arena": 16,
+      "table_rom": "0x755c0",
+      "file": "0x41",
+      "layers": [
+        {
+          "index": 24,
+          "tile": [
+            16,
+            16
+          ],
+          "rect": [
+            -160,
+            -24,
+            320,
+            48
+          ]
+        },
+        {
+          "index": 24,
+          "tile": [
+            64,
+            64
+          ],
+          "rect": [
+            -118,
+            -24,
+            48,
+            48
+          ]
+        }
+      ],
+      "bytes": 4192,
+      "tex_sha256": "2725f9fffee8ea15a7f8ee23fd6240f4b920adc3a313e5935a685ec48128287b",
+      "preview_bgra_sha256": "d5869a7e3f53e0d5710ea3027e5ee6329a8141e58b5739a626e4f60b7bfeddb7",
+      "animation": "shaded gradient, fade",
+      "runtime": "Wine x64, Arcade Rumble",
+      "fidelity": "PARTIAL"
+    }
+  ]
+}

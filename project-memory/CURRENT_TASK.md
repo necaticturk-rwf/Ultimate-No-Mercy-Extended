@@ -1,3 +1,3 @@
-# ECW House Party SK 1.2 arenas
+# Revenge Broadcast Graphics v0.2.1
 
-2026-12-14 · feature/ecw-house-party-full-arena-importer · base feature/ecw-house-party-sk-v1-2-roster at 67828f5bef2f9fcae4069444901cabd76096a64b. Deliver an isolated, reversible Windows x64 arena import. See [development history](DEVELOPMENT_HISTORY.md) for the tested revision and links.
+PR #6, feature/arena-based-entrance-nameplates. v0.2.0 failed physical Windows acceptance. Verify the installed DLL/NRM, log the first VS rejection on request and correct the bounded arena identity compatibility case. The physical machine still requires confirmation. [Audit](../reports/revenge-nameplates/V0_2_1_VS_HOTFIX.md).

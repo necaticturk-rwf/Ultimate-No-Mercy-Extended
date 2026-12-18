@@ -48,11 +48,28 @@ $cpps = @(Get-ChildItem "$ri\*.cpp" | ForEach-Object { $_.FullName }) +
 foreach ($c in $cpps) {
     $o = Join-Path $Out ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')
     if ((Test-Path $o) -and (Get-Item $o).LastWriteTime -gt (Get-Item $c).LastWriteTime -and
-        -not (@(Get-ChildItem "$ri\*.h") + @(Get-ChildItem "$ri\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.h") | Where-Object { $_.LastWriteTime -gt (Get-Item $o).LastWriteTime })) { $objs += $o; continue }
+        -not (@(Get-ChildItem "$ri\*.h") + @(Get-ChildItem "$ri\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.h") + @(Get-ChildItem "$src\mod\nameplates\*.h") | Where-Object { $_.LastWriteTime -gt (Get-Item $o).LastWriteTime })) { $objs += $o; continue }
     & $cxx -c -std=c++20 @opt -ffp-contract=off "-I$ri" "-I$tp" "-I$tp\miniz" "-I$Out" $c -o $o
     if ($LASTEXITCODE) { throw "compile failed: $c" }
     $objs += $o
 }
+# Compile the hook first so the installer can authenticate both sidecars.
+$plates = "$src\mod\nameplates"
+$nrm = Join-Path $Out 'unm_plates.nrm'
+$dll = Join-Path $Out 'unm_plates.dll'
+& python "$plates\build_hook.py" $nrm
+if ($LASTEXITCODE) { throw 'nameplate hook failed' }
+& $cxx -std=c++20 @opt @linkFlags -shared "-I$tp\..\N64Recomp\include" "-I$tp" "-I$ri" `
+    "$plates\runtime.cpp" "$Out\ri_core.o" -o $dll
+if ($LASTEXITCODE) { throw 'nameplate DLL failed' }
+$hashes = foreach ($ext in 'nrm','dll') {
+    $hash = (Get-FileHash -LiteralPath "$Out\unm_plates.$ext" -Algorithm SHA256).Hash.ToLowerInvariant()
+    '#define PLATE_' + $ext.ToUpperInvariant() + ' "' + $hash + '"'
+}
+Set-Content -Encoding ascii -LiteralPath "$Out\plate_hashes.h" -Value $hashes
+& $cxx -c -std=c++20 @opt "-I$ri" "-I$tp" "-I$Out" "$PSScriptRoot\nameplate_install.cpp" -o "$Out\nameplate_install.o"
+if ($LASTEXITCODE) { throw 'nameplate installer failed' }
+$objs += "$Out\nameplate_install.o"
 & $cxx @opt @linkFlags @objs -o (Join-Path $Out 'ri_cli.exe')
 if ($LASTEXITCODE) { throw 'link failed' }
 "built $(Join-Path $Out 'ri_cli.exe')"
