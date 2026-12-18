@@ -1,5 +1,9 @@
 # Release history
 
+## Revenge Broadcast Graphics 0.2.0
+
+Windows x64 prerelease from 1d99f51a35fb. [Release](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-broadcast-graphics-v0.2.0-1d99f51a35fb) · [Build and verification](../reports/revenge-nameplates/V0_2_0_VERSUS.md).
+
 ## 2026-12-15 · Revenge Nameplates [v0.1.1](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-nameplates-v0.1.1-6ea1293cf45f)
 
 [Windows x64](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49522900572) · [Windows x64 ZIP](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/download/revenge-nameplates-v0.1.1-6ea1293cf45f/Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64.zip) · SHA-256 `7b1067e32ef2ab9c6a36b94f518f74a80b4ba38c758ff2cc7d784e3d984f7ea5`

@@ -1,5 +1,9 @@
 # Test history
 
+## Revenge Broadcast Graphics 0.2.0
+
+The Rock versus Triple H was visually checked in all six arenas under Wine, plus long names and RAW fallback. The published GUI upgrade and rollback passed. [Evidence](../reports/revenge-nameplates/V0_2_0_VERSUS.md).
+
 ## Revenge Nameplates 0.1.1
 
 Six shows reviewed in Wine. Verified companion geometry, real v0.1.0 migrations and rollback. See the [visual report](../reports/revenge-nameplates/V0_1_1_VISUAL_HOTFIX.md) for evidence and limits.
