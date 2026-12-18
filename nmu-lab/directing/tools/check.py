@@ -33,7 +33,7 @@
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
-   function, one import (the program's recomp_arcade_entrance_media); and each hook is a place compiled into 0.87.0's converted code (lifted_changed.inc
+   function, two imports (the program's recomp_arcade_entrance_media and recomp_arcade_heap_note); and each hook is a place compiled into 0.87.0's converted code (lifted_changed.inc
    lift_hook_places). A hook anywhere else in a converted function is never called: that is why milestone 1 did nothing.
 """
 
@@ -46,6 +46,8 @@ sys.path.insert(0, os.path.join(REPO, "nmu-lab", "phase2", "tools"))
 import storylib  # noqa: E402
 
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
+FIVE = [os.path.join(DIR, "stories", n) for n in              # (M4.5) the five-wrestler demos A, B, C
+        ("nmu_m45_a_visibility.json", "nmu_m45_b_directing.json", "nmu_m45_c_dx_ambush.json")]
 CROWD_TEST = os.path.join(DIR, "stories", "nmu_m4_crowd_test.json")
 FILES = (1737, 9458)                             # ANIM / MOVE: animation files 10000 + value, 0x2DD9-0x4C02
 SCENE_ANIMS = (1, 60)                            # (M4 revision 2) ANIM: the scene's own animation values
@@ -54,10 +56,11 @@ ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and
 OVL_B = 0x81210
 HOOKS = {(OVL_B, 0x80106AB0, 0), (OVL_B, 0x8010DD38, 0)}
 LIFT_PLACES = os.path.join(REPO, "exe", "WWFNoMercyRecomp", "src", "game", "lifted_changed.inc")
-SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2, 12: 4, 13: 5, 14: 2}   # (WALK: 3 n + 1)
+SIZES = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2, 12: 4, 13: 5, 14: 2, 15: 7}   # (WALK: 3 n + 1; XWALK: 3 n + 3)
 NAMES = {1: "POS", 2: "CAM", 3: "FACE", 4: "WALK", 5: "TURN", 6: "GLIDE", 7: "ORBIT", 8: "FOLLOW", 9: "MUSIC",
-         10: "CROWD", 11: "MIX", 12: "ANIM", 13: "MOVE", 14: "BELT"}
-IMPORTS = {"recomp_arcade_entrance_media"}
+         10: "CROWD", 11: "MIX", 12: "ANIM", 13: "MOVE", 14: "BELT", 15: "EXTRA", 16: "XWALK"}
+N_ACTORS, FIRST_EXTRA = 8, 4                     # (M4.5) wrestlers 0-3 the scene's, 4-7 the add-on's extra ones
+IMPORTS = {"recomp_arcade_entrance_media", "recomp_arcade_heap_note"}   # (M4.5: the heap note)
 CAST = [0x0100, 0x1101, 0x0102, 0x0103]           # the host test's cast words: Superstar 0x100 + slot, slot 1 in costume 1
 TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
 MIN_APART, CAM_NEAR, HEAD_MAX = 100.0, 100.0, 0.36   # units, units, the head top's height in the picture (1 = its top)
@@ -92,6 +95,10 @@ def block(ws, i):
         if not 1 <= cnt <= 8:
             return None
         n = 3 * cnt + 1
+    elif kind == 16:
+        if not 0 <= cnt <= 8:
+            return None
+        n = 3 * cnt + 3
     elif kind in SIZES and cnt == 0:
         n = SIZES[kind]
     else:
@@ -126,25 +133,34 @@ def structure(ws):
                 errs.append("command %d: %s not right after a walk or run command" % (i, NAMES[b[0]]))
             if b[0] in (2, 7, 8) and prev >> 4 != 6:
                 errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
-            if b[0] in (9, 10, 11, 12, 13, 14) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
+            if b[0] in (9, 10, 11, 12, 13, 14, 15, 16) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
                 errs.append("command %d: %s not right after an ordinary step" % (i, NAMES[b[0]]))
             if b[0] == 10 and not (69 <= b[1][0] <= 88 and 0 <= b[1][1] <= 128 and 0 <= b[1][2] <= 600):
                 errs.append("command %d: CROWD %s: cue 69 to 88, level 0 to 128, delay 0 to 600 frames" % (i, b[1]))
             if b[0] == 11 and not (-1 <= b[1][0] <= 256 and -1 <= b[1][1] <= 128):
                 errs.append("command %d: MIX %s: music -1 to 256, ambience -1 to 128" % (i, b[1]))
             v = b[1]
-            if b[0] == 12 and not (0 <= v[0] <= 3 and (v[1] in (0, -9) or FILES[0] <= v[1] <= FILES[1]
+            if b[0] == 12 and not (0 <= v[0] < N_ACTORS and (v[1] in (0, -9) or FILES[0] <= v[1] <= FILES[1]
                                                        or SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1])
                                    and -9 <= v[2] <= 9 and (0 <= v[3] <= 600 or v[3] == -1)):
-                errs.append("command %d: ANIM %s: wrestler 0-3, animation 0, -9, 1-60 or %d-%d, end -9 to 9, delay 0-600 "
+                errs.append("command %d: ANIM %s: wrestler 0-7, animation 0, -9, 1-60 or %d-%d, end -9 to 9, delay 0-600 "
                             "or -1" % ((i, v) + FILES))
-            if b[0] == 13 and not (0 <= v[0] <= 3 and 0 <= v[1] <= 3 and v[0] != v[1] and FILES[0] <= v[2] <= FILES[1]
+            if b[0] == 13 and not (0 <= v[0] < N_ACTORS and 0 <= v[1] < N_ACTORS and v[0] != v[1] and FILES[0] <= v[2] <= FILES[1]
                                    and FILES[0] <= v[3] <= FILES[1] and v[4] in (0, 1)):
-                errs.append("command %d: MOVE %s: two different wrestlers 0-3, animations %d-%d, end 0 or 1" % ((i, v) + FILES))
+                errs.append("command %d: MOVE %s: two different wrestlers 0-7, animations %d-%d, end 0 or 1" % ((i, v) + FILES))
             if b[0] == 14 and not (0 <= v[0] <= 3 and -1 <= v[1] <= 8):
                 errs.append("command %d: BELT %s: wrestler 0-3, belt -1 to 8" % (i, v))
-            if b[0] == 9 and (b[1][0] not in (-1, 0, 1, 2, 3) or not 0 <= b[1][1] <= 600):
-                errs.append("command %d: MUSIC %s: wrestler -1 to 3, fade 0 to 600 frames" % (i, b[1]))
+            if b[0] == 9 and (not -1 <= b[1][0] < N_ACTORS or not 0 <= b[1][1] <= 600):
+                errs.append("command %d: MUSIC %s: wrestler -1 to 7, fade 0 to 600 frames" % (i, b[1]))
+            if b[0] == 8 and not 0 <= v[0] < N_ACTORS:
+                errs.append("command %d: FOLLOW %s: wrestler 0-7" % (i, v))
+            if b[0] == 15 and not (FIRST_EXTRA <= v[0] < N_ACTORS and -1 <= v[1] <= 4095 and 0 <= v[2] <= 3 and
+                                   (-360 <= v[6] <= 360 or TOWARD <= v[6] < TOWARD + N_ACTORS)):
+                errs.append("command %d: EXTRA %s: wrestler 4-7, Superstar -1 to 4095, costume 0-3, facing -360 to 360 "
+                            "or 1000-1007" % (i, v))
+            if b[0] == 16 and not (FIRST_EXTRA <= v[0] < N_ACTORS and v[1] in (0, 1) and
+                                   (-360 <= v[-1] <= 360 or TOWARD <= v[-1] < TOWARD + N_ACTORS)):
+                errs.append("command %d: XWALK %s: wrestler 4-7, run 0 or 1, facing -1, -360 to 360 or 1000-1007" % (i, v))
             if b[0] == 6 and not (i >= 8 and ws[i - 7] >> 24 == 0x7E and block(ws, i - 7) and block(ws, i - 7)[0] == 2
                                   and ws[i - 8] >> 28 == 6):
                 errs.append("command %d: GLIDE not right after a CAM block" % i)
@@ -304,7 +320,8 @@ def model(ws, starts, flags):
                     n = math.sqrt(sum(c * c for c in d))
                     out.append("SHOT %d custom eye %d %d %d dir %s" % (pos, e[0], e[1], e[2],
                                                                        " ".join("%.4f" % (c / n) for c in d)))
-                elif b and (b[0] == 7 or (b[0] == 8 and 0 <= b[1][0] <= 3 and b[1][0] in on)):
+                elif b and (b[0] == 7 or (b[0] == 8 and ((0 <= b[1][0] <= 3 and b[1][0] in on) or
+                                                          FIRST_EXTRA <= b[1][0] < N_ACTORS))):   # (M4.5: an extra one)
                     out.append("SHOT %d custom *" % pos)
                 else:
                     out.append("SHOT %d fallback %d mask %d" % (pos, ws[shot] & 0xFFFF, (ws[shot] >> 24) & 0xF))
@@ -367,7 +384,7 @@ def camera_cut_places(ws, flags, trace):
     """For each wrestler, the frames whose run of commands puts him on a mark with a standing actor command at a camera
     cut: the same run has a camera command, or one ran at most 2 frames before (the camera first, then the place: R39).
     A new place at a camera cut, not a jump on screen."""
-    out, cams, runs = [set() for _ in range(4)], [], []
+    out, cams, runs = [set() for _ in range(N_ACTORS)], [], []
     for g in trace:
         if not g.startswith("RUN "):
             continue
@@ -383,6 +400,10 @@ def camera_cut_places(ws, flags, trace):
                 cam = True
             elif op == 2 and not flags[i] & 1 and lo < 4:
                 placed.add(lo)
+            if op != 7:                                   # (M4.5) an EXTRA (comes, or moved): a new place too
+                b = block(ws, i + 1)
+                if b and b[0] == 15:
+                    placed.add(b[1][0])
             elif op in (4, 0xA):
                 waits = True
             elif op in (7, 8, 9) or (op == 5 and lo in (0, 1, 2, 7, 8)):
@@ -439,15 +460,21 @@ def frame_checks(ws, flags, trace):
     for g in trace:
         if g.startswith("OV ") and g.split()[3] == "1":
             ov_on.setdefault(int(g.split()[1]), set()).add(int(g.split()[2]))
-    pairs = {}
+    pairs, last_anim = {}, None
     for j in range(len(ws)):
         b = block(ws, j)
+        pr = None
         if b and b[0] == 13:
             pr = frozenset(b[1][:2])
+        elif b and b[0] == 12 and b[1][1] != 0:           # (M4.5) a strike: an ANIM, then right after it (the next block)
+            if last_anim and last_anim[0] == j - 6 and last_anim[1] != b[1][0]:   # one on another wrestler: his reaction
+                pr = frozenset((last_anim[1], b[1][0]))
+            last_anim = (j, b[1][0])
+        if pr:
             at = min([f for f, s in ov_on.items() if pr <= s] or [0])
             pairs[pr] = min(pairs.get(pr, at), at) - 120
     worst_gap, back = 1e9, 0
-    for a in range(4):
+    for a in range(N_ACTORS):
         prev = None
         for fr in frames:
             s = F[fr].get(a)
@@ -476,7 +503,7 @@ def frame_checks(ws, flags, trace):
                 worst_gap = min(worst_gap, math.hypot(A[0] - B[0], A[2] - B[2]))
     if worst_gap < MIN_APART:
         fails.append("two wrestlers %.0f units apart (at least %.0f)" % (worst_gap, MIN_APART))
-    notes.append("closest two wrestlers ever got: %s (a MOVE's two from 120 frames before it on: a lock-up apart)"
+    notes.append("closest two wrestlers ever got: %s (a MOVE's two, a strike's two, from 120 frames before it on, aside)"
                  % ("%.0f units" % worst_gap if worst_gap < 1e8 else "-"))
     # every directed walk / turn: its DONE, in the order they ran
     walks = [k for k in range(len(ws)) if directed_walk(ws, k, flags)]
@@ -711,7 +738,7 @@ def sound_checks(ws, trace):
 
 def anim_frames(trace):
     """The frames each wrestler is under an animation of the add-on, the frame it gives him back included (OV lines)"""
-    out, since = [set() for _ in range(4)], [None] * 4
+    out, since = [set() for _ in range(N_ACTORS)], [None] * N_ACTORS
     last = max([int(g.split()[1]) for g in trace if g.startswith(("F ", "B "))] or [0])
     for g in trace:
         if g.startswith("OV "):
@@ -721,7 +748,7 @@ def anim_frames(trace):
             elif not on and since[a] is not None:
                 out[a].update(range(since[a], f + 1))
                 since[a] = None
-    for a in range(4):
+    for a in range(N_ACTORS):
         if since[a] is not None:
             out[a].update(range(since[a], last + 1))
     return out
@@ -738,7 +765,7 @@ def m4_checks(ws, trace, flags=None):
     costs = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("COST ")]
     cuts = {int(g.split()[1]) for g in trace if g.startswith("CUT ")}
     placed = {(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("F ")}
-    recut = camera_cut_places(ws, flags, trace) if flags is not None else [set() for _ in range(4)]
+    recut = camera_cut_places(ws, flags, trace) if flags is not None else [set() for _ in range(N_ACTORS)]
     body = {}
     for g in trace:
         if g.startswith("B "):
@@ -757,7 +784,7 @@ def m4_checks(ws, trace, flags=None):
             if v[1] == 0:
                 want_off.append((f + v[3], v[0], j))
             else:                                         # (a chained one, delay -1: at or after its step's frame)
-                val = v[1] if v[1] == -9 or SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1] else 10000 + v[1]
+                val = v[1] if v[1] == -9 else 0x4400 + v[1] if SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1] else 10000 + v[1]   # (M4.5: the value the scene's table gives)
                 want_on.append((None if v[3] == -1 else f + v[3], v[0], val, v[2], j, f))
         elif b[0] == 13:
             want_on += [(f, v[0], 10000 + v[2], v[4], j, f), (f, v[1], 10000 + v[3], v[4], j, f)]
@@ -859,7 +886,7 @@ def m4_checks(ws, trace, flags=None):
         if not c or (c[-1][2] >> 8) & 0x1F != (bt + 1 if bt < 9 else 0):
             fails.append("BELT at %d: scene_men_costumes[%d] at frame %d: %s" % (j, a, f, c))
     worst = (0.0, None)
-    for a in range(4):
+    for a in range(N_ACTORS):
         frs = sorted(fr for fr, x in body if x == a)
         for f0, f1 in zip(frs, frs[1:]):
             if f1 != f0 + 1 or f1 in cuts or f0 in cuts or (f0, a) not in placed or f1 in recut[a] or f0 in recut[a]:
@@ -872,6 +899,221 @@ def m4_checks(ws, trace, flags=None):
                 fails.append("frame %d: wrestler %d's body jumped %.0f units" % (f1, a, d))
     notes.append("largest body step in a frame: %.1f units%s" % (worst[0], " (frame %d, wrestler %d)" % worst[1] if worst[1] else ""))
     return fails[:8], notes
+
+
+def m45_checks(ws, trace):
+    """Milestone 4.5, against the rules written apart from the C code: each EXTRA that brings a wrestler builds his model
+    once, the frame after its step, and is not refused; an extra wrestler is posed each frame from then until he goes;
+    five wrestlers on screen together; an XWALK ends on its last point, facing as asked; nothing of theirs is left when
+    the front end hands over (models freed, heap blocks given back, the streams closed); no BAD line."""
+    fails, notes = [], []
+    runs = [(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("RUN ")]
+    builds = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("XBUILD ")]
+    frees = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("XFREE ")]
+    heaps = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("XHEAP ")]
+    xf = {}
+    for g in trace:
+        if g.startswith("XF "):
+            p = g.split()
+            xf[(int(p[1]), int(p[2]))] = (float(p[3]), float(p[4]), float(p[5]), int(p[6]))
+    want = []
+    live = {}
+    for j in range(1, len(ws)):
+        b = block(ws, j)
+        if not b or b[0] != 15 or ws[j - 1] >> 28 == 7:
+            continue
+        ran = [f for f, p in runs if p <= j - 1]
+        if not ran:
+            continue
+        v, f = b[1], ran[-1] + 1
+        if v[1] >= 1 and live.get(v[0]) != (v[1], v[2]):
+            want.append((f, v[0], v[1], v[2]))
+            live[v[0]] = (v[1], v[2])
+        elif v[1] == 0:
+            live.pop(v[0], None)
+    if [w for w in want] != builds:
+        fails.append("model builds %s, expected %s" % (builds, want))
+    refused = [h for h in heaps if h[1] == 5]
+    if refused:
+        fails.append("a spawn refused (heap / draw list / records): %s" % refused)
+    for g in trace:
+        if g.startswith(("BAD", "XLEFT")):
+            fails.append(g)
+    ends = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("XEND ")]
+    if any(e != (0, 0) for e in ends):
+        fails.append("after the scene: heap blocks out / slots 4-7 still loaded: %s" % ends)
+    if len(frees) != len(builds):
+        fails.append("%d model(s) built, %d freed" % (len(builds), len(frees)))
+    for f, a, _, _ in builds:                              # posed every frame from his build to his free
+        fr = [x[0] for x in frees if x[1] == a and x[0] > f]
+        end = fr[0] if fr else f
+        gaps = [k for k in range(f, end - 2) if (k, a) not in xf]
+        if gaps:
+            fails.append("wrestler %d not posed at frame(s) %s" % (a, gaps[:5]))
+        notes.append("wrestler %d: built at frame %d, posed to frame %d, freed at frame %d" % (a, f, max(
+            [k for k, x in xf if x == a and k < end] or [f]), end))
+    per = {}
+    for g in trace:
+        if g.startswith("F "):
+            per.setdefault(int(g.split()[1]), set()).add(int(g.split()[2]))
+    most = max([len(x) for x in per.values()] or [0])
+    if most < 5:
+        fails.append("at most %d wrestlers on screen together, not 5" % most)
+    notes.append("wrestlers on screen together: at most %d (%d frames with five or more)" % (most, sum(1 for x in per.values() if len(x) >= 5)))
+    for j in range(1, len(ws)):                            # each XWALK: on its last point, facing as asked
+        b = block(ws, j)
+        if not b or b[0] != 16 or ws[j - 1] >> 28 == 7:
+            continue
+        ran = [f for f, p in runs if p <= j - 1]
+        if not ran:
+            continue
+        v, f, a = b[1], ran[-1] + 1, b[1][0]
+        pts = [v[2 + 3 * c:5 + 3 * c] for c in range((len(v) - 3) // 3)]
+        nxt = [f2 for f2, p in runs if f2 > f]
+        frs = sorted(k for k, x in xf if x == a and k >= f)
+        if not frs:
+            fails.append("XWALK at %d: wrestler %d not posed after it" % (j, a))
+            continue
+        arrived = None
+        for k in frs:
+            x, y, z, fc = xf[(k, a)]
+            at = not pts or math.hypot(x - pts[-1][0], z - pts[-1][2]) <= 1.5
+            if at and (k + 1, a) in xf and xf[(k + 1, a)] == xf[(k, a)]:
+                arrived = k
+                break
+        if arrived is None:
+            fails.append("XWALK at %d: wrestler %d never stood still on his last point" % (j, a))
+            continue
+        x, y, z, fc = xf[(arrived, a)]
+        fv = v[-1]
+        if fv >= TOWARD:
+            o = xf.get((arrived, fv - TOWARD))
+            if o is None:
+                fs = [g.split() for g in trace if g.startswith("F %d %d " % (arrived, fv - TOWARD))]
+                o = (float(fs[0][3]), 0, float(fs[0][5])) if fs else None
+            want_f = angle_units(o[0] - x, o[2] - z) if o else None
+        else:
+            want_f = None if fv == -1 else facing(fv)
+        if want_f is not None and apart(want_f, fc) > 2:
+            fails.append("XWALK at %d: wrestler %d ends facing %d, not %d" % (j, a, fc, want_f))
+        notes.append("XWALK at %d: wrestler %d still at frame %d (its step: frame %d%s), (%.1f, %.1f) facing %d"
+                     % (j, a, arrived, f - 1, ", the script's next run: frame %d" % nxt[0] if nxt else "", x, z, fc))
+    return fails[:10], notes
+
+
+def demo_checks(path, five, exe, roster, host, out, res, lines):
+    """One demo: both compilers, the blocks' rules, the host test both orders against the rules' model and the frame,
+    music, sound, milestone 4 (and for a five-wrestler demo, milestone 4.5) checks"""
+    tag = os.path.splitext(os.path.basename(path))[0]
+    st = json.load(open(path, encoding="utf-8"))
+    py, perr = storylib.py_compile(st, os.path.basename(path))
+    cpp, cerr = storylib.cpp_compile(exe, roster, path, os.path.join(out, tag + ".pack"))
+    res(py is not None, tag + ": storyc.py accepts it" + ("" if py is not None else ": " + str(perr)))
+    res(cpp is not None, tag + ": the game's compiler (arcade_stories.cpp) accepts it" + ("" if cpp is not None else ": " + str(cerr)))
+    res(py is not None and py == cpp, tag + ": both compilers make the same bytes (%s)" % (len(py) if py else "-"))
+    if py is None:
+        return
+    pk = storylib.py_pack(st, os.path.basename(path))
+    ws, starts = words_of(pk), starts_of(pk)
+    nblocks, errs = structure(ws)
+    res(not errs and nblocks > 0, tag + ": %d directing blocks, each well formed and right after its fallback step%s"
+        % (nblocks, "" if not errs else ": " + "; ".join(errs)))
+    sw = [i for i, w in enumerate(ws) if w >> 24 == 0x53]
+    res(not sw, tag + ": no scene wait (effect 3 plays crowd cue 79 on every frame it waits): silent pauses and wrestler "
+        "waits only%s" % ("" if not sw else ": at command(s) %s" % sw))
+    aerrs = anim_rules(ws, starts)
+    res(not aerrs, tag + ": no actor or place step names a wrestler while an ANIM / MOVE plays on him%s"
+        % ("" if not aerrs else ": " + "; ".join(aerrs)))
+
+    fl = flags_for(ws)
+    want = model(ws, starts, fl)
+    got = None
+    for order in (0, 1):
+        themes = (CAST[1] & 0xFFF,) if order == 0 else ()    # (a theme file for wrestler 1, then none)
+        pair = "P %d\nH %d\nK 1\n" % (order, order)        # (the two-man files: one origin, then each his own)
+        tr = run_host(host, ws, starts, fl, os.path.join(out, "%s%d.cmds" % (tag, order)), order, 400, themes, pair)   # (A after every move)
+        when = "wrestlers updated %s the scene commands" % ("after", "before")[order]
+        diff = same_trace(tr, want)
+        res(diff is None, tag + " (%s): the add-on's code and the rules' model agree on every placement and shot%s"
+            % (when, "" if diff is None else ": " + diff))
+        leaks = [g for g in tr if g.startswith(("LEAK", "BAD"))]
+        res(not leaks, tag + " (%s): every scene mark is the game's own again at each frame's start and after the scene%s"
+            % (when, "" if not leaks else ": " + "; ".join(leaks[:3])))
+        fails, notes = frame_checks(ws, fl, tr)
+        res(not fails, tag + " (%s): walks and turns end where and as directed, no jump, no backward step, wrestlers at "
+            "least %d units apart, camera moves without a jump, heads below the speech bubble%s"
+            % (when, MIN_APART, "" if not fails else ": " + "; ".join(fails)))
+        lines.extend("      " + n for n in notes)
+        mfails, mnotes = music_checks(ws, tr, themes)
+        res(not mfails, tag + " (%s, %s): every MUSIC acts once, in order, the frame after its step, with the rules' calls%s"
+            % (when, "a theme file for wrestler 1" if themes else "no theme files", "" if not mfails else ": " + "; ".join(mfails)))
+        lines.extend("      " + n for n in mnotes)
+        sfails, snotes = sound_checks(ws, tr)
+        res(not sfails, tag + " (%s): every CROWD plays its cue once, its delay after its step, at its level; every MIX "
+            "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
+            % (when, "" if not sfails else ": " + "; ".join(sfails)))
+        lines.extend("      " + n for n in snotes)
+        afails, anotes = m4_checks(ws, tr, fl)
+        res(not afails, tag + " (%s; %s, a facing turning a pose's sides %s): every ANIM / MOVE / BELT acts once, the frame "
+            "after its step; no body jumps; the MOVE's bodies start %.1f apart; the held receiver lies still where his move "
+            "left him; the belt's bits and model%s" % (when, ("two-man files sharing one origin", "each two-man file at its own man")[order],
+                                                       ("one way", "the other way")[order], PAIR_FRONT,
+                                                       "" if not afails else ": " + "; ".join(afails)))
+        lines.extend("      " + n for n in anotes)
+        if five:
+            xfails, xnotes = m45_checks(ws, tr)
+            res(not xfails, tag + " (%s): every EXTRA builds its wrestler once, the frame after its step; he is posed "
+                "each frame until he goes; five on screen together; each XWALK ends on its point, facing as asked; his "
+                "model, stream and heap blocks all given back before the front end hands over%s"
+                % (when, "" if not xfails else ": " + "; ".join(xfails)))
+            lines.extend("      " + n for n in xnotes)
+        got = got or tr
+    custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
+    custom_s = sum(1 for g in got if " custom " in g)
+    lines.append("      " + tag + " trace: %d placements directed, %d custom shots" % (custom_p, custom_s))
+    lines += ["      | " + g for g in got if g.startswith(EVENTS + ("DONE", "LIVE"))]
+
+
+
+def invalid_checks(exe, roster, host, out, res, lines):
+    """(M4.5) Blocks naming wrestlers that aren't there, out of range, or an extra one when there's no room: nothing
+    happens (no build, no BAD line, nothing left); one scene played twice: built and given back each time"""
+    def scene(steps):
+        return {"title": "invalid", "menu": "INVALID", "championship": "world", "cast": {"stv": ["steve_austin", "triple_h"]},
+                "start": "n", "nodes": {"n": {"scene": steps, "match": {"type": "single", "slots": ["player", ["stv", "big_show"]]},
+                                              "requirement": "-"}}}
+    def raw(n):
+        return {"raw": ("7D%06d" if n < 0 else "7C%06d") % abs(n)}
+    def blk(kind, vals, cnt=0):
+        return [{"raw": "5B000000"}, {"raw": "7E00%02X%02X" % (kind, cnt)}] + [raw(x) for x in vals]
+    pause = {"raw": "5B1E0000"}
+    bad_steps = [{"place": "ring"}, {"who": "stv", "do": "stand", "at": 3},
+                 *blk(15, [8, 259, 0, 0, 90, 0, 0]), *blk(15, [3, 259, 0, 0, 90, 0, 0]), *blk(15, [4, 5000, 0, 0, 90, 0, 0]),
+                 *blk(15, [4, 259, 4, 0, 90, 0, 0]), *blk(15, [4, -1, 0, 0, 90, 0, 0]), *blk(14, [4, 0]),
+                 *blk(12, [9, 18, -1, 0]), *blk(12, [5, 18, -1, 0]), *blk(13, [4, 0, 4318, 4319, 1]), *blk(16, [4, 0, 50, 90, 50, 0], 1),
+                 *blk(9, [6, 0]), pause, {"who": "stv", "do": "stand", "wait": 30}]
+    good_steps = [{"place": "ring"}, {"who": "stv", "do": "stand", "at": 3},
+                  *blk(15, [4, 259, 0, 120, 90, 0, 1000]), *blk(15, [4, 260, 0, 0, 90, 0, 0]), pause,
+                  *blk(15, [4, 0, 0, 0, 90, 0, 0]), pause, *blk(15, [4, 259, 1, -120, 90, 0, 90]), pause,
+                  {"who": "stv", "do": "stand", "wait": 30}]
+    for name, steps, extra, want_builds in (("invalid", bad_steps, "", 0), ("respawn", good_steps, "", 2),
+                                            ("no room", good_steps, "L 100\n", 0)):
+        pk = storylib.py_pack(scene(steps), name + ".json")
+        ws, starts = words_of(pk), starts_of(pk)
+        tr = run_host(host, ws, starts + starts, flags_for(ws), os.path.join(out, name + ".cmds"), 0, 30, (), extra)
+        builds = [g for g in tr if g.startswith("XBUILD")]
+        frees = [g for g in tr if g.startswith("XFREE")]
+        bads = [g for g in tr if g.startswith(("BAD", "XLEFT", "LEAK"))]
+        ends = [g for g in tr if g.startswith("XEND")]
+        refused = [g for g in tr if g.startswith("XHEAP") and g.split()[2] == "5"]
+        ok = (len(builds) == 2 * want_builds and len(frees) == len(builds) and not bads and ends == ["XEND 0 0"] * 2
+              and (bool(refused) == (name == "no room")))
+        res(ok, "extra wrestlers, %s (the scene played twice): %d build(s), %d free(s)%s, nothing left after each%s"
+            % ({"invalid": "blocks naming wrestlers 8, 3, 5, an unknown Superstar 5000, costume 4, -1 with none there, BELT 4, "
+                           "ANIM 9 / 5, MOVE 4 with none there, XWALK 4, MUSIC 6", "respawn": "one comes, another Superstar "
+                           "for the same wrestler 4 while he's there (ignored), he goes, he comes again in another costume",
+                "no room": "the heap too small (1.6 KB free): refused"}[name], len(builds), len(frees),
+               ", refused %d time(s)" % len(refused) if refused else "", "" if ok else ": " + "; ".join(bads + ends)[:400]))
 
 
 def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=(), extra=""):
@@ -889,7 +1131,13 @@ def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=(), extra="
     r = subprocess.run([exe, path], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("host_test failed: " + r.stderr)
-    return r.stdout.splitlines()
+    out = []
+    for g in r.stdout.splitlines():
+        out.append(g)
+        if g.startswith("XF "):                           # (M4.5) an extra wrestler as posed: a frame line like the others'
+            p = g.split()
+            out.append("F %s %s %s %s %s %s %s 1" % tuple(p[1:8]))
+    return out
 
 
 def flags_for(ws):
@@ -955,7 +1203,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4 Revision 2: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4.5: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -963,26 +1211,6 @@ def main(argv):
         lines.append(("OK    " if ok else "FAIL  ") + text)
 
     exe, roster = storylib.prepare(os.path.join(out, "compilers"))
-    st = json.load(open(DEMO, encoding="utf-8"))
-    py, perr = storylib.py_compile(st, os.path.basename(DEMO))
-    cpp, cerr = storylib.cpp_compile(exe, roster, DEMO, os.path.join(out, "demo.pack"))
-    res(py is not None, "demo: storyc.py accepts it" + ("" if py is not None else ": " + str(perr)))
-    res(cpp is not None, "demo: the game's compiler (arcade_stories.cpp) accepts it" + ("" if cpp is not None else ": " + str(cerr)))
-    res(py is not None and py == cpp, "demo: both compilers make the same bytes (%s)" % (len(py) if py else "-"))
-    if py is None:
-        return finish(lines, bad, report)
-    pk = storylib.py_pack(st, os.path.basename(DEMO))
-    ws, starts = words_of(pk), starts_of(pk)
-    nblocks, errs = structure(ws)
-    res(not errs and nblocks > 0, "demo: %d directing blocks, each well formed and right after its fallback step%s"
-        % (nblocks, "" if not errs else ": " + "; ".join(errs)))
-    sw = [i for i, w in enumerate(ws) if w >> 24 == 0x53]
-    res(not sw, "demo: no scene wait (effect 3 plays crowd cue 79 on every frame it waits): silent pauses and wrestler "
-        "waits only%s" % ("" if not sw else ": at command(s) %s" % sw))
-    aerrs = anim_rules(ws, starts)
-    res(not aerrs, "demo: no actor or place step names a wrestler while an ANIM / MOVE plays on him%s"
-        % ("" if not aerrs else ": " + "; ".join(aerrs)))
-
     host = os.path.join(out, "host_test")
     cc = os.environ.get("CC", "gcc")
     r = subprocess.run([cc, "-std=c99", "-O1", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
@@ -990,46 +1218,9 @@ def main(argv):
     res(r.returncode == 0, "the add-on's C code builds for the host test" + ("" if r.returncode == 0 else ": " + r.stderr[-2000:]))
     if r.returncode:
         return finish(lines, bad, report)
-    fl = flags_for(ws)
-    want = model(ws, starts, fl)
-    got = None
-    for order in (0, 1):
-        themes = (CAST[1] & 0xFFF,) if order == 0 else ()    # (a theme file for wrestler 1, then none)
-        pair = "P %d\nH %d\nK 1\n" % (order, order)        # (the two-man files: one origin, then each his own)
-        tr = run_host(host, ws, starts, fl, os.path.join(out, "demo%d.cmds" % order), order, 400, themes, pair)   # (A after every move)
-        when = "wrestlers updated %s the scene commands" % ("after", "before")[order]
-        diff = same_trace(tr, want)
-        res(diff is None, "demo (%s): the add-on's code and the rules' model agree on every placement and shot%s"
-            % (when, "" if diff is None else ": " + diff))
-        leaks = [g for g in tr if g.startswith(("LEAK", "BAD"))]
-        res(not leaks, "demo (%s): every scene mark is the game's own again at each frame's start and after the scene%s"
-            % (when, "" if not leaks else ": " + "; ".join(leaks[:3])))
-        fails, notes = frame_checks(ws, fl, tr)
-        res(not fails, "demo (%s): walks and turns end where and as directed, no jump, no backward step, wrestlers at "
-            "least %d units apart, camera moves without a jump, heads below the speech bubble%s"
-            % (when, MIN_APART, "" if not fails else ": " + "; ".join(fails)))
-        lines.extend("      " + n for n in notes)
-        mfails, mnotes = music_checks(ws, tr, themes)
-        res(not mfails, "demo (%s, %s): every MUSIC acts once, in order, the frame after its step, with the rules' calls%s"
-            % (when, "a theme file for wrestler 1" if themes else "no theme files", "" if not mfails else ": " + "; ".join(mfails)))
-        lines.extend("      " + n for n in mnotes)
-        sfails, snotes = sound_checks(ws, tr)
-        res(not sfails, "demo (%s): every CROWD plays its cue once, its delay after its step, at its level; every MIX "
-            "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
-            % (when, "" if not sfails else ": " + "; ".join(sfails)))
-        lines.extend("      " + n for n in snotes)
-        afails, anotes = m4_checks(ws, tr, fl)
-        res(not afails, "demo (%s; %s, a facing turning a pose's sides %s): every ANIM / MOVE / BELT acts once, the frame "
-            "after its step; no body jumps; the MOVE's bodies start %.1f apart; the held receiver lies still where his move "
-            "left him; the belt's bits and model%s" % (when, ("two-man files sharing one origin", "each two-man file at its own man")[order],
-                                                       ("one way", "the other way")[order], PAIR_FRONT,
-                                                       "" if not afails else ": " + "; ".join(afails)))
-        lines.extend("      " + n for n in anotes)
-        got = got or tr
-    custom_p = sum(1 for g in got if g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)))
-    custom_s = sum(1 for g in got if " custom " in g)
-    lines.append("      demo trace: %d placements directed, %d custom shots" % (custom_p, custom_s))
-    lines += ["      | " + g for g in got if g.startswith(EVENTS + ("DONE", "LIVE"))]
+    for path in [DEMO] + FIVE:
+        demo_checks(path, path in FIVE, exe, roster, host, out, res, lines)
+    invalid_checks(exe, roster, host, out, res, lines)
 
     cst = json.load(open(CROWD_TEST, encoding="utf-8"))
     cpy, cperr = storylib.py_compile(cst, os.path.basename(CROWD_TEST))
@@ -1063,7 +1254,7 @@ def main(argv):
         ows = words_of(opk)
         og = run_host(host, ows, starts_of(opk), flags_for(ows), os.path.join(out, "other.cmds"), 0, 1)
         others += 1
-        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ", "OV ", "BELT ")) or
+        if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ", "OV ", "BELT ", "XBUILD", "XHEAP", "XF ")) or
                (g.startswith("SND ") and g.split()[2] in ("cue", "vol", "music")) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
@@ -1073,7 +1264,7 @@ def main(argv):
     if nrm:
         errs = check_nrm(nrm)
         res(not errs, "%s: two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), each a place compiled into "
-            "0.87.0's converted code, nothing replaced, one import (recomp_arcade_entrance_media)%s"
+            "0.87.0's converted code, nothing replaced, two imports (recomp_arcade_entrance_media, recomp_arcade_heap_note)%s"
             % (os.path.basename(nrm), "" if not errs else ": " + "; ".join(errs)))
     return finish(lines, bad, report)
 

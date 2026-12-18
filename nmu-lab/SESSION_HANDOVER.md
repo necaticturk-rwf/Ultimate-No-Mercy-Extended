@@ -107,6 +107,25 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 4.5 (2026-12-18), add-on 0.6.0: extended actor capacity.** The user approved M4R2 in the game ("M4
+Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı") and asked for a fifth wrestler. Finding
+(`directing/M45_ACTOR_CAPACITY_REPORT.md`): the 4 limit is the compilers (storyc.py:255, arcade_stories.cpp:766), the
+front end's scene layer (allocate_scene_actors 4 × 0x318, 4-entry arrays, loops of 4) and init_animation_streams ($gp
+= 4 in the front end); the model layer under it has 32 slots. Built: the add-on's own extra wrestlers 4–7 in model
+slots 4–7 (own 0x318 record, own stream, the game's build_slot_model / load_actor_moveset / pose_and_light_scene_actor
+/ free_model_slot), never writing the scene's 4-entry arrays. New blocks EXTRA (kind 15: who 4–7, Superstar,
+costume, x y z, facing; −1 move, 0 gone) and XWALK (kind 16: who, run, nn points, facing; nn 0 = turn); ANIM / MOVE /
+FOLLOW / MUSIC / facings 1004–1007 take 4–7; BELT and the game's steps don't. Freed 2 frames after hiding (fade past
+0xB0, place step, leaving the scene, new scene); refused when the heap / records / draw list are short; heap log
+lines "600ks" (recomp_arcade_heap_note). Fix: ANIM 1–60 now go through the scene table 0x8012588C (0.5.0 used the raw
+entry: the M4R2 demo's taunt may look different). No hook place for free_models_after_front_end (48 compiled places
+only), so clean-up runs in the overlay hook. Demos A (visibility), B (directing), C (DX ambush, non-canon); check.py
+five-actor, invalid-input, respawn and no-room checks (86 checks pass; 93 stories unchanged). Reference §2.8 (Turkish),
+Studio handover §2.8.9. Release `nmu-directing-m4-5`. **Not yet seen in the game; M4.5 is not closed until NMU sees
+five wrestlers and approves.** Open questions for the test: headgear of the match-style build, texture/heap room
+(log 6005x = refused), the next match's load, strike distances (punch ~80, kick ~100; files 5044 / 5031 / 6867
+untested).
+
 **Milestone 4 Revision 2 (2026-12-18), add-on 0.5.0.** The user tested M4R (recording + log): progress, but the belt
 was missing in Rock's entrance and appeared in the ring; Rock froze ~1.7 s after the climb-in and walked out of a fixed
 frame; Austin's name showed in a speech bubble instead of the bottom name tag; Austin stayed crouched after the Stunner;

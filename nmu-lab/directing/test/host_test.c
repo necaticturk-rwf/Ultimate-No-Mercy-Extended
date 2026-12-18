@@ -50,6 +50,17 @@
  *     ENT frame a byte                the game's own entrance of wrestler a starts: his cast belt byte (story_cast_belts)
  *     Z frame a animation frame len   each fade-out frame, each wrestler on screen, after the draw
  *     CBEND a byte                    the cast belt bytes after the scene (the set-up's 0 each)
+ * Milestone 4.5: the extra wrestlers' game calls (build_slot_model, free_model_slot, show_model_whole, load_actor_moveset,
+ * pose_and_light_scene_actor, heap_alloc / heap_free, the heap note) on a model of their state: a build adds 47 draw
+ * objects and 72 scene records, the heap is one free block ("L units" sets its size); the scene's animation values 1-60
+ * are 0x4400 + value; the fade-out raises screen_fade 0x10 a frame (step_fade_toward(0xFF, 0x10)), and the front end
+ * hands over after its 16th frame.
+ *     XBUILD frame slot id costume    build_slot_model                XFREE frame slot     free_model_slot
+ *     XMOVES frame slot               load_actor_moveset              XHEAP frame code slot  the add-on's heap note
+ *     XF frame a x y z f animation    pose_and_light_scene_actor on wrestler 4-7 (his place as posed)
+ *     XLEFT a state                   an extra wrestler not gone when the front end hands over (a leak)
+ *     XEND allocations loaded         after the scene: the heap blocks still out, the slots 4-7 still loaded
+ *     BAD ...                         anything a rule of the game's calls forbids
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,8 +83,8 @@ static int has_theme[0x1000];
 
 /* ---- (milestone 4) The animation choice, its loop and a stand-in driver ---- */
 #define NB N_BONES
-static int pair_shared = 1, mirror_side = 0, show_bodies = 0, restart[4];
-static s32 stream_file[4] = { -1, -1, -1, -1 }, stream_last[4];
+static int pair_shared = 1, mirror_side = 0, show_bodies = 0, restart[8];
+static s32 stream_file[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }, stream_last[8];
 typedef struct { float x[NB], z[NB]; } Pose;
 static void pose_stand(Pose* p, float ox, float oz) {
     for (int k = 0; k < NB; k++) { p->x[k] = ox + (float)((k % 5) - 2) * 5.0f; p->z[k] = oz + (float)((k / 5) - 1.5f) * 4.0f; }
@@ -132,7 +143,8 @@ static void bones_put(int slot, const Pose* p, float px, float pz, s32 f) {
 }
 void func_80012130(s32 slot, s32 file, s32 frame, u32 place, s32 extra, s32 flags, s32 turn_x, s32 turn_z) {
     (void)extra; (void)flags; (void)turn_x; (void)turn_z;
-    if (slot < 0 || slot > 3) { printf("BAD driver slot %d\n", slot); return; }
+    if (slot < 0 || slot > 7) { printf("BAD driver slot %d\n", slot); return; }
+    if (slot >= 4 && !MEM(u32, STREAMS + 0xC0u * (u32)slot + 8u)) printf("BAD driver slot %d with no stream\n", slot);
     if (file != stream_file[slot]) { stream_file[slot] = file; stream_last[slot] = -1; }
     if (frame != stream_last[slot] && frame < sim_frames(file)) stream_last[slot] = frame;
     Pose p;
@@ -149,6 +161,101 @@ void func_80025C98(s32 belt_slot, s32 wearer, s32 b) {
     printf("BELT %d %d %d\n", frame_no, wearer, b);
     if (belt_slot != wearer) printf("BAD belt slot %d wearer %d\n", belt_slot, wearer);
 }
+/* ---- (milestone 4.5) the extra wrestlers' game calls ---- */
+#define SIM_ALLOC 0x80600000u
+#define SIM_FREE_BLOCK 0x80700000u
+static u32 alloc_next = SIM_ALLOC, alloc_at[256];
+static u32 meshes[8][3];
+static int alloc_n, builds, built[8], shown[8] = { 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80 }, xposed[8];
+u32 func_800007D4(u32 size) {                            /* heap_alloc */
+    if (alloc_n >= 256) return 0;
+    u32 p = alloc_next; alloc_next += (size + 15u) & ~15u;
+    alloc_at[alloc_n++] = p;
+    return p;
+}
+void func_8000093C(u32 p) {                              /* heap_free */
+    for (int k = 0; k < alloc_n; k++) if (alloc_at[k] == p) { alloc_at[k] = alloc_at[--alloc_n]; return; }
+    printf("BAD heap_free of %08x (not out)\n", p);
+}
+void recomp_arcade_heap_note(u32 low, u32 high, u32 big) {
+    (void)low; (void)big;
+    u32 n = (0xFFFFFFu - high) / 64u - 60000u;
+    printf("XHEAP %d %u %u\n", frame_no, n / 10u, n % 10u);
+}
+void func_800140B4(s32 slot, s32 id, s32 costume) {      /* build_slot_model */
+    printf("XBUILD %d %d %d %d\n", frame_no, slot, id, costume);
+    if (slot < 4 || slot > 7) { printf("BAD build of slot %d\n", slot); return; }
+    if (built[slot]) printf("BAD build of slot %d still built\n", slot);
+    if (!MEM(u32, STREAMS + 0xC0u * (u32)slot + 8u)) printf("BAD build of slot %d with no stream\n", slot);
+    builds++;
+    MEM(u32, POOLS + 0x10u * (u32)slot) = 0x81000000u + (u32)builds;
+    MEM(s16, SLOT_IDS + 2u * (u32)slot) = (s16)id;
+    u32 obj = 0x80680000u + 0x100u * (u32)builds;
+    MEM(u32, MODEL_BONES + 0x1810u * (u32)slot + 0xDCu + 0x14u) = obj;
+    s32 n = MEM(s16, DRAW_COUNT);
+    for (int k = 0; k < 47; k++) MEM(u32, DRAW_LIST + 4u * (u32)(n + k)) = obj + (u32)k;
+    MEM(s16, DRAW_COUNT) = (s16)(n + 47);
+    MEM(s16, DRAW_RECORDS) = (s16)(MEM(s16, DRAW_RECORDS) + 72);
+    MEM(s8, SLOT_LOADED + (u32)slot) = 1;
+    for (int k = 0; k < 3; k++) meshes[slot][k] = func_800007D4(0x8000u);   /* (his meshes and pictures) */
+    built[slot] = 1;
+    shown[slot] = 0;
+}
+void func_80014678(s32 slot) {                           /* free_model_slot */
+    printf("XFREE %d %d\n", frame_no, slot);
+    if (slot < 4 || slot > 7 || !built[slot]) { printf("BAD free of slot %d\n", slot); return; }
+    if (shown[slot] != 0x80) printf("BAD free of slot %d shown\n", slot);
+    if (xposed[slot] >= frame_no - 1) printf("BAD free of slot %d drawn %d frames before\n", slot, frame_no - xposed[slot]);
+    for (int k = 0; k < 3; k++) if (meshes[slot][k]) { func_8000093C(meshes[slot][k]); meshes[slot][k] = 0; }
+    built[slot] = 0;
+}
+void func_80014E44(s32 slot, s32 flag) { if (slot >= 0 && slot < 8) shown[slot] = flag & 0xFF; }   /* show_model_whole */
+void func_800E7C18(u32 record) {                         /* load_actor_moveset */
+    int a = (int)((record - EXTRA_REC(0)) / 0x320u);
+    printf("XMOVES %d %d\n", frame_no, 4 + a);
+    if (record < EXTRA_REC(0) || record > EXTRA_REC(3) || (record - EXTRA_REC(0)) % 0x320u) printf("BAD moveset record %08x\n", record);
+}
+void func_800E6274(s32 actor, s32 angle) {               /* pose_and_light_scene_actor */
+    (void)angle;
+    u32 r = MEM(u32, ACTORS) + 0x318u * (u32)actor;
+    if (actor < 4 || actor > 7 || r != EXTRA_REC(actor - 4)) { printf("BAD pose of %d at %08x\n", actor, r); return; }
+    if (!built[actor]) { printf("BAD pose of %d unbuilt\n", actor); return; }
+    MEM(s32, r + A_FACING) &= 0xFFF;
+    func_80014E44(actor, MEM(s32, r + R_DRAW) & 0xFF);
+    if (MEM(s32, r + R_DRAW) == 0x80) return;
+    s32 file = func_800E609C(r, MEM(s16, r + R_ANIMATION));
+    MEM(s16, r + R_ANIM_FILE) = (s16)file;
+    MEM(s16, r + R_LENGTH) = (s16)sim_frames(file);
+    if (MEM(s16, r + R_LENGTH) < MEM(s16, r + R_FRAME)) { MEM(s16, r + R_FRAME) = 0; MEM(s16, r + R_START) = 0; }
+    func_80012130(actor, file, MEM(s16, r + R_FRAME), r + A_X, 0, MEM(s8, r + R_DRIVE_FLAG), 0, 0);
+    MEM(s16, r + R_FRAME) = (s16)(MEM(s16, r + R_FRAME) + 1);
+    xposed[actor] = frame_no;
+    if (show_bodies) {
+        float cx = 0, cz = 0;
+        for (int k = 0; k < NB; k++) {
+            u32 bn = BONES + 0xB24u * (u32)actor + 124u * bone_ids[k];
+            cx += MEM(float, bn + 0x54u); cz += MEM(float, bn + 0x5Cu);
+        }
+        printf("B %d %d %.2f %.2f\n", frame_no, actor, cx / NB, cz / NB);
+    }
+    printf("XF %d %d %.2f %.2f %.2f %d %d\n", frame_no, actor, MEM(float, r + A_X), MEM(float, r + A_X + 4u),
+           MEM(float, r + A_X + 8u), MEM(s32, r + A_FACING), MEM(s16, r + R_ANIMATION));
+}
+static u32 sentinel[3];
+static void sentinels_set(void) {
+    for (u32 k = 0; k < 4; k++) { MEM(u32, CAST_VALUES + 16u + 4u * k) = 0x5A5A5A5Au; MEM(u16, MEN_COSTUMES + 8u + 2u * k) = 0x5A5A; }
+    MEM(u32, CAST_BELTS + 4u) = 0x5A5A5A5Au;
+    sentinel[0] = 1;
+}
+static void sentinels_check(const char* when) {
+    for (u32 k = 0; k < 4; k++)
+        if (MEM(u32, CAST_VALUES + 16u + 4u * k) != 0x5A5A5A5Au || MEM(u16, MEN_COSTUMES + 8u + 2u * k) != 0x5A5A)
+            printf("BAD a 4-entry array written past its end (%s)\n", when);
+    if (MEM(u32, CAST_BELTS + 4u) != 0x5A5A5A5Au) printf("BAD story_cast_belts written past its end (%s)\n", when);
+    if (MEM(u16, ONSCREEN) & 0xFFF0u) printf("BAD scene_onscreen_mask past bit 3 (%s)\n", when);
+    if (MEM(u32, ACTORS) != RECS) printf("BAD scene_actors not put back (%s)\n", when);
+}
+
 static s32 stock_value(int a) { return 0x2E00 + MEM(s16, ACTOR_ANIM + 2u * (u32)a); }   /* (a file for each scene animation) */
 static void show_cast(void) {                            /* show_scene_cast's scene_cast_values */
     for (int a = 0; a < 4; a++)
@@ -183,14 +290,15 @@ static void draw_wrestlers(void) {                       /* update_story_scene_a
         }
     }
 }
-static Anim seen_anim[4];
-static u16 seen_cost[4];
+static Anim seen_anim[8];
+static u16 seen_cost[8];
 static void note_m4(void) {
-    for (int a = 0; a < 4; a++) {
+    for (int a = 0; a < N_ACTORS; a++) {
         int end = anims[a].release ? -anims[a].times : anims[a].times, was = seen_anim[a].release ? -seen_anim[a].times : seen_anim[a].times;
         if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || end != was)))
             printf("OV %d %d %d %d %d\n", frame_no, a, anims[a].on, anims[a].on ? anims[a].value : 0, anims[a].on ? end : 0);
         seen_anim[a] = anims[a];
+        if (a >= 4) continue;
         u16 c = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
         if (c != seen_cost[a]) { printf("COST %d %d %d\n", frame_no, a, c); seen_cost[a] = c; }
     }
@@ -433,6 +541,8 @@ static void play(s32 start) {
     }
     MEM(s32, CAST_VALUES) = MEM(s32, CAST_VALUES + 4) = MEM(s32, CAST_VALUES + 8) = MEM(s32, CAST_VALUES + 12) = 0;
     MEM(u32, CAST_BELTS) = 0;                            /* (the set-up's cast belt bytes: none) */
+    sentinels_set();
+    MEM(s32, SCREEN_FADE) = 0;
     MEM(u32, CHANNELS) = SIM_CHANNELS; MEM(s32, N_CHANNELS) = 16;
     for (int k = 0; k < 16; k++) channel_set(k, 0);
     channel_set(0, 900); MEM(s32, AMBIENT_HANDLE) = 900; MEM(s16, AMBIENT_LEVEL) = 0x80; MEM(s32, MUSIC_HANDLE) = 0;
@@ -483,6 +593,7 @@ static void play(s32 start) {
         }
         if (order == 0) update_wrestlers();
         draw_wrestlers();
+        sentinels_check("a frame");
         for (int a = 0; a < 4; a++)
             if (((MEM(u16, ONSCREEN) >> a) & 1) && I32(WALK_STATE, a) > 0)
                 printf("F %d %d %.2f %.2f %.2f %d %d %d\n", frame_no, a, REC(a, 0x254, float), REC(a, 0x258, float),
@@ -494,19 +605,28 @@ static void play(s32 start) {
         nmu_on_overlay_frame();
         show_cast();
         nmu_on_scene_stage(0);
+        MEM(s32, SCREEN_FADE) = MEM(s32, SCREEN_FADE) + 0x10 > 0xFF ? 0xFF : MEM(s32, SCREEN_FADE) + 0x10;
         note_m4();
         draw_wrestlers();
+        sentinels_check("the fade-out");
         for (int a = 0; a < 4; a++) {
             u32 r = RECS + 0x318u * (u32)a;
             if ((MEM(u16, ONSCREEN) >> a) & 1)
                 printf("Z %d %d %d %d %d\n", frame_no, a, MEM(s16, r + R_ANIMATION), MEM(s16, r + R_FRAME), MEM(s16, r + R_LENGTH));
         }
     }
+    for (int k = 0; k < N_EXTRA; k++)                    /* (the front end hands over here: nothing of theirs left) */
+        if (extras[k].state != X_NONE) printf("XLEFT %d %d\n", FIRST_EXTRA + k, extras[k].state);
     MEM(s32, FE_SEQ) = 0x2C;                             /* no story scene any more */
     nmu_on_overlay_frame();                              /* the frame after the scene */
+    {
+        int loaded = 0;
+        for (u32 k = 4; k < 8; k++) loaded += MEM(s8, SLOT_LOADED + k) != 0 || MEM(u32, STREAMS + 0xC0u * k + 8u) != 0;
+        printf("XEND %d %d\n", alloc_n, loaded);
+    }
     if (!marks_stock()) printf("LEAK marks still changed after the scene\n");
     for (int a = 0; a < 4; a++) printf("CBEND %d %u\n", a, MEM(u8, CAST_BELTS + (u32)a));
-    for (int a = 0; a < 4; a++) seen_anim[a] = anims[a];   /* (the reset after the scene: no OV line) */
+    for (int a = 0; a < N_ACTORS; a++) seen_anim[a] = anims[a];   /* (the reset after the scene: no OV line) */
 }
 
 int main(int argc, char** argv) {
@@ -516,6 +636,10 @@ int main(int argc, char** argv) {
     if (!f || !nmu_host_mem) { perror(argv[1]); return 2; }
     stock_marks();
     MEM(u32, ACTORS) = RECS;
+    for (u32 v = 1; v <= SCENE_LAST; v++) MEM(u16, SCENE_ANIMS + 4u * v) = (u16)(0x4400u + v);   /* (M4.5) the values */
+    MEM(u32, HEAP_FREE_LIST) = SIM_FREE_BLOCK;           /* (M4.5) the heap: one free block, 1 MB */
+    MEM(u32, SIM_FREE_BLOCK) = SIM_FREE_BLOCK; MEM(u32, SIM_FREE_BLOCK + 4u) = 0x10000u;
+    MEM(s16, DRAW_COUNT) = 300; MEM(s16, DRAW_RECORDS) = 600;   /* (the scene's own four built)  */
     char kind[4];
     unsigned long a, b;
     s32 n = 0;
@@ -533,6 +657,7 @@ int main(int argc, char** argv) {
         else if (kind[0] == 'P' && fscanf(f, "%lu", &a) == 1) pair_shared = a == 0;
         else if (kind[0] == 'H' && fscanf(f, "%lu", &a) == 1) mirror_side = (int)a;
         else if (kind[0] == 'K' && fscanf(f, "%lu", &a) == 1) show_bodies = (int)a;
+        else if (kind[0] == 'L' && fscanf(f, "%lu", &a) == 1) MEM(u32, SIM_FREE_BLOCK + 4u) = (u32)a;
         else if (kind[0] == 'S' && fscanf(f, "%lu", &a) == 1) play((s32)a);
         else { fprintf(stderr, "bad line\n"); return 2; }
     }

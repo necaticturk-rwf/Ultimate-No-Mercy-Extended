@@ -1,5 +1,5 @@
-NMU DIRECTING - MILESTONE 4 REVISION 2 (M4R2)
-=============================================
+NMU DIRECTING - MILESTONE 4.5 (M4.5): BEŞ GÜREŞÇİ
+=================================================
 
 Ultimate No Mercy 0.87.0 (Windows) için bir eklenti (add-on). Story Mode'a, zaten kullandığın hikâye JSON'u içinde
 yazılan yönetmen komutları ekler:
@@ -7,93 +7,99 @@ yazılan yönetmen komutları ekler:
   M1:      POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
   M2:      WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
   M3/M3.1: MUSIC (giriş müziği başlat/kısarak durdur), CROWD (seyirci tepkisi), MIX (ses düzeyleri)
-  M4:      ANIM (bir güreşçiye oyunun herhangi bir animasyon dosyası), MOVE (iki kişilik hareket), BELT (kemer)
+  M4/M4R2: ANIM (animasyon dosyası, taunt), MOVE (iki kişilik hareket), BELT (kemer)
+  M4.5:    EXTRA (beşinci-sekizinci güreşçi: getir, yerleştir, döndür, gönder), XWALK (onun yürüyüşü ve dönüşü)
 
-M4R2 YENİ KOMUT EKLEMEDİ. Eklenti 0.5.0, mevcut komutları genişletir:
-  * BELT artık oyunun kendi girişinde de görünür (BELT girişten önce yazılınca kemer girişin ilk anından itibaren);
-  * ANIM: sahnenin kendi animasyonları (1-60, ör. 18 = güreşçinin kendi tauntı), tekrar sayısı (1-9 kez), oynadıktan
-    sonra kendiliğinden geri verme ve zincirleme (önceki animasyon bitince başla);
-  * sahnenin beyaz kapanışında da son poz korunur (Rock artık kapanışta kalkmaz);
-  * yeni demo: iki gerçek giriş (isim etiketiyle), beklemesiz ringe tırmanma, takip eden kamera, Stunner, Austin'in
-    oyunun kendi toparlanmasıyla kalkışı, bir kez taunt, Rock sonuna kadar yerde;
-  * NMU_DIRECTING_REFERENCE.md: §2.7 hazır tarifler (kemer, isim etiketi, girişten ringe, takip, kalkış, yerde tutma,
-    taunt, tekrar ve zamanlama, geçişler, segment sonu pozu), §2.3 ve §2.5 güncellendi.
+M4.5 (eklenti 0.6.0):
+  * Sahnenin dört güreşçisinin (0-3) yanına eklentinin dört güreşçisi (4-7). ANIM, MOVE, FOLLOW ve MUSIC 4-7'yi de
+    alır. Ek güreşçiye kemer, oyunun girişi ve kendi balonu yok (anlatıcı balonu kullanılır).
+  * Düzeltme: ANIM 1-60 artık gerçekten sahnenin kendi animasyonunu (ör. 18 = güreşçinin tauntı) oynatır. 0.5.0 bu
+    sayıyı yanlış tablodan okuyordu; M4R2 demosundaki son taunt bu yüzden farklı görünebilir.
+  * Üç demo: A (beş kişi görünür), B (beş kişi tek tek yönetilir), C (D-Generation X pususu, canon dışı).
+  * Ayrıntılar: NMU_DIRECTING_REFERENCE.md §2.8 ve M45_ACTOR_CAPACITY_REPORT.md.
 
-Bu komutları kullanmayan hikâyeler eskisi gibi oynar. Oyunun programına ve ana moda dokunulmaz. M4R demosu ve eski
-hikâyeler 0.5.0 ile aynı biçimde oynar (statik denetimle karşılaştırıldı).
+Bu komutları kullanmayan hikâyeler eskisi gibi oynar. Oyunun programına ve ana moda dokunulmaz. 93 mevcut hikâye
+değişmeden oynar (statik denetim).
 
-DURUM: GitHub'da otomatik olarak derlendi ve denetlendi (iki 0.87.0 hikâye derleyicisi, eklentinin kodu demonun
-komutları üzerinde kare kare simülasyonla, mevcut 93 hikâye değişmeden, .bat dosyaları). Oyunda doğrulananlar:
-M1.2, M2, M3, M3.1; M4 ve M4R kayıtlarında ANIM, MOVE, BELT, girişten ringe tırmanma ve sessiz duraklama çalıştı.
-M4R2'NİN DEĞİŞİKLİKLERİ (girişte kemer, Austin'in isim etiketi, beklemesiz tırmanma, takip, 2171 ile kalkış, bir kez
-taunt, kapanışta yerde kalma) OYUNDA HENÜZ DENENMEDİ.
+DURUM: GitHub'da otomatik derlendi ve denetlendi (iki 0.87.0 derleyicisi, eklentinin kodu demoların komutları ve
+oyunun belleğinin bir simülasyonu üzerinde kare kare, mevcut 93 hikâye, .bat dosyaları). Oyunda doğrulananlar: M1.2,
+M2, M3, M3.1 ve M4 Revision 2 (senin onayınla). M4.5 (EK GÜREŞÇİLER, EXTRA, XWALK, ANIM 1-60 DÜZELTMESİ) OYUNDA
+HENÜZ DENENMEDİ.
 
 
 1. KURULUM
 ----------
 
-1. NMU-Directing-M4R2.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör)
+1. NMU-Directing-M4.5.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör)
    çıkar.
-2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Üç dosya kopyalanır:
-     assets\mods\nmu_directing.nrm         eklenti (0.5.0)
-     stories\nmu_m1_directing_demo.json    demo hikâye (dosya adı aynı kaldı; içindeki demo artık M4R2)
-     stories\nmu_m4_crowd_test.json        seyirci tepkisi testi (M4 ile aynı; yeniden yapman gerekmiyor)
+2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Altı dosya kopyalanır:
+     assets\mods\nmu_directing.nrm         eklenti (0.6.0)
+     stories\nmu_m45_a_visibility.json     Demo A  (menüde NMU M45 A FIVE VISIBLE)
+     stories\nmu_m45_b_directing.json      Demo B  (menüde NMU M45 B FIVE DIRECTED)
+     stories\nmu_m45_c_dx_ambush.json      Demo C  (menüde NMU M45 C DX AMBUSH)
+     stories\nmu_m1_directing_demo.json    M4R2 demosu (değişmedi; karşılaştırma için)
+     stories\nmu_m4_crowd_test.json        seyirci testi (değişmedi)
    Başka hiçbir şeye dokunulmaz: kayıt, ayar ya da senin bir hikâyen değişmez. Önceki sürümün üzerine yazar.
 
 Kaldırmak için:
   "2 - Remove the add-on only.bat"   yalnızca eklenti silinir; hikâyeler kalır ve yedek adımlarını oynar
-  "3 - Remove everything.bat"        eklenti ve iki hikâye silinir
+  "3 - Remove everything.bat"        eklenti ve beş hikâye silinir
 
 
-2. OYUNDA TEST (SESLİ OBS kaydı)
---------------------------------
+2. OYUNDA TEST (SESLİ OBS kaydı; sırayla A, B, C)
+-------------------------------------------------
 
-Story Mode -> "NMU M4R2 DIRECTING DEMO" (herhangi bir güreşçi; yaklaşık 4-5 dakika). Canon dışı: The Rock (kemerle)
-ve Stone Cold Steve Austin. Balonlar bir kodla başlar; balonsuz bölümler aşağıda. A'ya yalnız balon açıkken bas.
+Her demo ringde başlar (giriş yok), herhangi bir güreşçiyle seçilir; sonunda normal bir maç gelir (sonucu ayarlı
+değil). Mr. Ass eklentinin ek güreşçisidir (güreşçi 4); diğer dördü sahnenin kendi güreşçileri.
 
-  M4R2-1  (balon yok) Rock'ın girişi: oyunun kendi girişi (müziği, videosu, kameraları, alttaki isim etiketi).
-          Arena: koridor (kamera ringin içinden takip eder), apron kesmesi, ringe tırmanma, durmadan ortaya yürür;
-          kamera apron tarafından onu takip eder; varınca promo çekimi, müzik kısılır, seyirci (69).
-          BAK: KEMER girişin ilk anından itibaren omzunda mı, sonuna kadar kalıyor mu? Tırmanıştan sonra DONMA var
-          mı? Yürürken kadrajda kalıyor mu? Promo çekimine geçiş doğal mı?
-  M4R2-2/3/4  Promo; sözlerden sonra seyirci 87 ve 86. Son söz yarıda kesilir ("Fin...").
-  M4R2-5  (balon yok) Austin'in girişi: oyunun kendi girişi (müziği o an başlar, videosu, ALTTA İSİM ETİKETİ;
-          balon yok). Arena: Rock'ın tepki çekimi (koridora bakar, kemerli), seyirci 71; Austin koridorda,
-          apron, tırmanma, durmadan Rock'ın önüne yürür; Rock ona döner, ikili çekim, müzik kısılır.
-          BAK: Austin'in adı ekranın altında mı (balonda değil)? Rock'ın tepki çekiminde modeli normal mi (bir an
-          kaybolup gelme ya da kemersiz görünme var mı)? Austin'in tırmanışında donma var mı?
-  M4R2-6/7/8  Yüz yüze diyalog (Austin, Rock, Austin; Rock'tan sonra seyirci 81).
-  M4R2-9  (balon yok) Austin bir adım yaklaşır, STUNNER (seyirci 85, sonra 87). Hemen ardından Austin oyunun
-          "hareketinden sonra toparlanma" animasyonuyla (2171) kalkar ve ayakta durur. Rock yerde, hareketsiz.
-          BAK: Austin çömelik beklemeden doğal kalkıyor mu? Kalkış garip görünüyorsa saniyesini söyle.
-  M4R2-10 (balon yok) Geniş çekim (seyirci 82). Austin olduğu yerde TEK BİR kez tauntını yapar (seyirci 77), sonra
-          ayakta durur. Rock hâlâ yerde. Ekran beyaza kapanır; ardından normal maç (sonucu ayarlı değil, istersen
-          oyunu kapat).
-          BAK: taunt bir kez mi? Rock beyaz kapanış BİTENE kadar yerde mi? Sonraki maçın girişi ve görüntüsü temiz mi?
+DEMO A - "NMU M45 A FIVE VISIBLE" (yaklaşık 1 dakika)
+  M45A-1  Önden geniş çekim: Austin ortada, çevresinde Triple H, X-Pac, Road Dogg, Mr. Ass.
+  M45A-2  Yandan geniş çekim.
+  M45A-3  Her biri ayrı yöne bakar (Austin arkasını döner; Triple H ve Mr. Ass kameraya).
+  M45A-4  Hepsi Austin'e, Austin Mr. Ass'e döner.
+  BAK: BEŞİ DE aynı anda görünüyor mu? Mr. Ass'in modeli, dokusu, kostümü ve başı (şapka/maske) normal mi?
+       Kimse birbirinin içinde değil mi? Mr. Ass dönüyor mu?
 
-  * Balonsuz bölümlerde A'ya BASMA (A yürüyüşü yarıda keser). Sessiz duraklamalar A ile geçilmez; beklemek yeter.
-  * Köşeye ÇIKMA bu sürümde yok: direğe çıkışı oyunun kodu yapıyor, sahnelerde çalışmıyor; tek bir animasyon dosyası
-    yetmiyor (NMU_DIRECTING_REFERENCE.md §2.5). Austin tauntı olduğu yerde yapar.
-  * Rampada yürüyüş yok (rampanın yükseklik bilgisi sahnelerde yok); koridor ve apron kesmesi kullanılır (§2.3).
+DEMO B - "NMU M45 B FIVE DIRECTED" (yaklaşık 2 dakika)
+  M45B-0  Beş kişi bir yayda, geniş çekim.
+  M45B-1..4  Sırayla Austin, Triple H, X-Pac, Road Dogg: orta çekim, kameraya döner, birkaç adım yürür, kendi
+          tauntını BİR KEZ yapar (seyirci alkışı), yakın çekimde repliği, geniş çekimde yerinde geri döner.
+  M45B-5  Mr. Ass aynısını eklentinin komutlarıyla yapar: kameraya döner, yürürken kamera onu takip eder, tauntı
+          sırasında kamera etrafında döner, repliğinde kamera yavaşça yaklaşır ve konuşma hareketi yapar, sonra
+          yerinde döner.
+  M45B-6  Beşi birden kameraya döner. Son.
+  BAK: Mr. Ass yürürken kayıyor mu, ışınlanıyor mu? Kendi tauntı mı oynuyor? Takip eden ve dönen kamera onu
+       kadrajda tutuyor mu? Konuşma hareketi yalnız repliğinde mi? Diğer dördünün tauntları doğru mu?
+
+DEMO C - "NMU M45 C DX AMBUSH" (canon dışı, yaklaşık 1 dakika)
+  Beş kişi geniş çekimde; Triple H: "You're surrounded, Austin..."; Austin: "Then I guess I'll have to go through
+  all four of you." Sonra sırayla: Triple H yumruk, Road Dogg yumruk, X-Pac tekme (her birinde Austin sarsılır);
+  Mr. Ass yürüyüp Austin'e STUNNER yapar ve kalkar; Austin yerde kalır; Triple H taunt; son geniş çekim.
+  BAK: Vuruşlarda mesafe doğru mu (boşluğa vurma ya da içine girme)? Mr. Ass'in Stunner'ında iki gövde hizalı mı?
+       Austin sonuna kadar yerde mi? Vurmayanlar görünür kalıyor mu? Seyirci sürekli yuhalamıyor mu?
+
+HEPSİNDE:
+  * Ekran beyaza kapanırken Mr. Ass son anda kaybolur (beklenen, bilinen sınır: kapanışın son ~4 karesi).
+  * Demodan sonraki MAÇ normal yükleniyor mu (girişler, modeller, görüntü bozulması yok)? Maçı oynamana gerek yok:
+    girişleri görünce oyundan çıkabilirsin.
+  * Bir demoyu iki kez arka arkaya oynat (ör. A'yı): ikinci seferde de beşi görünüyor mu, oyun yavaşlıyor ya da
+    çöküyor mu?
+  * İsteğe bağlı: M4R2 demosunun son bölümü (Austin'in tek tauntı) önceki gibi mi? (ANIM 1-60 düzeltmesi.)
 
 Sonra gönder:
-  * demonun sesli kaydı (ya da her kod için birkaç söz).
-  * oyunun log dosyası NoMercyRecompiled.log (%LOCALAPPDATA%\NoMercyRecompiled içinde, ya da portable.txt
-    kullanıyorsan oyun klasöründe). Klasör yollarında Windows kullanıcı adın görünebilir.
+  * sesli kayıt (ya da her demo için birkaç söz).
+  * NoMercyRecompiled.log (%LOCALAPPDATA%\NoMercyRecompiled içinde, ya da portable.txt kullanıyorsan oyun
+    klasöründe). İçindeki "second: 600.. KB in use" satırları ek güreşçinin kurulup bırakıldığını gösterir (600 ile
+    başlayan sayı eklentinin kodudur, bellek değil). Klasör yollarında Windows kullanıcı adın görünebilir.
 
 
 3. NASIL ÇALIŞIR (kayıt için)
 -----------------------------
 
 Oyuna göre her yönetmen sözcüğü, hiçbir şeyi atlamayan bir sahne "seçim testidir" (op 0x7_); oyun onu yok sayar.
-Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı, oyunda çalıştığı görüldü): func_80106AB0 ve
-func_8010DD38. MUSIC oyunun kendi sahne müziğini ve girişteki şarkısını kullanır; CROWD oyunun kendi tepki fonksiyonunu
-(play_crowd_cue) çağırır; ANIM ve MOVE oyunun animasyon dosyalarını sahne güreşçisine oynatır ve animasyon değişirken
-gövdeyi kemiklerin yerinde tutar (ışınlanma yok).
-M4R2: oyunun girişi kemeri hikâyenin kemer baytından okur (start_scene_entrance); BELT artık o baytı da yazar ve sahne
-bitince eski hâline getirir (maç kurulurken oyun zaten siler). Sahnenin kapanış adımı (0x2E) her karede sahneyi
-yeniden çizer; eklenti artık o adımda da son pozu tutar. İsim etiketi oyunun kendi girişinin parçasıdır
-(show_entrance_caption); bu yüzden Austin de oyunun girişiyle gelir. Austin'in kalkışı oyunun, hareketini bitiren
-saldıranın oynattığı dosyadır (0x2F8B, durum 78). Rampada yürüyüş yok: 0.87.0'da rampanın yükseklik bilgisi sahnelerde
-kullanılmıyor (NMU_DIRECTING_REFERENCE.md §2.3).
+Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı): func_80106AB0 ve func_8010DD38.
+M4.5: oyunun sahne katmanı dört güreşçilik (derleyiciler, 4 kayıt, 4 girişlik diziler, önyüzün döngüleri); altındaki
+model katmanı 32 slotlu. Eklenti ek güreşçiyi model slotu 4-7'de oyunun kendi fonksiyonlarıyla kurar
+(build_slot_model, load_actor_moveset), her kare oyunun pose_and_light_scene_actor'ı ile çizer ve sahne bitmeden
+bırakır (free_model_slot). Sahnenin dört girişlik dizilerine hiç yazmaz; yer yoksa güreşçiyi getirmez.
 Kaynak: nmu-lab/directing/src/nmu_directing.c. Denetimler: nmu-lab/directing/tools/check.py.

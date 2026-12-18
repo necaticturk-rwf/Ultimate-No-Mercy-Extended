@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""package.py: the Windows download for NMU Directing, milestone 4 revision 2.
+"""package.py: the Windows download for NMU Directing, milestone 4.5.
 
     python3 nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist [--validation FILE ...]
 
-Writes dist/NMU-Directing-M4R2.zip: one folder, NMU-Directing-M4R2, with the three .bat files, READ ME.txt, the command reference and files\
-(the add-on, the demo story, the .bat helper, the validation logs). Text files get Windows line ends. No game files.
+Writes dist/NMU-Directing-M4.5.zip: one folder, NMU-Directing-M4.5, with the three .bat files, READ ME.txt, the command reference and files\
+(the add-on, the demo stories, the .bat helper, the validation logs). Text files get Windows line ends. No game files.
 """
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.dirname(HERE)
-TOP = "NMU-Directing-M4R2"
+TOP = "NMU-Directing-M4.5"
 
 
 def crlf(data):
@@ -42,6 +42,9 @@ def main(argv):
         (nrm, "files/nmu_directing.nrm", False),
         (os.path.join(DIR, "stories", "nmu_m1_directing_demo.json"), "files/nmu_m1_directing_demo.json", True),
         (os.path.join(DIR, "stories", "nmu_m4_crowd_test.json"), "files/nmu_m4_crowd_test.json", True),
+        *[(os.path.join(DIR, "stories", n), "files/" + n, True)
+          for n in ("nmu_m45_a_visibility.json", "nmu_m45_b_directing.json", "nmu_m45_c_dx_ambush.json")],
+        (os.path.join(DIR, "M45_ACTOR_CAPACITY_REPORT.md"), "M45_ACTOR_CAPACITY_REPORT.md", True),
     ]
     items += [(v, "files/validation/" + os.path.basename(v), True) for v in vals]
     os.makedirs(out, exist_ok=True)

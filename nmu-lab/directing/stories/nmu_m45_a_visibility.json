@@ -1,0 +1,49 @@
+{
+  "$comment": "NMU Directing M4.5 demo A (add-on 0.6.0): five-wrestler visibility. Steve Austin (0) in the middle, Triple H (1), X-Pac (2), Road Dogg (3) from the scene's steps (POS), Mr. Ass (4) an extra wrestler of the add-on (EXTRA 4, Superstar 259), all facing Austin; a front wide shot, a side wide shot; then each faces his own way (FACE; Mr. Ass: EXTRA -1), then all face Austin again and Austin faces Mr. Ass. No animation, no walk. Silent pauses: raw 5Bnn0000; no scene wait. Without the add-on Mr. Ass isn't there and every step plays as written. The match has no set result.",
+  "title": "NMU Directing M4.5 A: five wrestlers visible",
+  "menu": "NMU M45 A FIVE VISIBLE",
+  "championship": "world",
+  "cast": {
+    "stv": ["steve_austin", "the_rock"],
+    "hhh": ["triple_h", "shawn_michaels"],
+    "xpc": ["x_pac", "kane"],
+    "rdd": ["road_dogg", "mankind"]
+  },
+  "start": "demo",
+  "nodes": {
+    "demo": {
+      "scene": [
+        {"place": "ring"},
+        {"who": "stv", "do": "stand", "at": 3}, {"raw": "7E000100"}, {"raw": "7C000000"}, {"raw": "7C000090"}, {"raw": "7C000000"}, {"raw": "7C000180"},
+        {"who": "hhh", "do": "stand", "at": 1}, {"raw": "7E000100"}, {"raw": "7D000121"}, {"raw": "7C000090"}, {"raw": "7D000070"}, {"raw": "7C001000"},
+        {"who": "xpc", "do": "stand", "at": 2}, {"raw": "7E000100"}, {"raw": "7C000121"}, {"raw": "7C000090"}, {"raw": "7D000070"}, {"raw": "7C001000"},
+        {"who": "rdd", "do": "stand", "at": 4}, {"raw": "7E000100"}, {"raw": "7D000096"}, {"raw": "7C000090"}, {"raw": "7C000115"}, {"raw": "7C001000"},
+        {"raw": "5B000000"}, {"raw": "7E000F00"}, {"raw": "7C000004"}, {"raw": "7C000259"}, {"raw": "7C000000"}, {"raw": "7C000096"}, {"raw": "7C000090"}, {"raw": "7C000115"}, {"raw": "7C001000"},
+        {"camera": "wide"}, {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000262"}, {"raw": "7D000640"}, {"raw": "7C000000"}, {"raw": "7C000232"}, {"raw": "7D000010"},
+        {"raw": "5B5A0000"},
+        {"say": "M45A-1  Five on screen: Austin,\nHHH, X-Pac, Road Dogg, Mr. Ass."},
+        {"camera": "wide"}, {"raw": "7E000200"}, {"raw": "7D000640"}, {"raw": "7C000262"}, {"raw": "7C000020"}, {"raw": "7C000000"}, {"raw": "7C000232"}, {"raw": "7C000020"},
+        {"raw": "5B5A0000"},
+        {"say": "M45A-2  The same five, from the\nside: no one inside another."},
+        {"camera": "wide"}, {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000262"}, {"raw": "7D000640"}, {"raw": "7C000000"}, {"raw": "7C000232"}, {"raw": "7D000010"},
+        {"who": "stv", "do": "stand", "at": 3}, {"raw": "7E000300"}, {"raw": "7C000000"},
+        {"who": "hhh", "do": "stand", "at": 1}, {"raw": "7E000300"}, {"raw": "7C000180"},
+        {"who": "xpc", "do": "stand", "at": 2}, {"raw": "7E000300"}, {"raw": "7C000090"},
+        {"who": "rdd", "do": "stand", "at": 4}, {"raw": "7E000300"}, {"raw": "7C000270"},
+        {"raw": "5B000000"}, {"raw": "7E000F00"}, {"raw": "7C000004"}, {"raw": "7D000001"}, {"raw": "7C000000"}, {"raw": "7C000096"}, {"raw": "7C000090"}, {"raw": "7C000115"}, {"raw": "7C000135"},
+        {"raw": "5B5A0000"},
+        {"say": "M45A-3  Each his own way: Austin\naway, HHH and Mr. Ass toward us."},
+        {"camera": "wide"}, {"raw": "7E000200"}, {"raw": "7C000000"}, {"raw": "7C000262"}, {"raw": "7D000640"}, {"raw": "7C000000"}, {"raw": "7C000232"}, {"raw": "7D000010"},
+        {"who": "stv", "do": "stand", "at": 3}, {"raw": "7E000300"}, {"raw": "7C000040"},
+        {"who": "hhh", "do": "stand", "at": 1}, {"raw": "7E000300"}, {"raw": "7C001000"},
+        {"who": "xpc", "do": "stand", "at": 2}, {"raw": "7E000300"}, {"raw": "7C001000"},
+        {"who": "rdd", "do": "stand", "at": 4}, {"raw": "7E000300"}, {"raw": "7C001000"},
+        {"raw": "5B000000"}, {"raw": "7E000F00"}, {"raw": "7C000004"}, {"raw": "7D000001"}, {"raw": "7C000000"}, {"raw": "7C000096"}, {"raw": "7C000090"}, {"raw": "7C000115"}, {"raw": "7C001000"},
+        {"raw": "5B5A0000"},
+        {"say": "M45A-4  All face Austin; Austin\nfaces Mr. Ass. End of demo A."}
+      ],
+      "match": {"type": "single", "slots": ["player", ["stv", "big_show"]]},
+      "requirement": "Demo A finished. The match is a normal\nmatch; you can quit the game here."
+    }
+  }
+}

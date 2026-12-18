@@ -1,4 +1,4 @@
-/* NMU Directing 0.5.0 (milestone 4 revision 2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.6.0 (milestone 4.5): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -35,6 +35,18 @@
  *                                             start together, the receiver where the pair's files put him
  *     BELT   7E000E00  wrestler  belt        (milestone 4) the game's own carried belt 0-8 on him; -1 none
  *                                             (M4 revision 2: also in the game's own entrance of his that follows)
+ *     EXTRA  7E000F00  wrestler  superstar  costume  x  y  z  facing   (milestone 4.5) wrestler 4-7, a fifth to eighth
+ *                                             on screen that no scene step names: Superstar ID 1-4095 (the roster's
+ *                                             number) in costume 0-3 at (x, y, z), facing in degrees (or 1000-1007:
+ *                                             toward wrestler 0-7); -1: the one there already, moved (a POS / FACE);
+ *                                             0: he goes (his model hidden, freed 2 frames later); a place step hides
+ *                                             him too (an EXTRA right after it, -1 or the same one, brings him back);
+ *                                             the scene's fade-out takes him (his model freed before the scene ends)
+ *     XWALK  7E0010nn  wrestler  run  x y z (nn times)  facing   (milestone 4.5) wrestler 4-7 walks (run 0) or runs
+ *                                             (run 1) from where he stands through nn points (0-8; 0: a turn on the
+ *                                             spot), then turns to the facing (-1: the way he went)
+ *   (M4.5) ANIM, MOVE, FOLLOW, MUSIC and a facing 1004-1007 take wrestlers 4-7 too; BELT doesn't (0-3 only), nor do
+ *   the game's own steps (an actor step, "camera" with "on", "say" with "who": 0-3 only).
  *
  *   a value: 7C00dddd = +dddd, 7D00dddd = -dddd, the four digits read as a decimal number (0 to 9999).
  *   a facing in WALK / TURN: degrees; 1000-1003 toward wrestler 0-3 (the scene's wrestlers in the order its steps
@@ -84,6 +96,8 @@
  * Moves, holds and belts (milestone 4): see that section below. While an ANIM or MOVE plays on a wrestler, no actor step
  * may name him until "ANIM wrestler 0" gives him back (an actor command restarts the animation he plays).
  *
+ * Extra wrestlers (milestone 4.5): see that section below.
+ *
  * The scene camera's lens (apply_menu_camera, menu_camera_fov 33): 33 degrees high, 4:3, so the picture is 0.59 x the
  * distance high and 0.79 x the distance wide. A standing wrestler is about 180 units tall (floor y 90).
  */
@@ -132,17 +146,25 @@ typedef signed int s32;
 #define TARGETS    0x8015C890u  /* scene_actor_walk_targets: place slots 4-7 {f32 x, y, z; s32 facing} */
 /* (milestone 3) */
 #define SCENE_SONG 0x80133C88u  /* s16 scene_song: play_scene_music plays it each frame; 0 stops the music; below 0 nothing */
-#define CAST       0x800BD900u  /* u16 text_cast_names x 4: the scene's wrestlers, Superstar | costume << 12 (story.c SO_TRON) */
+#define CAST       0x800BD900u  /* u16 text_cast_names x 8: the scene's cast, Superstar | costume << 12 (story.c SO_TRON):
+                                   0-3 the wrestlers on screen, 4-7 anyone else its text names (fill_cast_names) */
+/* (milestone 4 revision 2, M4.5 fix) */
+#define SCENE_ANIMS 0x8012588Cu /* scene_animation_values: {u16 value, u16 flags} x 61: show_scene_cast gives a wrestler
+                                   the value of his scene animation (lifted.cpp, show_scene_cast) */
+/* (milestone 4.5) */
+#define N_ACTORS   8            /* wrestlers 0-3 the scene's own, 4-7 this add-on's extra ones */
+#define FIRST_EXTRA 4
+#define N_EXTRA    4
 
 #define MAX_SCAN 1024           /* commands searched at most (a scene is far shorter) */
 #define MAX_SAVED 16            /* marks changed at once (four wrestlers; a run seldom places one twice) */
 #define MAX_POINTS 8            /* a WALK's points */
-#define TOWARD 1000             /* a facing 1000-1003: toward wrestler 0-3 */
+#define TOWARD 1000             /* a facing 1000-1007: toward wrestler 0-7 */
 #define STAND 2                 /* scene animation 2: stand (storyc.py ANIMS) */
 #define RUN 22                  /* the run: 12 units a frame (walk_scene_actor_to_target) */
 
 enum { B_POS = 1, B_CAM = 2, B_FACE = 3, B_WALK = 4, B_TURN = 5, B_GLIDE = 6, B_ORBIT = 7, B_FOLLOW = 8, B_MUSIC = 9,
-       B_CROWD = 10, B_MIX = 11, B_ANIM = 12, B_MOVE = 13, B_BELT = 14 };
+       B_CROWD = 10, B_MIX = 11, B_ANIM = 12, B_MOVE = 13, B_BELT = 14, B_EXTRA = 15, B_XWALK = 16 };
 typedef struct { int kind, n; s32 v[3 * MAX_POINTS + 1]; } Block;
 
 static u32 word(s32 i) { return MEM(u32, SCRIPTS + 4u * (u32)i); }
@@ -171,7 +193,7 @@ static int value_of(u32 w, s32* out) {
 }
 
 /* A directing block at position i: its header (7E 00 kind count) and every value word must be well formed, or it is
- * ignored. The count byte is a WALK's number of points (1-8), 0 for every other block. */
+ * ignored. The count byte is a WALK's number of points (1-8), an XWALK's (0-8), 0 for every other block. */
 static int block_at(s32 i, Block* b) {
     u32 h = word(i);
     if ((h >> 16) != 0x7E00) return 0;
@@ -179,11 +201,14 @@ static int block_at(s32 i, Block* b) {
     if (kind == B_WALK) {
         if (cnt < 1 || cnt > MAX_POINTS) return 0;
         n = 3 * cnt + 1;
+    } else if (kind == B_XWALK) {                        /* (M4.5) wrestler, run, the points, the facing */
+        if (cnt > MAX_POINTS) return 0;
+        n = 3 * cnt + 3;
     } else {
         if (cnt != 0) return 0;
         n = kind == B_POS ? 4 : kind == B_CAM ? 6 : kind == B_FACE ? 1 : kind == B_TURN ? 1 : kind == B_GLIDE ? 7 :
             kind == B_ORBIT ? 8 : kind == B_FOLLOW ? 6 : kind == B_MUSIC ? 2 : kind == B_CROWD ? 3 : kind == B_MIX ? 2 :
-            kind == B_ANIM ? 4 : kind == B_MOVE ? 5 : kind == B_BELT ? 2 : 0;
+            kind == B_ANIM ? 4 : kind == B_MOVE ? 5 : kind == B_BELT ? 2 : kind == B_EXTRA ? 7 : 0;
         if (n == 0) return 0;
     }
     for (int k = 0; k < n; k++)
@@ -241,24 +266,26 @@ static s32 units_apart(s32 a, s32 b) { s32 d = (a - b) & 4095; return d > 2048 ?
 
 /* ---- The scene's wrestlers (milestone 2) ------------------------------------------------------------------------ */
 
+static u32 extra_rec(int a);
 static u32 actor_rec(int a) {
+    if (a >= FIRST_EXTRA) return extra_rec(a);           /* (M4.5: an extra wrestler's own record, while he's there) */
     u32 base = MEM(u32, ACTORS);
     if (base < 0x80000000u || base >= 0x80800000u) return 0;
     return base + 0x318u * (u32)a;
 }
-static int on_screen(int a) { return (MEM(u16, ONSCREEN) >> a) & 1; }
+static int on_screen(int a) { return a >= FIRST_EXTRA ? extra_rec(a) != 0 : (MEM(u16, ONSCREEN) >> a) & 1; }
 /* His place now: x, y, z and facing (0-4095), or 0 when he isn't on screen */
 static int live(int a, float* x, float* y, float* z, s32* f) {
     u32 r;
-    if (a < 0 || a > 3 || !on_screen(a) || !(r = actor_rec(a))) return 0;
+    if (a < 0 || a >= N_ACTORS || !on_screen(a) || !(r = actor_rec(a))) return 0;
     *x = MEM(float, r + A_X); *y = MEM(float, r + A_X + 4u); *z = MEM(float, r + A_X + 8u);
     *f = MEM(s32, r + A_FACING) & 4095;
     return 1;
 }
-/* A facing value of WALK / TURN for wrestler a: degrees, or toward wrestler 0-3 (1000-1003). 0: none (toward someone
+/* A facing value of WALK / TURN for wrestler a: degrees, or toward wrestler 0-7 (1000-1007). 0: none (toward someone
  * not on screen, or himself) */
 static int goal_of(int a, s32 v, s32* out) {
-    if (v >= TOWARD && v <= TOWARD + 3) {
+    if (v >= TOWARD && v < TOWARD + N_ACTORS) {
         float x, y, z, bx, by, bz;
         s32 f, bf;
         int b = (int)(v - TOWARD);
@@ -651,7 +678,7 @@ static int take_shot(s32 pos) {
         move.kind = B_ORBIT; move.t = 0; move.frames = b.v[7];
         for (int k = 0; k < 5; k++) move.a[k] = (float)b.v[k];
         move.b[0] = (float)b.v[5]; move.b[1] = (float)b.v[6];
-    } else if (b.kind == B_FOLLOW && b.v[0] >= 0 && b.v[0] <= 3) {
+    } else if (b.kind == B_FOLLOW && b.v[0] >= 0 && b.v[0] < N_ACTORS) {
         move.kind = B_FOLLOW; move.who = (int)b.v[0]; move.mode = b.v[1] == 1; move.primed = 0;
         for (int k = 0; k < 3; k++) move.a[k] = (float)b.v[2 + k];
         move.a[3] = (float)b.v[5];
@@ -691,8 +718,9 @@ static void stop_player(s32 frames) {
     recomp_arcade_entrance_media((u32)frames, 0, 0);
 }
 
+static u32 extra_word(int a);
 static void music_start(int a) {
-    u32 w = MEM(u16, CAST + 2u * (u32)a), id = w & 0xFFFu;
+    u32 w = a >= FIRST_EXTRA && extra_word(a) ? extra_word(a) : MEM(u16, CAST + 2u * (u32)a), id = w & 0xFFFu;
     if (!id) return;
     if (id != ID_BENOIT && (recomp_arcade_entrance_media(id, 1, 2) & NATIVE_THEME)) {   /* (only asked) */
         MEM(s16, SCENE_SONG) = 0;               /* the game's song and the player stop this frame (the main mod's own */
@@ -886,7 +914,7 @@ void func_80025C98(s32 belt_slot, s32 wearer, s32 belt);   /* set_belt_model */
 /* on: this add-on plays value on him; times: plays before the end (0: it loops), done: plays so far; then: 0 holds the
  * last frame, 1 gives him the scene's own animation back */
 typedef struct { int on, times, done, release; s32 value; } Anim;
-static Anim anims[4];
+static Anim anims[N_ACTORS];
 typedef struct { int who, end; s32 value, left; } Later;    /* left: frames to go; CHAIN: after his animation */
 static Later later[MAX_LATER];
 static const u8 bone_ids[N_BONES] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22 };
@@ -894,7 +922,7 @@ static const u8 bone_ids[N_BONES] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
 /* He is on screen with his model built and not loading */
 static int ready(int a, u32* rp) {
     u32 r;
-    if (a < 0 || a > 3 || !on_screen(a) || !(r = actor_rec(a))) return 0;
+    if (a < 0 || a >= N_ACTORS || !on_screen(a) || !(r = actor_rec(a))) return 0;
     if (MEM(s32, r + R_DRAW) == 0x80 || MEM(s16, r + R_LOADED) < 0 || MEM(s16, r + R_LOADING) != 0) return 0;
     *rp = r;
     return 1;
@@ -975,7 +1003,7 @@ static void begin(int a, u32 r, s32 v, int keep) {
     MEM(s16, r + R_FRAME) = 0;
     MEM(s16, r + R_START) = 0;
     MEM(s16, r + R_LENGTH) = 0x7FFF;                           /* (the game's draw sets it) */
-    MEM(s32, CAST_VALUES + 4u * (u32)a) = v;
+    if (a < FIRST_EXTRA) MEM(s32, CAST_VALUES + 4u * (u32)a) = v;   /* (an extra one has no entry: M4.5) */
     MEM(s16, r + R_ANIM_FILE) = (s16)func_800E609C(r, v);
     drive0(a, r);
     if (have && bones_of(a, qx, qz)) keep_body(a, r, px, pz, qx, qz);
@@ -983,7 +1011,8 @@ static void begin(int a, u32 r, s32 v, int keep) {
 
 static s32 anim_value(s32 v) {
     if (v == AFTER_POSE) return AFTER_POSE;
-    if (v >= 1 && v <= SCENE_LAST) return v;                  /* (M4 revision 2) the scene's own animation v */
+    if (v >= 1 && v <= SCENE_LAST)                            /* (M4 revision 2) the scene's own animation v: the value */
+        return (s16)MEM(u16, SCENE_ANIMS + 4u * (u32)v);      /* show_scene_cast gives him for it (M4.5 fix: was v) */
     v += 10000;
     return v >= FILE_FIRST && v <= FILE_LAST ? v : 0;
 }
@@ -1012,15 +1041,22 @@ static int played_out(int a, u32 r) {
     return m->times == 0 || m->done + 1 >= m->times;
 }
 
+/* The animation he plays when this add-on plays none: the scene's (scene_cast_values), or an extra wrestler's own
+ * (standing, walking: M4.5) */
+static s32 extra_base(int a);
+static void extra_walk_off(int a);
+static s32 base_of(int a) { return a >= FIRST_EXTRA ? extra_base(a) : (s16)MEM(s32, CAST_VALUES + 4u * (u32)a); }
+
 /* ANIM: wrestler a plays value v (0: back to the scene's own animation), end as above */
 static void anim_now(int a, s32 v, s32 end) {
     u32 r;
     if (v == 0) {                                              /* release */
         if (!anims[a].on) return;
         anims[a].on = 0;
-        if (ready(a, &r)) begin(a, r, (s16)MEM(s32, CAST_VALUES + 4u * (u32)a), 1);
+        if (ready(a, &r)) begin(a, r, base_of(a), 1);
         return;
     }
+    if (a >= FIRST_EXTRA) extra_walk_off(a);                   /* (an extra wrestler's walk ends: M4.5) */
     int was = anims[a].on;
     anims[a].on = 1; anims[a].value = v;
     set_end(&anims[a], end);
@@ -1028,7 +1064,7 @@ static void anim_now(int a, s32 v, s32 end) {
 }
 
 static void anim(s32 who, s32 v, s32 end, s32 delay) {
-    if (who < 0 || who > 3 || !end_ok(end) || (delay != CHAIN && (delay < 0 || delay > 600))) return;
+    if (who < 0 || who >= N_ACTORS || !end_ok(end) || (delay != CHAIN && (delay < 0 || delay > 600))) return;
     if (v != 0 && !(v = anim_value(v))) return;
     if (delay == 0) { anim_now((int)who, v, end); return; }
     for (int k = 0; k < MAX_LATER; k++)
@@ -1055,8 +1091,10 @@ static void tick_later(void) {
  * 0 and the one that keeps the two pelvises apart is the files' (the other puts them in one spot). */
 static void move_pair(s32 a, s32 b, s32 va, s32 vb, s32 end) {
     u32 ra, rb;
-    if (a < 0 || a > 3 || b < 0 || b > 3 || a == b || (end != 0 && end != 1)) return;
+    if (a < 0 || a >= N_ACTORS || b < 0 || b >= N_ACTORS || a == b || (end != 0 && end != 1)) return;
     if (!(va = anim_value(va)) || !(vb = anim_value(vb)) || !ready((int)a, &ra) || !ready((int)b, &rb)) return;
+    if (a >= FIRST_EXTRA) extra_walk_off((int)a);              /* (M4.5) */
+    if (b >= FIRST_EXTRA) extra_walk_off((int)b);
     begin((int)a, ra, va, anims[a].on);
     begin((int)b, rb, vb, 0);
     anims[a].on = anims[b].on = 1;
@@ -1103,7 +1141,7 @@ static void belt(s32 a, s32 b) {
  * On the last play-through a hold keeps the last frame (pose_and_light_scene_actor draws frame == length as the last
  * one decoded, and adds 1), a release gives the scene's own animation back once that frame is drawn. */
 static void keep_anims(void) {
-    for (int a = 0; a < 4; a++) {
+    for (int a = 0; a < N_ACTORS; a++) {
         Anim* m = &anims[a];
         u32 r;
         if (!m->on || !on_screen(a) || !(r = actor_rec(a))) continue;
@@ -1115,7 +1153,7 @@ static void keep_anims(void) {
             } else if (m->release) {
                 if (past && ready(a, &r)) {
                     m->on = 0;
-                    begin(a, r, (s16)MEM(s32, CAST_VALUES + 4u * (u32)a), 1);
+                    begin(a, r, base_of(a), 1);
                     continue;
                 }
             } else {
@@ -1123,17 +1161,21 @@ static void keep_anims(void) {
                 MEM(s16, r + R_START) = len;
             }
         }
-        MEM(s32, CAST_VALUES + 4u * (u32)a) = m->value;
+        if (a < FIRST_EXTRA) MEM(s32, CAST_VALUES + 4u * (u32)a) = m->value;
     }
 }
 
 static void anims_reset(void) {
-    for (int a = 0; a < 4; a++) anims[a].on = 0;
+    for (int a = 0; a < N_ACTORS; a++) anims[a].on = 0;
     for (int k = 0; k < MAX_LATER; k++) later[k].left = 0;
 }
 
-/* The MUSIC, CROWD, MIX (milestone 3.1), ANIM, MOVE and BELT (milestone 4) blocks whose step ran since the last frame
- * (before pos), each once, in order. A place command among them ends every animation of this add-on. */
+/* The MUSIC, CROWD, MIX (milestone 3.1), ANIM, MOVE and BELT (milestone 4), EXTRA and XWALK (milestone 4.5) blocks
+ * whose step ran since the last frame (before pos), each once, in order. A place command among them ends every animation
+ * of this add-on. */
+static void extra_set(const Block* b);
+static void extra_walk(const Block* b);
+static void extras_off(void);
 static void play_music(s32 pos) {
     if (theme_next >= 0) {
         own_theme = (recomp_arcade_entrance_media((u32)theme_next, 1, 1) & NATIVE_THEME) != 0;   /* sound only */
@@ -1143,18 +1185,343 @@ static void play_music(s32 pos) {
     if (music_seen < 0 || music_seen > pos) music_seen = pos;
     for (s32 i = music_seen; i < pos; i++) {
         Block b;
-        if ((word(i) >> 28) == 1) anims_reset();
+        if ((word(i) >> 28) == 1) { anims_reset(); extras_off(); }
         if (is_end(word(i)) || (word(i) >> 28) == 7 || !block_at(i + 1, &b)) continue;
         if (b.kind == B_CROWD) { crowd(b.v[0], b.v[1], b.v[2]); continue; }
         if (b.kind == B_ANIM) { anim(b.v[0], b.v[1], b.v[2], b.v[3]); continue; }
         if (b.kind == B_MOVE) { move_pair(b.v[0], b.v[1], b.v[2], b.v[3], b.v[4]); continue; }
         if (b.kind == B_BELT) { belt(b.v[0], b.v[1]); continue; }
         if (b.kind == B_MIX) { mix(b.v[0], b.v[1]); continue; }
+        if (b.kind == B_EXTRA) { extra_set(&b); continue; }          /* (M4.5) */
+        if (b.kind == B_XWALK) { extra_walk(&b); continue; }
         if (b.kind != B_MUSIC) continue;
-        if (b.v[0] >= 0 && b.v[0] <= 3) music_start((int)b.v[0]);
+        if (b.v[0] >= 0 && b.v[0] < N_ACTORS) music_start((int)b.v[0]);
         else if (b.v[0] == -1) { music_level_off(0); music_stop(b.v[1] > 0 ? b.v[1] : 0); }
     }
     music_seen = pos;
+}
+
+/* ---- Extra wrestlers: a fifth to eighth on screen (milestone 4.5) ------------------------------------------------
+ *
+ * Where four is the limit (nmu-lab/directing/M45_ACTOR_CAPACITY_REPORT.md): the compilers (a scene's actors 0-3: op
+ * 0x20's low nibble, the camera's 4-bit mask) and the front end's scene layer (allocate_scene_actors: 4 records of 0x318
+ * bytes; scene_cast_values, actor_marks, scene_men_costumes, story_cast_belts and the other per-actor arrays, 4 entries
+ * each; update_front_end_actors, draw_front_end_frame's pose_and_light_scene_actor, set_up_front_end_models and
+ * free_models_after_front_end: loops of 4; init_animation_streams: model slots 0 to $gp - 1, and $gp is 4 in the front
+ * end). The model layer below it has 32 slots (the six-man engine's arrays: 0x805254A0 + slot x 0xB24 and the others),
+ * the frame's lists are the engine's big ones (rw_dltab, 0x15000 bytes each: mod/src/draw.c dl_big_begin), the draw list
+ * has room for 4800 objects and the scene-record pool for 3372 records.
+ *
+ * So an extra wrestler is this add-on's, in model slot 4-7, never in the scene's 4-entry arrays: his own 0x318-byte record
+ * (set up as allocate_scene_actors sets one), his slot's animation stream set up as init_animation_streams sets one up
+ * (two 0x80-byte heap buffers, its two message queues as osCreateMesgQueue leaves them: ultramodern mesgqueue.cpp), his
+ * model built by the game's own build_slot_model (func_800140B4) and his moves by load_actor_moveset (func_800E7C18: his
+ * record's table of animations, so the scene's values 1-60 are his own files), and each frame the game's own
+ * pose_and_light_scene_actor (func_800E6274) on him, its record base (*0x80106128) pointed for the one call so that
+ * record n is his. No game loop ever reaches slots 4-7 here. He goes: his model hidden (show_model_whole 0x80), then 2
+ * frames later (no frame list in flight still drawing it) free_model_slot and his stream's buffers freed; when the scene
+ * fades out (sequence 0x2C-0x2E, the screen fade past 0xB0), when the front end leaves the scene, at a new scene's set-up,
+ * or by EXTRA's 0. The slot is freed only while it still holds his build of this frame set-up (its mesh pool, his ID,
+ * the draw records not reset, bone 1's draw object in the draw list); otherwise only his buffers are freed. Each spawn and
+ * free logs the heap (recomp_arcade_heap_note: "second: 600ks KB in use" is this add-on's code, not a region: k 1 before
+ * a spawn, 2 after it, 3 after a free, 4 a slot the game had rebuilt, 5 a spawn refused; s the slot). */
+#ifdef NMU_HOST_TEST
+void func_800140B4(s32 slot, s32 id, s32 costume);
+void func_80014678(s32 slot);
+void func_80014E44(s32 slot, s32 flag);
+void func_800E7C18(u32 record);
+void func_800E6274(s32 actor, s32 angle);
+u32 func_800007D4(u32 size);
+void func_8000093C(u32 p);
+void recomp_arcade_heap_note(u32 low, u32 high, u32 big);
+#else
+extern void func_800140B4(s32 slot, s32 id, s32 costume);    /* build_slot_model */
+extern void func_80014678(s32 slot);                          /* free_model_slot */
+extern void func_80014E44(s32 slot, s32 flag);                /* show_model_whole (the main mod's skel_show) */
+extern void func_800E7C18(u32 record);                        /* load_actor_moveset */
+extern void func_800E6274(s32 actor, s32 angle);              /* pose_and_light_scene_actor */
+extern u32 func_800007D4(u32 size);                           /* heap_alloc */
+extern void func_8000093C(u32 p);                             /* heap_free */
+RECOMP_IMPORT("*", void recomp_arcade_heap_note(u32 low, u32 high, u32 big));
+#endif
+#define HEAP_FREE_LIST 0x800435F0u  /* *: the heap's free blocks {next, size in 16-byte units} (mod/src/logic.c) */
+#define HEAP_HIGH      0x90000000u  /* the program's second heap region (mod/src/arcade.h) */
+#define SCREEN_FADE    0x801056D0u  /* s32 screen_fade: 0xFF white (step_fade_toward) */
+#define STREAMS        0x804B0000u  /* the model slots' animation streams, 0xC0 bytes each (init_animation_streams) */
+#define ROPE_ROPES     0x804B1800u  /* s8 x 8 a slot */
+#define ROPE_SIDES     0x804B1900u
+#define BODY_CLASS     0x804B1A00u  /* u8 a slot */
+#define POOLS          0x804B1AE0u  /* model_slot_mesh_pools: 0x10 a slot */
+#define SLOT_LOADED    0x804DC4E0u  /* s8 model_slot_loaded */
+#define SLOT_IDS       0x804DC500u  /* s16 model_slot_superstars */
+#define MODEL_BONES    0x804EBDC0u  /* model_slot_bones: 0x1810 a slot, 28 bones of 0xDC (+0x14 the draw object) */
+#define DRAW_LIST      0x805EA9A0u  /* frame_draw_list: u32 x 4800 (150 a slot) */
+#define DRAW_COUNT     0x800619B2u  /* s16 draw_list_count */
+#define DRAW_RECORDS   0x800619B0u  /* s16 draw_list_counts: the scene records handed out (start_graphics: 0) */
+#define DRAW_CAP       4800
+#define RECORDS_CAP    3372         /* 0x977A0 / 0xB8 (start_graphics) */
+#define NEED_HEAP      0x6000u      /* 384 KB free at least (in 16s: the main mod's ANN_HEAP_NEED) */
+#define NEED_RECORDS   520          /* a model takes about 72 (six-engine/work/patch_record_pool.py): his, with room */
+#define NEED_DRAW      320          /* ... and about 47 draw objects (six-engine/work/spec.py) left for the scene's own four */
+#define HIDE_FADE      0xB0         /* (step_fade_toward(0xFF, 0x10): frame 12 of 16; freed at 14, before the hand-over) */
+#define FREE_AFTER     2            /* frames between hiding and freeing */
+
+enum { X_NONE = 0, X_LIVE = 1, X_HIDDEN = 2 };
+typedef struct { int on, leg, n, phase, run; s32 p[3 * MAX_POINTS], face; } XWalk;
+typedef struct { int state, wait; s32 id, costume, records; u32 pool, bone_obj, buf_a, buf_b; XWalk walk; } Extra;
+static Extra extras[N_EXTRA];
+#ifdef NMU_HOST_TEST
+#define EXTRA_REC(k) (0x80320000u + 0x320u * (u32)(k))   /* (in the simulated memory) */
+#else
+static u32 extra_mem[N_EXTRA][0x318u / 4u + 2u];     /* their records (8-byte aligned: floats and words) */
+#define EXTRA_REC(k) (((u32)&extra_mem[k][0] + 7u) & ~7u)
+#endif
+
+static u32 extra_rec(int a) {
+    int k = a - FIRST_EXTRA;
+    if (k < 0 || k >= N_EXTRA || extras[k].state != X_LIVE) return 0;
+    return EXTRA_REC(k);
+}
+static u32 extra_word(int a) {
+    int k = a - FIRST_EXTRA;
+    if (k < 0 || k >= N_EXTRA || extras[k].state != X_LIVE) return 0;
+    return (u32)extras[k].id | (u32)extras[k].costume << 12;
+}
+
+static void heap_walk(u32* low, u32* big) {
+    u32 p = MEM(u32, HEAP_FREE_LIST), first = p;
+    *low = *big = 0;
+    for (int n = 0; p >= 0x80000000u && n < 4000; n++) {
+        u32 u = MEM(u32, p + 4u);
+        if (p < HEAP_HIGH) { *low += u; if (u > *big) *big = u; }
+        p = MEM(u32, p);
+        if (p == first) break;
+    }
+}
+static void heap_note(int code, int slot) {
+    u32 low, big;
+    heap_walk(&low, &big);
+    recomp_arcade_heap_note(low, 0xFFFFFFu - (u32)(60000 + 10 * code + slot) * 64u, big);
+}
+
+/* The slot's animation stream as init_animation_streams sets one up */
+static int stream_open(int slot, Extra* x) {
+    u32 st = STREAMS + 0xC0u * (u32)slot;
+    u32 a = func_800007D4(0x80u), b = a ? func_800007D4(0x80u) : 0;
+    if (!a || !b) { if (a) func_8000093C(a); return 0; }
+    x->buf_a = a; x->buf_b = b;
+    MEM(u32, st + 8u) = a; MEM(u32, st + 0xCu) = b;
+    MEM(u8, st) = 1; MEM(u8, st + 1u) = 0; MEM(u8, st + 2u) = 0; MEM(u8, st + 3u) = 0;
+    MEM(s16, st + 4u) = -1; MEM(s16, st + 6u) = -1;
+    for (u32 q = 0; q < 2; q++) {                      /* osCreateMesgQueue(st + 0x58 + 0x18 q, st + 0xB8 + 4 q, 1) */
+        u32 m = st + 0x58u + 0x18u * q;
+        MEM(u32, m) = 0; MEM(u32, m + 4u) = 0; MEM(s32, m + 8u) = 0; MEM(s32, m + 12u) = 0;
+        MEM(s32, m + 16u) = 1; MEM(u32, m + 20u) = st + 0xB8u + 4u * q;
+    }
+    for (u32 k = 1; k < 8; k++) { MEM(s8, ROPE_ROPES + 8u * (u32)slot + k) = -1; MEM(s8, ROPE_SIDES + 8u * (u32)slot + k) = 0; }
+    MEM(u8, BODY_CLASS + (u32)slot) = 1;
+    return 1;
+}
+/* ... and closed: as free_animation_streams leaves it, when it is still his; his buffers are his either way */
+static void stream_close(int slot, Extra* x) {
+    u32 st = STREAMS + 0xC0u * (u32)slot;
+    if (MEM(u32, st + 8u) == x->buf_a && MEM(u32, st + 0xCu) == x->buf_b) {
+        MEM(u32, st + 8u) = 0; MEM(u32, st + 0xCu) = 0; MEM(u8, st + 2u) = 0; MEM(u8, st + 3u) = 0;
+        MEM(s16, st + 4u) = -1; MEM(s16, st + 6u) = -1;
+        for (u32 q = 0; q < 2; q++) { MEM(s32, st + 0x58u + 0x18u * q + 8u) = 0; MEM(s32, st + 0x58u + 0x18u * q + 12u) = 0; }
+    }
+    if (x->buf_a) func_8000093C(x->buf_a);
+    if (x->buf_b) func_8000093C(x->buf_b);
+    x->buf_a = x->buf_b = 0;
+}
+
+/* The slot still holds his model of this frame set-up */
+static int same_build(int slot, const Extra* x) {
+    u32 obj = MEM(u32, MODEL_BONES + 0x1810u * (u32)slot + 0xDCu + 0x14u);
+    if (MEM(u32, POOLS + 0x10u * (u32)slot) != x->pool || MEM(s16, SLOT_IDS + 2u * (u32)slot) != (s16)x->id) return 0;
+    if (MEM(s16, DRAW_RECORDS) < x->records || obj != x->bone_obj || !obj) return 0;
+    s32 n = MEM(s16, DRAW_COUNT);
+    for (s32 i = 0; i < n && i < DRAW_CAP; i++) if (MEM(u32, DRAW_LIST + 4u * (u32)i) == obj) return 1;
+    return 0;
+}
+
+static s32 scene_value(int v) { return (s16)MEM(u16, SCENE_ANIMS + 4u * (u32)v); }
+/* His own animation: standing, or walking / running (scene animations 2, 10, 22) */
+static s32 extra_base(int a) {
+    const Extra* x = &extras[a - FIRST_EXTRA];
+    return scene_value(x->walk.on && x->walk.phase == 1 ? (x->walk.run ? RUN : 10) : STAND);
+}
+
+static void extra_hide(int k) {
+    Extra* x = &extras[k];
+    u32 r = extra_rec(FIRST_EXTRA + k);
+    if (!r) return;
+    MEM(s32, r + R_DRAW) = 0x80;
+    func_80014E44(FIRST_EXTRA + k, 0x80);
+    anims[FIRST_EXTRA + k].on = 0;
+    x->walk.on = 0;
+    x->state = X_HIDDEN;
+    x->wait = FREE_AFTER;
+}
+static void extra_free(int k) {
+    Extra* x = &extras[k];
+    int slot = FIRST_EXTRA + k, code = 3;
+    if (same_build(slot, x)) { func_80014678(slot); MEM(s8, SLOT_LOADED + (u32)slot) = 0; }
+    else code = 4;
+    stream_close(slot, x);
+    x->state = X_NONE;
+    heap_note(code, slot);
+}
+
+/* One frame of the game's own pose on him: pose_and_light_scene_actor(slot), its record base pointed so that his slot's
+ * record is his own */
+static void extra_pose(int a) {
+    u32 r = extra_rec(a), base = MEM(u32, ACTORS);
+    if (!r) return;
+    MEM(u32, ACTORS) = r - 0x318u * (u32)a;
+    func_800E6274(a, 0);
+    MEM(u32, ACTORS) = base;
+}
+
+/* Where an EXTRA puts him (a facing 1000-1007: toward that wrestler) */
+static void extra_place(int a, u32 r, const Block* b) {
+    s32 f;
+    MEM(float, r + A_X) = (float)b->v[3]; MEM(float, r + A_X + 4u) = (float)b->v[4]; MEM(float, r + A_X + 8u) = (float)b->v[5];
+    if (goal_of(a, b->v[6], &f)) MEM(s32, r + A_FACING) = f;
+}
+
+/* EXTRA: wrestler 4-7 comes (a Superstar), moves (-1) or goes (0) */
+static void extra_set(const Block* b) {
+    s32 a = b->v[0], id = b->v[1], costume = b->v[2];
+    if (a < FIRST_EXTRA || a >= N_ACTORS || id < -1 || id > 0xFFF || costume < 0 || costume > 3) return;
+    int k = (int)a - FIRST_EXTRA, slot = (int)a;
+    Extra* x = &extras[k];
+    u32 r;
+    if (id == 0) { extra_hide(k); return; }
+    if (x->state == X_HIDDEN && (id == -1 || (id == x->id && costume == x->costume)) && same_build(slot, x)) {
+        x->state = X_LIVE;                                    /* (hidden by a place, not freed yet: back) */
+        MEM(s32, extra_rec(slot) + R_DRAW) = 4;
+    }
+    if (x->state == X_LIVE && (id == -1 || (id == x->id && costume == x->costume))) {   /* moved */
+        r = extra_rec(slot);
+        x->walk.on = 0;
+        extra_place(slot, r, b);
+        return;
+    }
+    if (x->state != X_NONE || id < 1) return;                 /* (another one there, or still going: ignored) */
+    u32 low, big;
+    heap_walk(&low, &big);
+    heap_note(1, slot);
+    if (low < NEED_HEAP || MEM(s16, DRAW_RECORDS) + NEED_RECORDS > RECORDS_CAP || MEM(s16, DRAW_COUNT) + NEED_DRAW > DRAW_CAP ||
+        !stream_open(slot, x)) { heap_note(5, slot); return; }
+    func_800140B4(slot, id, costume);
+    func_80014E44(slot, 0x80);                                /* (shown by his first pose, below) */
+    x->id = id; x->costume = costume;
+    x->pool = MEM(u32, POOLS + 0x10u * (u32)slot);
+    x->bone_obj = MEM(u32, MODEL_BONES + 0x1810u * (u32)slot + 0xDCu + 0x14u);
+    x->records = MEM(s16, DRAW_RECORDS);
+    x->walk.on = 0;
+    x->state = X_LIVE;
+    r = extra_rec(slot);
+    for (u32 o = 0; o < 0x318u; o += 4u) MEM(u32, r + o) = 0;    /* the record as allocate_scene_actors resets one */
+    for (u32 o = 0x270u; o < 0x2EEu; o++) MEM(u8, r + o) = 0xFF;
+    MEM(u8, r + 0x2ACu) = 0; MEM(u8, r + 0x2EBu) = 0;
+    MEM(s16, r + R_WANTED) = -1;
+    MEM(s16, r + 0x264u) = MEM(s16, r + R_LOADED) = MEM(s16, r + 0x268u) = (s16)id;   /* wanted, loaded, the mode's */
+    MEM(s16, r + 0x26Au) = MEM(s16, r + 0x26Eu) = MEM(s16, r + 0x26Cu) = (s16)costume;  /* item flags, costume */
+    func_800E7C18(r);                                         /* his moves: his record's table of animations */
+    extra_place(slot, r, b);
+    MEM(s16, r + 0x300u) = 2;                                 /* anim_change 2 (the driver's flags: the scene's) */
+    MEM(s32, r + R_DRAW) = 4;                                 /* built and shown */
+    MEM(s16, r + 0x30Cu) = 1;                                 /* light him (pose_and_light_scene_actor, once) */
+    s32 v = extra_base(slot);
+    MEM(s16, r + R_ANIMATION) = (s16)v; MEM(s16, r + R_WANTED) = (s16)v;
+    MEM(s16, r + R_ANIM_FILE) = (s16)func_800E609C(r, v);
+    MEM(u16, r + R_LAST_FILE) = (u16)MEM(s16, r + R_ANIM_FILE);
+    heap_note(2, slot);
+    extra_pose(slot);
+}
+
+static void extra_walk_off(int a) { int k = a - FIRST_EXTRA; if (k >= 0 && k < N_EXTRA) extras[k].walk.on = 0; }
+/* A place command: the scene's own wrestlers leave the screen, and so do the extra ones (an EXTRA right after it, before
+ * he is freed, brings him back) */
+static void extras_off(void) { for (int k = 0; k < N_EXTRA; k++) if (extras[k].state == X_LIVE) extra_hide(k); }
+
+/* XWALK: wrestler 4-7 walks or runs through the points, then turns */
+static void extra_walk(const Block* b) {
+    s32 a = b->v[0];
+    if (a < FIRST_EXTRA || a >= N_ACTORS || (b->v[1] != 0 && b->v[1] != 1) || !extra_rec((int)a)) return;
+    XWalk* w = &extras[a - FIRST_EXTRA].walk;
+    w->n = (b->n - 3) / 3;
+    for (int k = 0; k < 3 * w->n; k++) w->p[k] = b->v[2 + k];
+    w->face = b->v[b->n - 1];
+    w->run = b->v[1] == 1;
+    w->leg = 0;
+    w->phase = 0;
+    w->on = 1;
+    anims[a].on = 0;                                          /* (a walk ends an ANIM) */
+}
+
+/* One frame of his walk: a turn on the spot toward the next point (within 22.5 degrees, or close to it 45), then steps
+ * along his facing (4 a frame walking, 12 running: the game's own walk and run), turning toward the point as the
+ * game's walk turns (0x40 a frame); a sharp corner, a stop and a turn; at the last point, the facing asked for. */
+static void walk_step(int a, u32 r, XWalk* w) {
+    float x = MEM(float, r + A_X), y = MEM(float, r + A_X + 4u), z = MEM(float, r + A_X + 8u);
+    s32 f = MEM(s32, r + A_FACING) & 4095, g;
+    float speed = w->run ? 12.0f : 4.0f;
+    for (int guard = 0; guard < MAX_POINTS + 2 && w->leg < w->n && w->phase < 2; guard++) {
+        float px = (float)w->p[3 * w->leg], py = (float)w->p[3 * w->leg + 1], pz = (float)w->p[3 * w->leg + 2];
+        float dx = px - x, dz = pz - z, d = cam_sqrt(dx * dx + dz * dz);
+        if (d < 1.0f) { w->leg++; w->phase = 0; continue; }
+        s32 h = units_toward(dx, dz);
+        if (w->phase == 0 || (d < speed * 3.0f && units_apart(f, h) > SET_OFF)) {
+            if (units_apart(f, h) <= (d < speed * 6.0f ? SET_OFF : LAST_LEG)) w->phase = 1;
+            else { w->phase = 0; MEM(s32, r + A_FACING) = turn_toward(f, h, TURN_STEP); return; }
+        }
+        s32 f2 = turn_toward(f, h, WALK_TURN);
+        if (d <= speed) {
+            x = px; y = py; z = pz;
+            w->leg++;
+            if (w->leg < w->n) {
+                float qx = (float)w->p[3 * w->leg] - x, qz = (float)w->p[3 * w->leg + 2] - z;
+                if (qx * qx + qz * qz >= 1.0f && units_apart(f2, units_toward(qx, qz)) > SHARP) w->phase = 0;
+            }
+        } else {
+            x += speed * sin_units(f2); z += speed * cos_units(f2); y += (py - y) * (speed / d);
+        }
+        MEM(float, r + A_X) = x; MEM(float, r + A_X + 4u) = y; MEM(float, r + A_X + 8u) = z;
+        MEM(s32, r + A_FACING) = f2;
+        return;
+    }
+    w->phase = 2;                                             /* there: the facing asked for */
+    if (w->face == -1 || !goal_of(a, w->face, &g)) g = f;
+    MEM(s32, r + A_FACING) = turn_toward(f, g, TURN_STEP);
+    if (f == g) w->on = 0;
+}
+
+/* Each frame of a scene: the extra wrestlers' walks (move: the scene's commands run), their own animation when this
+ * add-on plays none on them, and the game's pose */
+static void tick_extras(int move) {
+    for (int k = 0; k < N_EXTRA; k++) {
+        int a = FIRST_EXTRA + k;
+        u32 r = extra_rec(a);
+        if (!r) continue;
+        if (move && extras[k].walk.on) walk_step(a, r, &extras[k].walk);
+        s32 v = extra_base(a);
+        if (!anims[a].on && MEM(s16, r + R_ANIMATION) != (s16)v) begin(a, r, v, 0);
+        extra_pose(a);
+    }
+}
+
+/* Each front-end frame, first: an extra wrestler goes when the scene does (its fade-out past HIDE_FADE, the front end
+ * elsewhere, a new scene's set-up); a hidden one is freed FREE_AFTER frames later */
+static void extras_lifecycle(s32 seq) {
+    int ending = (seq >= 0x2C && seq <= 0x2E && MEM(s32, SCREEN_FADE) >= HIDE_FADE) || seq == 0x29 || seq < 0x29 || seq > 0x2E;
+    for (int k = 0; k < N_EXTRA; k++) {
+        Extra* x = &extras[k];
+        if (x->state == X_LIVE && ending) extra_hide(k);
+        else if (x->state == X_HIDDEN && --x->wait <= 0) extra_free(k);
+    }
 }
 
 RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
@@ -1164,6 +1531,7 @@ RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
         stop_player(seq == 0x2E ? 30 : 0);      /* the scene fades out, or a new one: a theme this add-on started stops */
     if (seq == 0x2E || seq == 0x29) sound_reset();
     if (seq != 0x2E && (seq < 0x29 || seq > 0x2B)) anims_reset();   /* (M4 revision 2) no story scene: nothing held */
+    extras_lifecycle(seq);                                           /* (M4.5) */
 }
 
 /* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
@@ -1175,9 +1543,11 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     if (seq == 0x2E) {                                   /* (M4 revision 2) the scene's fade-out: a held animation */
         keep_anims();                                    /* stays to the end; the cast's belt bytes go back */
         belts_put_back();
+        tick_extras(0);                                  /* (M4.5: the extra ones still drawn till they go) */
         return;
     }
-    if (seq < 0x29 || seq > 0x2B || MEM(s16, SKIPPED) != 0) return;
+    if (seq < 0x29 || seq > 0x2B) return;
+    if (MEM(s16, SKIPPED) != 0) { tick_extras(0); return; }
     if (seq == 0x29) {                                   /* a scene's set-up: nothing under way from the last one */
         move.kind = 0;
         for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
@@ -1197,5 +1567,6 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
         play_music(seq == 0x29 ? start : pos);
         if (seq == 0x2A) keep_anims();
     }
+    tick_extras(seq == 0x2A);                            /* (M4.5) */
     prepare_run(pos, start);
 }
