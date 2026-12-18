@@ -1,8 +1,10 @@
-# NMU Directing (milestone 4.5): builds the Story Mode directing add-on (nmu_directing.nrm) from source with the repository's
-# own N64Recomp mod tool and zig, checks it statically (both 0.87.0 story compilers, the add-on's code on the demo's
-# compiled commands, existing stories unchanged, its hook table), tests the Windows .bat files with a stand-in game folder,
-# and packages NMU-Directing-M4.5.zip. On a push to the development branch the ZIP is also published as the pre-release
-# "nmu-directing-m4-5" (never marked "latest"). Nothing here builds or changes the game. No ROM or game data is used.
+# NMU Directing (milestone 4.5 revision 1, a diagnostic build): builds the Story Mode directing add-on (nmu_directing.nrm)
+# from source with the repository's own N64Recomp mod tool and zig, checks it statically (both 0.87.0 story compilers, the
+# add-on's code on the tests' compiled commands, existing stories unchanged, its hook table), tests the Windows .bat files
+# with a stand-in game folder, and packages NMU-Directing-M4.5R1-Diagnostic.zip (with the approved M4R2 add-on, taken
+# from its own release and checked by its hash, for the rollback). On a push to the development branch the ZIP is also
+# published as the pre-release "nmu-directing-m4-5-r1" (never marked "latest"). Nothing here builds or changes the game.
+# No ROM or game data is used.
 name: NMU Directing
 
 on:
@@ -44,7 +46,7 @@ jobs:
           nmu-lab/directing/build.sh build
           mkdir -p validation
           {
-            echo "NMU Directing M4.5: build"
+            echo "NMU Directing M4.5 revision 1 (diagnostic build): build"
             echo "zig $("$NMU_ZIG" version), $(ld.lld --version | head -1), RecompModTool from exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp"
             echo "nmu_directing.nrm: $(stat -c %s build/nmu_directing.nrm) bytes, sha256 $(sha256sum build/nmu_directing.nrm | cut -c1-64)"
           } | tee validation/0-build.txt
@@ -77,14 +79,32 @@ jobs:
         with:
           name: nmu-directing-build
 
+      - name: The M4R2 add-on for the rollback (the approved release's own file, checked by its hash)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download nmu-directing-m4r2 --repo "$GITHUB_REPOSITORY" --pattern "NMU-Directing-M4R2.zip" --dir "$RUNNER_TEMP/m4r2"
+          python - "$RUNNER_TEMP/m4r2/NMU-Directing-M4R2.zip" <<'PY'
+          import hashlib, os, sys, zipfile
+          data = zipfile.ZipFile(sys.argv[1]).read("NMU-Directing-M4R2/files/nmu_directing.nrm")
+          h = hashlib.sha256(data).hexdigest()
+          want = "38b437987f51b107586b62452bcc9688cc15e4541e56b6287009d15d18b1d407"   # (M4R2's 0-build.txt)
+          print("M4R2 nmu_directing.nrm: %d bytes, sha256 %s" % (len(data), h))
+          if h != want:
+              sys.exit("not the approved M4R2 add-on")
+          os.makedirs("build/m4r2", exist_ok=True)
+          open("build/m4r2/nmu_directing.nrm", "wb").write(data)
+          PY
+          echo "rollback: the M4R2 add-on (0.5.0) from the release nmu-directing-m4r2, sha256 38b437987f51b107586b62452bcc9688cc15e4541e56b6287009d15d18b1d407" >> validation/0-build.txt
+
       - name: The .bat files, end to end, with a stand-in game folder
         run: |
-          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out "$RUNNER_TEMP/pkgtest"
-          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M4.5.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
+          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --rollback build/m4r2/nmu_directing.nrm --out "$RUNNER_TEMP/pkgtest"
+          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M4.5R1-Diagnostic.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
 
       - name: Package
         run: |
-          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --out dist \
+          python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --rollback build/m4r2/nmu_directing.nrm --out dist \
             --validation validation/0-build.txt --validation validation/1-static-checks.txt \
             --validation validation/2-bat-test-windows.txt
           cp validation/*.txt dist/
@@ -92,7 +112,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: NMU-Directing-M4.5
+          name: NMU-Directing-M4.5R1-Diagnostic
           path: dist/
           retention-days: 30
 
@@ -101,22 +121,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=nmu-directing-m4-5
+          tag=nmu-directing-m4-5-r1
           short=$(echo "$GITHUB_SHA" | cut -c1-7)
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **NMU Directing, milestone 4.5**: a Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
-          Wrestler positions, facings, walk paths and turns, fixed and moving custom cameras (glide, orbit, follow), entrance music cues, crowd reactions and levels, the game's animation files on a wrestler (ANIM), two-man moves such as the Stunner (MOVE) and the game's carried belt (BELT), written as \`raw\` steps in your story JSON. Milestone 4.5 (add-on 0.6.0) adds up to four extra wrestlers (4-7) next to the scene's four: EXTRA (bring one in: Superstar, costume, place, facing) and XWALK (walk him along points); ANIM, MOVE, FOLLOW and MUSIC take wrestlers 4-7. Three demos: five visible (A), five directed (B), the D-Generation X ambush (C, non-canon). Fixes ANIM 1-60, which now play the scene's own animations as the reference always said.
+          **NMU Directing, milestone 4.5 revision 1: a DIAGNOSTIC build** of the Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          Milestone 4.5 (add-on 0.6.0) failed in the game: all three demos went to a white screen and the game closed. This build (add-on 0.6.1) looks for the cause and does not add features: the fifth wrestler is now built the way the front end builds its own wrestlers, one game call a frame and only once the scene's four are loaded, and every step writes one line before and one after it into the game's log. ANIM 1-60 is back to the approved M4R2 behaviour. Five staged tests (four natives; EXTRA checked only; built but never shown; one native plus one extra; five standing still) after the M4R2 demo, and a one-click roll-back to the approved M4R2 add-on.
 
-          Download **NMU-Directing-M4.5.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then read \`READ ME.txt\` (Turkish), \`NMU_DIRECTING_REFERENCE.md\` and \`M45_ACTOR_CAPACITY_REPORT.md\`.
+          Download **NMU-Directing-M4.5R1-Diagnostic.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then follow \`READ ME.txt\` (Turkish): the test order, stop at the first failure, which log files to send. \`M45R1_ROOT_CAUSE.md\` is the investigation.
 
-          Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the demos' commands, the extra wrestlers' build and clean-up in a simulation of the game's memory, existing stories unchanged, the .bat files with a stand-in game folder). Milestones 2, 3, 3.1 and 4 revision 2 were verified in the game;
-          **milestone 4.5 (the extra wrestlers, EXTRA, XWALK, wrestlers 4-7 in ANIM / MOVE / FOLLOW / MUSIC, the ANIM 1-60 fix) is not yet verified in the game.**
+          Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the tests' commands in a simulation of the game's memory, existing stories unchanged, the .bat files with a stand-in game folder). **None of this shows that the game will not crash: the extra wrestler (milestone 4.5) is experimental and not verified in the game.** M4 revision 2 is the last milestone approved in the game.
           This is a test build, not a game release: no ROM, no game files.
           EOF
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           for i in 1 2 3 4; do
             if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-                 --title "NMU Directing - milestone 4.5 (test build $short)" \
+                 --title "NMU Directing - milestone 4.5 revision 1, diagnostic build ($short)" \
                  --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
               exit 0
             fi

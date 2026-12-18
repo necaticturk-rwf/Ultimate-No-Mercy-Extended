@@ -1,8 +1,9 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.6.0, M4.5**) için: komutlar (M1: POS, FACE, CAM; M2:
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.6.1, M4.5 Revision 1 — tanı paketi**) için: komutlar (M1: POS, FACE, CAM; M2:
 WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX; M4: ANIM, MOVE, BELT; M4R2: ANIM'in yeni değerleri ve
-BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
+BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8: DENEYSEL, M4.5 oyunda çöktü,
+R1 tanı aşamasında; R1: DIAG**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
 tarifleri (§2.7)**, seyirci sesi kataloğu (§2.6), giriş ve yayın kuralları,
 koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici animasyon kuralları ve çalışan
 JSON örnekleri. **Yeni bir segment bu dosya ve §7'deki örneklerle doğrudan JSON olarak yazılabilir.** Kaynak kod, JSON ve
@@ -27,21 +28,24 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | M4R: koridordan ringe giriş (§2.3: oyunun girişi, düz koridor, apron kesmesi, ANIM 2122 ile tırmanma) | **Oyunda çalıştı** (M4R testi, 2026-12-18): Rock'ın girişi, isim etiketi, koridor, apron ve tırmanma oynadı. **2122 ≈ 39 kare** (1,3 sn; iki tırmanışta ölçüldü). Kullanıcının itirazları: tırmanıştan sonra ≈ 1,7 sn donma (JSON: bekleme 90 kare, tırmanış 39 kare) ve sabit kamerada kadraj dışına yürüyüş (JSON); kemer girişte yoktu, ringde belirdi (eklenti: girişin okuduğu kemer baytı boştu) → M4R2 |
 | M4R: hareket sonrası (§2.5) | M4R testi, 2026-12-18: Rock Stunner'dan sonra yerde kaldı; **−9 görünür bir kalkış oynatmadı** (Austin Stunner'ın son pozunda, çömelik kaldı); `taunt` üç kez tekrarlandı (sahne animasyonu `wait` boyunca döngüde); **Rock beyaz kapanışta kalktı** (eklentinin tutması yalnız sahne adımı 0x2A'da çalışıyordu) → M4R2 |
 | Austin'in yönetilen girişi (`tron` balonuyla isim) | M4R testinde çalıştı; kullanıcı isim balonu yerine oyunun alt isim etiketini istedi → M4R2: oyunun kendi girişi (§2.3) |
-| **M4R2 (eklenti 0.5.0):** BELT'in oyunun girişinde görünmesi, beyaz kapanışta pozun korunması, ANIM'de sahne animasyonları (taunt), tekrar sayısı, kendiliğinden geri verme ve zincirleme (§2.5, §2.7) | **Oyunda onaylandı** (M4R2 testi, 2026-12-18, kullanıcı: "M4 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı"). Not: ANIM 1–60 0.5.0'da sahne tablosundan geçmiyordu; 0.6.0 düzeltti (§2.5) |
+| **M4R2 (eklenti 0.5.0):** BELT'in oyunun girişinde görünmesi, beyaz kapanışta pozun korunması, ANIM'de sahne animasyonları (taunt), tekrar sayısı, kendiliğinden geri verme ve zincirleme (§2.5, §2.7) | **Oyunda onaylandı** (M4R2 testi, 2026-12-18, kullanıcı: "M4 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı"). ANIM 1–60'ın 0.5.0 davranışı 0.6.1'de aynen geri geldi (§2.5) |
 | M4R2: Austin'in kalkışı için ANIM `2171` (0x2F8B, oyunun "kendi hareketinden sonra toparlanma" dosyası) | KAYNAK (durum 78, lifted.cpp:251054). **M4R2 onayıyla oyunda kabul edildi** |
-| **M4.5 (eklenti 0.6.0):** ek güreşçiler 4–7 (EXTRA, XWALK; ANIM, MOVE, FOLLOW, MUSIC ve yön 1004–1007 4–7'yi alır; §2.8) | KAYNAK + oyunun belleğinin kare kare simülasyonu (model, akış, yığın, çizim listesi; temizlik ve sızıntı denetimi). **Oyunda denenmedi** |
-| M4.5: ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0 düzeltmesi, §2.5) | KAYNAK (show_scene_cast'in kullandığı tablo 0x8012588C). **Oyunda denenmedi**: M4R2 demosundaki son taunt farklı görünebilir |
+| **M4.5 (eklenti 0.6.0):** ek güreşçiler 4–7 (EXTRA, XWALK; §2.8) | **OYUN TESTİNDE BAŞARISIZ** (2026-12-18): üç demo da beyaz ekranda kaldı, oyun çöktü (erişim ihlali). Çökme beşinci güreşçinin kurulumunun içinde (`M45R1_ROOT_CAUSE.md`). 0.6.0 belgelerindeki "güvenli", "sızıntı yok", "çökmez" ifadeleri yalnız statik simülasyondu: **doğrulanmamış** |
+| **M4.5 Revision 1 (eklenti 0.6.1, tanı paketi):** ek güreşçinin kare kare kurulumu, kontrol noktası logu, DIAG (§2.8.3, §2.8.10) | GELİŞTİRMEDE. KAYNAK + statik simülasyon. **Oyunda denenmedi.** Ek güreşçiler DENEYSEL; üretimde kullanma |
+| ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
 ## 1. Kurulum
 
-`NMU-Directing-M4.5.zip` içindeki `1 - Install NMU Directing.bat` altı dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`, **0.6.0**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
-DIRECTING DEMO**), seyirci tepkisi testi (`stories\nmu_m4_crowd_test.json`) ve üç M4.5 demosu
-(`stories\nmu_m45_a_visibility.json`, `nmu_m45_b_directing.json`, `nmu_m45_c_dx_ambush.json`; menüde **NMU M45 A FIVE
-VISIBLE**, **NMU M45 B FIVE DIRECTED**, **NMU M45 C DX AMBUSH**).
+`NMU-Directing-M4.5R1-Diagnostic.zip` içindeki `1 - Install NMU Directing.bat` sekiz dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`, **0.6.1**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
+DIRECTING DEMO**), seyirci tepkisi testi (`stories\nmu_m4_crowd_test.json`) ve beş tanı testi
+(`stories\nmu_m45r1_t1_four_native.json` … `nmu_m45r1_t5_five_static.json`; menüde **NMU M45R1 T1 FOUR NATIVE**,
+**T2 EXTRA CHECK**, **T3 HIDDEN**, **T4 TWO MEN**, **T5 FIVE STATIC**). Beklemedeki M4.5 demolarını (A, B, C) varsa siler.
 Eklenti yoksa ya da bir komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
-`2 - Remove the add-on only.bat` yalnız eklentiyi, `3 - Remove everything.bat` bu altı dosyayı kaldırır.
+`2 - Remove the add-on only.bat` yalnız eklentiyi, `3 - Remove everything.bat` bu dosyaların hepsini kaldırır;
+**`4 - Roll back to M4R2.bat`** onaylı M4R2 eklentisini (0.5.0, M4R2 sürümünün kendi dosyası) geri koyar ve tanı
+testlerini siler (M4R2 demosu ve seyirci testi kalır).
 
 **Yeni bir segment yazma süreci:**
 1. Hikâyeyi `mod/stories/README.md`'deki biçimde yaz (`cast`, `nodes`, `scene`, `match`). Komutları bu dosyanın
@@ -81,6 +85,7 @@ yedeğidir.
 | BELT (M4, M4R2) | `7E000E00` | güreşçi (0–3), kemer (0–8: oyunun taşınan kemeri; −1: kemer yok) (2 değer). **M4R2: ardından gelen oyunun kendi girişinde de görünür** | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
 | **EXTRA (M4.5)** | `7E000F00` | güreşçi (4–7), Superstar (1–4095: oyunun numarası; **−1: oradaki, yeniden yerleştir**; **0: gider**), kostüm (0–3), x, y, z, yön (derece; 1000–1007) (7 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.8) |
 | **XWALK (M4.5)** | `7E0010nn` | güreşçi (4–7), koş (0 yürü / 1 koş), nn nokta (`00`–`08`; 00: yerinde dönüş) her biri x, y, z; son yön (−1: gittiği yön) (3·nn + 3 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.8) |
+| **DIAG (M4.5 R1, tanı)** | `7E001100` | düzey: 1 = bu sahnede ardından gelen EXTRA'lar yalnız denetlenir (hiçbir şey kurulmaz); 2 = kurulur ama hiç gösterilmez, poz ve animasyon yok; 0 = tam (varsayılan; her sahne başında 0) (1 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına, EXTRA'dan önce (§2.8.10) |
 | PAUSE (M4R; komut değil) | `{"raw": "5Bnn0000"}` | nn = beklenecek kare, **onaltılık** `01`–`FE` (1–254) | tek başına bir adım (R43) |
 
 **Yön değerleri (POS, FACE, WALK, TURN):** derece (0–359). **1000–1003** (M4.5: **1000–1007**, 4–7 ek güreşçiler) = sahnedeki 0–3 numaralı güreşçiye doğru
@@ -410,10 +415,9 @@ olmaz**. Yere yatan bir gövdede yönü de korur. Oyunun sürücüsü yeni anima
 - **ANIM** – bir güreşçiye bir animasyon dosyası. Değer = dosya − 10000 (onluk): 0x37EE = 14318 → `4318`.
   - **`1`–`60` (M4R2):** sahnenin kendi animasyonu (`do` adlarının sayıları, tablo aşağıda: 18 `taunt`, 19–21 `taunt 2`–`4`,
     24 `win taunt`). Oyun bunu güreşçinin kendi dosyasına çevirir (`actor_animation_file`); yani her güreşçinin kendi
-    tauntı oynar. **0.6.0 düzeltmesi:** 0.5.0 sayıyı sahnenin tablosundan (0x8012588C, `show_scene_cast`'in kullandığı
-    {değer, bayrak} × 61) geçirmeden güreşçinin animasyon tablosunun o sırasına gönderiyordu; yani M4R2 demosundaki
-    "taunt" (ANIM 1 18) sahnenin `taunt` adımıyla aynı dosya olmayabilir. 0.6.0 sayıyı sahnenin yaptığı gibi çevirir.
-    M4R2 demosunda Austin'in son tauntı farklı görünebilir (oyunda denenmedi).
+    tauntı oynar. Sayı, sahnenin tablosundan (0x8012588C) geçirilmeden güreşçinin animasyon tablosunun o sırasına
+    gider (0.5.0; M4R2 demosundaki taunt böyle oyunda onaylandı). 0.6.0 sayıyı tablodan çeviriyordu; onaylı davranışı
+    sessizce değiştirdiği için **0.6.1'de geri alındı**.
   - `−9`: oyunun, güreşçinin son animasyonunun bitiş pozundan sonra oynattığı animasyon (tablo 0x800F62C0). KAYNAK;
     **M4R kaydı: Stunner'dan sonra Austin'de görünür bir kalkış oynatmadı.** Kalkış için 2171 ya da 2153 kullan.
   - `0`: güreşçiyi sahneye geri verir; sahnenin kendi animasyonu (son aktör adımındaki, ör. `stand`) kaldığı yerden döner.
@@ -824,14 +828,16 @@ son karede kalır, **beyaz kapanışta da** (0.5.0). Hareket alanı için MOVE b
 10'un ikincisi. Bitiş −n ile geri verilen güreşçi sahnenin kendi animasyonuna (son `do`, ör. `stand`) döner ve kapanışta
 o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi başlar.
 
-## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5, eklenti 0.6.0)
+## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R1: eklenti 0.6.1 — DENEYSEL)
 
-**Durum: KAYNAK + statik simülasyon. Oyunda denenmedi.** Ayrıntılı araştırma: `M45_ACTOR_CAPACITY_REPORT.md`.
+**Durum: M4.5 (0.6.0) oyunda çöktü (üç demo: beyaz ekran, erişim ihlali). R1 (0.6.1) tanı paketi: KAYNAK + statik
+simülasyon, oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1_ROOT_CAUSE.md`; ilk araştırma:
+`M45_ACTOR_CAPACITY_REPORT.md`. Bu bölümdeki komut biçimleri geçerli; çalıştıkları oyunda henüz görülmedi.
 
 ### 2.8.1 Kapasite ve slotlar
 
-- **Sahnede en çok 8 güreşçi:** sahnenin kendi 4'ü (0–3) + eklentinin 4 ek güreşçisi (4–7). Demolar 5 kullanır.
-  6–8 kod olarak hazır, **oyunda hiç denenmedi** (doku belleği ve yığın, §2.8.6).
+- **Sahnede en çok 8 güreşçi:** sahnenin kendi 4'ü (0–3) + eklentinin 4 ek güreşçisi (4–7). R1 testleri
+  en çok 5 kullanır (T5). 6–8 kodda var ama **R1'in hedefi değil, oyunda hiç denenmedi** (§2.8.6).
 - **0–3:** sahnenin güreşçileri, eskisi gibi: hikâyenin adımlarının (`who`) ilk adlandırma sırası. Derleyicilerin
   sınırı aynen kalır (storyc.py:255 ve arcade_stories.cpp:766: "a scene shows 4 Superstars at most").
 - **4–7:** eklentinin güreşçileri. **`cast` listesine yazılmaz, hiçbir `who`/`camera on`/`say who` adımı onları
@@ -845,7 +851,9 @@ o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi b
 ### 2.8.2 Komutlar
 
 **EXTRA** — `7E000F00` + 7 değer: güreşçi (4–7), Superstar, kostüm (0–3), x, y, z, yön.
-- Superstar 1–4095: onu getirir (modeli bir sonraki karede kurulur; oyunun `build_slot_model`'i, maçtaki gibi).
+- Superstar 1–4095: onu getirir. **R1:** kuyruğa alınır; sahnenin dört güreşçisi yüklendikten sonra karede tek
+  oyun çağrısıyla 7 adımda kurulur (statik simülasyonda EXTRA'dan ~24 kare, ≈ 0,8 sn sonra görünür; oyunda süre
+  dört güreşçinin yüklenmesine bağlı) (§2.8.3).
 - **−1:** oradaki güreşçiyi yeni yere ve yöne koyar (POS/FACE'in karşılığı). Gizlenmişse geri getirir.
 - **0:** gider (modeli hemen gizlenir, 2 kare sonra bırakılır).
 - Aynı güreşçi zaten oradayken başka bir Superstar verilirse **yok sayılır**: önce 0, sonra yenisi.
@@ -874,23 +882,29 @@ o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi b
 | Oyunun adımları: `who` + `do`, `camera` + `on`, `say` + `who`, `entrance` | **Hayır** | Derleyici ve önyüz 0–3 |
 | Konuşma | Anlatıcı balonu (`say`, `who` yok) + `ANIM ek 4 0` (konuşma), sonra `ANIM ek 0 0` | Balonda adı satırın içinde yaz |
 
-### 2.8.3 Yaşam döngüsü ve temizlik (KAYNAK, statik simülasyonda doğrulandı)
+### 2.8.3 Yaşam döngüsü ve temizlik (R1; KAYNAK + statik simülasyon, oyunda doğrulanmadı)
 
-- EXTRA'dan bir kare sonra kurulur: kendi 0x318 baytlık kaydı (eklentinin belleğinde), kendi animasyon akışı (yığından
-  2 × 0x80 bayt), oyunun `build_slot_model`'i ve `load_actor_moveset`'i. Her kare oyunun
-  `pose_and_light_scene_actor`'ı onu çizer (sahnenin dördünden sonra).
+- **Kurulum (R1):** EXTRA kuyruğa alınır. Sahne en az 2 kare çalıştıktan ve dört güreşçinin her biri yüklendikten
+  sonra (yükleme geri sayımı 0, yüklenen = istenen, karenin yükleme kilidi 0x800F6364 boş) her karede **tek** adım:
+  1 akış (yığından 2 × 0x80 bayt) · 2 `build_slot_model(slot, 0, 0)` (önyüzün 0–3 için yaptığı yer tutucu kurulum),
+  gizli · 3 görünüş ve model: `superstar_packed_looks` → `unpack_costume_looks` → `superstar_size` →
+  `copy_actor_looks` → `build_model_from_looks` → `set_slot_loaded_id` (sahne yükleyicisinin çağrıları) ·
+  4 `load_actor_moveset` · 5–6 `run_slot_load_step(slot, 0)`, sonra `(slot, 1)` · 7 yerleştirme, duruş animasyonu,
+  ilk poz. Sonra her kare oyunun `pose_and_light_scene_actor`'ı (sahnenin dördünden sonra). Aynı anda tek ek güreşçi
+  kurulur; dört güreşçi 300 karede (10 sn) yüklenmezse EXTRA reddedilir.
+- 0.6.0 tek karede maç kurucusunu (`build_slot_model(slot, id, kostüm)`) sahnenin kurulum karesinde çağırıyordu: oyunda
+  çöktü.
 - **Gider:** EXTRA 0; bir `place` adımı (gizlenir; hemen ardından EXTRA −1 ya da aynı Superstar onu geri getirir);
   sahnenin beyaz kapanışı (ekran 0xB0'ı geçince, 16 karelik kararmanın 12. karesi); önyüz sahneden çıkınca; yeni bir
   sahnenin kuruluşu. Model gizlendikten **2 kare sonra** bırakılır (`free_model_slot` + akışın iki tamponu), sahne
   maça geçmeden önce. Oyun slotu kendisi yeniden kurduysa yalnız tamponlar bırakılır.
-- **Güvenlik:** sahnenin 4 girişlik dizilerine (cast, işaret, kostüm, kemer, ekran maskesi) hiç yazılmaz. Geçersiz
-  numara (8, 3, Superstar 5000, kostüm 4), olmayan ek güreşçiye −1/XWALK/ANIM/MOVE ve 4–7'ye BELT **hiçbir şey
-  yapmaz**. Yığında 384 KB'tan az boş yer, ya da çizim listesinde/kayıt havuzunda yer yoksa EXTRA **reddedilir**
-  (güreşçi gelmez, sahne sürer).
-- **Log:** her kuruluş ve bırakma `NoMercyRecompiled.log`'a bir yığın satırı yazar:
-  `second: 600ks KB in use` (bu bir bellek bölgesi değil, eklentinin kodu: k = 1 kurulumdan önce, 2 sonra, 3 bırakınca,
-  4 oyunun yeniden kurduğu slot, 5 **reddedildi**; s = slot). Test sonrası log'u gönder: 6001x/6002x/6003x çiftleri
-  sızıntı olmadığını, 6005x reddi gösterir.
+- Kurulmakta olan bir ek güreşçi sahne biterken **iptal edilir**: kurulmuş parçalar gizlenir ve 2 kare sonra bırakılır.
+- **Ön kontroller:** sahnenin 4 girişlik dizilerine (cast, işaret, kostüm, kemer, ekran maskesi) hiç yazılmaz. Geçersiz
+  numara (8, 3, Superstar 5000, kostüm 4), olmayan ek güreşçiye −1/XWALK/ANIM/MOVE ve 4–7'ye BELT hiçbir şey yapmaz.
+  Yığında 384 KB'tan az boş yer, çizim listesinde/kayıt havuzunda yer yoksa ya da slotun mesh havuzu doluysa EXTRA
+  reddedilir (güreşçi gelmez, sahne dört güreşçiyle sürer). **Bir oyun fonksiyonunun içindeki hata yakalanamaz**
+  (`M45R1_ROOT_CAUSE.md` §6).
+- **Log:** her adımdan önce ve sonra birer satır (§2.8.10).
 
 ### 2.8.4 Kamera kuralları (beş kişi)
 
@@ -913,11 +927,11 @@ o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi b
 
 - **Kapanış:** ek güreşçi beyaz kapanışın son ~4 karesinde (ekran neredeyse beyazken) kaybolur; sahnenin dördü
   kapanışın sonuna kadar kalır.
-- **Başlık / aksesuar:** ek güreşçi maçtaki gibi kurulur (`build_slot_model`); sahnenin dördü ise kostüm "görünüm"
-  yoluyla. Şapka/maske gibi parçalar farklı görünebilir (REQUIRES IN-GAME TEST).
-- **Bellek:** oyunda kaç ek güreşçinin doku ve yığın belleğine sığdığı bilinmiyor. Eklenti yer yoksa reddeder (çökmez);
-  model katmanında 32 slot, çizim listesinde 4800 ve kayıt havuzunda 3372 yer var (KAYNAK); doku belleği ve yığın
-  oyunda ölçülmedi. Log'daki 6005x satırı reddi gösterir.
+- **Başlık / aksesuar (R1):** görünüş sahne yükleyicisinin yolundan; yalnız `set_match_object_model` ve
+  `set_actor_belt` yok (4 girişlik diziler). Şapka/maske gibi parçalar farklı görünebilir (OYUN TESTİ GEREKİR).
+- **Bellek:** oyunda kaç ek güreşçinin doku ve yığın belleğine sığdığı bilinmiyor. Model katmanında 32 slot, çizim
+  listesinde 4800 ve kayıt havuzunda 3372 yer var (KAYNAK); doku belleği ve yığın oyunda ölçülmedi. Ret satırları:
+  4513x–4517x (§2.8.10). Ön kontroller çökmeyi önlemeyi amaçlar; önlediği oyunda gösterilmedi.
 - **Kemer yok**, oyunun `entrance` girişi yok, kendi balonu yok (anlatıcı balonu).
 - Sahnenin `"wait"` ve yürüyüş beklemeleri ek güreşçiyi beklemez: süreyi `5Bnn0000` ile ver.
 - Sahne sonrası maç normal yüklenmeli (model bırakılır); **oyunda denenecek**.
@@ -929,10 +943,12 @@ o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi b
 - Önyüzün model bırakma fonksiyonuna (free_models_after_front_end, func_800DA388) kanca: 0.87.0'ın derlenmiş
   48 kanca yerinden biri değil. **Yapılamaz**; temizlik eklentinin kendi kare kancasında, kararma sırasında.
 - Dekoratif kopya ya da sahte aktör: istenmedi; ek güreşçi gerçek bir modeldir (kendi kaydı, animasyonu, yürüyüşü).
-- Ek güreşçiyi sahnenin kendi yükleme yoluyla (`step_actor_model_load`, kostüm "görünümü") kurmak: önyüzün 4 girişlik
-  dizileri üzerinden çalışır; maç yolu (`build_slot_model`) seçildi.
+- Ek güreşçiyi sahnenin kendi yükleme fonksiyonuyla (`step_actor_model_load`) kurmak: önyüzün 4 girişlik dizileri
+  üzerinden çalışır. 0.6.0 maç yolunu seçti ve oyunda çöktü; **R1** o fonksiyonun içindeki çağrıları, 4 girişlik
+  dizilere dokunanlar (`set_actor_belt`, `set_match_object_model`) hariç, aynı sırayla kendisi yapar.
+- Tek karede maç kurucusu (`build_slot_model(slot, id, kostüm)`, 0.6.0): **oyunda çöktü** (M4.5 testi).
 
-### 2.8.8 Kopyalanabilir beş kişilik başlangıç (Demo A'dan)
+### 2.8.8 Kopyalanabilir beş kişilik başlangıç (Demo A'dan; T5 aynı dizilişi kullanır — oyunda doğrulanmadı)
 
 ```json
 {"place": "ring"},
@@ -988,7 +1004,35 @@ Stunner dosyaları 4318/4319, son karede kal. (Demo C'de araya Austin'in TURN'ü
 - Her `place` adımından sonra ek güreşçiyi EXTRA −1 ile yeniden koy (place onu gizler).
 - XWALK'tan sonra süre kadar `5Bnn0000` (mesafe/4 kare + ~20).
 - Sınırlar: en çok 8; kemer yok; kapanışın son ~4 karesinde görünmez. Oyunda doğrulanana kadar 6–8 kullanma.
-- Doğrulama durumu: **oyunda denenmedi** (M4.5 testi bekleniyor).
+- Doğrulama durumu: **M4.5 oyunda çöktü; R1 tanı aşamasında. Studio'ya ek güreşçi üretimini T5 oyunda onaylanana
+  kadar ekleme.**
+
+### 2.8.10 Kontrol noktaları (R1 log satırları)
+
+Satır: `[heap] first region: F KB free (largest L KB); second: 45ccs KB in use`. `45ccs` bellek değil: `cc` adım, `s`
+güreşçi (4–7; sahne için 0). F / L: o anda oyun yığınının boş belleği ve en büyük blok. Satır hemen yazılır: son satır
+çökmeden sonra da log'da kalır. Kare başına satır yok.
+
+| cc | Anlamı | cc | Anlamı |
+|---|---|---|---|
+| 01 | eklenti etkin (oturumun ilk sahnesi) | 20 / 21 | akış açılmadan önce / sonra |
+| 02 | ek güreşçili sahne (bu sahnede ilk EXTRA/DIAG) | 22 / 23 | `build_slot_model(slot, 0, 0)` önce / sonra |
+| 03 | sahnenin dört güreşçisi yüklendi | 24 / 25 | görünüş + `build_model_from_looks` önce / sonra |
+| 04 | kaynaklar: F = kullanılan sahne kaydı, L = kullanılan çizim nesnesi | 26 / 27 | `load_actor_moveset` önce / sonra |
+| 05 | DIAG düzeyi (s = düzey) | 28 / 29 | `run_slot_load_step(slot, 0)` önce / sonra |
+| 10 | EXTRA alındı | 30 / 31 | `run_slot_load_step(slot, 1)` önce / sonra |
+| 11 | kuyruğa alındı | 32 | DIAG 2: kuruldu, gösterilmedi |
+| 12 | DIAG 1: yalnız denetlendi | 33 / 34 | ilk poz önce / sonra (gösterildi) |
+| 13 | ret: değer aralık dışı, slot dolu ya da başka biri orada | 35 | ilk çizilen kare tamamlandı |
+| 14 | ret: yığında yer yok | 50 | gizlendi |
+| 15 | ret: kayıt havuzu / çizim listesi dolu | 52 / 53 | `free_model_slot` + akış önce / sonra |
+| 16 | ret: akış tamponları ayrılamadı | 54 | slot oyunca yeniden kurulmuş: yalnız akış bırakıldı |
+| 17 | ret: dört güreşçi 10 sn'de yüklenmedi | | |
+| 18 | iptal: sahne, kurulum bitmeden bitti | | |
+| 19 | adım sonucu hatalı (mesh havuzu / kemik çizim nesnesi yok): parçalar bırakıldı | | |
+
+**"Önce" satırı (çift) var, "sonra" satırı (tek) yoksa çökme o çağrının içindedir.** T5'in beklenen dizisi: 45020,
+45104, 45114, 45030, 45044, 45204 … 45314, 45334, 45344, 45354, (kapanışta) 45504, 45524, 45534.
 
 ## 3. Koordinat sistemi
 
@@ -1209,8 +1253,13 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
 
 ### 7.6 Tam demolar
 
-- **M4.5 demoları** (eklenti 0.6.0, canon dışı, oyunda denenmedi):
-  - `nmu-lab/directing/stories/nmu_m45_a_visibility.json` ("NMU M45 A FIVE VISIBLE"): beş kişi bir çemberde (Austin
+- **M4.5 R1 tanı testleri** (eklenti 0.6.1, diyalogsuz, sabit geniş çekim, oyunda denenmedi; sıra ve beklenen log:
+  `M45R1_ROOT_CAUSE.md` §8): `nmu_m45r1_t1_four_native.json` (dört yerli, EXTRA yok), `nmu_m45r1_t2_extra_check.json`
+  (DIAG 1 + EXTRA: yalnız denetim), `nmu_m45r1_t3_extra_hidden.json` (DIAG 2 + EXTRA: kurulur, gösterilmez),
+  `nmu_m45r1_t4_one_plus_extra.json` (Austin + Mr. Ass), `nmu_m45r1_t5_five_static.json` (Demo A'nın beş kişilik
+  dizilişi, ~10 sn, hareketsiz).
+- **M4.5 demoları — BEKLEMEDE** (`stories/on_hold/`, kurulmaz; 0.6.0 ile oyunda çöktü; T5 onaylanmadan dönülmez):
+  - `nmu-lab/directing/stories/on_hold/nmu_m45_a_visibility.json` ("NMU M45 A FIVE VISIBLE"): beş kişi bir çemberde (Austin
     ortada; Mr. Ass EXTRA 4), önden ve yandan geniş çekim, her birinin ayrı yönü (FACE ve EXTRA −1), sonra hepsi Austin'e.
   - `nmu_m45_b_directing.json` ("NMU M45 B FIVE DIRECTED"): bir yayda beş kişi; sırayla her biri: orta çekim, kesmede
     kameraya dönüş, 50 birim yürüyüş, kendi tauntı (ANIM 18 bitiş −1), yakın çekim ve replik, yerine dönüş. Mr. Ass aynı
@@ -1243,6 +1292,7 @@ Aynı anda birden çok yürüyüş; yükseklik değişen yollar (zemin → apron
 yok, §2.3); kesintisiz sahne → rampa → ring yürüyüşü; köşeye çıkma ve köşede taunt (yatay kayma ve yükseklik, §2.5); oyunun
 girişinde isim etiketini kapatma ve yönetilen girişte etiket (etiket oyunun giriş kodunda, §2.3); tema
 dosyasının ses düzeyi; seyirci tepkilerinin kesin türleri (yalnız 79 kesin, §2.6); oyunun kendi girişinde özel kamera;
-4'ten fazla kişi (M4.5'te ek güreşçiler 4–7: §2.8; onlara kemer, oyunun girişi ve kendi balonu yok); yeni mekânlar; yeni animasyon dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer
+4'ten fazla kişi (M4.5'te ek güreşçiler 4–7: §2.8, DENEYSEL — oyunda çöktü, R1 tanı aşamasında; onlara kemer,
+oyunun girişi ve kendi balonu yok); yeni mekânlar; yeni animasyon dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer
 objeler (güvenli bir obje kataloğu testiyle), Chokeslam gibi dosyası bilinmeyen hareketler. Duygusal tepki animasyonları
 (şaşırma, öfke, alay, alkış) sonraki bir milestone'da. Yol haritası: `nmu-lab/RESEARCH_REPORT.md` §7.

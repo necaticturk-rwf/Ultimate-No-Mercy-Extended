@@ -1,0 +1,197 @@
+{
+  "$comment": "NMU Directing M4.5 revision 1 (add-on 0.6.1, a diagnostic build), test 3: test 1's four, then DIAG 2 and an EXTRA (wrestler 4, Mr. Ass): his stream and model are built a step a frame once the four are loaded, but he is never shown, posed or animated; freed as the scene fades out. Only the four on screen. No dialogue, no animation, no walk, no entrance. Silent pauses: raw 5Bnn0000. The match after it is a normal match with no set result: quit it. Without the add-on every step plays as written (no extra wrestler).",
+  "title": "M4.5 R1 test 3: extra built, never shown",
+  "menu": "NMU M45R1 T3 HIDDEN",
+  "championship": "world",
+  "cast": {
+    "stv": [
+      "steve_austin",
+      "the_rock"
+    ],
+    "hhh": [
+      "triple_h",
+      "shawn_michaels"
+    ],
+    "xpc": [
+      "x_pac",
+      "kane"
+    ],
+    "rdd": [
+      "road_dogg",
+      "mankind"
+    ]
+  },
+  "start": "t",
+  "nodes": {
+    "t": {
+      "scene": [
+        {
+          "place": "ring"
+        },
+        {
+          "who": "stv",
+          "do": "stand",
+          "at": 3
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000180"
+        },
+        {
+          "who": "hhh",
+          "do": "stand",
+          "at": 1
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7D000121"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7D000070"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "who": "xpc",
+          "do": "stand",
+          "at": 2
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7C000121"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7D000070"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "who": "rdd",
+          "do": "stand",
+          "at": 4
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7D000096"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000115"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "raw": "5B000000"
+        },
+        {
+          "raw": "7E001100"
+        },
+        {
+          "raw": "7C000002"
+        },
+        {
+          "raw": "5B000000"
+        },
+        {
+          "raw": "7E000F00"
+        },
+        {
+          "raw": "7C000004"
+        },
+        {
+          "raw": "7C000259"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000096"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000115"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "camera": "wide"
+        },
+        {
+          "raw": "7E000200"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000262"
+        },
+        {
+          "raw": "7D000640"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000232"
+        },
+        {
+          "raw": "7D000010"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B1E0000"
+        }
+      ],
+      "match": {
+        "type": "single",
+        "slots": [
+          "player",
+          [
+            "stv",
+            "big_show"
+          ]
+        ]
+      },
+      "requirement": "Test 3 finished (extra built, never shown).\nQuit the match."
+    }
+  }
+}

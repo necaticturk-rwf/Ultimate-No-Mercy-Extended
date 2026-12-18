@@ -1,0 +1,188 @@
+{
+  "$comment": "NMU Directing M4.5 revision 1 (add-on 0.6.1, a diagnostic build), test 5: Steve Austin, Triple H, X-Pac, Road Dogg (the scene's own) and Mr. Ass (EXTRA, wrestler 4) standing still, all facing Austin, Austin facing the camera; one fixed wide shot for 11 seconds. No dialogue, no animation, no walk, no entrance. Silent pauses: raw 5Bnn0000. The match after it is a normal match with no set result: quit it. Without the add-on every step plays as written (no extra wrestler).",
+  "title": "M4.5 R1 test 5: five wrestlers, static",
+  "menu": "NMU M45R1 T5 FIVE STATIC",
+  "championship": "world",
+  "cast": {
+    "stv": [
+      "steve_austin",
+      "the_rock"
+    ],
+    "hhh": [
+      "triple_h",
+      "shawn_michaels"
+    ],
+    "xpc": [
+      "x_pac",
+      "kane"
+    ],
+    "rdd": [
+      "road_dogg",
+      "mankind"
+    ]
+  },
+  "start": "t",
+  "nodes": {
+    "t": {
+      "scene": [
+        {
+          "place": "ring"
+        },
+        {
+          "who": "stv",
+          "do": "stand",
+          "at": 3
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000180"
+        },
+        {
+          "who": "hhh",
+          "do": "stand",
+          "at": 1
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7D000121"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7D000070"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "who": "xpc",
+          "do": "stand",
+          "at": 2
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7C000121"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7D000070"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "who": "rdd",
+          "do": "stand",
+          "at": 4
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7D000096"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000115"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "raw": "5B000000"
+        },
+        {
+          "raw": "7E000F00"
+        },
+        {
+          "raw": "7C000004"
+        },
+        {
+          "raw": "7C000259"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000096"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000115"
+        },
+        {
+          "raw": "7C001000"
+        },
+        {
+          "camera": "wide"
+        },
+        {
+          "raw": "7E000200"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000262"
+        },
+        {
+          "raw": "7D000640"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000232"
+        },
+        {
+          "raw": "7D000010"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B3C0000"
+        }
+      ],
+      "match": {
+        "type": "single",
+        "slots": [
+          "player",
+          [
+            "stv",
+            "big_show"
+          ]
+        ]
+      },
+      "requirement": "Test 5 finished (five wrestlers).\nQuit the match."
+    }
+  }
+}

@@ -107,7 +107,25 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
-**Milestone 4.5 (2026-12-18), add-on 0.6.0: extended actor capacity.** The user approved M4R2 in the game ("M4
+**Milestone 4.5 Revision 1 (2026-12-18), add-on 0.6.1: diagnostic build.** NMU tested M4.5: all three demos went to
+a white screen and the game crashed (log: the add-on's note 60014 "before" the spawn, no 60024 "after"; the game
+thread stalled, memory grew ~15 MB per few seconds, then an access violation writing at 0x254D89F0000 under 5 exe frames).
+So the one-frame match build `build_slot_model(slot, id, costume)` in the scene's set-up frame, while the front end
+still loaded its own four, never returned. "Safe", "no leak", "never crashes" in the 0.6.0 docs were simulation only:
+marked unverified. R1 (`directing/M45R1_ROOT_CAUSE.md`): the extra is queued and built only after the scene's four
+are loaded (countdown 0, loaded = wanted, load lock 0x800F6364 free), one game call a frame, in the front end's own
+order (stream; build_slot_model(slot, 0, 0); superstar_packed_looks → unpack_costume_looks → superstar_size →
+copy_actor_looks → build_model_from_looks → set_slot_loaded_id; load_actor_moveset; run_slot_load_step 0, 1; pose),
+with a flushed log line before and after each call (45ccs, reference §2.8.10); new block DIAG (kind 17: 1 check only,
+2 build but never show). ANIM 1–60 reverted to 0.5.0 (approved M4R2). Staged tests T0 (M4R2 demo) … T5 (four natives
++ Mr. Ass, static wide shot); demos A/B/C moved to `directing/stories/on_hold/`. `4 - Roll back to M4R2.bat` restores
+the released M4R2 .nrm (CI downloads it and checks sha256 38b43798…). check.py 126 checks pass (static only). First
+fallback if slot 4 fails in the front end: the main mod's announcer method (mod/src/announce.c). Status: M4R2
+APPROVED; M4.5 FAILED; R1 IN DEVELOPMENT, **not seen in the game**; extra capacity EXPERIMENTAL; M5 ON HOLD; 6–8
+actors not a goal. Next: NMU runs T0–T5, stops at the first failure and sends NoMercyRecompiled.log +
+crash_reports\crash_*.txt.
+
+**Milestone 4.5 (2026-12-18), add-on 0.6.0: extended actor capacity.** **(FAILED in the game: see R1 above.)** The user approved M4R2 in the game ("M4
 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı") and asked for a fifth wrestler. Finding
 (`directing/M45_ACTOR_CAPACITY_REPORT.md`): the 4 limit is the compilers (storyc.py:255, arcade_stories.cpp:766), the
 front end's scene layer (allocate_scene_actors 4 × 0x318, 4-entry arrays, loops of 4) and init_animation_streams ($gp

@@ -166,6 +166,7 @@ void func_80025C98(s32 belt_slot, s32 wearer, s32 b) {
 #define SIM_FREE_BLOCK 0x80700000u
 static u32 alloc_next = SIM_ALLOC, alloc_at[256];
 static u32 meshes[8][3];
+static int looked[8], stepped[8];
 static int alloc_n, builds, built[8], shown[8] = { 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80 }, xposed[8];
 u32 func_800007D4(u32 size) {                            /* heap_alloc */
     if (alloc_n >= 256) return 0;
@@ -177,13 +178,25 @@ void func_8000093C(u32 p) {                              /* heap_free */
     for (int k = 0; k < alloc_n; k++) if (alloc_at[k] == p) { alloc_at[k] = alloc_at[--alloc_n]; return; }
     printf("BAD heap_free of %08x (not out)\n", p);
 }
+static int build_step_frame = -1, steps_frame = -1, step_calls;
 void recomp_arcade_heap_note(u32 low, u32 high, u32 big) {
     (void)low; (void)big;
-    u32 n = (0xFFFFFFu - high) / 64u - 60000u;
+    u32 n = (0xFFFFFFu - high) / 64u - 45000u;
     printf("XHEAP %d %u %u\n", frame_no, n / 10u, n % 10u);
+}
+/* (M4.5R1) one game call of a build a frame, never two; each one a frame the scene was settled */
+static void one_call(const char* what, int slot) {
+    if (steps_frame == frame_no) printf("BAD two build calls in frame %d (%s, slot %d)\n", frame_no, what, slot);
+    for (int a = 0; a < 4; a++)
+        if (MEM(s16, RECS + 0x318u * (u32)a + R_LOADING) != 0 || MEM(s16, RECS + 0x318u * (u32)a + R_LOADED) != MEM(s16, RECS + 0x318u * (u32)a + R_WANTED_ID))
+            printf("BAD %s for slot %d while wrestler %d loads\n", what, slot, a);
+    steps_frame = build_step_frame = frame_no;
+    step_calls++;
 }
 void func_800140B4(s32 slot, s32 id, s32 costume) {      /* build_slot_model */
     printf("XBUILD %d %d %d %d\n", frame_no, slot, id, costume);
+    one_call("build_slot_model", slot);
+    if (id != 0 || costume != 0) printf("BAD build_slot_model(%d, %d, %d): not the front end's set-up (0, 0)\n", slot, id, costume);
     if (slot < 4 || slot > 7) { printf("BAD build of slot %d\n", slot); return; }
     if (built[slot]) printf("BAD build of slot %d still built\n", slot);
     if (!MEM(u32, STREAMS + 0xC0u * (u32)slot + 8u)) printf("BAD build of slot %d with no stream\n", slot);
@@ -207,12 +220,40 @@ void func_80014678(s32 slot) {                           /* free_model_slot */
     if (shown[slot] != 0x80) printf("BAD free of slot %d shown\n", slot);
     if (xposed[slot] >= frame_no - 1) printf("BAD free of slot %d drawn %d frames before\n", slot, frame_no - xposed[slot]);
     for (int k = 0; k < 3; k++) if (meshes[slot][k]) { func_8000093C(meshes[slot][k]); meshes[slot][k] = 0; }
-    built[slot] = 0;
+    built[slot] = 0; looked[slot] = 0; stepped[slot] = 0;
+    MEM(u32, POOLS + 0x10u * (u32)slot) = 0;             /* (free_mesh_pool) */
+}
+u32 func_8000A900(s32 id, s32 costume) { return 0x80330000u + 0x100u * (u32)(id & 0xFF) + 0x20u * (u32)costume; }   /* superstar_packed_looks */
+void func_8001AC44(u32 packed, u32 looks) {             /* unpack_costume_looks */
+    if (packed < 0x80330000u || packed >= 0x80340000u) printf("BAD looks from %08x\n", packed);
+    for (u32 k = 0; k < 0x3Fu; k++) MEM(u8, looks + k) = (u8)(k + 1);
+}
+s32 func_8000AA24(s32 id, s32 costume) { (void)id; (void)costume; return 70; }   /* superstar_size */
+void func_800E65E8(u32 record, s32 with_part3) {         /* copy_actor_looks */
+    (void)with_part3;
+    for (u32 k = 0; k < 0x3Fu; k++) MEM(u8, record + 0x270u + k) = MEM(u8, record + 0x2AFu + k);
+}
+void func_800148F0(s32 slot, u32 looks, s32 size) {     /* build_model_from_looks */
+    printf("XLOOKS %d %d %d\n", frame_no, slot, size);
+    one_call("build_model_from_looks", slot);
+    if (slot < 4 || slot > 7 || !built[slot]) { printf("BAD looks built into slot %d not set up\n", slot); return; }
+    if (looks != EXTRA_REC(slot - 4) + 0x270u || MEM(u8, looks) != 1 || size != 70) printf("BAD looks %08x size %d\n", looks, size);
+    if (shown[slot] != 0x80) printf("BAD looks built into slot %d shown\n", slot);
+    looked[slot] = 1;
+}
+void func_80017148(s32 slot, s32 id) { MEM(s16, SLOT_IDS + 2u * (u32)slot) = (s16)id; }   /* set_slot_loaded_id */
+void func_80014D7C(s32 slot, s32 step) {                 /* run_slot_load_step */
+    printf("XSTEP %d %d %d\n", frame_no, slot, step);
+    one_call("run_slot_load_step", slot);
+    if (slot < 4 || slot > 7 || !looked[slot] || stepped[slot] != step) printf("BAD load step %d of slot %d\n", step, slot);
+    stepped[slot] = step + 1;
 }
 void func_80014E44(s32 slot, s32 flag) { if (slot >= 0 && slot < 8) shown[slot] = flag & 0xFF; }   /* show_model_whole */
 void func_800E7C18(u32 record) {                         /* load_actor_moveset */
     int a = (int)((record - EXTRA_REC(0)) / 0x320u);
     printf("XMOVES %d %d\n", frame_no, 4 + a);
+    one_call("load_actor_moveset", 4 + a);
+    if (!looked[4 + a]) printf("BAD moveset of %d before his model\n", 4 + a);
     if (record < EXTRA_REC(0) || record > EXTRA_REC(3) || (record - EXTRA_REC(0)) % 0x320u) printf("BAD moveset record %08x\n", record);
 }
 void func_800E6274(s32 actor, s32 angle) {               /* pose_and_light_scene_actor */
@@ -523,6 +564,23 @@ static s32 run(s32 pos) {
     }
 }
 
+/* (M4.5R1) The scene's own loader after the set-up: one wrestler's countdown a frame (the frame's lock), each 3 + his
+ * number frames in all; the add-on builds no extra one before all four are loaded */
+static int load_left[4];
+static void scene_loader(void) {
+    MEM(s32, LOAD_LOCK) = 0;
+    for (int a = 0; a < 4; a++) {
+        u32 r = RECS + 0x318u * (u32)a;
+        if (load_left[a] <= 0) continue;
+        load_left[a]--;
+        MEM(s16, r + R_LOADING) = (s16)(load_left[a] > 3 ? 3 : load_left[a]);
+        MEM(s16, r + R_LOADED) = load_left[a] ? -1 : MEM(s16, r + R_WANTED_ID);
+        MEM(s32, LOAD_LOCK) = 1;
+        if (build_step_frame == frame_no) printf("BAD an extra build step in a frame the scene's loader ran\n");
+        return;
+    }
+}
+
 static void play(s32 start) {
     printf("SCENE %d\n", start);
     MEM(s32, FE_SEQ) = 0x29;
@@ -535,6 +593,8 @@ static void play(s32 start) {
     for (int a = 0; a < 4; a++) {                        /* (milestone 4: built models, nothing played yet) */
         u32 r = RECS + 0x318u * (u32)a;
         MEM(s16, r + R_LOADED) = (s16)(0x100 + a); MEM(s16, r + R_LOADING) = 0; MEM(s32, r + R_DRAW) = 4;
+        MEM(s16, r + R_WANTED_ID) = (s16)(0x100 + a);
+        load_left[a] = 3 + a;                            /* (M4.5R1: the scene's loader, one wrestler a frame, below) */
         MEM(s16, r + R_ANIMATION) = -1; MEM(s16, r + R_ANIM_FILE) = 0x2DDE; MEM(s16, r + R_FRAME) = 0;
         MEM(u8, r + R_DRIVE_FLAG) = 2; restart[a] = 0; stream_file[a] = -1;
         MEM(u16, MEN_COSTUMES + 2u * (u32)a) = (u16)(a == 1 ? 1 : 0); seen_cost[a] = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
@@ -592,6 +652,7 @@ static void play(s32 start) {
             if (pos < 0) break;
         }
         if (order == 0) update_wrestlers();
+        scene_loader();
         draw_wrestlers();
         sentinels_check("a frame");
         for (int a = 0; a < 4; a++)

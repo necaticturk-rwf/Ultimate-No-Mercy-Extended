@@ -1,0 +1,116 @@
+{
+  "$comment": "NMU Directing M4.5 revision 1 (add-on 0.6.1, a diagnostic build), test 4: Steve Austin (the scene's own) on the left facing right, Mr. Ass (EXTRA, wrestler 4) on the right facing left, standing still; one fixed wide shot for 10 seconds. No dialogue, no animation, no walk, no entrance. Silent pauses: raw 5Bnn0000. The match after it is a normal match with no set result: quit it. Without the add-on every step plays as written (no extra wrestler).",
+  "title": "M4.5 R1 test 4: one native, one extra",
+  "menu": "NMU M45R1 T4 TWO MEN",
+  "championship": "world",
+  "cast": {
+    "stv": [
+      "steve_austin",
+      "the_rock"
+    ]
+  },
+  "start": "t",
+  "nodes": {
+    "t": {
+      "scene": [
+        {
+          "place": "ring"
+        },
+        {
+          "who": "stv",
+          "do": "stand",
+          "at": 3
+        },
+        {
+          "raw": "7E000100"
+        },
+        {
+          "raw": "7D000075"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "5B000000"
+        },
+        {
+          "raw": "7E000F00"
+        },
+        {
+          "raw": "7C000004"
+        },
+        {
+          "raw": "7C000259"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000075"
+        },
+        {
+          "raw": "7C000090"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000270"
+        },
+        {
+          "camera": "wide"
+        },
+        {
+          "raw": "7E000200"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000262"
+        },
+        {
+          "raw": "7D000640"
+        },
+        {
+          "raw": "7C000000"
+        },
+        {
+          "raw": "7C000232"
+        },
+        {
+          "raw": "7D000010"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B5A0000"
+        },
+        {
+          "raw": "5B1E0000"
+        }
+      ],
+      "match": {
+        "type": "single",
+        "slots": [
+          "player",
+          [
+            "stv",
+            "big_show"
+          ]
+        ]
+      },
+      "requirement": "Test 4 finished (one native, one extra).\nQuit the match."
+    }
+  }
+}
