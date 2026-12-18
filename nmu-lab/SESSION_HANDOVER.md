@@ -107,6 +107,38 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 4 Revision (2026-12-18), add-on 0.4.0 unchanged.** The user tested M4 (recording + crowd test + log): the
+commands worked (belt on Rock's shoulder, Stunner aligned with no overlap, both held, release, get-up 2153), the
+requests were choreography: real entrances (no wrestler appearing in the ring), Austin not left crouching, Rock never
+getting up, a corner taunt, varied crowd cues, the crowd catalogue, complete documentation.
+* **Stage → ramp → ring (SOURCE):** the game's entrance (seq 0x2B) is stage-only; the ring place draws the ramp, but
+  0.87.0's ramp/stage heights (main mod `arena_ringstage`, generated from ROM models, not in the repo) are applied only in
+  the match pose function `func_8012F9CC`; `ringstage_ground_at` is not exported; `func_8011E128` is match-only. A ramp
+  walk would float or sink → not supported. The aisle from z ≈ 530 to 800 is match floor at y 0 (AISLE_Z 800), walls
+  x ±140: walkable. Climb-in from the apron: state 111 (`lifted_changed.inc:18528`) plays 0x2F5A (ANIM 2122; 0x2F5B–F by
+  ability bits). Floor → apron file not found: hidden by a cut.
+* **Corner (SOURCE):** state 10 (lifted.cpp:238392) files 0x2F34–37 (from the ring), 0x2F3C (top), 0x2F3D–40 (apron),
+  climb-downs 0x2F39/3A/41/42; the slide to the post is `start_placement_slide`, not in the files → not in scenes.
+  Corner taunt = move 11240 "Taunt 008", file unknown, no Superstar has one. Fallback: an in-ring taunt by the corner.
+* **Silent pause:** `5Bnn0000` = effect 11 (nothing) with byte 1 = nn hex frames; A cannot end it; no crowd cue (only
+  effect 3, i.e. `{"wait"}`, calls `play_crowd_cue(0x4F)`). The user's "crowd sound 11" = the crowd test's 11th bubble =
+  cue 79 = the `{"wait"}` boo.
+* **Clock:** the M4 recording gives `{"wait": 190}` = 6.26 s, 180 = 6.0 s → 30 scene frames ≈ 1 s (R18's "60" was
+  wrong); walk 120 units/s.
+* **Same-run hazards (static simulation, reference R44 a–e):** POS then a walk; a stand on m+1 then a walk m→m+1; a
+  release then a walk; a reposition in the run of a camera cut; BELT right before an entrance. Each fixed with a pause.
+* **Crowd catalogue (reference §2.6):** measured from the crowd recording (bubble times from frame brightness; sound
+  segments in digital silence): durations 1.6–5.45 s, RMS −15.3 … −25.3 dB; 75/83/84/88 digitally silent (likely a
+  negative table entry, `crowd_cue_sounds` 0x80048238, ROM data: UNKNOWN). Types other than 79 are acoustic estimates.
+* **Demo** (`stories/nmu_m1_directing_demo.json`, "NMU M4R DIRECTING DEMO", codes M4R-1…10): Rock's own entrance with
+  the belt, aisle + FOLLOW, apron cut + 2122, promo with cues 87/86/79, Austin's music + MIX + CROWD, reaction TURN,
+  stage `tron` + walk, aisle, climb-in, walk-up, face-off (cue 81), Stunner (MOVE hold, cues 85/87), ANIM(1, −9, hold,
+  delay 85), release at 140, wide CAM, cue 82, corner walk (180, 90, −180), cue 77, `taunt`. Rock never named again.
+  No set match result.
+* **check.py:** no scene wait in the demo; camera-cut repositions exempt from jump checks (≤ 2 frames); BELT model call
+  expected only on screen; the MOVE pair exempt from the spacing check from 120 frames before the MOVE. `host_test.c`:
+  a stand-in for 0x2F5A. 23/23 pass. Release `nmu-directing-m4r`. **Not yet seen in the game.**
+
 **Milestone 4 (2026-12-17), add-on 0.4.0.** The user tested M3.1 in the game: "Sonuç gayet başarılı" (sound balance
 verified). M4 asked for moves in cutscenes, synchronized two-man moves, knockdowns, staying down, getting up, belts
 (carried, raised) and objects if feasible; emotional reactions explicitly not now.
@@ -138,7 +170,7 @@ verified). M4 asked for moves in cutscenes, synchronized two-man moves, knockdow
 * **Static checks** (`tools/check.py`): rule R34/R35 (no actor or place step for an animated wrestler), every
   ANIM/MOVE/BELT once at the right frame, body centroid ≤ 13 units a frame, MOVE bodies 73.5 apart at the start, the
   held receiver still, belt bits and call, both pair conventions × both facing handednesses (host test inputs P/H/K).
-  Release `nmu-directing-m4`. **Not yet seen in the game.**
+  Release `nmu-directing-m4`. **Tested in the game (2026-12-18): the commands worked; see M4 Revision above.**
 
 **Milestone 3.1 (2026-12-17), add-on 0.3.1.** The M3 recording's "booing" over Austin's theme is the scene wait's crowd
 reaction: every `{"wait": n}` (effect 3) calls `play_crowd_cue(0x4F)` each frame while it waits (lifted.cpp:137305),

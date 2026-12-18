@@ -392,7 +392,15 @@ stays unsupported. Verified in the game (2026-12-17).
 suplex), knockdowns, staying down and get-ups without a teleport, and the game's carried belt (BELT); reference §2.5.
 Deferred to **M4.1**: a belt in the hand or raised overhead (needs re-parenting), chairs and other objects (a safe
 object-kind catalogue first: an unloaded pool can crash), moves whose files are unknown (the Chokeslam). Emotional
-reaction animations: a later milestone, on NMU's request. Not yet seen in the game.
+reaction animations: a later milestone, on NMU's request. Tested in the game (2026-12-18): the commands worked.
+
+**Milestone 4 Revision (2026-12-18)** added no command. It found how far the existing ones reach for real broadcast
+segments: entrances continue from the game's own stage entrance down the flat aisle (y 0) to a cut onto the apron and the
+game's climb-in file; the attacker gets up with the game's own follow-up animation (−9) while the receiver stays down;
+silent pauses replace the scene wait whose crowd cue (79) is the boo heard in every NMU promo; a crowd catalogue for cues
+69–88. Not feasible for now: a walk on the ramp or the stage floor (0.87.0 applies their heights only in matches) and a
+corner climb (the game's slide to the post is code, not animation data). Both need measured height and slide data in
+the add-on: candidates for a later milestone. Reference §2.3, §2.5, §2.6. Not yet seen in the game.
 
 ## 8. Evidence gaps
 

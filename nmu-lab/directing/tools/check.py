@@ -356,6 +356,43 @@ def project(eye, look, p):
     return sum(d[k] * r[k] for k in range(3)) / z / TH, sum(d[k] * u[k] for k in range(3)) / z / TV, z
 
 
+def camera_cut_places(ws, flags, trace):
+    """For each wrestler, the frames whose run of commands puts him on a mark with a standing actor command at a camera
+    cut: the same run has a camera command, or one ran at most 2 frames before (the camera first, then the place: R39).
+    A new place at a camera cut, not a jump on screen."""
+    out, cams, runs = [set() for _ in range(4)], [], []
+    for g in trace:
+        if not g.startswith("RUN "):
+            continue
+        f, i = int(g.split()[1]), int(g.split()[2])
+        cam, placed = False, set()
+        while 0 <= i < len(ws):
+            w = ws[i]
+            op, lo, wt = w >> 28, (w >> 24) & 0xF, (w >> 16) & 0xFF
+            if op == 0 or op >= 0xB:
+                break
+            waits = wt != 0
+            if op == 6:
+                cam = True
+            elif op == 2 and not flags[i] & 1 and lo < 4:
+                placed.add(lo)
+            elif op in (4, 0xA):
+                waits = True
+            elif op in (7, 8, 9) or (op == 5 and lo in (0, 1, 2, 7, 8)):
+                waits = False
+            if waits:
+                break
+            i += 1
+        if cam:
+            cams.append(f)
+        runs.append((f, placed))
+    for f, placed in runs:
+        if any(0 <= f - c <= 2 for c in cams):
+            for a in placed:
+                out[a].add(f)
+    return out
+
+
 def frame_checks(ws, flags, trace):
     """Milestone 2's checks on the frames of the host test's trace (both orders). A list of failures, and notes."""
     fails, notes = [], []
@@ -389,13 +426,26 @@ def frame_checks(ws, flags, trace):
     # plays on him, nor the frame it gives him back, his body moved to where it lies: the body checks see to those; and
     # not between the two of a MOVE, who stand a lock-up apart)
     animated = anim_frames(trace)
-    pairs = {frozenset(block(ws, j)[1][:2]) for j in range(len(ws)) if block(ws, j) and block(ws, j)[0] == 13}
+    recut = camera_cut_places(ws, flags, trace)
+    # a MOVE's two stand a lock-up apart from the step in before it (at most 120 frames before) to the end
+    ov_on = {}
+    for g in trace:
+        if g.startswith("OV ") and g.split()[3] == "1":
+            ov_on.setdefault(int(g.split()[1]), set()).add(int(g.split()[2]))
+    pairs = {}
+    for j in range(len(ws)):
+        b = block(ws, j)
+        if b and b[0] == 13:
+            pr = frozenset(b[1][:2])
+            at = min([f for f, s in ov_on.items() if pr <= s] or [0])
+            pairs[pr] = min(pairs.get(pr, at), at) - 120
     worst_gap, back = 1e9, 0
     for a in range(4):
         prev = None
         for fr in frames:
             s = F[fr].get(a)
-            if s is None or fr in cuts or fr - 1 in cuts or fr in animated[a]:   # (the wrestlers' update after the cut: either order)
+            if s is None or fr in cuts or fr - 1 in cuts or fr in animated[a] or fr in recut[a] or fr - 1 in recut[a]:
+                # (the wrestlers' update after the cut: either order; a new place at a camera cut, R39)
                 prev = None
                 continue
             if prev is not None:
@@ -412,14 +462,15 @@ def frame_checks(ws, flags, trace):
         ks = sorted(F[fr])
         for i in range(len(ks)):
             for j in range(i + 1, len(ks)):
-                if frozenset((ks[i], ks[j])) in pairs or fr in animated[ks[i]] or fr in animated[ks[j]]:
+                pr = frozenset((ks[i], ks[j]))
+                if (pr in pairs and fr >= pairs[pr]) or fr in animated[ks[i]] or fr in animated[ks[j]]:
                     continue
                 A, B = F[fr][ks[i]], F[fr][ks[j]]
                 worst_gap = min(worst_gap, math.hypot(A[0] - B[0], A[2] - B[2]))
     if worst_gap < MIN_APART:
         fails.append("two wrestlers %.0f units apart (at least %.0f)" % (worst_gap, MIN_APART))
-    notes.append("closest two wrestlers ever got: %s" % ("%.0f units" % worst_gap if worst_gap < 1e8 else
-                                                          "- (only a MOVE's two here, who stand a lock-up apart)"))
+    notes.append("closest two wrestlers ever got: %s (a MOVE's two from 120 frames before it on: a lock-up apart)"
+                 % ("%.0f units" % worst_gap if worst_gap < 1e8 else "-"))
     # every directed walk / turn: its DONE, in the order they ran
     walks = [k for k in range(len(ws)) if directed_walk(ws, k, flags)]
     if len(done) < len(walks):
@@ -669,7 +720,7 @@ def anim_frames(trace):
     return out
 
 
-def m4_checks(ws, trace):
+def m4_checks(ws, trace, flags=None):
     """Milestone 4, against the rules written apart from the C code: each ANIM / MOVE / BELT acts once, the frame after
     its step ran (plus an ANIM's delay); no body jumps (B lines: the made-up bones' middle, more than 13 units in a frame,
     a place cut aside); a MOVE's two bodies start a lock-up (73.5) apart; a held receiver lies still, away from where he
@@ -680,6 +731,7 @@ def m4_checks(ws, trace):
     costs = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("COST ")]
     cuts = {int(g.split()[1]) for g in trace if g.startswith("CUT ")}
     placed = {(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("F ")}
+    recut = camera_cut_places(ws, flags, trace) if flags is not None else [set() for _ in range(4)]
     body = {}
     for g in trace:
         if g.startswith("B "):
@@ -718,22 +770,23 @@ def m4_checks(ws, trace):
                     notes.append("held receiver: %.1f from where he started, %.2f moved in the last 20 frames" % (moved, still))
                     if moved < 40 or still > 0.5:
                         fails.append("MOVE at %d: the receiver isn't held where his move left him (%.1f, %.2f)" % (j, moved, still))
-        else:
-            want_belt.append((f, v[0], v[1] if v[1] >= 0 else 9, j))
+        else:                                             # (the model call only for a wrestler on screen)
+            want_belt.append((f, v[0], v[1] if v[1] >= 0 else 9, j, (f - 1, v[0]) in placed or (f, v[0]) in placed))
     got_ov = sorted(ov)
     if [w[:5] for w in sorted(want_ov)] != got_ov:
         fails.append("animation changes %s, expected %s" % (got_ov, [w[:5] for w in sorted(want_ov)]))
-    if [w[:3] for w in want_belt] != belts:
-        fails.append("belt model calls %s, expected %s" % (belts, [w[:3] for w in want_belt]))
-    for f, a, bt, j in want_belt:
-        c = [x for x in costs if x[0] == f and x[1] == a]
+    if [w[:3] for w in want_belt if w[4]] != belts:
+        fails.append("belt model calls %s, expected %s" % (belts, [w[:3] for w in want_belt if w[4]]))
+    for f, a, bt, j, _ in want_belt:
+        c = [x for x in costs if x[0] <= f and x[1] == a]    # (the word in force then: a BELT may repeat the bits)
         if not c or (c[-1][2] >> 8) & 0x1F != (bt + 1 if bt < 9 else 0):
             fails.append("BELT at %d: scene_men_costumes[%d] at frame %d: %s" % (j, a, f, c))
     worst = (0.0, None)
     for a in range(4):
         frs = sorted(fr for fr, x in body if x == a)
         for f0, f1 in zip(frs, frs[1:]):
-            if f1 != f0 + 1 or f1 in cuts or f0 in cuts or (f0, a) not in placed:   # (drawn before his first placing: the host's)
+            if f1 != f0 + 1 or f1 in cuts or f0 in cuts or (f0, a) not in placed or f1 in recut[a] or f0 in recut[a]:
+                # (drawn before his first placing: the host's; a new place at a camera cut, R39)
                 continue
             d = math.hypot(body[(f1, a)][0] - body[(f0, a)][0], body[(f1, a)][1] - body[(f0, a)][1])
             if d > worst[0]:
@@ -825,7 +878,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4 Revision: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -846,6 +899,9 @@ def main(argv):
     nblocks, errs = structure(ws)
     res(not errs and nblocks > 0, "demo: %d directing blocks, each well formed and right after its fallback step%s"
         % (nblocks, "" if not errs else ": " + "; ".join(errs)))
+    sw = [i for i, w in enumerate(ws) if w >> 24 == 0x53]
+    res(not sw, "demo: no scene wait (effect 3 plays crowd cue 79 on every frame it waits): silent pauses and wrestler "
+        "waits only%s" % ("" if not sw else ": at command(s) %s" % sw))
     aerrs = anim_rules(ws, starts)
     res(not aerrs, "demo: no actor or place step names a wrestler while an ANIM / MOVE plays on him%s"
         % ("" if not aerrs else ": " + "; ".join(aerrs)))
@@ -885,7 +941,7 @@ def main(argv):
             "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
             % (when, "" if not sfails else ": " + "; ".join(sfails)))
         lines.extend("      " + n for n in snotes)
-        afails, anotes = m4_checks(ws, tr)
+        afails, anotes = m4_checks(ws, tr, fl)
         res(not afails, "demo (%s; %s, a facing turning a pose's sides %s): every ANIM / MOVE / BELT acts once, the frame "
             "after its step; no body jumps; the MOVE's bodies start %.1f apart; the held receiver lies still where his move "
             "left him; the belt's bits and model%s" % (when, ("two-man files sharing one origin", "each two-man file at its own man")[order],

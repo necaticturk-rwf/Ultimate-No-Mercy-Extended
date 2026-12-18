@@ -8,8 +8,8 @@ echo  Installing NMU Directing (milestone 4)...
 call "%~dp0files\nmu_directing_tool.cmd" install
 if errorlevel 1 goto :end
 echo.
-echo  Next: start the game. In Story Mode pick "NMU M4 DIRECTING DEMO" (any wrestler),
-echo  then "NMU M4 CROWD TEST".
+echo  Next: start the game. In Story Mode pick "NMU M4R DIRECTING DEMO" (any wrestler).
+echo  ("NMU M4 CROWD TEST" is unchanged: no need to play it again.)
 echo  Read "READ ME.txt" for what to look for.
 :end
 echo.

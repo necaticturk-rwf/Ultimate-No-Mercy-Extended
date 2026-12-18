@@ -35,7 +35,7 @@
  * hook; update_story_scene_actor / start_actor_animation and pose_and_light_scene_actor after the commands: a new value
  * starts at frame 0, an actor command restarts his animation, a frame past the length goes back to 0), and a stand-in
  * animation driver (func_80012130) that puts 20 bones per wrestler from made-up poses: stock animations stand still at
- * his place; the files the demo plays (Stunner 0x37EE / 0x37EF, get-up 0x2F79) travel, sit and lie down. "P 0|1": a
+ * his place; the files the demos play (Stunner 0x37EE / 0x37EF, get-up 0x2F79, climb in 0x2F5A) travel, sit and lie down. "P 0|1": a
  * two-man move's files share one origin (0) or each sits at its own man (1); "H 0|1": which side a facing turns a pose's
  * left and right to. "K 1": print the bodies. The poses are made up: this checks what the add-on does with bones, not
  * what the game's animations look like.
@@ -85,6 +85,7 @@ static s32 sim_frames(s32 file) {
     if (file == 0x37EE) return 90;
     if (file == 0x37EF) return 110;
     if (file == 0x2F79) return 80;
+    if (file == 0x2F5A) return 70;
     return 60;
 }
 static float ramp(s32 fr, s32 a, s32 b) { return fr <= a ? 0.0f : fr >= b ? 1.0f : (float)(fr - a) / (float)(b - a); }
@@ -107,6 +108,9 @@ static void sim_pose(s32 file, s32 fr, Pose* out) {
     } else if (file == 0x2F79) {                         /* the get-up: lying across, then up a little ahead */
         pose_lie(&a, 10, 0, 1); pose_stand(&b, 0, 20);
         pose_mix(out, &a, &b, ramp(fr, 10, 70));
+    } else if (file == 0x2F5A) {                         /* the climb in: from the apron, through the ropes, 70 ahead */
+        pose_stand(&a, 0, 0); pose_stand(&b, 0, 70);
+        pose_mix(out, &a, &b, ramp(fr, 10, 60));
     } else pose_stand(out, 0, 0);                        /* everything else: standing still */
 }
 static void bones_put(int slot, const Pose* p, float px, float pz, s32 f) {

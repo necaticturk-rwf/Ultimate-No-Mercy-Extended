@@ -1,33 +1,38 @@
-NMU DIRECTING - MILESTONE 4
-===========================
+NMU DIRECTING - MILESTONE 4 REVISION (M4R)
+==========================================
 
 Ultimate No Mercy 0.87.0 (Windows) için bir eklenti (add-on). Story Mode'a, zaten kullandığın hikâye JSON'u içinde
 yazılan yönetmen komutları ekler:
 
-  M1 (değişmedi):    POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
-  M2 (değişmedi):    WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
-  M3/M3.1 (değişmedi): MUSIC (giriş müziği başlat/kısarak durdur), CROWD (seyirci tepkisi), MIX (ses düzeyleri)
-  M4'te yeni:        ANIM (bir güreşçiye oyunun herhangi bir animasyon dosyası: hareket, düşme, yerde kalma, kalkış),
-                     MOVE (iki kişilik hareket: Stunner, Rock Bottom, Clothesline, Suplex), BELT (oyunun kemeri vücutta)
+  M1:      POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
+  M2:      WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
+  M3/M3.1: MUSIC (giriş müziği başlat/kısarak durdur), CROWD (seyirci tepkisi), MIX (ses düzeyleri)
+  M4:      ANIM (bir güreşçiye oyunun herhangi bir animasyon dosyası), MOVE (iki kişilik hareket), BELT (kemer)
 
-Bu komutları kullanmayan hikâyeler eskisi gibi oynar. Oyunun programına ve ana moda dokunulmaz: eklenti, oyunun mods
-klasöründen yüklediği tek bir dosyadır. Komutların tam biçimi, dosya numaraları, kuralları ve örnekleri:
-NMU_DIRECTING_REFERENCE.md (bu paketin içinde, §2.5).
+M4R YENİ KOMUT EKLEMEDİ. Eklenti M4 ile aynıdır (0.4.0). Değişenler:
+  * yeni demo: gerçek girişler (sahne, koridor, ringe tırmanma), farklı seyirci tepkileri, Stunner, Austin ayağa
+    kalkar, Rock yerde kalır, Austin köşenin önünde taunt yapar;
+  * sessiz duraklama {"raw": "5Bnn0000"}: ses çalmayan bekleme ({"wait": n} her zaman yuhalama, tepki 79, çalar);
+  * NMU_DIRECTING_REFERENCE.md: seyirci sesi kataloğu (§2.6), giriş tarifi (§2.3), hareket sonrası tarifleri (§2.5),
+    süre düzeltmesi (30 kare = yaklaşık 1 saniye), yeniden kullanılabilir JSON örnekleri (§7).
+
+Bu komutları kullanmayan hikâyeler eskisi gibi oynar. Oyunun programına ve ana moda dokunulmaz.
 
 DURUM: GitHub'da otomatik olarak derlendi ve denetlendi (iki 0.87.0 hikâye derleyicisi, eklentinin kodu demonun
-derlenmiş komutları üzerinde kare kare simülasyonla, mevcut 93 hikâye değişmeden, iki kanca 0.87.0'ın derlenmiş
-yerlerinde, .bat dosyaları). Oyunda doğrulananlar: M1.2 (POS, CAM), M2 (WALK, TURN, GLIDE, ORBIT, FOLLOW), M3 (MUSIC,
-giriş, promo kesintisi) ve M3.1 (ses dengesi). M4'ÜN KOMUTLARI (ANIM, MOVE, BELT) OYUNDA HENÜZ DENENMEDİ.
+komutları üzerinde kare kare simülasyonla, mevcut 93 hikâye değişmeden, .bat dosyaları). Oyunda doğrulananlar:
+M1.2, M2, M3, M3.1; M4'ün komutları M4 kaydında çalıştı. M4R'NİN YENİ TARİFLERİ (koridordan ringe giriş, ringe
+tırmanma 2122, Austin'in -9 ile kalkışı, köşeye yürüyüş + taunt, sessiz duraklama, demodaki seyirci tepkileri)
+OYUNDA HENÜZ DENENMEDİ.
 
 
 1. KURULUM
 ----------
 
-1. NMU-Directing-M4.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör) çıkar.
+1. NMU-Directing-M4R.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu klasör) çıkar.
 2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Üç dosya kopyalanır:
-     assets\mods\nmu_directing.nrm         eklenti (oyun açılırken kendi mods klasörüne kopyalar)
-     stories\nmu_m1_directing_demo.json    demo hikâye (dosya adı aynı kaldı; içindeki demo artık M4)
-     stories\nmu_m4_crowd_test.json        seyirci tepkisi testi (69-88)
+     assets\mods\nmu_directing.nrm         eklenti (M4 ile aynı)
+     stories\nmu_m1_directing_demo.json    demo hikâye (dosya adı aynı kaldı; içindeki demo artık M4R)
+     stories\nmu_m4_crowd_test.json        seyirci tepkisi testi (M4 ile aynı; yeniden yapman gerekmiyor)
    Başka hiçbir şeye dokunulmaz: kayıt, ayar ya da senin bir hikâyen değişmez. Önceki sürümün üzerine yazar.
 
 Kaldırmak için:
@@ -38,36 +43,42 @@ Kaldırmak için:
 2. OYUNDA TEST (SESLİ OBS kaydı)
 --------------------------------
 
-A) Story Mode -> "NMU M4 DIRECTING DEMO" (herhangi bir güreşçi; yaklaşık 3 dakika). Canon dışı: The Rock ve Stone
-   Cold Steve Austin. Balonlar bir kodla başlar; balonsuz bölümler aşağıda.
+Story Mode -> "NMU M4R DIRECTING DEMO" (herhangi bir güreşçi; yaklaşık 4-5 dakika). Canon dışı: The Rock (kemerle) ve
+Stone Cold Steve Austin. Balonlar bir kodla başlar; balonsuz bölümler aşağıda. A'ya yalnız balon açıkken bas.
 
-  M4-1   (balon yok) Ring, oyunun kendi geniş çekimi: Rock tek başına, vücudunda kemer (BELT).
-         BAK: kemer görünüyor mu, belde mi omuzda mı?
-  M4-2/3 Rock'ın promosu, özel kamera.
-  M4-4   (balon yok) Austin'in müziği (M3.1'deki gibi: önce net müzik, sonra seyirci). Rock sahneye döner; Austin
-         ring köşesinde belirir ve kıvrımlı yoldan Rock'ın önüne yürür, kamera onu takip eder. Rock ona döner,
-         müzik kısılarak biter. (Sahne girişi M3'te doğrulandığı için bu demoda kısaltıldı.)
-  M4-5/6 Yüz yüze diyalog (Austin, sonra Rock).
-  M4-7   (balon yok) İkili çekim. Austin Rock'a STUNNER yapar (MOVE). ASIL TEST BU:
-         BAK: iki güreşçinin hizası ve mesafesi doğru mu? Birbirlerinin içine giriyorlar mı? Rock arkaya düşüp
-         yerde kalıyor mu? Hareketin başında ya da sonunda ışınlanma/kayma var mı?
-  M4-8   (balon yok) Alçak çekim: Rock yerde kalır, Austin ayağa kalkıp durur (sahneye geri verilir); seyirci
-         tepkisi (oyunun kendi bekleme tepkisi).
-         BAK: Austin oturuştan ayağa geçerken sıçrama var mı? Rock kıpırdamadan yerde mi?
-  M4-9   (balon yok) Rock yerden kalkar (kalkış animasyonu 2153), sonra iki güreşçi yerinde birbirine döner.
-         BAK: kalkış doğal mı, kalkınca yer değiştiriyor mu?
-  M4-END Oyunun kendi geniş çekimi; ardından normal maç (sonucu ayarlı değil, istersen oyunu kapat).
+  M4R-1   (balon yok) SAHNE 1, Rock'ın girişi: oyunun kendi girişi (müziği, videosu, kameraları) sahnede.
+          Sonra arena: Rock koridorda ringe yürür, kamera ringin içinden onu takip eder. Kesme: Rock apronda,
+          oyunun ringe tırmanma animasyonu (2122). Ring içinde ortaya yürür, müzik kısılır, seyirci (69).
+          BAK: Rock koridorda zeminde mi (havada/gömülü değil)? Apron kesmesi doğal mı? Tırmanma ipler arasından
+          doğru mu, sonunda ring içinde mi duruyor, ışınlanma var mı? Kemer görünüyor mu?
+  M4R-2/3/4  SAHNE 2, promo (yakın çekim). Her sözden sonra farklı seyirci tepkisi: 87, 86; sondan sonra 79
+          (yuhalama).
+          BAK: tepkiler duruma uyuyor mu? Sürekli yuhalama yok, değil mi?
+  M4R-5   SAHNE 3, Austin'in girişi: önce müziği net, ~3 sn sonra seyirci (87). Rock sahneye döner (tepki çekimi).
+          Sahnede Austin'in videosu ve yürüyüşü (M3'teki gibi). Arena: Austin koridorda (seyirci 71), apron
+          kesmesi, tırmanma, Rock'ın önüne yürür; Rock ona döner, müzik kısılır.
+          BAK: M4R-1'dekilerin aynısı; Rock bu sırada yerinde ve sahneye dönük mü?
+  M4R-6/7/8  SAHNE 4, yüz yüze diyalog (Austin, Rock, Austin; Rock'tan sonra seyirci 81).
+  M4R-9   (balon yok) SAHNE 5 ve 6: Austin bir adım yaklaşır, STUNNER. Darbede seyirci 85, sonra 87. Austin
+          oturuştan oyunun kendi kalkışıyla (-9) ayağa kalkar; Rock yerde, hareketsiz kalır.
+          BAK: Austin çömelik kalmadan doğal kalkıyor mu? Kalkış hangi animasyon (doğal mı garip mi)? Rock hiç
+          kıpırdamıyor mu?
+  M4R-10  (balon yok) SAHNE 7: geniş çekim (seyirci 82). Austin ring köşesinin önüne yürür, seyirci 77, kendi
+          tauntını yapar. Rock hâlâ yerde. Segment biter; ardından normal maç (sonucu ayarlı değil, istersen oyunu
+          kapat).
+          BAK: yürüyüş Rock'ın içinden geçmeden mi? Taunt doğal mı? Rock sonuna kadar yerde mi?
 
-  * Kimse yürürken ya da dönerken A'ya BASMA: A bu beklemeyi bitirir ve güreşçi olduğu yerde durur.
-  * M4-7..M4-9 balonsuz beklemelerdir; A'ya basmadan izle.
+  * Balonsuz bölümlerde A'ya BASMA (A yürüyüşü yarıda keser). Sessiz duraklamalar A ile geçilmez; beklemek yeter.
+  * Köşeye ÇIKMA bu sürümde yok: oyunda direğe çıkışı oyunun kodu yapıyor, sahnelerde çalışmıyor (Austin ring
+    içinde, köşenin önünde taunt yapar).
   * Demodan sonraki maçın girişi ve görüntüsü temiz olmalı.
 
-B) Story Mode -> "NMU M4 CROWD TEST" (yaklaşık 2 dakika). Seyirci uğultusu kısılır; her balon bir tepki çalar
-   (CUE 69 ... CUE 88, balon açıldıktan ~1/3 saniye sonra). Her tepkiyi dinledikten sonra A'ya bas. Sesli kayıt
-   yeterli; istersen her numara için tek kelime (alkış / yuhalama / "oooh" / tezahürat / sessiz).
+Seyirci tepkileri: hangi numaranın hangi tepki olduğu NMU_DIRECTING_REFERENCE.md §2.6'da. Yalnız 79'un türü kesin
+(yuhalama). Diğerleri ses analizinden tahmin. Kayıtta bir tepkinin yanlış türde olduğunu duyarsan numarasını söylemen
+yeterli. Seyirci testini (NMU M4 CROWD TEST) yeniden yapman gerekmiyor.
 
 Sonra gönder:
-  * iki sesli kayıt (ya da her kod için birkaç söz).
+  * demonun sesli kaydı (ya da her kod için birkaç söz).
   * oyunun log dosyası NoMercyRecompiled.log (%LOCALAPPDATA%\NoMercyRecompiled içinde, ya da portable.txt
     kullanıyorsan oyun klasöründe). Klasör yollarında Windows kullanıcı adın görünebilir.
 
@@ -76,21 +87,13 @@ Sonra gönder:
 -----------------------------
 
 Oyuna göre her yönetmen sözcüğü, hiçbir şeyi atlamayan bir sahne "seçim testidir" (op 0x7_); oyun onu yok sayar.
-Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı, oyunda çalıştığı görüldü):
-  func_80106AB0 girişi (sahne katmanının karesi): eklentinin değiştirdiği işaretler oyunun değerlerine döner;
-    sahne kararırken eklentinin başlattığı tema dosyası durur.
-  func_8010DD38 girişi (update_scene_view her karede, çekim alınmadan ve karenin sahne komutları çalışmadan önce
-    çağırır): yönlendirilen yerler, yürüyüşler, özel kamera, (M3) MUSIC ve (M3.1) CROWD, MIX.
-MUSIC oyunun kendi sahne müziğini kullanır (scene_song; play_scene_music her karede çalar). Şarkı, oyunun girişte
-çaldığı şarkıdır: func_8000AAF4, ana modun kendi müzik yuvaları ve klasör temalarıyla. Klasöründe tema dosyası olan
-güreşçinin teması programın kendi oynatıcısıyla çalar (recomp_arcade_entrance_media, ana modun ringde kullandığı
-yol). Kısarak durdurma oyunun kendi müzik kısmasıdır (func_80017C64).
-M3.1: her {"wait": n} adımı beklerken oyunun seyirci tepkisini (79) çalar; M3'te Austin'in müziğini bastıran ses
-buydu. CROWD oyunun kendi tepki fonksiyonunu (play_crowd_cue) istenen karede çağırır, MIX ve CROWD düzeyleri oyunun
-kendi ses fonksiyonuyla (set_sound_volume) kurar. Sessiz bekleme: {"who": X, "do": "stand", "wait": n}.
-M4: sahne güreşçisinin animasyonu her karede yeniden seçilir (scene_cast_values, start_actor_animation). ANIM ve MOVE
-bu değeri her karede kendi değeriyle değiştirir; 0x2DD9-0x4C02 arasındaki bir numarayı oyun doğrudan o dosya olarak
-oynatır (actor_animation_file), yani oyunun maç hareketlerinin dosyaları. Animasyon değişirken eklenti yeni dosyanın
-ilk karesini oyunun kendi sürücüsüyle önceden hesaplar ve güreşçinin yerini kemikleri yerinde kalacak biçimde kaydırır:
-ışınlanma olmaz. BELT oyunun girişlerde kullandığı taşınan kemeri (set_belt_model) vücuda bağlar. Kanca sayısı aynı (2).
+Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı, oyunda çalıştığı görüldü): func_80106AB0 ve
+func_8010DD38. MUSIC oyunun kendi sahne müziğini ve girişteki şarkısını kullanır; CROWD oyunun kendi tepki fonksiyonunu
+(play_crowd_cue) çağırır; ANIM ve MOVE oyunun animasyon dosyalarını sahne güreşçisine oynatır ve animasyon değişirken
+gövdeyi kemiklerin yerinde tutar (ışınlanma yok).
+M4R: sessiz duraklama, oyunun 11 numaralı efektidir (hiçbir şey yapmaz) ve 5Bnn0000'daki nn (onaltılık) kadar kare
+bekler; {"wait": n} ise oyunun 3 numaralı efektidir ve beklerken seyirci tepkisi 79'u çalar. Ringe tırmanma, oyunun
+maçta apron üstünden ringe girerken oynattığı dosyadır (0x2F5A, durum 111). Austin'in kalkışı (-9), oyunun bir
+animasyonun bitiş pozundan sonra seçtiği animasyondur (tablo 0x800F62C0). Rampada yürüyüş yok: 0.87.0'da rampanın
+yükseklik bilgisi sahnelerde kullanılmıyor (NMU_DIRECTING_REFERENCE.md §2.3).
 Kaynak: nmu-lab/directing/src/nmu_directing.c. Denetimler: nmu-lab/directing/tools/check.py.
