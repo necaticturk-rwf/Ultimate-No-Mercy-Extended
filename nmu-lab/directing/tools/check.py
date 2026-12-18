@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 4). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 4, revision 2). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -25,7 +25,11 @@
    on the host test's made-up bones (two-man files sharing one origin, then each at its own man; a facing turning a
    pose's sides either way): no body ever jumps (a move's start, its hold, a get-up, a give-back), a MOVE's two bodies
    start 73.5 apart, a held receiver lies still where his move left him, and a BELT sets its bits and the belt model.
-   The crowd-cue test story: both compilers, the same bytes, every CROWD once at its delay.
+   M4 revision 2: an ANIM of the scene's own animation (1-60), played n times then held or given back by itself, and
+   one chained after his animation (delay -1); no actor step names a wrestler before the add-on has given him back
+   (on the host test's frames); a held animation stays held through the scene's fade-out (sequence 0x2E); the game's
+   own entrance of a wrestler finds his BELT in the cast belt byte, and the bytes are the set-up's again after the
+   scene. The crowd-cue test story: both compilers, the same bytes, every CROWD once at its delay.
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
@@ -44,6 +48,7 @@ import storylib  # noqa: E402
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
 CROWD_TEST = os.path.join(DIR, "stories", "nmu_m4_crowd_test.json")
 FILES = (1737, 9458)                             # ANIM / MOVE: animation files 10000 + value, 0x2DD9-0x4C02
+SCENE_ANIMS = (1, 60)                            # (M4 revision 2) ANIM: the scene's own animation values
 PAIR_FRONT = 73.5
 ENTRANCE, WALK = (0, 26), (10, 22, 34, 40)       # storyc.py ANIMS; walks 34 and 40: SNAPSHOT_1_FINDINGS.md
 OVL_B = 0x81210
@@ -128,9 +133,11 @@ def structure(ws):
             if b[0] == 11 and not (-1 <= b[1][0] <= 256 and -1 <= b[1][1] <= 128):
                 errs.append("command %d: MIX %s: music -1 to 256, ambience -1 to 128" % (i, b[1]))
             v = b[1]
-            if b[0] == 12 and not (0 <= v[0] <= 3 and (v[1] in (0, -9) or FILES[0] <= v[1] <= FILES[1]) and v[2] in (0, 1)
-                                   and 0 <= v[3] <= 600):
-                errs.append("command %d: ANIM %s: wrestler 0-3, animation 0, -9 or %d-%d, end 0 or 1, delay 0-600" % ((i, v) + FILES))
+            if b[0] == 12 and not (0 <= v[0] <= 3 and (v[1] in (0, -9) or FILES[0] <= v[1] <= FILES[1]
+                                                       or SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1])
+                                   and -9 <= v[2] <= 9 and (0 <= v[3] <= 600 or v[3] == -1)):
+                errs.append("command %d: ANIM %s: wrestler 0-3, animation 0, -9, 1-60 or %d-%d, end -9 to 9, delay 0-600 "
+                            "or -1" % ((i, v) + FILES))
             if b[0] == 13 and not (0 <= v[0] <= 3 and 0 <= v[1] <= 3 and v[0] != v[1] and FILES[0] <= v[2] <= FILES[1]
                                    and FILES[0] <= v[3] <= FILES[1] and v[4] in (0, 1)):
                 errs.append("command %d: MOVE %s: two different wrestlers 0-3, animations %d-%d, end 0 or 1" % ((i, v) + FILES))
@@ -174,8 +181,8 @@ def anim_rules(ws, starts):
                 errs.append("command %d: an actor command for wrestler %d while an ANIM / MOVE plays on him" % (i, (w >> 24) & 0xF))
             if w >> 28 == 1 and on:
                 errs.append("command %d: a place command while ANIM / MOVE plays on wrestler(s) %s" % (i, sorted(on)))
-            if b and b[0] == 12:
-                (on.discard if b[1][1] == 0 else on.add)(b[1][0])
+            if b and b[0] == 12:                       # (end -1 to -9: given back by itself; the frames check when)
+                (on.discard if b[1][1] == 0 or b[1][2] < 0 else on.add)(b[1][0])
             if b and b[0] == 13:
                 on.update(b[1][:2])
             i += 1
@@ -737,7 +744,7 @@ def m4_checks(ws, trace, flags=None):
         if g.startswith("B "):
             f, a = int(g.split()[1]), int(g.split()[2])
             body[(f, a)] = (float(g.split()[3]), float(g.split()[4]))
-    fails, notes, want_ov, want_belt = [], [], [], []
+    fails, notes, want_on, want_off, want_belt = [], [], [], [], []
     for j in range(1, len(ws)):
         b = block(ws, j)
         if not b or b[0] not in (12, 13, 14) or ws[j - 1] >> 28 == 7:
@@ -747,10 +754,13 @@ def m4_checks(ws, trace, flags=None):
             continue
         v, f = b[1], ran[-1] + 1
         if b[0] == 12:
-            want_ov.append((f + v[3], v[0], 0 if v[1] == 0 else 1, 0 if v[1] == 0 else (v[1] if v[1] == -9 else 10000 + v[1]),
-                            0 if v[1] == 0 else v[2], j))
+            if v[1] == 0:
+                want_off.append((f + v[3], v[0], j))
+            else:                                         # (a chained one, delay -1: at or after its step's frame)
+                val = v[1] if v[1] == -9 or SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1] else 10000 + v[1]
+                want_on.append((None if v[3] == -1 else f + v[3], v[0], val, v[2], j, f))
         elif b[0] == 13:
-            want_ov += [(f, v[0], 1, 10000 + v[2], v[4], j), (f, v[1], 1, 10000 + v[3], v[4], j)]
+            want_on += [(f, v[0], 10000 + v[2], v[4], j, f), (f, v[1], 10000 + v[3], v[4], j, f)]
             pa, pb = body.get((f, v[0])), body.get((f, v[1]))
             if not pa or not pb:
                 fails.append("MOVE at %d: no bodies at frame %d" % (j, f))
@@ -772,9 +782,76 @@ def m4_checks(ws, trace, flags=None):
                         fails.append("MOVE at %d: the receiver isn't held where his move left him (%.1f, %.2f)" % (j, moved, still))
         else:                                             # (the model call only for a wrestler on screen)
             want_belt.append((f, v[0], v[1] if v[1] >= 0 else 9, j, (f - 1, v[0]) in placed or (f, v[0]) in placed))
-    got_ov = sorted(ov)
-    if [w[:5] for w in sorted(want_ov)] != got_ov:
-        fails.append("animation changes %s, expected %s" % (got_ov, [w[:5] for w in sorted(want_ov)]))
+    # (M4 revision 2) each animation the steps start, once, at its frame (a chained one: after its step); each give-back
+    # either an ANIM 0 (or already given back then) or the end of one of end -1 to -9
+    got_on = [o for o in ov if o[2] == 1]
+    used = set()
+    for wf, a, val, end, j, anchor in want_on:
+        hit = [k for k, o in enumerate(got_on) if k not in used and o[1] == a and o[3] == val and o[4] == end
+               and (o[0] == wf if wf is not None else o[0] >= anchor)]
+        if not hit:
+            fails.append("step %d: no animation change (wrestler %d, %d, end %d) %s" % (j, a, val, end,
+                         "at frame %d" % wf if wf is not None else "after frame %d" % anchor))
+        else:
+            used.add(hit[0])
+            if wf is None:
+                notes.append("step %d: wrestler %d's chained animation %d started at frame %d (its step: frame %d)"
+                             % (j, a, val, got_on[hit[0]][0], anchor))
+    extra = [got_on[k] for k in range(len(got_on)) if k not in used]
+    if extra:
+        fails.append("animation changes no step asked for: %s" % extra)
+    for f, a, j in want_off:
+        before = [o for o in ov if o[1] == a and o[0] <= f]
+        if (f, a, 0, 0, 0) not in ov and before and before[-1][2] == 1:
+            fails.append("step %d: ANIM %d 0 didn't give him back at frame %d" % (j, a, f))
+    for o in ov:
+        if o[2] == 0 and not any(f == o[0] and a == o[1] for f, a, j in want_off):
+            last = [x for x in ov if x[1] == o[1] and x[0] < o[0] and x[2] == 1]
+            if not last or last[-1][4] >= 0:
+                fails.append("frame %d: wrestler %d given back with no ANIM 0 and no end -1 to -9" % (o[0], o[1]))
+            else:
+                notes.append("frame %d: wrestler %d given back by itself (%d played %d time(s)), %d frames after it started"
+                             % (o[0], o[1], last[-1][3], -last[-1][4], o[0] - last[-1][0]))
+    # no actor step runs for a wrestler while an animation of the add-on is on him (the frame he is given back aside:
+    # that happens in the stage hook, before the commands)
+    animated, offs = anim_frames(trace), {(o[0], o[1]) for o in ov if o[2] == 0}
+    order_runs = sorted(runs)
+    for k, (f, p) in enumerate(order_runs):
+        nxt = order_runs[k + 1][1] if k + 1 < len(order_runs) and order_runs[k + 1][1] > p else len(ws)
+        for i in range(p, nxt):
+            w = ws[i]
+            if w >> 28 == 0 or w >> 28 >= 0xB:
+                break
+            if w >> 28 == 2 and (w >> 24) & 0xF <= 3 and f in animated[(w >> 24) & 0xF] and (f, (w >> 24) & 0xF) not in offs:
+                fails.append("command %d (frame %d): an actor step for wrestler %d while an animation of the add-on is on "
+                             "him" % (i, f, (w >> 24) & 0xF))
+    # the scene's fade-out: an animation still on keeps playing, a held one stays on its last frame
+    zs = [tuple(int(x) for x in g.split()[1:]) for g in trace if g.startswith("Z ")]
+    for a in range(4):
+        last = [o for o in ov if o[1] == a]
+        za = [z for z in zs if z[1] == a]
+        if not za or not last or last[-1][2] != 1:
+            continue
+        val, end = last[-1][3], last[-1][4]
+        bad = [z for z in za if z[2] != (val if val != -9 else z[2]) or (end > 0 and z[3] < z[4])]
+        if bad:
+            fails.append("fade-out: wrestler %d not held in his animation %d: %s" % (a, val, bad[:3]))
+        else:
+            notes.append("fade-out: wrestler %d stays in his animation %d%s for all %d frames"
+                         % (a, val, " on its last frame" if end > 0 else "", len(za)))
+    # the game's own entrance finds the wrestler's BELT in his cast belt byte; after the scene, the set-up's bytes
+    for g in trace:
+        if g.startswith("ENT "):
+            f, a, byte = (int(x) for x in g.split()[1:])
+            bs = [x for x in want_belt if x[1] == a and x[0] <= f]
+            want = (bs[-1][2] + 1 if bs[-1][2] < 9 else 0) if bs else 0
+            if byte != want:
+                fails.append("frame %d: wrestler %d's entrance found cast belt byte %d, not %d" % (f, a, byte, want))
+            elif bs:
+                notes.append("frame %d: wrestler %d's own entrance carries belt %d (cast belt byte %d)" % (f, a, bs[-1][2], byte))
+    ends = [int(g.split()[2]) for g in trace if g.startswith("CBEND ")]
+    if any(ends):
+        fails.append("cast belt bytes after the scene: %s, not the set-up's 0" % ends)
     if [w[:3] for w in want_belt if w[4]] != belts:
         fails.append("belt model calls %s, expected %s" % (belts, [w[:3] for w in want_belt if w[4]]))
     for f, a, bt, j, _ in want_belt:
@@ -878,7 +955,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4 Revision: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4 Revision 2: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad

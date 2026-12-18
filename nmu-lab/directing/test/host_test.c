@@ -40,9 +40,16 @@
  * left and right to. "K 1": print the bodies. The poses are made up: this checks what the add-on does with bones, not
  * what the game's animations look like.
  *     B frame a x z                   wrestler a's body (his bones' middle) after the frame's draw
- *     OV frame a on value hold        the add-on's animation for wrestler a changed (after its stage hook)
+ *     OV frame a on value end         the add-on's animation for wrestler a changed (after its stage hook); end as
+ *                                     ANIM's (0 loops, 1-9 plays then holds, -1 to -9 plays then gives his own back)
  *     COST frame a word               scene_men_costumes[a] changed (after the stage hook)
  *     BELT frame a b                  set_belt_model(a, a, b)
+ * M4 revision 2: the scene's own animation values 1-60 as files 0x4400 + value (standing, 60 frames); the climb in
+ * (0x2F5A) 40 frames, as measured in the M4R recording; after the scene's commands its fade-out (sequence 0x2E, 16
+ * frames: update_scene_view each frame), then a sequence of no story scene (0x2C).
+ *     ENT frame a byte                the game's own entrance of wrestler a starts: his cast belt byte (story_cast_belts)
+ *     Z frame a animation frame len   each fade-out frame, each wrestler on screen, after the draw
+ *     CBEND a byte                    the cast belt bytes after the scene (the set-up's 0 each)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,7 +92,7 @@ static s32 sim_frames(s32 file) {
     if (file == 0x37EE) return 90;
     if (file == 0x37EF) return 110;
     if (file == 0x2F79) return 80;
-    if (file == 0x2F5A) return 70;
+    if (file == 0x2F5A) return 40;
     return 60;
 }
 static float ramp(s32 fr, s32 a, s32 b) { return fr <= a ? 0.0f : fr >= b ? 1.0f : (float)(fr - a) / (float)(b - a); }
@@ -110,7 +117,7 @@ static void sim_pose(s32 file, s32 fr, Pose* out) {
         pose_mix(out, &a, &b, ramp(fr, 10, 70));
     } else if (file == 0x2F5A) {                         /* the climb in: from the apron, through the ropes, 70 ahead */
         pose_stand(&a, 0, 0); pose_stand(&b, 0, 70);
-        pose_mix(out, &a, &b, ramp(fr, 10, 60));
+        pose_mix(out, &a, &b, ramp(fr, 5, 35));
     } else pose_stand(out, 0, 0);                        /* everything else: standing still */
 }
 static void bones_put(int slot, const Pose* p, float px, float pz, s32 f) {
@@ -135,6 +142,7 @@ void func_80012130(s32 slot, s32 file, s32 frame, u32 place, s32 extra, s32 flag
 s32 func_800E609C(u32 record, s32 animation) {          /* actor_animation_file */
     if (animation == -9) return MEM(u16, record + R_LAST_FILE) == 0x37EF ? 0x2F79 : 0x2DE0;
     if (animation >= FILE_FIRST && animation <= FILE_LAST) return animation;
+    if (animation >= 1 && animation <= SCENE_LAST) return 0x4400 + animation;   /* (his own file for a scene value) */
     return 0x2DDE;
 }
 void func_80025C98(s32 belt_slot, s32 wearer, s32 b) {
@@ -179,8 +187,9 @@ static Anim seen_anim[4];
 static u16 seen_cost[4];
 static void note_m4(void) {
     for (int a = 0; a < 4; a++) {
-        if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || anims[a].hold != seen_anim[a].hold)))
-            printf("OV %d %d %d %d %d\n", frame_no, a, anims[a].on, anims[a].on ? anims[a].value : 0, anims[a].on ? anims[a].hold : 0);
+        int end = anims[a].release ? -anims[a].times : anims[a].times, was = seen_anim[a].release ? -seen_anim[a].times : seen_anim[a].times;
+        if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || end != was)))
+            printf("OV %d %d %d %d %d\n", frame_no, a, anims[a].on, anims[a].on ? anims[a].value : 0, anims[a].on ? end : 0);
         seen_anim[a] = anims[a];
         u16 c = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
         if (c != seen_cost[a]) { printf("COST %d %d %d\n", frame_no, a, c); seen_cost[a] = c; }
@@ -363,6 +372,7 @@ static s32 run(s32 pos) {
             I32(PHASES, lo) = 0; I32(LEG, lo) = 0;
             kind = W_ACTOR; wait_actor = (int)lo;
             if (flags_of[i] & 1) {                       /* an entrance: the game's own (seq 0x2B), 60 frames here */
+                printf("ENT %d %u %u\n", frame_no, lo, MEM(u8, CAST_BELTS + lo));   /* (start_scene_entrance reads it) */
                 I32(WALK_STATE, lo) = -1;
                 MEM(s32, FE_SEQ) = 0x2B;
                 waits = 1; kind = W_FRAMES; wt = 60;
@@ -422,6 +432,7 @@ static void play(s32 start) {
         MEM(u16, MEN_COSTUMES + 2u * (u32)a) = (u16)(a == 1 ? 1 : 0); seen_cost[a] = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
     }
     MEM(s32, CAST_VALUES) = MEM(s32, CAST_VALUES + 4) = MEM(s32, CAST_VALUES + 8) = MEM(s32, CAST_VALUES + 12) = 0;
+    MEM(u32, CAST_BELTS) = 0;                            /* (the set-up's cast belt bytes: none) */
     MEM(u32, CHANNELS) = SIM_CHANNELS; MEM(s32, N_CHANNELS) = 16;
     for (int k = 0; k < 16; k++) channel_set(k, 0);
     channel_set(0, 900); MEM(s32, AMBIENT_HANDLE) = 900; MEM(s16, AMBIENT_LEVEL) = 0x80; MEM(s32, MUSIC_HANDLE) = 0;
@@ -478,9 +489,24 @@ static void play(s32 start) {
                        REC(a, 0x25C, float), REC(a, 0x260, s32), MEM(s16, ACTOR_ANIM + 2u * (u32)a), I32(WALK_STATE, a));
         timer++;
     }
-    MEM(s32, FE_SEQ) = 0x2E;                             /* the scene fades out */
+    MEM(s32, FE_SEQ) = 0x2E;                             /* the scene fades out (play_scene_script case 46) */
+    for (int k = 0; k < 16; k++, frame_no++) {
+        nmu_on_overlay_frame();
+        show_cast();
+        nmu_on_scene_stage(0);
+        note_m4();
+        draw_wrestlers();
+        for (int a = 0; a < 4; a++) {
+            u32 r = RECS + 0x318u * (u32)a;
+            if ((MEM(u16, ONSCREEN) >> a) & 1)
+                printf("Z %d %d %d %d %d\n", frame_no, a, MEM(s16, r + R_ANIMATION), MEM(s16, r + R_FRAME), MEM(s16, r + R_LENGTH));
+        }
+    }
+    MEM(s32, FE_SEQ) = 0x2C;                             /* no story scene any more */
     nmu_on_overlay_frame();                              /* the frame after the scene */
     if (!marks_stock()) printf("LEAK marks still changed after the scene\n");
+    for (int a = 0; a < 4; a++) printf("CBEND %d %u\n", a, MEM(u8, CAST_BELTS + (u32)a));
+    for (int a = 0; a < 4; a++) seen_anim[a] = anims[a];   /* (the reset after the scene: no OV line) */
 }
 
 int main(int argc, char** argv) {

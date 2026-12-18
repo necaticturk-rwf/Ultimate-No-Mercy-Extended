@@ -400,7 +400,14 @@ game's climb-in file; the attacker gets up with the game's own follow-up animati
 silent pauses replace the scene wait whose crowd cue (79) is the boo heard in every NMU promo; a crowd catalogue for cues
 69–88. Not feasible for now: a walk on the ramp or the stage floor (0.87.0 applies their heights only in matches) and a
 corner climb (the game's slide to the post is code, not animation data). Both need measured height and slide data in
-the add-on: candidates for a later milestone. Reference §2.3, §2.5, §2.6. Not yet seen in the game.
+the add-on: candidates for a later milestone. Reference §2.3, §2.5, §2.6. Tested in the game (2026-12-18): the
+entrance, the aisle and the climb-in worked; −9 showed no get-up.
+
+**Milestone 4 Revision 2 (2026-12-18, add-on 0.5.0)** added no command: the carried belt shows in the game's own
+entrance (BELT also writes the story belt byte the entrance reads), the last pose is held through the scene's fade-out,
+and ANIM takes the scene's own animations (each wrestler's taunts), play counts with an automatic give-back and a chain.
+The game's name tag comes only with its own entrance, so promo interruptions with a name tag use it. The attacker's
+get-up uses the game's post-move recovery file (2171). Reference §2.7 holds ready recipes. Not yet seen in the game.
 
 ## 8. Evidence gaps
 

@@ -107,6 +107,39 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 4 Revision 2 (2026-12-18), add-on 0.5.0.** The user tested M4R (recording + log): progress, but the belt
+was missing in Rock's entrance and appeared in the ring; Rock froze ~1.7 s after the climb-in and walked out of a fixed
+frame; Austin's name showed in a speech bubble instead of the bottom name tag; Austin stayed crouched after the Stunner;
+the taunt played 3×; Rock got up during the white fade-out. Measured: climb-in 2122 ≈ 39 frames (1.3 s, both climbs);
+silent pause 90 frames ≈ 3.0 s.
+* **Causes:** belt — the game's entrance reads `story_cast_belts` (0x800BD5A2, title + 1; `start_scene_entrance`
+  lifted.cpp:134700 → `set_belt_carrier`), not BELT's costume bits (add-on). Freeze — PAUSE 90 after a 39-frame file;
+  drift — a fixed CAM (demo JSON). Name tag — only the game's entrance shows it (`show_entrance_caption`, text item);
+  the directed entrance used `tron` (demo JSON). Crouch — file 4318 ends crouched; −9 gave nothing visible. Taunt ×3 —
+  scene animations loop for `wait 120`. Fade get-up — scene step 0x2E (`play_scene_script` case 46) redraws and
+  `show_scene_cast` writes `stand` each frame; the add-on held only at 0x2A (add-on).
+* **0.5.0:** BELT also writes the cast belt byte (saves and restores it at 0x2E; `set_up_story_match` clears all four
+  anyway, lifted.cpp:89801–89804). At 0x2E: `keep_anims()` + `belts_put_back()`. ANIM: values 1–60 = the scene's own
+  animation (`actor_animation_file` maps them per wrestler: 18 taunt, 19–21 taunt 2–4, 24 win taunt); end 2–9 = n plays
+  then hold, −1…−9 = n plays then automatic release; delay −1 = chain (after his add-on animation's last play, or at once).
+  Hooks, imports and the old commands unchanged; the M4R demo and the 93 stories check identical.
+* **Recovery file:** `wrestler_state_78_recovering` (lifted.cpp:251054): after his own move the attacker plays 0x2F8B
+  (ANIM 2171), then 0x2F7D (2157) with a slide turn. Used chained after the Stunner. **Unverified look.**
+* **Demo** ("NMU M4R2 DIRECTING DEMO"; bubbles M4R2-2…8, no-bubble parts M4R2-1/5/9/10): BELT(0,0) + 2-frame pause +
+  Rock's game entrance; aisle FOLLOW; apron cut; ANIM 2122 end −1 + FOLLOW from the apron eye (look y 225) + PAUSE 45 +
+  WALK; promo CAM; cues 69/87/86; Austin's own game entrance (no MUSIC before it: the entrance restarts the song,
+  `play_entrance_music`); Rock re-POSed facing the aisle, reaction CAM, cue 71; Austin aisle/climb/walk-up; two-shot +
+  TURN; dialogue (cue 81); MOVE Stunner hold + ANIM(1, 2171, −1, chain) + PAUSE 140; wide CAM, cue 82, ANIM(1, 18, −1,
+  chain), cue 77, PAUSE 120; Rock never named after the MOVE. No set match result.
+* **Risks to watch:** during the game's entrance scene cast entry 0 shows the entrant (`set_scene_cast_entry(0, …)`), so
+  Rock's model is rebuilt after `place ring` (belt re-attached from costume bits, `update_story_scene_actor`): a short
+  pop-in is possible. Belt 0 in the game's entrance becomes 7/8 for some wrestlers (`set_belt_carrier`). Corner climb:
+  NOT SUPPORTED (one file is not enough: slide + height). Name tag in a directed entrance / tag switch-off: NOT SUPPORTED.
+* **check.py:** chain and play-count matching, release only from end < 0, no actor step during an add-on animation,
+  16 fade-out frames at 0x2E (held value, frame ≥ len), entrance belt byte = BELT + 1, cast belt bytes 0 after the
+  scene. `host_test.c`: 0x2F5A 40 frames, values 1–60 → 0x4400 + v. All pass. Reference §2.3/§2.5 rewritten, §2.7 ready
+  recipes (12). Release `nmu-directing-m4r2`. **Not yet seen in the game; M4 stays open until NMU approves.**
+
 **Milestone 4 Revision (2026-12-18), add-on 0.4.0 unchanged.** The user tested M4 (recording + crowd test + log): the
 commands worked (belt on Rock's shoulder, Stunner aligned with no overlap, both held, release, get-up 2153), the
 requests were choreography: real entrances (no wrestler appearing in the ring), Austin not left crouching, Rock never
@@ -137,7 +170,7 @@ getting up, a corner taunt, varied crowd cues, the crowd catalogue, complete doc
   No set match result.
 * **check.py:** no scene wait in the demo; camera-cut repositions exempt from jump checks (≤ 2 frames); BELT model call
   expected only on screen; the MOVE pair exempt from the spacing check from 120 frames before the MOVE. `host_test.c`:
-  a stand-in for 0x2F5A. 23/23 pass. Release `nmu-directing-m4r`. **Not yet seen in the game.**
+  a stand-in for 0x2F5A. 23/23 pass. Release `nmu-directing-m4r`, commit `b266aa3`. **Tested in the game (2026-12-18): see M4 Revision 2 above.**
 
 **Milestone 4 (2026-12-17), add-on 0.4.0.** The user tested M3.1 in the game: "Sonuç gayet başarılı" (sound balance
 verified). M4 asked for moves in cutscenes, synchronized two-man moves, knockdowns, staying down, getting up, belts

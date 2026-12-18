@@ -1,4 +1,4 @@
-/* NMU Directing 0.4.0 (milestone 4): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.5.0 (milestone 4 revision 2): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -26,9 +26,15 @@
  *                                             his last animation's end pose, delay frames (0-600) later; end 1 holds its
  *                                             last frame, 0 loops it; anim 0: the scene's own animation again. His body
  *                                             stays where his last animation of this add-on left it.
+ *                                             (M4 revision 2) anim 1-60: the scene's own animation n played this way
+ *                                             (18-21 his taunts 1-4, 24 his winner's taunt: his own files); end 2-9:
+ *                                             played that many times, then held; end -1 to -9: played 1-9 times, then
+ *                                             the scene's own animation again by itself; delay -1: once the animation
+ *                                             this add-on plays on him has played out (at once when there is none)
  *     MOVE   7E000D00  attacker  receiver  anim  anim  end   (milestone 4) a two-man move: both files (10000 + anim)
  *                                             start together, the receiver where the pair's files put him
  *     BELT   7E000E00  wrestler  belt        (milestone 4) the game's own carried belt 0-8 on him; -1 none
+ *                                             (M4 revision 2: also in the game's own entrance of his that follows)
  *
  *   a value: 7C00dddd = +dddd, 7D00dddd = -dddd, the four digits read as a decimal number (0 to 9999).
  *   a facing in WALK / TURN: degrees; 1000-1003 toward wrestler 0-3 (the scene's wrestlers in the order its steps
@@ -837,7 +843,17 @@ static void sound_reset(void) {
  * z at +0x54 / +0x5C; scene wrestler n is slot n). When an animation of this add-on ends and another starts, the add-on
  * runs the driver on the new one's frame 0 itself, before the game draws it (the game's own call that frame then
  * decodes nothing again: same move, frame 0 already its last), and moves his place (and, for a body lying both before
- * and after, his facing) so that his bones are where they were: the game's own keep-the-place, done once. */
+ * and after, his facing) so that his bones are where they were: the game's own keep-the-place, done once.
+ *
+ * (M4 revision 2) A scene animation value (1-60) is one more value for actor_animation_file: below 0x124 it is the
+ * wrestler's own file in his record (+4 + 2 x value; the main mod points 18-21 / 24 at his taunts), so ANIM plays it the
+ * same way. A play-through is counted when his frame passes the file's length (pose_and_light_scene_actor then puts it
+ * back to 0). The scene's own animation comes back by the same begin(), his body kept. The end of a scene (sequence
+ * 0x2E, its fade: update_scene_view runs each frame, show_scene_cast writes his scene animation again) keeps the
+ * animations held to its last frame. BELT also writes the cast's belt byte (story_cast_belts, 0x800BD5A2 + wrestler),
+ * which start_scene_entrance reads for the game's own entrance (lifted.cpp:134776-134782: set_belt_carrier, the
+ * entrant's belt flags); the byte is put back when the scene fades out (set_up_story_match clears all four anyway
+ * before the match: lifted.cpp:89801-89804). */
 #define CAST_VALUES  0x80104CD8u  /* s32 scene_cast_values x 4: the animation start_actor_animation gives him */
 #define MEN_COSTUMES 0x80133C96u  /* s16 scene_men_costumes x 4: costume | 0x4000 | (belt + 1) << 8 (show_scene_cast copies it) */
 #define BONES        0x805254A0u  /* the model bones, 0xB24 bytes a slot (exe six_layout.h SIX_800A1130) */
@@ -859,14 +875,19 @@ static void sound_reset(void) {
 #define N_BONES      20
 #define SPREAD2      900.0f       /* a body lying down: its bones spread more than 30 units round their middle */
 #define MAX_LATER    4
+#define SCENE_LAST   60           /* (M4 revision 2) the scene's own animation values 1-60 (scene_animation_flags: 61) */
+#define CHAIN        (-1)         /* a delay: once his animation of this add-on has played out */
+#define CAST_BELTS   0x800BD5A2u  /* u8 story_cast_belts x 4: the title + 1 each scene cast member carries (0 none) */
 
 void func_80012130(s32 slot, s32 file, s32 frame, u32 place, s32 extra, s32 flags, s32 turn_x, s32 turn_z);
 s32 func_800E609C(u32 record, s32 animation);       /* actor_animation_file */
 void func_80025C98(s32 belt_slot, s32 wearer, s32 belt);   /* set_belt_model */
 
-typedef struct { int on, hold; s32 value; } Anim;          /* on: this add-on plays value on him */
+/* on: this add-on plays value on him; times: plays before the end (0: it loops), done: plays so far; then: 0 holds the
+ * last frame, 1 gives him the scene's own animation back */
+typedef struct { int on, times, done, release; s32 value; } Anim;
 static Anim anims[4];
-typedef struct { int who, hold; s32 value, left; } Later;
+typedef struct { int who, end; s32 value, left; } Later;    /* left: frames to go; CHAIN: after his animation */
 static Later later[MAX_LATER];
 static const u8 bone_ids[N_BONES] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22 };
 
@@ -962,12 +983,37 @@ static void begin(int a, u32 r, s32 v, int keep) {
 
 static s32 anim_value(s32 v) {
     if (v == AFTER_POSE) return AFTER_POSE;
+    if (v >= 1 && v <= SCENE_LAST) return v;                  /* (M4 revision 2) the scene's own animation v */
     v += 10000;
     return v >= FILE_FIRST && v <= FILE_LAST ? v : 0;
 }
 
-/* ANIM: wrestler a plays value v (0: back to the scene's own animation) */
-static void anim_now(int a, s32 v, int hold) {
+/* An ANIM / MOVE end: 0 loops; 1-9 plays it that many times and holds the last frame; -1 to -9 plays it 1-9 times and
+ * gives the scene's own animation back. 0: not one. */
+static int end_ok(s32 e) { return e >= -9 && e <= 9; }
+static void set_end(Anim* m, s32 e) {
+    m->times = (int)(e < 0 ? -e : e);
+    m->release = e < 0;
+    m->done = 0;
+}
+
+/* His file's length, once the game has drawn it (0: not known yet) */
+static s16 length_of(u32 r) {
+    s16 len = MEM(s16, r + R_LENGTH);
+    return len > 0 && len != 0x7FFF ? len : 0;
+}
+
+/* The animation this add-on plays on him has played out: his frame past its length on its last play-through (a loop:
+ * at the end of each) */
+static int played_out(int a, u32 r) {
+    const Anim* m = &anims[a];
+    s16 len = length_of(r);
+    if (!len || MEM(s16, r + R_ANIMATION) != (s16)m->value || MEM(s16, r + R_FRAME) <= len) return 0;
+    return m->times == 0 || m->done + 1 >= m->times;
+}
+
+/* ANIM: wrestler a plays value v (0: back to the scene's own animation), end as above */
+static void anim_now(int a, s32 v, s32 end) {
     u32 r;
     if (v == 0) {                                              /* release */
         if (!anims[a].on) return;
@@ -976,21 +1022,31 @@ static void anim_now(int a, s32 v, int hold) {
         return;
     }
     int was = anims[a].on;
-    anims[a].on = 1; anims[a].hold = hold; anims[a].value = v;
+    anims[a].on = 1; anims[a].value = v;
+    set_end(&anims[a], end);
     if (ready(a, &r)) begin(a, r, v, was);
 }
 
 static void anim(s32 who, s32 v, s32 end, s32 delay) {
-    if (who < 0 || who > 3 || (end != 0 && end != 1) || delay < 0 || delay > 600) return;
+    if (who < 0 || who > 3 || !end_ok(end) || (delay != CHAIN && (delay < 0 || delay > 600))) return;
     if (v != 0 && !(v = anim_value(v))) return;
-    if (delay == 0) { anim_now((int)who, v, (int)end); return; }
+    if (delay == 0) { anim_now((int)who, v, end); return; }
     for (int k = 0; k < MAX_LATER; k++)
-        if (later[k].left == 0) { later[k].who = (int)who; later[k].value = v; later[k].hold = (int)end; later[k].left = delay; return; }
+        if (later[k].left == 0) { later[k].who = (int)who; later[k].value = v; later[k].end = (int)end; later[k].left = delay; return; }
 }
 
+/* Each frame: the delayed ANIMs, and those waiting for his animation to play out (before keep_anims gives his own
+ * animation back, so one follows the other with no frame between) */
 static void tick_later(void) {
-    for (int k = 0; k < MAX_LATER; k++)
-        if (later[k].left > 0 && --later[k].left == 0) anim_now(later[k].who, later[k].value, later[k].hold);
+    for (int k = 0; k < MAX_LATER; k++) {
+        Later* l = &later[k];
+        u32 r;
+        if (l->left == CHAIN) {
+            if (anims[l->who].on && !(ready(l->who, &r) && played_out(l->who, r))) continue;
+            l->left = 0;
+            anim_now(l->who, l->value, l->end);
+        } else if (l->left > 0 && --l->left == 0) anim_now(l->who, l->value, l->end);
+    }
 }
 
 /* MOVE: attacker a and receiver b start their halves of a two-man move together, this frame. The receiver goes where
@@ -1004,7 +1060,7 @@ static void move_pair(s32 a, s32 b, s32 va, s32 vb, s32 end) {
     begin((int)a, ra, va, anims[a].on);
     begin((int)b, rb, vb, 0);
     anims[a].on = anims[b].on = 1;
-    anims[a].hold = anims[b].hold = (int)end;
+    set_end(&anims[a], end); set_end(&anims[b], end);
     anims[a].value = va; anims[b].value = vb;
     float ax[N_BONES], az[N_BONES], bx[N_BONES], bz[N_BONES];
     if (!bones_of((int)a, ax, az)) return;
@@ -1019,31 +1075,55 @@ static void move_pair(s32 a, s32 b, s32 va, s32 vb, s32 end) {
     if (d_same > d_own) put_at(rb, x, z, f);
 }
 
+/* (M4 revision 2) The cast's belt bytes BELT changed, with what they held (put back when the scene fades out) */
+static u8 belt_kept[4];
+static int belt_kept_mask;
+
+static void belts_put_back(void) {
+    for (int a = 0; a < 4; a++)
+        if (belt_kept_mask & (1 << a)) MEM(u8, CAST_BELTS + (u32)a) = belt_kept[a];
+    belt_kept_mask = 0;
+}
+
 /* BELT: wrestler a carries belt b (0-8; -1 none): the game's own carried belt (set_belt_carrier's bits, lifted.cpp:138505
- * -138513; set_belt_model ties it to his bone, lifted.cpp:177734). The bits stay for the scene; the model call shows it now
- * (the game calls it itself only when his model is rebuilt). */
+ * -138513; set_belt_model ties it to his bone, lifted.cpp:177734). The bits stay for the scene (update_story_scene_actor
+ * shows them whenever his model is built); the model call shows it now. (M4 revision 2) The cast's belt byte: the game's
+ * own entrance of his shows it too. */
 static void belt(s32 a, s32 b) {
     u32 r;
     if (a < 0 || a > 3 || b < -1 || b > 8) return;
     u32 at = MEN_COSTUMES + 2u * (u32)a;
     MEM(u16, at) = (u16)((MEM(u16, at) & ~0x1F00u) | (b >= 0 ? (u32)(b + 1) << 8 : 0u));
+    if (!(belt_kept_mask & (1 << a))) { belt_kept[a] = MEM(u8, CAST_BELTS + (u32)a); belt_kept_mask |= 1 << a; }
+    MEM(u8, CAST_BELTS + (u32)a) = (u8)(b + 1);
     if (ready((int)a, &r)) func_80025C98(a, a, b >= 0 ? b : 9);
 }
 
-/* Each frame of a scene's commands: the animations this add-on plays, again in scene_cast_values; a hold keeps the last
- * frame (pose_and_light_scene_actor draws frame == length as the last one decoded, and adds 1) */
+/* Each frame of a scene's commands (and of its fade-out): the animations this add-on plays, again in scene_cast_values.
+ * On the last play-through a hold keeps the last frame (pose_and_light_scene_actor draws frame == length as the last
+ * one decoded, and adds 1), a release gives the scene's own animation back once that frame is drawn. */
 static void keep_anims(void) {
     for (int a = 0; a < 4; a++) {
+        Anim* m = &anims[a];
         u32 r;
-        if (!anims[a].on || !on_screen(a) || !(r = actor_rec(a))) continue;
-        MEM(s32, CAST_VALUES + 4u * (u32)a) = anims[a].value;
-        if (anims[a].hold && MEM(s16, r + R_ANIMATION) == (s16)anims[a].value) {
-            s16 len = MEM(s16, r + R_LENGTH);
-            if (len > 0 && len != 0x7FFF && MEM(s16, r + R_FRAME) >= len) {
+        if (!m->on || !on_screen(a) || !(r = actor_rec(a))) continue;
+        s16 len = length_of(r);
+        if (m->times > 0 && len && MEM(s16, r + R_ANIMATION) == (s16)m->value && MEM(s16, r + R_FRAME) >= len) {
+            int past = MEM(s16, r + R_FRAME) > len;
+            if (m->done + 1 < m->times) {
+                if (past) m->done++;                               /* the game starts it again at 0 */
+            } else if (m->release) {
+                if (past && ready(a, &r)) {
+                    m->on = 0;
+                    begin(a, r, (s16)MEM(s32, CAST_VALUES + 4u * (u32)a), 1);
+                    continue;
+                }
+            } else {
                 MEM(s16, r + R_FRAME) = len;
                 MEM(s16, r + R_START) = len;
             }
         }
+        MEM(s32, CAST_VALUES + 4u * (u32)a) = m->value;
     }
 }
 
@@ -1083,6 +1163,7 @@ RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
     if ((seq == 0x2E || seq == 0x29) && (own_theme || theme_next >= 0))
         stop_player(seq == 0x2E ? 30 : 0);      /* the scene fades out, or a new one: a theme this add-on started stops */
     if (seq == 0x2E || seq == 0x29) sound_reset();
+    if (seq != 0x2E && (seq < 0x29 || seq > 0x2B)) anims_reset();   /* (M4 revision 2) no story scene: nothing held */
 }
 
 /* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
@@ -1091,12 +1172,18 @@ RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     (void)a0;
     restore_marks();
     s32 seq = MEM(s32, FE_SEQ);
+    if (seq == 0x2E) {                                   /* (M4 revision 2) the scene's fade-out: a held animation */
+        keep_anims();                                    /* stays to the end; the cast's belt bytes go back */
+        belts_put_back();
+        return;
+    }
     if (seq < 0x29 || seq > 0x2B || MEM(s16, SKIPPED) != 0) return;
     if (seq == 0x29) {                                   /* a scene's set-up: nothing under way from the last one */
         move.kind = 0;
         for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
         music_seen = -1;
         anims_reset();
+        belt_kept_mask = 0;                              /* (the set-up writes the new cast's belt bytes) */
     }
     tick_crowd();
     keep_mix();
