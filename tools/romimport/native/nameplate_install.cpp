@@ -90,6 +90,18 @@ const Digests release011{
     {nrm,"e091b0603c5ecfda8f14ad5c3bd83ffdb6fc88e16c740ae5d4a24f8314de8ad3"}
 };
 
+const Digests release020{
+    {dll,"61a5fe8a0ecbf55268fe6f327235443f73466cda8bfb2f2fab2881b5a553f21e"},
+    {nrm,"592768a85b0fa6f0ac6ee6224b5f93c18ee6bdb7552a5be13c7ae3a9a54a6341"}
+};
+const Digests current{
+    {dll,PLATE_DLL},{nrm,PLATE_NRM}
+};
+const std::pair<const char*,const Digests*> releases[]={
+    {"v0.1.0",&release010},{"v0.1.1",&release011},
+    {"v0.2.0",&release020},{"v0.2.1",&current}
+};
+
 std::string original(const fs::path& root,const Digests& previous,bool audit) {
     std::map<std::string,ojson> journals;
     for(auto& e:fs::directory_iterator(root/history)) {
@@ -135,8 +147,11 @@ std::string original(const fs::path& root,const Digests& previous,bool audit) {
 void restore_pair(const fs::path& root,const fs::path& txn,const ojson& j,bool pending) {
     const auto& files=j.at("files");
     const auto& saved=j.at("previous");
-    if(saved!=ojson(release011) && saved!=ojson(release010)) fail("Eski mod çifti tanınmadı.");
-    const auto& previous=saved==ojson(release011)?release011:release010;
+    const Digests* matched=nullptr;
+    for(auto [version,digests]:releases)
+        if(digests!=&current && saved==ojson(*digests)) matched=digests;
+    if(!matched) fail("Eski mod çifti tanınmadı.");
+    const auto& previous=*matched;
     if(j.at("owner")!=original(root,previous,false) ||
        files.size()!=2 || files.at(dll)!=PLATE_DLL || files.at(nrm)!=PLATE_NRM)
         fail("Güncelleme kaydı doğrulanamadı.");
@@ -302,8 +317,11 @@ fs::path upgrade(const fs::path& game) {
     auto num=History(root).next();
     safe(root,dll);
     const auto dllHash=sha256_hex(bounded(root/dll,max_size));
-    if(dllHash!=release011.at(dll) && dllHash!=release010.at(dll)) fail("Yayımlanmış mod çifti bulunamadı.");
-    const auto& previous=dllHash==release011.at(dll)?release011:release010;
+    const Digests* matched=nullptr;
+    for(auto [version,digests]:releases)
+        if(digests!=&current && dllHash==digests->at(dll)) matched=digests;
+    if(!matched) fail("Yükseltilebilecek yayımlanmış mod çifti bulunamadı.");
+    const auto& previous=*matched;
     auto owner=original(root,previous,true);
     Files out;
     for(auto key:{dll,nrm}) {
@@ -342,6 +360,23 @@ fs::path undo(const fs::path& game) {
     check_no_pending_polish(root);
     return recover(root,History(root).last);
 }
+std::string installed_version(const fs::path& game) {
+    auto root=installation(game);
+    Digests live;
+    for(const auto key:{dll,nrm}) {
+        safe(root,key);
+        std::error_code error;
+        if(!fs::exists(root/key,error)) {
+            if(error) fail("Mod dosyası denetlenemedi.");
+            return "DLL veya NRM eksik.";
+        }
+        live[key]=sha256_hex(bounded(root/key,max_size));
+    }
+    for(auto [version,digests]:releases)
+        if(live==*digests) return std::string(version)+" · DLL ve NRM özetleri eşleşiyor.";
+    return "DLL ve NRM yayımlanmış bir dosya çiftiyle eşleşmiyor.";
+}
+
 fs::path report(const fs::path& game) {
     auto txn=History(installation(game)).last;
     if(txn.empty()) fail("İsimlik kaydı bulunamadı.");

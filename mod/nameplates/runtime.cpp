@@ -6,6 +6,7 @@
 #include "caption.h"
 #include "versus.h"
 #include <cstdio>
+#include <cstring>
 
 namespace {
 using namespace plates;
@@ -187,16 +188,62 @@ bool gameMemory(U address,U bytes) {
     return !(address&3) && address>=0x80000000 && address<=0x80800000-bytes;
 }
 
-U versusList(Ram r) {
+struct VsStatus {
+    U screen=0, mode=0, match=0, index=0;
+    int arena=-1, venue=-1, venueCopy=-1, row=-1;
+    const char* signature="unchecked";
+    const char* profile="-";
+    const char* result="screen";
+};
+
+class VsDiagnostics {
+    HANDLE file=INVALID_HANDLE_VALUE;
+    char last[384]{};
+    unsigned rows=0;
+public:
+    VsDiagnostics() {
+        const auto dir=root()/L"unm-vs-diagnostics";
+        const auto attributes=GetFileAttributesW(dir.c_str());
+        if(attributes==INVALID_FILE_ATTRIBUTES || !(attributes&FILE_ATTRIBUTE_DIRECTORY) ||
+           (attributes&FILE_ATTRIBUTE_REPARSE_POINT)) return;
+        const auto name=L"vs-"+std::to_wstring(GetCurrentProcessId())+L"-"+
+                        std::to_wstring(GetTickCount64())+L".log";
+        file=CreateFileW((dir/name).c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_NEW,
+                         FILE_ATTRIBUTE_NORMAL,nullptr);
+    }
+    ~VsDiagnostics() { if(file!=INVALID_HANDLE_VALUE) CloseHandle(file); }
+    void record(const VsStatus& s) {
+        if(file==INVALID_HANDLE_VALUE || rows>=512) return;
+        char line[384];
+        const int n=std::snprintf(line,sizeof line,
+            "runtime=0.2.1 hook=queue_frame_draw_passes vs=%u screen=%u mode=%d match=0x%08x "
+            "arena=%d venue=%d venue_copy=%d row=%d signature=%s profile=%s applied=%u result=%s\r\n",
+            unsigned(s.screen==25),s.screen,int32_t(s.mode),s.match,s.arena,s.venue,s.venueCopy,s.row,
+            s.signature,s.profile,unsigned(std::strcmp(s.result,"applied")==0),s.result);
+        if(n<=0 || size_t(n)>=sizeof line || std::strcmp(line,last)==0) return;
+        std::memcpy(last,line,n+1);
+        DWORD written;
+        if(WriteFile(file,line,n,&written,nullptr) && written==DWORD(n)) ++rows;
+    }
+};
+
+U versusList(Ram r,VsStatus& status) {
     constexpr U screen=0x80158360+25*0x138;
     const U page=r[screen], rows=r[screen+0x14];
+    status.result="row_page_pointer";
     if(!gameMemory(page,8)) return 0;
     const unsigned count=r.byte(page+4);
+    status.result="row_array";
     if(!count || count>32 || !gameMemory(rows,count*0x88)) return 0;
+    status.result="row_absent";
     for(U i=0;i<count;++i) {
         const U row=rows+i*0x88;
-        if(r.byte(row+0x60)!=0x21 || !r.byte(row+0x56)) continue;
+        if(r.byte(row+0x60)!=0x21) continue;
+        status.row=int(i);
+        status.result="row_inactive";
+        if(!r.byte(row+0x56)) return 0;
         const U object=r[row+0x6c];
+        status.result="row_object";
         if(!gameMemory(object,0x128) || (r.byte(object+0x18)&0x80)) return 0;
         return r[object+0x10];
     }
@@ -207,25 +254,46 @@ struct VsProfile {
     int arena=-1;
     const Show* show=nullptr;
     Bytes bytes;
+    const char* result="no_profile";
 };
 VsProfile vsProfile;
 
 // The singles VS card uses the existing arena tables to place names, match
 // title, VS indicator and any belt. Replace only its foreground draw span.
-void versus_frame(Ram r,U storage,U frameIndex) {
-    if(r[0x800457a0] || r[0x800457a4]>>16!=25 || (r[0x800a957c]&0xff)!=1 || frameIndex>1) return;
+void versus_frame(Ram r,U storage,VsStatus& status) {
+    status.result="front_end_mode";
+    if(status.mode) return;
+    status.result="match_type";
+    if((status.match&0xff)!=1) return;
+    status.result="frame_index";
+    if(status.index>1) return;
     static const U base=arcade(r);
     constexpr U half=0x2800, commands=0xc00, total=4*half;
-    if(!base || (storage&15) || storage<base+0x3973e8+233*36 || storage>0x82000000-total) return;
-    U extra=r[base+0x3973e0], venue=r.byte(0x800bd5a0);
-    if(venue>=10 || (extra && venue!=7) || extra>246) return;
-    const int arena=extra ? int(9+extra) : int(venue);
-    U list=versusList(r);
+    status.result="arcade_signature";
+    if(!base) return;
+    status.result="storage_bounds";
+    if((storage&15) || storage<base+0x3973e8+233*36 || storage>0x82000000-total) return;
+    const U extra=r[base+0x3973e0];
+    const int venue=r.byte(0x800a10f1), venueCopy=r.byte(0x800bd5a0);
+    status.venue=venue;
+    status.venueCopy=venueCopy;
+    status.result="arena_identity";
+    // The menu follows NM_VENUE, like arena_current(). The copy used
+    // by the entrance scene can still hold the previous arena.
+    if(venue>=10 || extra>246 || (extra && venue!=7)) return;
+    const int arena=extra ? int(9+extra) : venue;
+    status.arena=arena;
+    U list=versusList(r,status);
+    if(!list) return;
+    status.result="list_bounds";
     if((list&7) || list<0x80150000 || !gameMemory(list,0x8000)) return;
+    status.result="list_end";
     U end=list;
     while(end<list+0x8000 && r[end]!=0xdf000000) end+=8;
     if(end==list+0x8000) return;
 
+    status.result="signature";
+    status.signature="foreground";
     U start=0, resume=0, alpha=0;
     for(U p=list;p+88<=end;p+=8) {
         if(r[p]!=0xde000000 || r[p+4]!=0xf3780 || r[p+8]!=0xde000000 ||
@@ -237,6 +305,7 @@ void versus_frame(Ram r,U storage,U frameIndex) {
         for(U k=0;k<4;k++)
             quad=quad && r[p+24+8*k]==0x02180000+2*k;
         if(!quad) continue;
+        status.signature="texture";
         U q=p+80;
         // The metal frame is a 256x32 CI4 picture. While its load is
         // pending the engine emits only the flat rectangle.
@@ -249,27 +318,43 @@ void versus_frame(Ram r,U storage,U frameIndex) {
                !Caption::vertices(r,q+104)) continue;
             q+=176;
         }
+        status.signature=start?"ambiguous":"resume";
         if(q+16>end || r[q]!=0xde000000 || r[q+4]!=0xf3780 ||
            r[q+8]!=0xde000000 || r[q+12]!=0x45830 || start) return;
         start=p; resume=q; alpha=r[p+68];
     }
     if(!start) return;
+    status.signature="matched";
+    status.result="profile";
     static const auto game=root();
     static Trace trace(game);
-    if(trace.observe) return;
+    if(trace.observe) { status.result="observe"; return; }
     // Each match reads the same installed profile as the entrance hook.
     // Small files are read once per contiguous card, including rematches.
     if(arena!=vsProfile.arena) {
         vsProfile.arena=arena;
         vsProfile.show=nullptr;
-        auto found=arena<23 ? resolve(game,arena) : folder_show(game,r,base,arena-23);
-        if(found) { vsProfile.bytes=load(game,*found); vsProfile.show=found; }
+        vsProfile.result="no_profile";
+        try {
+            auto found=arena<23 ? resolve(game,arena) : folder_show(game,r,base,arena-23);
+            if(found) {
+                status.profile=found->id;
+                vsProfile.bytes=load(game,*found);
+                vsProfile.show=found;
+            }
+        } catch(...) {
+            vsProfile.result="profile_invalid";
+        }
     }
     const auto* show=vsProfile.show;
     const auto& data=vsProfile.bytes;
-    if(!show || data.size()>half-commands || data.size()%4) return;
+    if(!show) { status.result=vsProfile.result; return; }
+    status.profile=show->id;
+    status.result="profile_size";
+    if(data.size()>half-commands || data.size()%4) return;
+    status.result="write";
     const auto style=vsStyles[show->venue];
-    const U dl=storage+2*half+frameIndex*half, tex=dl+commands;
+    const U dl=storage+2*half+status.index*half, tex=dl+commands;
     for(size_t i=0;i<data.size();i+=4) r[tex+U(i)]=be32(data,i);
 
     Writer out{r,dl,tex};
@@ -313,6 +398,7 @@ void versus_frame(Ram r,U storage,U frameIndex) {
     out.emit(0xdf000000,0);
     r[start]=0xde000000; r[start+4]=dl;
     r[start+8]=0xde010000; r[start+12]=resume;
+    status.result="applied";
 }
 
 void frame(Ram r,U storage) {
@@ -411,12 +497,19 @@ void frame(Ram r,U storage) {
 
 extern "C" {
 __declspec(dllexport) unsigned recomp_api_version=1;
-__declspec(dllexport) void plate_frame(uint8_t* ram,recomp_context* ctx) noexcept {
+__declspec(dllexport) void plate_frame_021(uint8_t* ram,recomp_context* ctx) noexcept {
     try {
         Ram memory{ram};
         U storage=uint32_t(ctx->r6);
-        if(memory[0x800457a4]>>16==25) versus_frame(memory,storage,uint32_t(ctx->r4));
+        static VsDiagnostics diagnostics;
+        VsStatus status{memory[0x800457a4]>>16,memory[0x800457a0],memory[0x800a957c],uint32_t(ctx->r4)};
+        if(status.screen==25) {
+            try { versus_frame(memory,storage,status); }
+            catch (...) {} // status identifies the operation that failed
+            diagnostics.record(status);
+        }
         else {
+            diagnostics.record(status);
             vsProfile.arena=-1;
             frame(memory,storage);
         }

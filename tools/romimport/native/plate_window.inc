@@ -37,7 +37,7 @@
             plate_controls_.push_back(control(L"BUTTON",name,BS_PUSHBUTTON|WS_TABSTOP,id));
         };
         button(PL_ROM,L"Revenge ROM’u seç");
-        button(PL_UPGRADE,L"v0.2.0’a yükselt");
+        button(PL_UPGRADE,L"v0.2.1’e yükselt");
         button(PL_ALL,L"Tümünü seç");
         button(PL_NONE,L"Seçimi kaldır");
         button(PL_INSTALL,L"Seçilenleri kur");
@@ -45,7 +45,7 @@
         button(PL_ASSIGN,L"Satırı arenaya ata");
         button(PL_WWF,L"WWF’ye dön");
         button(PL_UNDO,L"Son işlemi geri al");
-        button(PL_REPORT,L"Raporu aç");
+        button(PL_REPORT,L"Sürüm / rapor");
         for(auto h:plate_controls_) ShowWindow(h,SW_HIDE);
     }
 
@@ -163,12 +163,18 @@
         else if(id==PL_ALL || id==PL_NONE) {
             for(int i=0;i<6;++i) ListView_SetCheckState(plate_list_,i,id==PL_ALL && plate_ready_[i]);
         } else if(id==PL_REPORT) {
-            auto file=plates::report(game_);
-            auto j=plates::json_file(file);
-            std::wstring report=L"İşlem "+wide(j.at("transaction").get<std::string>())+L" · "+file.filename().wstring()+L"\n";
-            for(auto& [key,digest]:j.at("files").items()) report+=L"\n"+wide(key);
-            report+=L"\n\nÖzgün doku ve palet. Hareket kısmi, yazı No Mercy’den.\n"+file.wstring();
-            MessageBoxW(hwnd_,report.c_str(),L"İsimlik aktarım raporu",MB_OK);
+            std::wstring report=L"Kurulu mod dosyaları\n"+wide(plates::installed_version(game_))+
+                L"\n\nÇalışan sürümü doğrulamak için oyun EXE’sinin yanında unm-vs-diagnostics klasörünü oluşturup oyunu başlatın.";
+            try {
+                auto file=plates::report(game_);
+                auto j=plates::json_file(file);
+                report+=L"\n\nİşlem "+wide(j.at("transaction").get<std::string>())+L" · "+file.filename().wstring()+L"\n";
+                for(auto& [key,digest]:j.at("files").items()) report+=L"\n"+wide(key);
+                report+=L"\n\n"+file.wstring();
+            } catch(...) {
+                report+=L"\n\nİşlem kaydı okunamadı.";
+            }
+            MessageBoxW(hwnd_,report.c_str(),L"İsimlik sürümü ve aktarım raporu",MB_OK);
         } else if(id==PL_INSTALL || id==PL_BATCH || id==PL_UNDO || id==PL_ASSIGN || id==PL_WWF || id==PL_UPGRADE) {
             auto arena=int(SendMessageW(plate_target_,CB_GETCURSEL,0,0));
             plates::Selection selected;

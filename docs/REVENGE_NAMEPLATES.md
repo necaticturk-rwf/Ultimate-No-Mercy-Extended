@@ -1,18 +1,25 @@
 # Revenge giriş ve VS grafiklerini kurma
 
-**Windows x64 · Ultimate No Mercy 0.87.0 taşınabilir sürüm · Ön sürüm 0.2.0**
+**Windows x64 · Ultimate No Mercy 0.87.0 taşınabilir sürüm · Ön sürüm 0.2.1**
 
 Arena seçimi, güreşçi girişinde kullanılan çerçeveyi belirler. Aynı güreşçi Nitro’da turuncu bantla, Halloween Havoc’ta hareketli logoyla görünür. Adı, eşlik eden metni ve giriş süresini No Mercy verir. Revenge’in altı gösterisinden alınan özgün dokular ve paletler kullanılır. Hareketler kısmen uyarlanmıştır.
 
 Altı Revenge arenanın teke tek maç öncesi ekranı arena profiline göre düzenlenir. Mevcut Revenge dokuları No Mercy’nin VS ekranına uyarlanmıştır. İsimler, maç başlığı, VS işareti, modeller ve arka plan oyundan gelir. Profil yoksa veya kartın yapısı tanınmazsa oyun özgün ön planı çizer.
 
-## v0.1.1 kuruluysa
+## v0.2.0 kuruluysa
 
-1. Oyunu kapatın. Önce klasörün yedeğini alın. **Ultimate-No-Mercy-Revenge-Broadcast-Graphics-v0.2.0-Windows-x64.zip** arşivini eski importer ve oyun klasörlerinin dışında yeni bir klasöre çıkarın.
-2. Yeni **Ultimate No Mercy Importer.exe** içinde **İsimlikler** sekmesini açın. **Ultimate No Mercy.exe** bulunan oyun klasörünü seçin. **v0.2.0’a yükselt** düğmesini kullanın ve onaylayın. ROM seçmeyin. **Altısını da kur** ilk kurulum içindir.
-3. **Raporu aç** ile son işlemde yalnızca `mods/unm_plates.dll` ve `mods/unm_plates.nrm` olduğunu doğrulayın. Önceki çift `.unm-nameplate-history/<işlem>/old/mods` içinde saklanır. Mevcut atamalar, yerel dokular, 189 güreşçi, yedi ECW arenası, kayıtlar, medya ve kontroller yeniden aktarılmaz.
-4. Oyun kapalıyken geri dönmek için **v0.2.0 importer** içinden **Son işlemi geri al** düğmesini kullanın. Güncellemeden sonra atama yaptıysanız önce o işlemler geri alınır. **Raporu aç** ile sıradaki kaydı kontrol edin. Güncellemeyi bir kere geri almak güncelleme öncesindeki DLL ve NRM çiftini geri yükler. Daha fazla geri alma eski işlemleri de kaldırır.
-5. Kesinti olduysa oyunu açmadan aynı v0.2.0 paketiyle yarım işlemi geri alın. Kurulum veya yedek özeti farklıysa, geçmiş eksikse veya oyun açıksa güncelleme engellenir. Dosyaları elle silmeyin veya iki sürümün dosyalarını karıştırmayın. Kendi düzenlemelerinizi ayrı yerde saklayıp kurulumla eşleşen yedeğinizi kullanın.
+1. Oyunu kapatın. Önce klasörün yedeğini alın. **Ultimate-No-Mercy-Revenge-Broadcast-Graphics-Hotfix-v0.2.1-Windows-x64.zip** arşivini eski importer ve oyun klasörlerinin dışında yeni bir klasöre çıkarın.
+2. Yeni **Ultimate No Mercy Importer.exe** içinde **İsimlikler** sekmesini açın. **Ultimate No Mercy.exe** bulunan oyun klasörünü seçin. **v0.2.1’e yükselt** düğmesini kullanın ve onaylayın. ROM seçmeyin. **Altısını da kur** ilk kurulum içindir.
+3. **Sürüm / rapor** ile son işlemde yalnızca `mods/unm_plates.dll` ve `mods/unm_plates.nrm` olduğunu doğrulayın. Önceki çift `.unm-nameplate-history/<işlem>/old/mods` içinde saklanır. Mevcut atamalar, yerel dokular, 189 güreşçi, yedi ECW arenası, kayıtlar, medya ve kontroller yeniden aktarılmaz.
+4. Oyun kapalıyken geri dönmek için **v0.2.1 importer** içinden **Son işlemi geri al** düğmesini kullanın. Güncellemeden sonra atama yaptıysanız önce o işlemler geri alınır. **Sürüm / rapor** ile sıradaki kaydı kontrol edin. Güncellemeyi bir kere geri almak güncelleme öncesindeki DLL ve NRM çiftini geri yükler. Daha fazla geri alma eski işlemleri de kaldırır.
+5. Kesinti olduysa oyunu açmadan aynı v0.2.1 paketiyle yarım işlemi geri alın. Kurulum veya yedek özeti farklıysa, geçmiş eksikse veya oyun açıksa güncelleme engellenir. Dosyaları elle silmeyin veya iki sürümün dosyalarını karıştırmayın. Kendi düzenlemelerinizi ayrı yerde saklayıp kurulumla eşleşen yedeğinizi kullanın.
+
+## Windows’ta VS grafikleri görünmüyorsa
+
+1. Importer’da **İsimlikler → Sürüm / rapor** ile oyun klasöründeki DLL ve NRM çiftini denetle. Yükseltmeden sonra ikisi de v0.2.1 ile eşleşmeli. Bu ekran diskteki dosyaları doğrular.
+2. Oyun kapalıyken EXE’nin yanına boş `unm-vs-diagnostics` klasörü oluştur. Oyunu yeniden başlat, Monday Nitro’da teke tek The Rock ve Triple H seç ve VS ekranını gör. Entranceler çalışsa bile VS ekranını ayrıca kontrol et.
+3. Oyunu kapat. Klasördeki en yeni `vs-*.log` dosyasını ve VS ekran görüntüsünü paylaş. `runtime=0.2.1` satırı yeni hook’un çalıştığını, `result` ilk reddedilen aşamayı gösterir. `applied=1` listeye çizim eklendiğini gösterir. Son görüntü için ekran karesi gerekir. Yeni log hiç oluşmazsa **Sürüm / rapor** sonucu ve oyunun mod listesindeki **Arena nameplates** durumu yeterli ilk bilgidir.
+4. Tanı kaydını kapatmak için oyun kapalıyken tanı klasörünü yeniden adlandır. Tanı her çalıştırmada en çok 512 satır yazar.
 
 ## Windows’ta video sorununu ayırt etme
 
@@ -29,11 +36,11 @@ Tanı kaydı oyun içi komutların ve iki video tamponunun sayısal özetlerini 
 ## İlk kurulum
 
 1. Oyunu kapatın. Önce oyun klasörünün tamamını başka bir konuma kopyalayın ve ilk denemeyi bu kopyada yapın. Kopyadan oyunu bir kez çalıştırıp **Arcade** modunda Revenge arenalarının seçilebilir olduğunu kontrol edin. Oyunu kapatın.
-2. **Ultimate-No-Mercy-Revenge-Broadcast-Graphics-v0.2.0-Windows-x64.zip** arşivinin tamamını oyun ve eski importer klasörlerinden ayrı, yeni bir klasöre çıkarın. ZIP’in içinden çalıştırmayın. DLL ve NRM dosyalarını elle kopyalamayın.
+2. **Ultimate-No-Mercy-Revenge-Broadcast-Graphics-Hotfix-v0.2.1-Windows-x64.zip** arşivinin tamamını oyun ve eski importer klasörlerinden ayrı, yeni bir klasöre çıkarın. ZIP’in içinden çalıştırmayın. DLL ve NRM dosyalarını elle kopyalamayın.
 3. **Ultimate No Mercy Importer.exe** dosyasını açın. **İsimlikler** sekmesine geçin. Oyun klasörünü seçerken içinde **Ultimate No Mercy.exe** bulunan kopyayı gösterin.
 4. **Revenge ROM’u seç** düğmesiyle kendi özgün **WCW/nWo Revenge USA** ROM’unuzu seçin. Örneğin `WCW-nWo.Revenge.U.z64`. Aynı içeriğin diğer bayt sıraları ve tek ROM içeren ZIP de okunur. Redux desteklenmez. Mevcut kurulumdaki No Mercy USA Rev 1 otomatik doğrulanır.
 5. Bir satıra tıklayarak gerçek katmanların yazısız sabit önizlemesini görün. Başlangıçta hiçbir kutu işaretli değildir. **Altısını da kur** ile eksik olanların listesini inceleyip onaylayın. İsterseniz kutuları tek tek işaretleyip **Seçilenleri kur** kullanın. Çakışma görünen satırlar korunur.
-6. **Raporu aç** ile işlemin eklediği dosyaları inceleyin. Oyunu açıp girişleri açık tutun. İlk kontrol için aynı güreşçiyi Monday Nitro, Halloween Havoc ve Raw Is War’da deneyin. Geçişler otomatik olmalıdır. Mod yöneticisinde görünüyorsa **Arena nameplates** ve Arcade modu etkin olmalıdır.
+6. **Sürüm / rapor** ile işlemin eklediği dosyaları inceleyin. Oyunu açıp girişleri açık tutun. İlk kontrol için aynı güreşçiyi Monday Nitro, Halloween Havoc ve Raw Is War’da deneyin. Geçişler otomatik olmalıdır. Mod yöneticisinde görünüyorsa **Arena nameplates** ve Arcade modu etkin olmalıdır.
 
 Kurulum güreşçi veya arena aktarımı çalıştırmaz. 189 güreşçiyi ve yedi ECW arenasını tekrar aktarmayın. Kurulu WM2000 bağımlılıklarını koruyun. ROM’u klasöre eklemek tek başına isimlik kurmaz.
 

@@ -1,5 +1,11 @@
 # Ultimate No Mercy Extended changelog
 
+## Revenge Broadcast Graphics · Windows x64 hotfix 0.2.1
+
+- Accept a confirmed Arcade arena selection when the menu venue briefly disagrees.
+- Check the installed DLL and NRM from the importer and log the VS hook’s first rejection on request.
+- Upgrade and roll back the published v0.2.0 pair. The physical Windows acceptance test is pending.
+
 ## Revenge Broadcast Graphics · Windows x64 preview 0.2.0
 
 - Add nameplate-backed singles VS graphics for six Revenge arenas and existing arena assignments.

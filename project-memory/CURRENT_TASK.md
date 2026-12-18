@@ -1,3 +1,3 @@
-# Revenge Broadcast Graphics v0.2.0
+# Revenge Broadcast Graphics v0.2.1
 
-Continue PR #6 on feature/arena-based-entrance-nameplates from 738c210. Target 0.87.0 Windows x64. Adapt the six installed Revenge profiles for the singles VS card. See the [VS audit](../reports/revenge-nameplates/V0_2_0_VERSUS.md). Preserve v0.1.1 entrances and the existing installation.
+PR #6, feature/arena-based-entrance-nameplates. v0.2.0 failed physical Windows acceptance. Verify the installed DLL/NRM, log the first VS rejection on request and correct the bounded arena identity compatibility case. The physical machine still requires confirmation. [Audit](../reports/revenge-nameplates/V0_2_1_VS_HOTFIX.md).
