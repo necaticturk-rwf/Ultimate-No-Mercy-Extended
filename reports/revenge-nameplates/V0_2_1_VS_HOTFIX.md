@@ -19,3 +19,7 @@ Tanı, VS ekran numarasını, modu, maç türünü, değerlendirilebildiğinde a
 Aynı Nitro seçimiyle VS hook’una girişte yalnızca kopya venue baytı 0 yapıldı. İşlev dönüşünde değer geri yüklendi. Arcadenin gerçek menü venue değeri 7, arena kimliği 10 olarak kaldı. The Rock ve Triple H ile v0.2.0 öncesi karede özgün metal çerçeve, v0.2.1 sonrasında turuncu Nitro çerçevesi görüldü. Tanıda `venue=7 venue_copy=0`, `signature=matched`, `profile=revenge_nitro` ve `applied=1` kaydedildi. Bu, yeniden üretilebilir bir uyumluluk hatasıdır. Fiziksel Windows’taki ilk ret için yeni kayıt gerekir.
 
 Yayımlanmış v0.2.0’dan v0.2.1’e geçiş, atamanın korunması, değiştirilmiş dosyanın reddi, işlem kesintisinden kurtarma ve v0.2.0’a geri alma yerel regresyonda geçti.
+
+Nitro’da ayrıca ekran kimliği 42 olduktan sonra 25 numaralı VS satırının altı kare daha çizildiği yakalandı. İlk v0.2.1 paketinde bu sırada özgün çerçeve yeniden görünüyordu. Son pakette yalnızca 25’ten başlayan, giriş adımı sıfır olan 42 geçişinde aynı doğrulamalar uygulanır. Yeni kare ve tanı, iki modeli ve Nitro ön planını gösterdi. Tanıda 25 ve 42 için `applied=1`, satır kapanınca `row_inactive` görüldü. Giriş başladıktan sonra VS kodu devreden çıkar.
+
+İlk v0.2.1 paketi geri dönüş ve doğrulama için saklanır. Son importer bu paketi tanır ve işlem geçmişiyle yükseltebilir. Son tanı kaydı `revision=transition` içerir.

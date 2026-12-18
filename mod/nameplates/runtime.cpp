@@ -194,6 +194,7 @@ struct VsStatus {
     const char* signature="unchecked";
     const char* profile="-";
     const char* result="screen";
+    bool scene=false;
 };
 
 class VsDiagnostics {
@@ -216,9 +217,9 @@ public:
         if(file==INVALID_HANDLE_VALUE || rows>=512) return;
         char line[384];
         const int n=std::snprintf(line,sizeof line,
-            "runtime=0.2.1 hook=queue_frame_draw_passes vs=%u screen=%u mode=%d match=0x%08x "
+            "runtime=0.2.1 revision=transition hook=queue_frame_draw_passes vs=%u screen=%u mode=%d match=0x%08x "
             "arena=%d venue=%d venue_copy=%d row=%d signature=%s profile=%s applied=%u result=%s\r\n",
-            unsigned(s.screen==25),s.screen,int32_t(s.mode),s.match,s.arena,s.venue,s.venueCopy,s.row,
+            unsigned(s.scene),s.screen,int32_t(s.mode),s.match,s.arena,s.venue,s.venueCopy,s.row,
             s.signature,s.profile,unsigned(std::strcmp(s.result,"applied")==0),s.result);
         if(n<=0 || size_t(n)>=sizeof line || std::strcmp(line,last)==0) return;
         std::memcpy(last,line,n+1);
@@ -503,12 +504,17 @@ __declspec(dllexport) void plate_frame_021(uint8_t* ram,recomp_context* ctx) noe
         U storage=uint32_t(ctx->r6);
         static VsDiagnostics diagnostics;
         VsStatus status{memory[0x800457a4]>>16,memory[0x800457a0],memory[0x800a957c],uint32_t(ctx->r4)};
-        if(status.screen==25) {
+        // The menu continues drawing the VS row for a few frames after
+        // it sets screen 42. The entrance has not started at step zero.
+        static bool leavingVersus=false;
+        if(status.screen==25) leavingVersus=true;
+        else if(status.screen!=42 || status.mode || memory[0x800a872c]!=0) leavingVersus=false;
+        status.scene=leavingVersus;
+        if(status.scene) {
             try { versus_frame(memory,storage,status); }
             catch (...) {} // status identifies the operation that failed
             diagnostics.record(status);
-        }
-        else {
+        } else {
             diagnostics.record(status);
             vsProfile.arena=-1;
             frame(memory,storage);

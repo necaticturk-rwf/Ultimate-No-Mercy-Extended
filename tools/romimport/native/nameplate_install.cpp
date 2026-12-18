@@ -94,12 +94,16 @@ const Digests release020{
     {dll,"61a5fe8a0ecbf55268fe6f327235443f73466cda8bfb2f2fab2881b5a553f21e"},
     {nrm,"592768a85b0fa6f0ac6ee6224b5f93c18ee6bdb7552a5be13c7ae3a9a54a6341"}
 };
+const Digests initial021{
+    {dll,"76bcd3e1e67372fd84d9ec40cc5ad0da1654f669bdc4ecbafcdefb5f5d7c5986"},
+    {nrm,"7cfc42e19d3f1d954e19f16b1f75e97330cd500398fd8d7deddee1f6cd066794"}
+};
 const Digests current{
     {dll,PLATE_DLL},{nrm,PLATE_NRM}
 };
 const std::pair<const char*,const Digests*> releases[]={
     {"v0.1.0",&release010},{"v0.1.1",&release011},
-    {"v0.2.0",&release020},{"v0.2.1",&current}
+    {"v0.2.0",&release020},{"v0.2.1 (ilk paket)",&initial021},{"v0.2.1",&current}
 };
 
 std::string original(const fs::path& root,const Digests& previous,bool audit) {
