@@ -1,5 +1,10 @@
 # Ultimate No Mercy Extended changelog
 
+## Revenge Broadcast Graphics · Windows x64 preview 0.2.0
+
+- Add nameplate-backed singles VS graphics for six Revenge arenas and existing arena assignments.
+- Upgrade the published 0.1.1 DLL and NRM in place and roll back to the previous pair.
+
 ## Revenge Nameplates · Windows x64 hotfix 0.1.1
 
 - Fit each native caption line independently, including the WITH line, nickname and title. Preserve the source Havoc panel and Starrcade shading.

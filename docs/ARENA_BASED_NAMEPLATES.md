@@ -8,9 +8,13 @@ The existing N64ModernRuntime loader discovers `mods/unm_plates.nrm` and `mods/u
 
 The hook sees the active arena before folder inheritance. It consults the most recent built-in assignment, then the verified default table in `mod/nameplates/plates.h`. A reference to `wwf`, missing or corrupt profile, unknown ID or unsupported display-list shape leaves the original commands in place. It reloads on arena change or an entrance timer restart. Wrestler IDs never participate in selection.
 
-## Hotfix 0.1.1
+## Pre-match VS card in 0.2.0
 
-The GUI upgrade and `ri_cli plate-upgrade <game> --confirm` accept the published 0.1.0 pair only. Both entries must belong to one intact completed transaction. The importer checks managed files and rejects changes before staging. Older assets and assignment history stay in place. Publication moves the NRM out first, then the DLL, and installs in the opposite order. The pending journal records the earlier owner and both digests. Recovery preflights both sides, moves the new pair to backup and restores the old DLL before its NRM. A power failure can leave the mod temporarily absent. Use this version's undo before launching again.
+The graphics hook finds the VS title row in the existing No Mercy menu, validates its foreground commands and redirects them into private buffers. Venue lookup, backdrop and belt placement continue through the original arena code and tables. The two name panels use the stock text anchors and maximum name widths. Both models, the match title and the indicator come from the game. Singles layouts with a verified signature use the same profiles and assignment history as entrances. Other layouts use the original graphics.
+
+## Upgrade and entrances
+
+The GUI upgrade and `ri_cli plate-upgrade <game> --confirm` accept the published 0.1.1 or 0.1.0 pair. Both entries must belong to the latest completed runtime transaction. This can be a fresh install or a completed 0.1.0 to 0.1.1 upgrade. The importer checks managed files and rejects changes before staging. Older assets and assignment history stay in place. Publication moves the NRM out first, then the DLL, and installs in the opposite order. The pending journal records the earlier owner and both digests. Recovery preflights both sides, moves the new pair to backup and restores the old DLL before its NRM. A power failure can leave the mod temporarily absent. Use this version's undo before launching again.
 
 `caption.h` parses each native text picture and its strips. It fits one to three lines in quarter pixels, with a per-show inset. The complete command list must terminate in the expected front buffer. On the first tick a frame with only vertex calls can receive the text transform alone. Other unrecognized structures are left intact. The replacement replays original setup without the original frame triangles and branches to unmodified text setup. See the [audit](../reports/revenge-nameplates/V0_1_1_VISUAL_HOTFIX.md).
 

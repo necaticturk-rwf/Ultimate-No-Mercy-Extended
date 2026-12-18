@@ -37,7 +37,7 @@
             plate_controls_.push_back(control(L"BUTTON",name,BS_PUSHBUTTON|WS_TABSTOP,id));
         };
         button(PL_ROM,L"Revenge ROM’u seç");
-        button(PL_UPGRADE,L"v0.1.0 → v0.1.1");
+        button(PL_UPGRADE,L"v0.2.0’a yükselt");
         button(PL_ALL,L"Tümünü seç");
         button(PL_NONE,L"Seçimi kaldır");
         button(PL_INSTALL,L"Seçilenleri kur");
@@ -181,7 +181,7 @@
                     msg+=L"\n• "+wide(plates::shows[i].title);
                 }
                 if(selected.empty()) ri::fail("ROM’u seçin ve kurulmamış isimlikleri işaretleyin.");
-            } else if(id==PL_UPGRADE) msg=L"v0.1.0 kaydı ve dosyaları denetlenecek. DLL ve NRM yedeklenip birlikte güncellenecek. Atamalar ve isimlikler korunacak.";
+            } else if(id==PL_UPGRADE) msg=L"Önceki sürümün kaydı ve dosyaları denetlenecek. DLL ve NRM yedeklenip birlikte güncellenecek. Atamalar ve isimlikler korunacak.";
             else if(id==PL_UNDO) msg=L"Son işlem geri alınacak. Güncellemeyi geri alırsanız önceki DLL ve NRM birlikte geri yüklenecek.";
             else {
                 if(id==PL_ASSIGN) {

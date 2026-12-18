@@ -35,7 +35,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 45
     env:
-      PACKAGE: ${{ github.ref_name == 'feature/arena-based-entrance-nameplates' && 'Ultimate-No-Mercy-Revenge-Nameplate-Hotfix-v0.1.1-Windows-x64' || github.ref_name == 'feature/ecw-house-party-full-arena-importer' && 'Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64' || 'Ultimate-No-Mercy-Importer-Windows-x64' }}
+      PACKAGE: ${{ github.ref_name == 'feature/arena-based-entrance-nameplates' && 'Ultimate-No-Mercy-Revenge-Broadcast-Graphics-v0.2.0-Windows-x64' || github.ref_name == 'feature/ecw-house-party-full-arena-importer' && 'Ultimate-No-Mercy-ECW-House-Party-Arena-Importer-Windows-x64' || 'Ultimate-No-Mercy-Importer-Windows-x64' }}
     permissions:
       contents: write
     steps:
@@ -141,9 +141,9 @@ jobs:
             $notes += "`n`n7 arena, GEOMETRY_AND_TEXTURE. Kurulum için No Mercy USA Rev 1, ECW SK v1.2 ve etkin WM2000 USA arenaları gerekir. Önce ECW_HOUSE_PARTY_ARENAS.md dosyasını okuyun ve kurulumunuzun kopyasında deneyin. Kamera, çarpışma ve giriş yolları temel arenadan gelir. ROM veya oyun güncellemesi içermez."
           }
           if ($env:GITHUB_REF_NAME -eq 'feature/arena-based-entrance-nameplates') {
-            $tag = "revenge-nameplates-v0.1.1-$($env:GITHUB_SHA.Substring(0,12))"
-            $title = 'Revenge Nameplates v0.1.1 · Windows x64'
-            $notes += "`n`nTaşınabilir 0.87.0 için ön sürüm. Çok satırlı isimlik düzeltmesi ve isteğe bağlı Titantron tanısı. Fiziksel Windows GPU’sunda bildirilen bozulma henüz doğrulanmadı. ZIP’i ayrı bir klasöre açın. REVENGE_NAMEPLATES.md içindeki v0.1.0 → v0.1.1 adımlarını izleyin. Güncellemede ROM ve yeniden aktarım gerekmez. İlk kurulum özgün Revenge USA ROM’u gerektirir."
+            $tag = "revenge-broadcast-graphics-v0.2.0-$($env:GITHUB_SHA.Substring(0,12))"
+            $title = 'Revenge Broadcast Graphics v0.2.0 · Windows x64'
+            $notes += "`n`nTaşınabilir 0.87.0 için ön sürüm. Altı arena için mevcut isimlik dokularından uyarlanan teke tek VS grafikleri. ZIP’i ayrı bir klasöre açın. REVENGE_NAMEPLATES.md içindeki v0.1.1 → v0.2.0 adımlarını izleyin. Güncellemede ROM ve yeniden aktarım gerekmez. İlk kurulum özgün Revenge USA ROM’u gerektirir."
           }
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
             --title $title --notes $notes --prerelease --latest=false

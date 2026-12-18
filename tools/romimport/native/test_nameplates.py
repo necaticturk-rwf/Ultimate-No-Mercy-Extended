@@ -16,6 +16,7 @@ parser.add_argument('--wine', action='store_true')
 parser.add_argument('--rom', type=Path)
 parser.add_argument('--game', type=Path)
 parser.add_argument('--previous', type=Path)
+parser.add_argument('--base-release', type=Path, help='install through v0.1.0 first to test a chained upgrade')
 args = parser.parse_args()
 db = Path(__file__).resolve().parents[3] / 'reports/revenge-nameplates/NAMEPLATE_DATABASE.json'
 shows = json.loads(db.read_text())['shows']
@@ -157,7 +158,9 @@ def test(tmp):
     print('PASS single, batch, repeated, assignments, fallback, undo, protected file hashes')
 
     if args.previous:
-        run(*all_six, cli=args.previous)
+        run(*all_six, cli=args.base_release or args.previous)
+        if args.base_release:
+            run('plate-upgrade', game, '--confirm', cli=args.previous)
         run(*assign, shows[2]['id'], '--confirm', cli=args.previous)
         old = snapshot(game)
         upgrade = ['plate-upgrade', game, '--confirm']
@@ -197,9 +200,11 @@ def test(tmp):
         run(*undo)
         assert snapshot(game) == old
         run(*undo)
+        if args.base_release:
+            run(*undo, cli=args.previous)
         run(*undo)
         assert snapshot(game) == before
-        print('PASS published v0.1.0 migration, assignments, edit guard, rollback and recovery')
+        print('PASS published release migration, assignments, edit guard, rollback and recovery')
 
 with tempfile.TemporaryDirectory(dir='.') as d:
     test(Path(d).resolve().relative_to(Path.cwd()))

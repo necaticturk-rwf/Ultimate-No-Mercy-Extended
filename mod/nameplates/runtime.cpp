@@ -4,6 +4,7 @@
 #include <recomp.h>
 #include "motion.h"
 #include "caption.h"
+#include "versus.h"
 #include <cstdio>
 
 namespace {
@@ -42,8 +43,16 @@ struct Writer {
         mem[cursor]=a; mem[cursor+4]=b; cursor+=8;
     }
     static U pair(int x,int y) { return (U(x)<<16) | uint16_t(y); }
-    void layer(const Layer& l,const Quad& q,U texture,int v,int index,U alpha) {
-        emit(0xde000000,0x80125150); // NM's existing front layer vertices
+    void solid(int x0,int y0,int x1,int y1,U color) {
+        emit(0xe7000000,0);
+        emit(0xfcffffff,0xfffdf6fb);
+        emit(0xfa000000,color);
+        for(int k=0;k<4;++k)
+            emit(0x02180000+2*k,pair((k&1?x1:x0)*4,(k>=2?y1:y0)*4));
+        emit(0x07000206,0x604);
+    }
+    void layer(const Layer& l,const Quad& q,U texture,int v,int index,U alpha,U vertexList=0x80125150) {
+        emit(0xde000000,vertexList); // NM's existing front layer vertices
         if(v==5) {
             emit(index ? 0xfc121824 : 0xfcffffff,index ? 0xff33ffff : 0xfffe793c);
             for(int k=0;k<4;++k)
@@ -174,6 +183,138 @@ struct Trace {
     };
 };
 
+bool gameMemory(U address,U bytes) {
+    return !(address&3) && address>=0x80000000 && address<=0x80800000-bytes;
+}
+
+U versusList(Ram r) {
+    constexpr U screen=0x80158360+25*0x138;
+    const U page=r[screen], rows=r[screen+0x14];
+    if(!gameMemory(page,8)) return 0;
+    const unsigned count=r.byte(page+4);
+    if(!count || count>32 || !gameMemory(rows,count*0x88)) return 0;
+    for(U i=0;i<count;++i) {
+        const U row=rows+i*0x88;
+        if(r.byte(row+0x60)!=0x21 || !r.byte(row+0x56)) continue;
+        const U object=r[row+0x6c];
+        if(!gameMemory(object,0x128) || (r.byte(object+0x18)&0x80)) return 0;
+        return r[object+0x10];
+    }
+    return 0;
+}
+
+struct VsProfile {
+    int arena=-1;
+    const Show* show=nullptr;
+    Bytes bytes;
+};
+VsProfile vsProfile;
+
+// The singles VS card uses the existing arena tables to place names, match
+// title, VS indicator and any belt. Replace only its foreground draw span.
+void versus_frame(Ram r,U storage,U frameIndex) {
+    if(r[0x800457a0] || r[0x800457a4]>>16!=25 || (r[0x800a957c]&0xff)!=1 || frameIndex>1) return;
+    static const U base=arcade(r);
+    constexpr U half=0x2800, commands=0xc00, total=4*half;
+    if(!base || (storage&15) || storage<base+0x3973e8+233*36 || storage>0x82000000-total) return;
+    U extra=r[base+0x3973e0], venue=r.byte(0x800bd5a0);
+    if(venue>=10 || (extra && venue!=7) || extra>246) return;
+    const int arena=extra ? int(9+extra) : int(venue);
+    U list=versusList(r);
+    if((list&7) || list<0x80150000 || !gameMemory(list,0x8000)) return;
+    U end=list;
+    while(end<list+0x8000 && r[end]!=0xdf000000) end+=8;
+    if(end==list+0x8000) return;
+
+    U start=0, resume=0, alpha=0;
+    for(U p=list;p+88<=end;p+=8) {
+        if(r[p]!=0xde000000 || r[p+4]!=0xf3780 || r[p+8]!=0xde000000 ||
+           r[p+12]!=0xf3748 || r[p+16]!=0xfa000000 || r[p+20]>127 ||
+           r[p+56]!=0xde000000 || r[p+60]!=0x14a568 ||
+           r[p+64]!=0xfa000000 || r[p+68]>255 || r[p+20]!=r[p+68]/2 ||
+           r[p+72]!=0xfc5196a3 || r[p+76]!=0x112cfe7f) continue;
+        bool quad=true;
+        for(U k=0;k<4;k++)
+            quad=quad && r[p+24+8*k]==0x02180000+2*k;
+        if(!quad) continue;
+        U q=p+80;
+        // The metal frame is a 256x32 CI4 picture. While its load is
+        // pending the engine emits only the flat rectangle.
+        if(q+16<=end && r[q]==0xfd100000) {
+            if(q+192>end || r[q+8]!=0xe8000000 || r[q+16]!=0xf5000100 ||
+               r[q+24]!=0xe6000000 || r[q+32]!=0xf0000000 || r[q+36]!=0x0703c000 ||
+               r[q+40]!=0xe7000000 || r[q+48]!=0xfd500000 || r[q+56]!=0xf5500000 ||
+               r[q+64]!=0xe6000000 || r[q+72]!=0xf3000000 || r[q+80]!=0xe7000000 ||
+               r[q+88]!=0xf5401000 || r[q+96]!=0xf2000000 || r[q+100]!=0x001fc07c ||
+               !Caption::vertices(r,q+104)) continue;
+            q+=176;
+        }
+        if(q+16>end || r[q]!=0xde000000 || r[q+4]!=0xf3780 ||
+           r[q+8]!=0xde000000 || r[q+12]!=0x45830 || start) return;
+        start=p; resume=q; alpha=r[p+68];
+    }
+    if(!start) return;
+    static const auto game=root();
+    static Trace trace(game);
+    if(trace.observe) return;
+    // Each match reads the same installed profile as the entrance hook.
+    // Small files are read once per contiguous card, including rematches.
+    if(arena!=vsProfile.arena) {
+        vsProfile.arena=arena;
+        vsProfile.show=nullptr;
+        auto found=arena<23 ? resolve(game,arena) : folder_show(game,r,base,arena-23);
+        if(found) { vsProfile.bytes=load(game,*found); vsProfile.show=found; }
+    }
+    const auto* show=vsProfile.show;
+    const auto& data=vsProfile.bytes;
+    if(!show || data.size()>half-commands || data.size()%4) return;
+    const auto style=vsStyles[show->venue];
+    const U dl=storage+2*half+frameIndex*half, tex=dl+commands;
+    for(size_t i=0;i<data.size();i+=4) r[tex+U(i)]=be32(data,i);
+
+    Writer out{r,dl,tex};
+    out.emit(r[start],r[start+4]);
+    out.emit(r[start+8],r[start+12]);
+    auto fade=[alpha](U color){return (color&0xffffff00) | ((color&255)*alpha/255);};
+    out.solid(26,160,454,182,fade(0x10121de6));
+    out.solid(62,184,219,207,fade(0x10121de8));
+    out.solid(261,184,418,207,fade(0x10121de8));
+    out.solid(221,184,259,207,fade(0x10121da0));
+    out.solid(26,160,454,162,fade((style.color<<8)|232));
+    out.solid(62,205,219,207,fade((style.color<<8)|232));
+    out.solid(261,205,418,207,fade((style.color<<8)|232));
+
+    U picture=tex;
+    for(size_t i=0;i<show->layers.size();++i) {
+        const auto& layer=show->layers[i];
+        auto draw=[&](int x,int y,int w,int h,bool mirror=false,U alpha=255) {
+            Quad quad{{x,x+w,x,x+w},{y,y,y+h,y+h},mirror};
+            out.layer(layer,quad,picture,0,0,fade(alpha),0xf3748);
+        };
+        if(int(i)==style.band) {
+            draw(62,184,157,21,false,126);
+            draw(261,184,157,21,false,126);
+        }
+        if(show->venue==0 && i==1) draw(26,157,428,4);
+        if(int(i)==style.emblem) {
+            const int width=show->venue==3 ? 16 : show->venue==2 ? 53:42;
+            const int height=show->venue==2 ? 19:31;
+            draw(61-width,200-height/2,width,height,show->venue==3);
+            draw(419,200-height/2,width,height);
+        }
+        picture+=show->venue==5 ? 2096:layer.bytes();
+    }
+    out.emit(0xe7000000,0);
+    // Replay stock graphics state, skipping the flat panel and triangles.
+    for(U p=start;p<resume;p+=8) {
+        if(r[p]==0x07000206 || (r[p]==0xde000000 && r[p+4]==0x14a568)) continue;
+        out.emit(r[p],r[p+4]);
+    }
+    out.emit(0xdf000000,0);
+    r[start]=0xde000000; r[start+4]=dl;
+    r[start+8]=0xde010000; r[start+12]=resume;
+}
+
 void frame(Ram r,U storage) {
     U step=r[0x800a872c];
     if(r[0x800457a0] || r[0x800457a4]>>16!=42 || !step || step>29) return;
@@ -271,7 +412,15 @@ void frame(Ram r,U storage) {
 extern "C" {
 __declspec(dllexport) unsigned recomp_api_version=1;
 __declspec(dllexport) void plate_frame(uint8_t* ram,recomp_context* ctx) noexcept {
-    try { frame({ram},uint32_t(ctx->r6)); }
+    try {
+        Ram memory{ram};
+        U storage=uint32_t(ctx->r6);
+        if(memory[0x800457a4]>>16==25) versus_frame(memory,storage,uint32_t(ctx->r4));
+        else {
+            vsProfile.arena=-1;
+            frame(memory,storage);
+        }
+    }
     catch (...) {} // malformed or missing external files leave the game's list intact
 }
 }

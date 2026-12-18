@@ -14,8 +14,8 @@ def words(*args):
 
 def build(out):
     names = ['plate_frame']
-    manifest = dict(id='unm_plates', version='0.1.1', display_name='Arena nameplates',
-                    short_description='Entrance frames for Ultimate No Mercy 0.87.0',
+    manifest = dict(id='unm_plates', version='0.2.0', display_name='Arena nameplates',
+                    short_description='Entrance and VS graphics for Ultimate No Mercy 0.87.0',
                     authors=['Ultimate No Mercy Extended'], game_id='wwfnomercy',
                     minimum_recomp_version='0.1.0', native_libraries={'unm_plates': names})
     # addiu sp,-24 / save ra / la a2,storage / jal native / nop / restore ra / jr ra / pop
@@ -25,7 +25,7 @@ def build(out):
     strings = ('.' + ''.join(names)).encode()
     strings += bytes(-len(strings) % 4)
     sym = b'N64RSYMS' + words(1, 1, 1, 1, 0, 0, 0, 0, 0, 1, len(strings)) + strings
-    sym += words(0, 0, 0x81000000, len(binary), 0x5000, 1, 3)
+    sym += words(0, 0, 0x81000000, len(binary), 0xa000, 1, 3)
     sym += words(0, len(stub))
     sym += words(8, 5, 80, 0x80000000) + words(12, 6, 80, 0x80000000)
     sym += words(16, 4, 0, 0xfffffffe)

@@ -80,13 +80,18 @@ void move_new(const fs::path& from,const fs::path& to) {
 }
 
 constexpr char dll[]="mods/unm_plates.dll", nrm[]="mods/unm_plates.nrm";
-const std::map<std::string,std::string> previous{
+using Digests=std::map<std::string,std::string>;
+const Digests release010{
     {dll,"b9b073f69fa37c3a279dc8562145515241e2c333149ce3cbe1e71ffe39062e12"},
     {nrm,"8f94b93eb4048827075e1e1f6c78fff5c2373702274a20a4238513a07454faf0"}
 };
+const Digests release011{
+    {dll,"b115961a1494122539c437a6c6ebfe2a9e4b092be3640a1819d4908b11df7393"},
+    {nrm,"e091b0603c5ecfda8f14ad5c3bd83ffdb6fc88e16c740ae5d4a24f8314de8ad3"}
+};
 
-std::string original(const fs::path& root,bool audit) {
-    std::string owner;
+std::string original(const fs::path& root,const Digests& previous,bool audit) {
+    std::map<std::string,ojson> journals;
     for(auto& e:fs::directory_iterator(root/history)) {
         auto num=e.path().filename().string();
         if(num.size()!=8 || num.find_first_not_of("0123456789")!=std::string::npos) continue;
@@ -96,23 +101,31 @@ std::string original(const fs::path& root,bool audit) {
         auto j=json_file(p);
         if(j.at("schema")!=1 || j.at("transaction")!=num || !j.at("files").is_object())
             fail("Özgün işlem kaydı geçersiz.");
-        if(j.contains("previous")) {
-            if(audit) fail("Güncelleme zaten kurulmuş.");
-            continue;
-        }
-        auto& f=j.at("files");
-        if(f.contains(dll) || f.contains(nrm)) {
-            if(!owner.empty() || f.at(dll)!=previous.at(dll) || f.at(nrm)!=previous.at(nrm))
-                fail("v0.1.0 mod çifti doğrulanamadı.");
+        // While undoing a completed upgrade, ignore that upgrade's own journal.
+        if(!audit && j.contains("previous") &&
+           j.at("files").value(dll,std::string{})==PLATE_DLL &&
+           j.at("files").value(nrm,std::string{})==PLATE_NRM) continue;
+        journals.emplace(num,std::move(j));
+    }
+    std::string owner;
+    Digests live;
+    for(auto& [num,j]:journals) {
+        const auto& files=j.at("files");
+        if(files.contains(dll) || files.contains(nrm)) {
+            if(!files.contains(dll) || !files.contains(nrm)) fail("Eksik mod çifti.");
             owner=num;
         }
-        if(audit) for(auto& [key,digest]:f.items()) {
+        for(auto& [key,digest]:files.items()) {
             if(!allowed(key,num)) fail("Özgün işlem yolu geçersiz.");
-            safe(root,key);
-            verify(root/key,digest.get<std::string>());
+            live[key]=digest.get<std::string>();
         }
     }
-    if(owner.empty()) fail("v0.1.0 kurulum kaydı bulunamadı.");
+    if(owner.empty() || live.at(dll)!=previous.at(dll) || live.at(nrm)!=previous.at(nrm))
+        fail("Önceki mod çifti ve işlem kaydı eşleşmiyor.");
+    if(audit) for(auto& [key,digest]:live) {
+        safe(root,key);
+        verify(root/key,digest);
+    }
     return owner;
 }
 
@@ -121,7 +134,10 @@ std::string original(const fs::path& root,bool audit) {
 // Also handles a crash between any two moves, including during recovery.
 void restore_pair(const fs::path& root,const fs::path& txn,const ojson& j,bool pending) {
     const auto& files=j.at("files");
-    if(j.at("previous")!=ojson(previous) || j.at("owner")!=original(root,false) ||
+    const auto& saved=j.at("previous");
+    if(saved!=ojson(release011) && saved!=ojson(release010)) fail("Eski mod çifti tanınmadı.");
+    const auto& previous=saved==ojson(release011)?release011:release010;
+    if(j.at("owner")!=original(root,previous,false) ||
        files.size()!=2 || files.at(dll)!=PLATE_DLL || files.at(nrm)!=PLATE_NRM)
         fail("Güncelleme kaydı doğrulanamadı.");
     std::set<std::string> removeNew,restoreOld;
@@ -183,7 +199,7 @@ Bytes serialize(const ojson& j) {
     return Bytes(str.begin(),str.end());
 }
 
-fs::path publish(const fs::path& root,const std::string& num,const Files& files,const std::string& owner={}) {
+fs::path publish(const fs::path& root,const std::string& num,const Files& files,const std::string& owner={},const Digests& previous={}) {
     if(files.empty()) fail("Bu isimlikler zaten kurulu.");
     auto txn=root/history/num;
     ojson j={{"schema",1},{"transaction",num},{"files",ojson::object()}};
@@ -284,18 +300,18 @@ fs::path upgrade(const fs::path& game) {
     check_no_pending_polish(root);
     compatible(root);
     auto num=History(root).next();
-    for(auto& [key,digest]:previous) {
-        safe(root,key);
-        verify(root/key,digest);
-    }
-    auto owner=original(root,true);
+    safe(root,dll);
+    const auto dllHash=sha256_hex(bounded(root/dll,max_size));
+    if(dllHash!=release011.at(dll) && dllHash!=release010.at(dll)) fail("Yayımlanmış mod çifti bulunamadı.");
+    const auto& previous=dllHash==release011.at(dll)?release011:release010;
+    auto owner=original(root,previous,true);
     Files out;
     for(auto key:{dll,nrm}) {
         auto bytes=bounded(package()/fs::path(key).filename(),max_size);
         if(sha256_hex(bytes)!=(key==dll ? PLATE_DLL:PLATE_NRM)) fail("Güncelleme paketi bozuk.");
         out.emplace(key,std::move(bytes));
     }
-    return publish(root,num,out,owner);
+    return publish(root,num,out,owner,previous);
 }
 
 fs::path assign(const fs::path& game,int arena,const std::string& id) {
