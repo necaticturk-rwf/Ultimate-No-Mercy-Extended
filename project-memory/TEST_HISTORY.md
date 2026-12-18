@@ -1,5 +1,9 @@
 # Test history
 
+## Revenge VS hotfix 0.2.1
+
+Six VS visuals, RAW fallback, controlled stale-venue reproduction, 25-to-42 handoff and the published installer GUI were checked. The actual Windows PC still needs a diagnostic run. [Evidence](../reports/revenge-nameplates/V0_2_1_VS_HOTFIX.md).
+
 ## Revenge Broadcast Graphics 0.2.0
 
 The Rock versus Triple H was visually checked in all six arenas under Wine, plus long names and RAW fallback. The published GUI upgrade and rollback passed. [Evidence](../reports/revenge-nameplates/V0_2_0_VERSUS.md).

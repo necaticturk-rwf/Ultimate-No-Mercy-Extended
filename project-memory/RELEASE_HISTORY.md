@@ -1,5 +1,9 @@
 # Release history
 
+## Revenge VS hotfix 0.2.1
+
+Final Windows x64 package from a95797e. [Release](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-broadcast-graphics-v0.2.1-a95797e04907).
+
 ## Revenge Broadcast Graphics 0.2.0
 
 Windows x64 prerelease from 1d99f51a35fb. [Release](https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/revenge-broadcast-graphics-v0.2.0-1d99f51a35fb) · [Build and verification](../reports/revenge-nameplates/V0_2_0_VERSUS.md).
