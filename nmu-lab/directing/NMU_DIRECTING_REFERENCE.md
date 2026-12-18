@@ -31,7 +31,7 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | **M4R2 (eklenti 0.5.0):** BELT'in oyunun girişinde görünmesi, beyaz kapanışta pozun korunması, ANIM'de sahne animasyonları (taunt), tekrar sayısı, kendiliğinden geri verme ve zincirleme (§2.5, §2.7) | **Oyunda onaylandı** (M4R2 testi, 2026-12-18, kullanıcı: "M4 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı"). ANIM 1–60'ın 0.5.0 davranışı 0.6.1'de aynen geri geldi (§2.5) |
 | M4R2: Austin'in kalkışı için ANIM `2171` (0x2F8B, oyunun "kendi hareketinden sonra toparlanma" dosyası) | KAYNAK (durum 78, lifted.cpp:251054). **M4R2 onayıyla oyunda kabul edildi** |
 | **M4.5 (eklenti 0.6.0):** ek güreşçiler 4–7 (EXTRA, XWALK; §2.8) | **OYUN TESTİNDE BAŞARISIZ** (2026-12-18): üç demo da beyaz ekranda kaldı, oyun çöktü (erişim ihlali). Çökme beşinci güreşçinin kurulumunun içinde (`M45R1_ROOT_CAUSE.md`). 0.6.0 belgelerindeki "güvenli", "sızıntı yok", "çökmez" ifadeleri yalnız statik simülasyondu: **doğrulanmamış** |
-| **M4.5 Revision 1 (eklenti 0.6.1, tanı paketi):** ek güreşçinin kare kare kurulumu, kontrol noktası logu, DIAG (§2.8.3, §2.8.10) | GELİŞTİRMEDE. KAYNAK + statik simülasyon. **Oyunda denenmedi.** Ek güreşçiler DENEYSEL; üretimde kullanma |
+| **M4.5 Revision 1 (eklenti 0.6.1, tanı paketi):** ek güreşçinin kare kare kurulumu, kontrol noktası logu, DIAG (§2.8.3, §2.8.10) | **Oyunda test edildi (2026-12-18):** T0, T1, T2 GEÇTİ; **T3 ÇÖKTÜ** (`build_slot_model(4, 0, 0)` içinde, oyun belleğinde 0 adresine yazma; M4.5 ile aynı yol); T4/T5 denenmedi (`M45R1_ROOT_CAUSE.md` §12). Ek güreşçiler DENEYSEL; üretimde kullanma. M4.5 Revision 2: GELİŞTİRMEDE |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
@@ -830,8 +830,8 @@ o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi b
 
 ## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R1: eklenti 0.6.1 — DENEYSEL)
 
-**Durum: M4.5 (0.6.0) oyunda çöktü (üç demo: beyaz ekran, erişim ihlali). R1 (0.6.1) tanı paketi: KAYNAK + statik
-simülasyon, oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1_ROOT_CAUSE.md`; ilk araştırma:
+**Durum: M4.5 (0.6.0) oyunda çöktü (üç demo: beyaz ekran, erişim ihlali). R1 (0.6.1) oyunda: T0–T2 geçti, T3 çöktü
+(ek güreşçinin model slotu kurulurken). Üretimde kullanma.** İnceleme: `M45R1_ROOT_CAUSE.md`; ilk araştırma:
 `M45_ACTOR_CAPACITY_REPORT.md`. Bu bölümdeki komut biçimleri geçerli; çalıştıkları oyunda henüz görülmedi.
 
 ### 2.8.1 Kapasite ve slotlar

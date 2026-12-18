@@ -1,6 +1,8 @@
 # M4.5 — Dört güreşçi sınırı ve beşinci güreşçi: teknik araştırma raporu
 
-> **DÜZELTME (M4.5 Revision 1, 2026-12-18):** M4.5 oyun testinde başarısız oldu: üç demo da beyaz ekranda kaldı ve oyun çöktü (erişim ihlali, ek güreşçinin tek karelik kurulumunun içinde). Bu rapordaki "temiz", "güvenli", "sızıntı yok", "çökmez", "reddeder" gibi ifadeler yalnız statik simülasyona dayanıyordu ve **doğrulanmamıştır**. §1'deki sınır kaynakları (KAYNAK) geçerli; uygulama yöntemi R1'de değişti. İnceleme ve yeni yöntem: `M45R1_ROOT_CAUSE.md`.
+> **DÜZELTME (M4.5 Revision 1, 2026-12-18):** M4.5 oyun testinde başarısız oldu: üç demo da beyaz ekranda kaldı ve oyun çöktü (erişim ihlali, ek güreşçinin tek karelik kurulumunun içinde). Bu rapordaki "temiz", "güvenli", "sızıntı yok", "çökmez", "reddeder" gibi ifadeler yalnız statik simülasyona dayanıyordu ve **doğrulanmamıştır**. §1'deki sınır kaynakları (KAYNAK) geçerli; uygulama yöntemi R1'de değişti. İnceleme ve yeni yöntem: `M45R1_ROOT_CAUSE.md`. **R1 testi (2026-12-18):** T0–T2 geçti, T3 aynı yerde çöktü
+> (`build_slot_model(4, 0, 0)` içinde); motorun model katmanı 32 slotlu, sorun slot 4'ün önyüzde kurulma koşullarında
+> (`M45R1_ROOT_CAUSE.md` §12).
 
 Ultimate No Mercy 0.87.0, NMU Directing 0.6.0. Temel: M4R2 (`ab2c9b0`, eklenti 0.5.0, kullanıcı tarafından oyunda
 onaylandı). Dal: `claude/peaceful-einstein-p3z5tg`. Durum etiketleri: KAYNAK (SOURCE VERIFIED), STATİK (kare kare

@@ -122,8 +122,14 @@ with a flushed log line before and after each call (45ccs, reference §2.8.10); 
 the released M4R2 .nrm (CI downloads it and checks sha256 38b43798…). check.py 126 checks pass (static only). First
 fallback if slot 4 fails in the front end: the main mod's announcer method (mod/src/announce.c). Status: M4R2
 APPROVED; M4.5 FAILED; R1 IN DEVELOPMENT, **not seen in the game**; extra capacity EXPERIMENTAL; M5 ON HOLD; 6–8
-actors not a goal. Next: NMU runs T0–T5, stops at the first failure and sends NoMercyRecompiled.log +
-crash_reports\crash_*.txt.
+actors not a goal. **R1 in the game (2026-12-18):** T0, T1, T2 passed; T3 crashed: last checkpoint 45224 (before `build_slot_model(4, 0,
+0)`), no 45234; ~10 s with no game update, then an access violation writing game address 0 (fault = rdram + 0x80000000;
+lift_mem.h mapping); the same exe frames as M4.5 (+0x155955 ← +0x106DD6 ← +0xB0D786 ← +0xB99336 ← +0xFF6E9) → timing and
+Superstar id ruled out; no live mod code in the chain (the main mod's replaced textures / skeleton / file-read functions
+not involved). The model layer has 32 slots (mod/src/six_addrs.h, slots.c builds 4+ in matches); differences for slot 4
+in the front end: one-time per-slot init only for $gp slots, six-engine count ≤ 4, no graphics-thread wait
+(M45R1_ROOT_CAUSE.md §12). Next: the crash-time dump crash_20261218_233249_rdram.bin (slot 4's arrays, the N64 stack:
+which sub-call), else an R2 split diagnostic (T0 + T3). M4.5 R2: IN DEVELOPMENT; M5 ON HOLD.
 
 **Milestone 4.5 (2026-12-18), add-on 0.6.0: extended actor capacity.** **(FAILED in the game: see R1 above.)** The user approved M4R2 in the game ("M4
 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı") and asked for a fifth wrestler. Finding

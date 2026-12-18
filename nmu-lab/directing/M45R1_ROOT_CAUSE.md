@@ -8,7 +8,8 @@ STATİK (simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR.
 |---|---|
 | M4 Revision 2 (`ab2c9b0`, eklenti 0.5.0) | ONAYLANDI / OYUNDA DOĞRULANDI |
 | M4.5 (`fe45bf9`, eklenti 0.6.0) | OYUN TESTİNDE BAŞARISIZ (üç demo: beyaz ekran, çökme) |
-| M4.5 Revision 1 (eklenti 0.6.1) | GELİŞTİRMEDE — tanı paketi, oyunda denenmedi |
+| M4.5 Revision 1 (eklenti 0.6.1, `6a08018`) | OYUNDA TEST EDİLDİ (2026-12-18): T0, T1, T2 GEÇTİ; **T3 BAŞARISIZ — çökme**; T4/T5 DENENMEDİ (§12) |
+| M4.5 Revision 2 | GELİŞTİRMEDE |
 | Genişletilmiş aktör kapasitesi (EXTRA, XWALK, 4–7) | DENEYSEL |
 | M5 ve sonrası | BEKLEMEDE |
 
@@ -33,7 +34,7 @@ Kaynak: kullanıcının `NoMercyRecompiled.log` (3304 satır) ve 45A/45B/45C kay
 6. Videolar (22–23 s): menü → beyaz "Chapter 1" kartı → ~16 s beyaz ekran → siyah → kapanış. Donma sahnenin ilk
    karesinde başlıyor.
 
-**Yorum (kanıta dayalı, kesin değil):** belleğin büyümesi + uzun durma + sayfa (64 KB) sınırında yazma hatası, bir
+**Yorum (kanıta dayalı, kesin değil) — R1 testiyle GERİ ÇEKİLDİ, bkz. §12.1 K4 (yazma adresi oyun belleğinde 0, NULL):** belleğin büyümesi + uzun durma + sayfa (64 KB) sınırında yazma hatası, bir
 oyun fonksiyonu içinde sınırı aşan ardışık bir yazmayla (oyunun 512 MB'lık bellek alanının sonuna kadar) tutarlı.
 Hatanın N64 adresi ve sembollü yığın crash raporunda; o olmadan **hangi fonksiyonun yazdığı BİLİNMİYOR**.
 
@@ -152,3 +153,82 @@ Simülasyon oyunun model kurucusunu çalıştırmaz (yerine sahte fonksiyon). M4
 3. İsteğe bağlı: aynı adlı `_rdram.bin` (8 MB) ve kısa bir video.
 
 Log, Windows kullanıcı adını (C:\Users\…) içerebilir; paylaşmadan önce isterseniz silebilirsiniz.
+
+## 12. R1 oyun testi (2026-12-18) ve T3 çökmesinin analizi
+
+Kaynak: kullanıcının `NoMercyRecompiled.log` (4132 satır), `crash_20261218_233249.txt`, T0–T3 kayıtları.
+
+| Test | Sonuç (kullanıcı) | Log (45ccs) |
+|---|---|---|
+| T0 NMU M4R2 DIRECTING DEMO | GEÇTİ | 45010 (oturum başı) |
+| T1 FOUR NATIVE | GEÇTİ | — |
+| T2 EXTRA CHECK | GEÇTİ | 45020, 45051, 45104, 45124 |
+| T3 HIDDEN | **BAŞARISIZ — çökme** | 45020, 45052, 45104, 45114, 45030, 45044, 45204, 45214, **45224** (son satır) |
+| T4, T5 | DENENMEDİ (ilk başarısızda durdu) | — |
+
+### 12.1 Kanıtlanmış (LOG + KAYNAK)
+
+- **K1.** Eklenti, kontrol noktaları, EXTRA'nın denetimi ve kuyruğa alınması, DIAG ve "dört güreşçi yüklendi"
+  algılaması oyunda çalışıyor. T0 geçti: 0.6.1 onaylı M4R2 davranışını bozmuyor.
+- **K2.** T3'te dört güreşçi yüklendi (45030). Kaynak denetimi geçti (45044: kullanılan sahne kaydı 513 / 3372,
+  çizim listesi 367 / 4800). Animasyon akışının iki tamponu yığından alındı (45204 → 45214). Yığında 7777 KB boş
+  (en büyük blok 7104 KB).
+- **K3.** Son satır 45224: `build_slot_model(4, 0, 0)` çağrısından hemen önce. 45234 ("sonra") yok → **çökme bu oyun
+  fonksiyonunun içinde, 7 adımın 2. adımında.** 3.–7. adımlara (görünüş, hareket seti, dokular, poz) hiç gelinmedi.
+- **K4.** Çağrıdan sonra oyun iş parçacığı durdu (saniyede 5,8 → 0 güncelleme, ~10 s). Ardından erişim ihlali:
+  **oyun belleğinde 0x00000000 adresine yazma (NULL işaretçi).** Hesap: hata adresi 0x213FE4D0000 = oyun
+  belleğinin başı (crash raporu: `rdram at 2137E4D0000`) + 0x80000000. Oyunun bellek eşlemesinde (ev sahibi adres =
+  rdram + (adres − 0x80000000): `exe/.../src/game/lift_mem.h`, `crash_report.cpp:244`) bu adres 0'dır. §1'deki
+  "belleğin sonuna kadar ardışık yazma" yorumu geri çekildi.
+- **K5.** Hata komutu ve üstündeki çağrı zinciri M4.5'tekiyle **aynı** (exe+0x155955 ← +0x106DD6 ← +0xB0D786 ←
+  +0xB99336 ← +0xFF6E9 ← mod kodu). İki çökmenin yolu aynı. **Elenenler:** zamanlama (M4.5 sahnenin kurulum
+  karesinde çağırıyordu; R1 dört güreşçi yüklendikten sonra, karede tek çağrıyla), Superstar numarası (259 ve 0),
+  görünüş, animasyon, çizim, kemer ve objeler, ANIM değişikliği (T0 geçti), yığın / kayıt / çizim listesi azlığı (K2).
+- **K6.** Yığın taramasında eklentinin çerçevesi dışında canlı derlenmiş mod kodu yok. Ana mod, `build_slot_model`'in
+  bazı alt fonksiyonlarını kendi koduyla değiştiriyor: `func_80016464` (dokular), `func_80015D8C` (iskelet),
+  `func_80003C94` (dosya okuma), `func_8001AC44` (görünüş) (`mod/recomp/hooks_recomp.c`). Çöken zincirde bunlar yok →
+  çökme oyunun kendi kodunda, bu değiştirilmiş fonksiyonların dışında.
+
+### 12.2 Güçlü olasılıklar (KAYNAK; oyunda doğrulanmadı)
+
+- **O1. Dört sınırı motorun model katmanında değil.** Ana modun altı kişilik / 32 slotluk motoru bütün slot
+  dizilerini 32'ye genişletmiş (`mod/src/six_addrs.h`: `NM_SLOTS_CAP 32`; dizilerin adresleri ardışık 32 slotluk).
+  Maçta 4'ten fazla güreşçiyi aynı `build_slot_model` ile kuruyor (`mod/src/slots.c`). Sınır Story Mode'un sahne
+  katmanında (4 kayıt, 4 girişlik diziler, derleyiciler) ve **slot 4'ün önyüzde kurulabilmesinin ön koşullarında**.
+- **O2. Slot 4 için maç ile önyüz arasındaki farklar (kaynakta görülen):**
+  - (a) `build_slot_model`'in tek seferlik ilk kurulum döngüsü slot durumlarını (mesh havuzu, resim blokları,
+    yükleme durumu, kimlik, kostüm) yalnız `$gp` kadar slot için hazırlıyor (lifted.cpp:32044–32075; bayrak
+    0x800484F0 oturumda bir kez). Slot 4'ün durumu, altı kişilik motorun onu bıraktığı gibi.
+  - (b) Altı kişilik motorun sayacı (rw_match_count / rw_cur_count) önyüzde 4 ya da daha az.
+  - (c) Önyüzün kendi slot yükleyicisi (update_slot_loading) model kurmadan önce grafik iş parçacığını bekliyor;
+    eklenti beklemiyor.
+- **O3.** NULL yazması ~10 s süren bir işlemin sonunda geliyor. Çöken fonksiyon, hazırlanmamış bir değerle uzun bir
+  döngüye girip sonunda geçersiz (0) bir işaretçiye yazıyor olabilir.
+
+### 12.3 Doğrulanmamış teoriler
+
+H5: slot 4'ün hazırlanmamış durumundaki eski bir işaretçi (mesh havuzu +8, resim blokları) bırakılıyor ya da
+kullanılıyor · H6: kemiklerin çizim nesneleri (`give_bone_draw_object` → `new_scene_record` →
+`centre_bone_draw_objects`) · H7: `build_model_from_looks` içinde slot 4'e özgü bir tablo · H8: grafik iş
+parçacığıyla yarış (O2c). Hangisi olduğu çökme anının bellek dökümünden ya da alt çağrılara bölünmüş bir testten
+okunabilir. Tahminle düzeltme yapılmayacak.
+
+### 12.4 Sonraki adım (önerilen sıra)
+
+1. **Çökme anının bellek dökümü** `crash_reports\crash_20261218_233249_rdram.bin` (oyun her çökmede yazar; ~56 MB,
+   ZIP'lenince küçülür). Yeni oyun testi gerekmez. İçinde: slot 4'ün dizileri (28 kemik, sahne kaydı sayacı, mesh
+   havuzu, model kaydı: hangi alt adım bitti), oyunun N64 yığını (çağrı zincirinin N64 adresleri: hangi fonksiyon),
+   yığının (heap) durumu ve ana modun uçuş kaydı.
+2. Döküm yoksa: R2 tanı paketi. `build_slot_model`'in alt çağrıları (28 kemik, mesh havuzu, görünüş, model, resim
+   blokları, dokular, ek parçalar) karede bir çağrılır; her birinin önü ve arkası, slot 4'ün başlangıç değerleriyle
+   birlikte log'a yazılır. Testler yalnız T0 ve T3 (geçen T1/T2 tekrarlanmaz).
+3. Neden bulununca: düzeltme ve T3 → T4 → T5.
+
+### 12.5 Alternatifler (onaysız büyük mimari değişiklik yok)
+
+| Seçenek | Değerlendirme |
+|---|---|
+| Ana modun spiker yöntemi (`mod/src/announce.c`: slot ödünç al, kur, kemik ve parçaları yığına kopyala, slotu geri koy) | Maçta çalıştığı kanıtlı; slot 4'e dokunmaz. Önyüzde ödünç alınacak slot bir sahne güreşçisinin: bütün dizilerini saklayıp geri koymak gerekir (`mod/gen/mkannsave.py` listesi). Poz için uyarlama. Orta risk, daha çok kod. Slot 4 yolu düzeltilemezse ilk yedek |
+| Önyüzde altı kişilik motorun sayacını geçici olarak 5+ yapmak | Çizim listeleri ve sayacı okuyan her yer etkilenir. Yüksek risk; kanıt olmadan önerilmez |
+| Sahne katmanını 8'e genişletmek | Reddedildi (dizilerin arkasındaki değişkenler, iki derleyici, 93 hikâye) |
+
