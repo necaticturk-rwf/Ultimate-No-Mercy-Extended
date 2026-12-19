@@ -17,9 +17,38 @@ DURUM
                              dinamik DX demosu (R5, eklenti 0.6.3). Demo değiştirilmeyecek.
   M4.6 (0.7.0) + R1 ........ ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): unvan satırı, R1 demosu ve kapanış
                              kamerası standardı.
-  6-8 güreşçi, M5 .......... BEKLEMEDE
+  M5.1 backstage (JSON) .... YALNIZ STATİK DENETİM; OYUNDA DENENMEDİ (aşağıya bak). Eklenti 0.7.0 aynen.
+  6-8 güreşçi, M4.7 ........ BEKLEMEDE
 
 GitHub'daki derleme ve statik denetimlerin geçmesi, etiketin oyunda doğru göründüğü anlamına GELMEZ.
+
+M5.1 - BACKSTAGE TESTLERİ (yalnız JSON; yeni eklenti veya ZIP YOK)
+------------------------------------------------------------------
+Eklenti 0.7.0 kurulu kalır, hiçbir şey kaldırılmaz. Yalnız beş hikâye dosyasını GitHub'daki
+nmu-lab/directing/stories/ klasöründen oyunun `stories\` klasörüne kopyala:
+  nmu_m51_t1_hallway.json      menüde "NMU M51 T1 - HALLWAY"       Triple H, Vince McMahon
+  nmu_m51_t2_locker_room.json  menüde "NMU M51 T2 - LOCKER ROOM"   Triple H, X-Pac, Road Dogg, Mr. Ass
+  nmu_m51_t3_bar.json          menüde "NMU M51 T3 - BAR"           Bradshaw, Faarooq
+  nmu_m51_t4_parking_lot.json  menüde "NMU M51 T4 - PARKING LOT"   Steve Austin, The Rock
+  nmu_m51_t5_boiler_room.json  menüde "NMU M51 T5 - BOILER ROOM"   Mankind, Raven
+Her biri bağımsızdır; sırayla ya da sadece istediğini oynat. Bir test bozulursa diğerlerini tekrarlamak gerekmez.
+Story Mode > ilgili hikâyeyi seç > Süperstar olarak kadroda OLMAYAN biri (ör. Kane). Sahne sırasında hiçbir tuşa
+basma (A ile ilerletme yok). Her sahne ~40-60 sn.
+
+Her testte şunlara bak ve not et (kayıt alırsan en iyisi):
+  * Karakterler zeminde mi (havada/duvarın içinde değil), yönleri doğal mı, birbirinin içinden geçiyor mu?
+  * Kamera duvarın/dekorun arkasına geçiyor mu, karakteri kesiyor mu, konuşan kişiyi doğru gösteriyor mu?
+  * Konuşmayan karakter gereksiz kıpırdıyor mu; teleport ya da donma var mı?
+  * Son çekim sabit mi (en az 2 sn), sonrasında kamera değişiyor mu? Sonra normal bir maç/sahne sorunsuz açılıyor mu?
+  T1: kapıdan girişte kapı kamerası Triple H'yi nasıl gösteriyor? Vince'in başlangıç yeri (zeminde mi)? Koridorda ses/müzik?
+  T2: dört kişi bank/dolapla çakışıyor mu? Mr. Ass kesmede belirince görünüyor mu? Konuşana özel çekimler?
+  T3: bar masa/taburelerle çakışma? Kısık "uğultu" (CROWD) çalıyor mu, sahne bitince sürüyor mu? İçecek animasyonu görünüyor mu?
+  T4: FOLLOW kamerası Austin'i araca/duvara girmeden izliyor mu? Çıkış yürüyüşü (kapı 3) çalışıyor mu?
+  T5: Stunner'da düşüş dekorun içine giriyor mu? Raven yerde kalıyor mu ve son çekimde görünüyor mu?
+
+Bu demolardaki mark, kamera ve yürüyüş değerleri oyunun belleğinden okunan verilerden hesaplandı (Snapshot 1); oyunda hiç
+görülmedi. Sorun bildirirken hangi test ve yaklaşık hangi saniye olduğunu yaz; sayıları ben düzeltirim. Ayrıntı:
+NMU_BACKSTAGE_LOCATION_LIBRARY.md ve M51_BACKSTAGE_COMPATIBILITY.md.
 
 R1 (yalnız JSON, eklenti 0.7.0 aynen): M4.6 paketi kuruluysa yalnız şu dosyayı değiştir:
   oyun klasörü\stories\nmu_m46_title_captions.json  (GitHub'daki yeni sürümüyle; menü adı aynı)

@@ -1,22 +1,23 @@
 # M5.1 — Native Backstage Production: uyumluluk analizi (statik; oyunda doğrulanmadı)
 
-Durum (2026-12-19): **taslak, 1. aşama.** Bu belge yalnız repodaki kaynak koddan, derleyicilerden ve onaylı belgelerden
+Durum (2026-12-19): **taslak, 2. aşama (veri geldi; demolar ve kütüphane yazıldı; oyunda denenmedi).** Bu belge yalnız repodaki kaynak koddan, derleyicilerden ve onaylı belgelerden
 çıkarılanları içerir. **Hiçbir satırı oyunda görülmedi.** Etiketler: KAYNAK (kod okundu), BELGE (repodaki belge),
 STATİK (hesap/simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR. "VERIFIED" yalnız NMU oyunda onaylayınca yazılır.
 
-## 1. Veri boşluğu (önce bu çözülmeli)
+## 1. Veri durumu (2. aşama: boşluk kapandı)
 
-`LOCATION_REFERENCE.md` ve `SNAPSHOT_1_FINDINGS.md` backstage mekânlarının **mark numaralarını** verir ama **backstage
-mark'larının x, y, z ve yön değerlerini vermez**. Repoda yalnız şunlar var: ring/stage mark'ları (§3.1 referans), 11–32 ve
-80–98 arası sahipsiz mark'lar, mark 61 = (0, 0, 50). Snapshot 1'in `marks.csv`, `camera_moves.csv` ve `camera_paths.csv`
-dosyaları kullanıcının bilgisayarında kaldı (yeniden dağıtılmadı).
+Snapshot 1 çıktıları (`marks.csv`, `camera_moves.csv`, `camera_paths.csv`) kullanıcı tarafından 2026-12-19'da yeniden
+yüklendi (aynı paket, `1 - Take a snapshot.bat`; yeni araç yazılmadı). Dosyalar bu depoya **yeniden dağıtılmadı**; yalnız beş
+backstage mekânının 42 mark'ı (x, y, z, yön) ve 44 çekim gözü `data/backstage_geometry.json` dosyasına alındı. Bu veriler
+oyunun belleğinden okunmuş sayılardır (EVIDENCE) — **oyunda görsel olarak doğrulanmış değildir**.
 
-Bunlar olmadan şu sayılar **uydurulmuş** olurdu (proje kuralı: "Never invent IDs"): backstage POS/WALK noktaları,
-özel CAM göz/bakış noktaları, güvenli yürüyüş yolları, duvara uzaklık payları, güvenli mesafeler. Yerel (oyunun kendi)
-mark numaraları ve kamera numaraları ise bilinir ve koordinatsız kullanılabilir (§3).
+Kanıt düzeyleri: **EVIDENCE** (mark'lar, kapı hatları, belgelenmiş çekim gözleri), **ÇIKARIM** (iki mark arası düz hat,
+mark hattının ≤ 35 birim uzantısı, numarası belgelerde adlandırılmamış çekimler), **DOĞRULANMAMIŞ** (veri yok: ör. T1'de
+Vince'in başlangıç zemini (0, 0, 170)). Duvar, dekor ve zemin sınırı hiçbir veri kaynağında yok: bunlar yalnız oyunda
+görülerek çözülür.
 
-İstenen dosyalar (`reports\snapshot_20261215_214317\` klasöründen): `marks.csv` (99 satır), `camera_moves.csv` (231 satır),
-`camera_paths.csv`. Yoksa `1 - Take a snapshot.bat` ile yeni snapshot da aynı dosyaları üretir.
+Üretim sonucu: beş demo (`tools/gen_m51.py`), kütüphane (`NMU_BACKSTAGE_LOCATION_LIBRARY.md`), `check.py` içinde backstage
+denetimleri (kamera gözü = native göz/hat, konum notları). Ayrıntı: §5.
 
 ## 2. Komut uyumluluğu (statik)
 
@@ -28,10 +29,10 @@ Yani komutlar backstage'de **çalışır**; bilinmeyen şey **nasıl göründük
 | Özellik | Backstage'de mekanizma | Backstage'e özgü risk | Durum |
 |---|---|---|---|
 | POS, FACE | Aynı mark tablosu yazımı | Koordinatlar mekâna ait olmalı (ring değerleri uygulanmaz); duvar/dekor içine konabilir | STATİK uyumlu; görünüm OYUN TESTİ GEREKİR |
-| CAM | Menü kamerası, x aynalı, 33° | Duvarın arkasına geçme riski: set geometrisi repoda yok. Güvenli bölge, mekânın **kendi çekimlerinin** göz noktalarından çıkarılacak | Koordinat gerekir (§1) |
+| CAM | Menü kamerası, x aynalı, 33° | Duvarın arkasına geçme riski: set geometrisi repoda yok. Güvenli bölge, mekânın **kendi çekimlerinin** göz noktalarından çıkarılacak | Koordinat geldi (EVIDENCE): özel CAM yalnız native göz/hat bölgesinde (B3) |
 | GLIDE, ORBIT | Aynı | ORBIT yarıçapı duvara çarpabilir; kapalı mekânlarda kullanma | OYUN TESTİ GEREKİR |
 | FOLLOW (kip 0/1) | Aynı | Kip 1 mekân koordinatı gerektirmez ama göz ofseti duvara girebilir | OYUN TESTİ GEREKİR |
-| WALK, XWALK, TURN | 4 / 12 birim/kare; oyunun kendi yürüme animasyonu | Çarpışma yok; yükseklik değişmez (R15): backstage zemin y değeri mark'lardan okunmalı | Koordinat gerekir |
+| WALK, XWALK, TURN | 4 / 12 birim/kare; oyunun kendi yürüme animasyonu | Çarpışma yok; yükseklik değişmez (R15): backstage zemin y değeri mark'lardan okunmalı | Koordinat geldi (EVIDENCE); görünüm OYUN TESTİ GEREKİR |
 | Native kapı girişi | `walk` + `door`: mark m → m+1, oyunun kapı çekimi (hall 55→56 çekim 77, 57→58 çekim 83; otopark 70→71 112, 72→73 114, 74→75 113) | Yalnız hall (2) ve otopark (3) | KAYNAK (derleyici); oyunda denenmedi (bu projede) |
 | Native kapı çıkışı | Yalnız otopark kapı 3 (74→75) "dışarı yürür" (BELGE) | Hall'da yok: WALK ile kapı mark'ına yürü, kamera kesmesiyle bitir | BELGE; OYUN TESTİ GEREKİR |
 | ANIM, MOVE | Animasyon dosyaları mekândan bağımsız | MOVE için 74 birim aralıklı açık zemin (R36) | STATİK uyumlu |
@@ -65,11 +66,22 @@ sonu başlatır: referans §2.4). Seçenekler: (a) sessizlik + yalnız konuşma;
 (mekanizma onaylı, **backstage'deki sesi bilinmiyor**). `{"wait": n}` her mekânda tepki 79'u (yuhalama) çalar:
 **backstage'de de yasak** (R28).
 
-## 4. Demo tasarım ilkeleri (M5.1)
+## 4. Demo tasarım ilkeleri (M5.1; uygulandı)
 
-1. Her demo bağımsız bir JSON; menü adı "NMU M51 T1 — HALLWAY" … "T5 — BOILER ROOM".
-2. Önce yerel mark ve yerel çekimler; özel CAM/WALK/POS yalnız §1'deki koordinatlarla ve her sayı mark/çekim verisine
-   dayanarak.
-3. Kapanış: mekâna özgü tek sabit CAM + ≥ 60 kare sessiz duraklama (K1–K3, R58). Ring kapanışı kopyalanmaz.
+1. Her demo bağımsız bir JSON; menü adları "NMU M51 T1 - HALLWAY" … "T5 - BOILER ROOM". Biri bozulursa diğerleri etkilenmez.
+2. Önce yerel mark/çekim; özel POS/WALK/CAM yalnız mekânın kendi mark'larına ve çekim gözlerine dayanır (kütüphane B2/B3).
+3. Kapanış: mekâna özgü tek sabit CAM (native göz), 120 kare sessiz duraklama (K1–K3, R58). Ring kapanışı kopyalanmadı.
 4. Güreşçi sayısı ≤ 4 (T6 ertelendi). Rol başına tek Superstar (R57). Maça `script` yok (R10).
-5. Fiziksel saldırı (T5): yalnız M4R2'de onaylı Stunner çifti (MOVE 4318/4319, bitiş 1), alan segment sonuna kadar adlandırılmaz (R45).
+5. Fiziksel saldırı (T5): yalnız M4R2'de onaylı Stunner çifti (MOVE 4318/4319, bitiş 1) ve ANIM 2171; alıcı bir daha adlandırılmaz (R45).
+
+## 5. Statik denetim sonucu (oyun testi DEĞİL)
+
+`python3 nmu-lab/directing/tools/check.py`: **293 OK, 0 FAIL.** Beş demo için: iki derleyici (`storyc.py` ve oyunun
+`arcade_stories.cpp`) aynı baytları üretir; bloklar tam; sahne `wait` yok; eklenti modeli = C host testi (iki güreşçi sırası);
+yürüyüşler/dönüşler hedefte biter; karakterler ≥ 100 birim; kafalar balon çizgisinin altında; kapanış standardı (K1–K7);
+backstage kamera bölgesi (her sabit göz native göz ≤ 2, ≤ 45 yakın veya hat üzerinde); M4R2, DX, M4.6 ve aşamalı demolar
+değişmedi; 93 mevcut hikâyede eklenti hiçbir şeyi değiştirmiyor; CROWD testi. Yumuşak notlar (rapor): T1'de Vince başlangıcı
+**DOĞRULANMAMIŞ** (0, 170); T1 çıkış noktası (−75, −450) oyunun kapı 2 hattında.
+
+Bilinmeyenler (oyun testiyle): duvar/dekor çakışması, kameranın dekor arkasına geçmesi, native kapı kamerasının aktöre yakınlığı,
+`CROWD 0` ve `{"music":"on"}` backstage sesi, `drink` animasyonu, Stunner düşüş alanı (T5), FOLLOW ofseti (T4).

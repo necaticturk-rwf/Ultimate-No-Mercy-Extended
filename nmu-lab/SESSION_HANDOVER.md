@@ -107,6 +107,24 @@ compiler or `story.c` changes cannot reach the user. A **separate add-on mod** c
 Read §2.1 (the F6 camera mod's matrix override, a proven hook), §2.2 (decomp facts: facing units, pair spacing) and §3
 (roadmap changes) before writing the add-on. Upstream `aki_modelimport` does not fit 0.87.0 (§2.5).
 
+**Milestone 5.1 (2026-12-19), JSON only; add-on 0.7.0 unchanged, no new ZIP: Native Backstage Production.** NMU asked to bring
+the game's five backstage sets (hall, locker room, boiler room, bar, parking lot) into the directing workflow: compatibility
+research, five short independent non-canon demos (T1 Hallway: Triple H + Vince; T2 Locker Room: Triple H, X-Pac, Road Dogg,
+Mr. Ass; T3 Bar: Bradshaw + Faarooq; T4 Parking Lot: Austin + Rock with FOLLOW; T5 Boiler Room: Mankind + Raven with the
+approved Stunner), `NMU_BACKSTAGE_LOCATION_LIBRARY.md`, no new add-on, no PR/merge, no M5.2, no T6, no 6–8 wrestlers. Work
+branch is NMU's `claude/peaceful-einstein-p3z5tg` (the harness named another branch; NMU's was used). The add-on is place-independent
+(source read), so the commands run backstage; the open question is how they look. Marks, doors and the native camera eyes came
+from NMU's re-uploaded Snapshot 1 CSVs (not redistributed; the 42 marks and 44 shots used are in
+`directing/data/backstage_geometry.json`, tiers EVIDENCE / INFERRED). `directing/tools/gen_m51.py` writes the five stories;
+`check.py` (293 OK, 0 FAIL) checks them (both compilers byte-equal, add-on model vs C host test with the real marks, endings,
+**backstage camera-region check**: every fixed eye is a native eye, near one, or on a native sight line). Read
+`directing/NMU_BACKSTAGE_LOCATION_LIBRARY.md` (per-place data, rules B1–B11, JSON examples, **nothing VERIFIED**) and
+`directing/M51_BACKSTAGE_COMPATIBILITY.md`. **Status: static only; NOT tested in the game; not complete until NMU approves.**
+Next step: NMU plays T1–T5 (instructions in `directing/README.md`) and reports; fix the story values (JSON/generator),
+then mark only what NMU approved as VERIFIED in the library. Known risks: Vince's start (0, 170) in the hall is an inferred
+floor; X-Pac/Road Dogg offsets are 35-unit extensions; walls/decor are unknowable statically; `CROWD 0` and `{"music":"on"}`
+backstage and the `drink` animation are untried; T4 FOLLOW offset and the door-3 exit; T5 Stunner fall area.
+
 **Milestone 4.5 Revision 1 (2026-12-18), add-on 0.6.1: diagnostic build.** NMU tested M4.5: all three demos went to
 a white screen and the game crashed (log: the add-on's note 60014 "before" the spawn, no 60024 "after"; the game
 thread stalled, memory grew ~15 MB per few seconds, then an access violation writing at 0x254D89F0000 under 5 exe frames).

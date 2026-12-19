@@ -45,6 +45,7 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | **M4.6 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): eklenti 0.7.0 (ön sürüm `nmu-directing-m4-6`, `22a8dfe`) + R1 demosu (`b35e949`) |
 | **Segment kapanışı kamera standardı (§4.2)** | Kalıcı kural; **M4.6 R1 testinde oyunda doğrulandı** (yolun başındaki güreşçi, tek sabit CAM, 60 kare) |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
+| **M5.1 — Native Backstage Production (JSON-only, eklenti 0.7.0 aynen; §2.10):** beş backstage mekânı (hall, locker room, boiler room, bar, parking lot) için mark/çekim verisi, beş demo T1–T5, `NMU_BACKSTAGE_LOCATION_LIBRARY.md` | **YALNIZ STATİK (2026-12-19): `check.py` 293 OK / 0 FAIL. Oyunda HİÇBİR ŞEY görülmedi; hiçbir backstage satırı VERIFIED değil.** NMU'nun oyun testi bekleniyor. M5.1, NMU oyunda onaylamadan tamamlanmış sayılmaz |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
@@ -1429,6 +1430,35 @@ bu kayıtta görüldü; kemer 2'nin gerçekten Intercontinental kemeri olduğunu
 - Durum: statik denetim geçti (`check.py`: kapanış standardı da). **Oyunda test edildi ve onaylandı (2026-12-19, kullanıcı:
   "testler başarılı"): Triple H ilk girişte, dört etiket doğru, kemersiz Holly, sabit kapanış çekimi, maç normal.**
 
+## 2.10 Backstage mekânları (M5.1; JSON-only, eklenti 0.7.0 aynen — OYUNDA DENENMEDİ)
+
+Eklenti mekâna bağlı değildir (mark tablosu, yürüyüş hedefi, menü kamerası; ring/stage denetimi yok: KAYNAK). Backstage'de
+M1–M4.6 komutları çalışır; bilinmeyen, duvarlara ve dekora göre nasıl göründükleridir. Ayrıntılı tablo ve kurallar:
+`NMU_BACKSTAGE_LOCATION_LIBRARY.md` (mekân başına mark, kapı, çekim gözü, güvenli konum/yol, ses, sınırlama, doğrulama
+durumu) ve `M51_BACKSTAGE_COMPATIBILITY.md` (komut uyumluluğu, statik sonuç).
+
+**Veri:** Snapshot 1 mark tablosu (EVIDENCE) → `data/backstage_geometry.json` (42 mark, 44 çekim gözü); tüm backstage zemini
+y = 0. Yön 0° = +z, 90° = +x (mark uzayı; kamera x'i aynalı, §3).
+
+**Üretim:** `tools/gen_m51.py` beş demoyu üretir (elle düzenlenmez): mark'lar ve kamera gözleri yalnız bu veriden; `look_height`
+yüzlerin kadrajda ve kafaların balon çizgisinin altında kalmasını çözer. `check.py` beş demoyu iki derleyiciyle, eklenti
+modeli ↔ C host testiyle (gerçek mark'lar `host_test.c` `M` satırıyla yüklenir), kapanış standardıyla ve **backstage kamera
+bölgesi** denetimiyle (her sabit göz: native göz ≤ 2, ≤ 45 yakın veya native göz→mark bakış hattında) sınar.
+
+**Backstage kuralları (B1–B11; tam metin kütüphane §1):** ring koordinatı/preset'i yok; konum = native mark, iki mark arası
+hat ya da ≤ 35 birim uzantı; kamera = native göz bölgesi; `{"wait"}` yasak (79); kapanış K1–K7 ama mekâna özgü sabit CAM, 120 kare;
+seyirci sesi zorunlu değil; `CROWD 0` / `{"music":"on"}` backstage'de bilinmiyor.
+
+**Native kapı:** mark'sız `walk` yalnız hall (55→56 çekim 77, 57→58 çekim 83) ve parking lot (70→71 çekim 112, 72→73 114, 74→75
+113) için; native çıkış yalnız parking kapı 3. `entrance` backstage'de yok.
+
+**Demolar (bağımsız, canon dışı, kadro ≤ 4):** T1 Hallway (Triple H, Vince), T2 Locker Room (Triple H, X-Pac, Road Dogg, Mr. Ass),
+T3 Bar (Bradshaw, Faarooq; `CROWD 0` düzey 14 ve `drink` denemesi), T4 Parking Lot (Austin, Rock; FOLLOW, native kapı 3 çıkışı),
+T5 Boiler Room (Mankind, Raven; Stunner MOVE 4318/4319, 2171, alıcı bir daha adlandırılmaz). T6 (beş kişi) ve 6–8 güreşçi yok.
+
+**Oyunda sınanacaklar:** duvar/dekor çakışması, kamera dekor arkasında mı, native kapı kamerası, Vince'in başlangıç zemini (T1),
+backstage'de müzik/uğultu davranışı ve sahne sonrası sızma, `drink` animasyonu, FOLLOW ofseti (T4), Stunner düşüş alanı (T5).
+
 ## 3. Koordinat sistemi
 
 - Birimler oyunun kendi birimleridir. **y yukarı.** Ring zemini **y = 90**. İplerin içi: |x| ve |z| **205'ten küçük**.
@@ -1690,6 +1720,9 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
 
 ### 7.6 Tam demolar
 
+- **M5.1 backstage demoları (eklenti 0.7.0 aynen, canon dışı, bağımsız; OYUNDA DENENMEDİ):** `nmu_m51_t1_hallway.json`
+  ("NMU M51 T1 - HALLWAY"), `nmu_m51_t2_locker_room.json` (T2), `nmu_m51_t3_bar.json` (T3), `nmu_m51_t4_parking_lot.json` (T4),
+  `nmu_m51_t5_boiler_room.json` (T5). `tools/gen_m51.py` üretir; §2.10, kütüphane §9 örnekler.
 - **M4.5 R1 tanı testleri** (R1'de yazıldı, R2'de değişmeden 0.6.2 ile oynanır; diyalogsuz, sabit geniş çekim; R1
   sonucu: T1, T2 geçti, T3 çöktü; R2 sırası T0, T3, T4, T5; beklenen log: `M45R1_ROOT_CAUSE.md` §8, §13): `nmu_m45r1_t1_four_native.json` (dört yerli, EXTRA yok), `nmu_m45r1_t2_extra_check.json`
   (DIAG 1 + EXTRA: yalnız denetim), `nmu_m45r1_t3_extra_hidden.json` (DIAG 2 + EXTRA: kurulur, gösterilmez),
