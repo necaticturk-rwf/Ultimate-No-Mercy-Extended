@@ -1,7 +1,7 @@
 # M4.5 Revision 1 — Çökme incelemesi (kök neden raporu)
 
 Ultimate No Mercy 0.87.0. NMU Directing 0.6.0 (M4.5, `fe45bf9`) → 0.6.1 (M4.5 Revision 1, tanı / diagnostic build) →
-0.6.2 (M4.5 Revision 2, tanı; T3 çökmesinin nedeni ve düzeltmesi: **§13**).
+0.6.2 (M4.5 Revision 2; T3 çökmesinin nedeni ve düzeltmesi: **§13**; oyun testi: T0, T3, T4, T5 geçti, **§14**).
 Dal: `claude/peaceful-einstein-p3z5tg`. Etiketler: KAYNAK (SOURCE VERIFIED), LOG (kullanıcının log/video kaydı),
 STATİK (simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR.
 
@@ -10,8 +10,10 @@ STATİK (simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR.
 | M4 Revision 2 (`ab2c9b0`, eklenti 0.5.0) | ONAYLANDI / OYUNDA DOĞRULANDI |
 | M4.5 (`fe45bf9`, eklenti 0.6.0) | OYUN TESTİNDE BAŞARISIZ (üç demo: beyaz ekran, çökme) |
 | M4.5 Revision 1 (eklenti 0.6.1, `6a08018`) | OYUNDA TEST EDİLDİ (2026-12-18): T0, T1, T2 GEÇTİ; **T3 BAŞARISIZ — çökme**; T4/T5 DENENMEDİ (§12) |
-| M4.5 Revision 2 (eklenti 0.6.2) | GELİŞTİRMEDE — neden bellek dökümünden bulundu (§13), düzeltme hazır, OYUNDA DENENMEDİ |
-| Genişletilmiş aktör kapasitesi (EXTRA, XWALK, 4–7) | DENEYSEL |
+| M4.5 Revision 2 (eklenti 0.6.2, `4c7bc7f`) | OYUNDA TEST EDİLDİ (2026-12-19): T0, T3, T4, T5 GEÇTİ (§14) |
+| Beş kişilik statik sahne (EXTRA ile yerleştirme) | OYUNDA DOĞRULANDI (R2, T5) |
+| Dinamik kullanım (XWALK, EXTRA −1, ANIM / MOVE / FOLLOW 4–7) | DENEYSEL — dinamik demo hazır, oyunda denenmedi |
+| 6–8 güreşçi | DENENMEDİ, hedef değil |
 | M5 ve sonrası | BEKLEMEDE |
 
 **Düzeltme:** M4.5 belgelerindeki "güvenli ayırma", "sızıntı yok", "temiz" gibi ifadeler yalnızca statik
@@ -336,10 +338,29 @@ gösterecek.
 | Exe zincirinin `skel_textures → keep_hand_pictures → copy_memory` olması | GÜÇLÜ OLASILIK (adres aralıkları; exe simge haritası yok) |
 | M4.5 aynı neden | KANIT (aynı döküm durumu, aynı hata adresi ve zincir) |
 | Duraklamanın çökme işleyicisinden gelmesi | OLASILIK |
-| Düzeltmeden sonra T3'ün geçmesi; T4/T5'te başka bir eksik hazırlık olmaması | OYUN TESTİ GEREKİR |
+| Düzeltmeden sonra T3'ün geçmesi; T4/T5'te başka bir eksik hazırlık olmaması | KANIT (R2 oyun testi, §14) |
 
 ### 13.7 Test sırası (R2)
 
 T0 (M4R2 demosu, gerilemeye karşı) → T3 → T4 → T5. T1 ve T2 R1'de geçti ve R2 onların kullandığı hiçbir şeyi
 değiştirmedi: tekrar gerekmez. İlk başarısız testte dur; `NoMercyRecompiled.log`, en yeni `crash_reports\crash_*.txt`
 ve mümkünse aynı adlı `_rdram.bin` gönderilir.
+
+## 14. R2 oyun testi (2026-12-19)
+
+**Kullanıcı raporu:** T0 GEÇTİ, T3 GEÇTİ, T4 GEÇTİ, T5 GEÇTİ. Kurulum çökmesi tekrarlanmadı; beş güreşçi aynı sahnede
+göründü (T4/T5 kayıtları gönderildi).
+
+**Log (LOG, `NoMercyRecompiled.log`):** eklenti yüklendi (canlı derleme); üç ek güreşçili sahnenin kontrol noktaları
+§2.8.10'daki beklenen sırayla, her biri bir kez:
+- T3: 45020, 45104, 45114, 45030, 45044, 45204, 45214, **45364, 45374, 45384** (adım 1b), 45224 … 45314, **45324**
+  (DIAG 2: kuruldu, gösterilmedi), kapanışta 45524, **45564, 45574**, 45534.
+- T4 ve T5: aynı kurulum, sonra 45334, 45344, 45354 (ilk poz, ilk çizilen kare), kapanışta 45504, 45524, 45564, 45574,
+  45534.
+- Ret ya da iptal satırı (4513x–4519x, 45394) yok; çökme raporu gönderilmedi.
+
+**Sonuç:** §13'teki neden (slot 4'ün boş el tamponları) doğrulandı: yalnız o hazırlık eklendi ve T3 artık çökmüyor;
+T4/T5'te başka bir eksik hazırlık görülmedi. **Beş kişilik statik sahne: OYUNDA DOĞRULANDI.** Dört aktör sınırı motorun
+temel bir sınırı değil, önyüzün slot hazırlığıydı (§13.4). Henüz doğrulanmayan: ek güreşçinin yürüyüşü, animasyonu, ikili
+hareketi, kamera takibi ve dinamik bir sahneden sonra maçın başlaması (dinamik demo, referans §2.8.11); 6–8 güreşçi.
+

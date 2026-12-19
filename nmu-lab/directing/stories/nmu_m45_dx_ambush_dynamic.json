@@ -1,0 +1,1290 @@
+{
+ "$comment": "NMU Directing M4.5 dynamic five-wrestler demo (add-on 0.6.2, revision 2), non-canon technical test: the D-Generation X ambush. Steve Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) are the scene's own; Mr. Ass is the add-on's extra wrestler 4 (EXTRA, Superstar 259). Austin's promo (shots from the front-left, the aisle out of the picture; Mr. Ass already waits in the aisle); Triple H's music cuts it off (MUSIC, MIX, crowd 2 s later); Austin turns to the aisle; Triple H and Mr. Ass in the aisle, Mr. Ass's own taunt (ANIM 4 18); both walk down together (Mr. Ass XWALK beside Triple H's WALK, the camera following Mr. Ass: FOLLOW 4); the apron cut, both climb in (ANIM 2122, Mr. Ass moved there by EXTRA -1); Mr. Ass circles Austin's left on a two-point XWALK while Triple H walks up; music out; face to face; X-Pac and Road Dogg climb in at the sides and walk up; Austin turns, surrounded (five on screen); Mr. Ass calls him (narrator bubble, ANIM 4 4 / 0), Austin turns to him, Mr. Ass steps in (XWALK) and gives him the Stunner (MOVE 4 0 4318 4319, both held), Mr. Ass up the game's way (ANIM 4 2171, chained); the final wide shot, Austin down, the four's own taunts once. Only animation files already seen in the game (2122, 4318/4319, 2171, scene 18 and 4). Silent pauses: raw 5Bnn0000; no scene wait. Without the add-on Mr. Ass isn't there and every block's step plays as written. The match after it is a normal match with no set result.",
+ "title": "NMU Directing M4.5: the D-Generation X ambush (five wrestlers, dynamic)",
+ "menu": "NMU M45 DX DYNAMIC",
+ "championship": "world",
+ "cast": {
+  "stv": [
+   "steve_austin",
+   "the_rock"
+  ],
+  "hhh": [
+   "triple_h",
+   "shawn_michaels"
+  ],
+  "xpc": [
+   "x_pac",
+   "kane"
+  ],
+  "rdd": [
+   "road_dogg",
+   "mankind"
+  ]
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "ring"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000F00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000259"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000760"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000291"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7D000244"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000240"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "who": "stv",
+     "camera": false,
+     "say": "You want to know what's on\nStone Cold's mind tonight?"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000141"
+    },
+    {
+     "raw": "7C000252"
+    },
+    {
+     "raw": "7D000169"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000250"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "stv",
+     "camera": false,
+     "say": "Nobody in this company can\nstop the Texas Rattlesnake!"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000900"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000B00"
+    },
+    {
+     "raw": "7C000160"
+    },
+    {
+     "raw": "7C000048"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000079"
+    },
+    {
+     "raw": "7C000080"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5B2D0000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7C000250"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000245"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B0A0000"
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 30,
+     "wait": true
+    },
+    {
+     "raw": "7E000500"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "7C000250"
+    },
+    {
+     "raw": "7C000330"
+    },
+    {
+     "raw": "7D000030"
+    },
+    {
+     "raw": "7C000140"
+    },
+    {
+     "raw": "7C000750"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "hhh",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000030"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000740"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "who": "hhh",
+     "camera": false,
+     "say": "Nobody, Austin? Then say hello\nto D-Generation X!"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000018"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B5A0000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000800"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000110"
+    },
+    {
+     "raw": "7C000340"
+    },
+    {
+     "raw": "7D000060"
+    },
+    {
+     "raw": "7C000128"
+    },
+    {
+     "raw": "5B0A0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E001001"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000420"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "hhh",
+     "do": "walk",
+     "mark": 9,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000030"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000420"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "raw": "5B060000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000260"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7D000040"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000232"
+    },
+    {
+     "raw": "7C000260"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "hhh",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000065"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000275"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000F00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000060"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000275"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C002122"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C002122"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B2D0000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000800"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000600"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "7C000230"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E001002"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000175"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000110"
+    },
+    {
+     "raw": "7D000130"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "who": "hhh",
+     "do": "walk",
+     "mark": 9,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000065"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000113"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "raw": "5B460000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000900"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000B00"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "wait": 15
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 30,
+     "wait": true
+    },
+    {
+     "raw": "7E000500"
+    },
+    {
+     "raw": "7C001001"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B500000"
+    },
+    {
+     "camera": "two",
+     "on": [
+      "hhh",
+      "stv"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000232"
+    },
+    {
+     "raw": "7C000265"
+    },
+    {
+     "raw": "7D000290"
+    },
+    {
+     "raw": "7C000032"
+    },
+    {
+     "raw": "7C000235"
+    },
+    {
+     "raw": "7C000056"
+    },
+    {
+     "who": "hhh",
+     "camera": false,
+     "say": "You're surrounded, Austin.\nYou've got nowhere to go."
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000197"
+    },
+    {
+     "raw": "7C000252"
+    },
+    {
+     "raw": "7C000072"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000250"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "stv",
+     "camera": false,
+     "say": "Then I'll go through\nevery last one of you."
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7D000260"
+    },
+    {
+     "raw": "7C000240"
+    },
+    {
+     "raw": "7C000240"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "xpc",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000275"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000002"
+    },
+    {
+     "raw": "7C002122"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B2D0000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000054"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7C000303"
+    },
+    {
+     "raw": "7D000240"
+    },
+    {
+     "raw": "7C000240"
+    },
+    {
+     "raw": "7C000113"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "rdd",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7D000275"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000113"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000003"
+    },
+    {
+     "raw": "7C002122"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B2D0000"
+    },
+    {
+     "camera": "wide"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000300"
+    },
+    {
+     "raw": "7D000700"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000205"
+    },
+    {
+     "raw": "7C000020"
+    },
+    {
+     "who": "xpc",
+     "do": "walk",
+     "mark": 50,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000130"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "who": "xpc",
+     "do": "stand"
+    },
+    {
+     "who": "rdd",
+     "do": "walk",
+     "mark": 96,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7D000065"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000113"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "who": "rdd",
+     "do": "stand"
+    },
+    {
+     "raw": "5B0A0000"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "wait": 15
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 30,
+     "wait": true
+    },
+    {
+     "raw": "7E000500"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B2D0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "camera": false,
+     "say": "Mr. Ass: Hey, Austin!\nOver here!"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "wait": 15
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 30,
+     "wait": true
+    },
+    {
+     "raw": "7E000500"
+    },
+    {
+     "raw": "7C001004"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "camera": "wide"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000020"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "raw": "7D000520"
+    },
+    {
+     "raw": "7D000025"
+    },
+    {
+     "raw": "7C000215"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E001001"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000074"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "raw": "5B280000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000D00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C004318"
+    },
+    {
+     "raw": "7C004319"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000085"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000087"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000080"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C002171"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "5B8C0000"
+    },
+    {
+     "camera": "wide"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000300"
+    },
+    {
+     "raw": "7D000700"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000205"
+    },
+    {
+     "raw": "7C000020"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000082"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000018"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000002"
+    },
+    {
+     "raw": "7C000018"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000003"
+    },
+    {
+     "raw": "7C000018"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000020"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C000018"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000079"
+    },
+    {
+     "raw": "7C000070"
+    },
+    {
+     "raw": "7C000015"
+    },
+    {
+     "raw": "5B960000"
+    },
+    {
+     "raw": "5B3C0000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "stv",
+      "big_show"
+     ]
+    ]
+   },
+   "requirement": "Dynamic demo finished. The match is a\nnormal match; you can quit it."
+  }
+ }
+}

@@ -1,9 +1,9 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.6.2, M4.5 Revision 2 — tanı paketi**) için: komutlar (M1: POS, FACE, CAM; M2:
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.6.2, M4.5 Revision 2 — beş kişilik statik sahne oyunda doğrulandı**) için: komutlar (M1: POS, FACE, CAM; M2:
 WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX; M4: ANIM, MOVE, BELT; M4R2: ANIM'in yeni değerleri ve
-BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8: DENEYSEL, M4.5 oyunda çöktü,
-R2 tanı aşamasında; R1: DIAG**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
+BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8: beş kişilik statik sahne R2'de oyunda
+doğrulandı; dinamik kullanım ve 6–8 DENEYSEL; R1: DIAG**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
 tarifleri (§2.7)**, seyirci sesi kataloğu (§2.6), giriş ve yayın kuralları,
 koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici animasyon kuralları ve çalışan
 JSON örnekleri. **Yeni bir segment bu dosya ve §7'deki örneklerle doğrudan JSON olarak yazılabilir.** Kaynak kod, JSON ve
@@ -32,7 +32,9 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | M4R2: Austin'in kalkışı için ANIM `2171` (0x2F8B, oyunun "kendi hareketinden sonra toparlanma" dosyası) | KAYNAK (durum 78, lifted.cpp:251054). **M4R2 onayıyla oyunda kabul edildi** |
 | **M4.5 (eklenti 0.6.0):** ek güreşçiler 4–7 (EXTRA, XWALK; §2.8) | **OYUN TESTİNDE BAŞARISIZ** (2026-12-18): üç demo da beyaz ekranda kaldı, oyun çöktü (erişim ihlali). Çökme beşinci güreşçinin kurulumunun içinde (`M45R1_ROOT_CAUSE.md`). 0.6.0 belgelerindeki "güvenli", "sızıntı yok", "çökmez" ifadeleri yalnız statik simülasyondu: **doğrulanmamış** |
 | **M4.5 Revision 1 (eklenti 0.6.1, tanı paketi):** ek güreşçinin kare kare kurulumu, kontrol noktası logu, DIAG (§2.8.3, §2.8.10) | **Oyunda test edildi (2026-12-18):** T0, T1, T2 GEÇTİ; **T3 ÇÖKTÜ** (`build_slot_model(4, 0, 0)` içinde, oyun belleğinde 0 adresine yazma; M4.5 ile aynı yol); T4/T5 denenmedi (`M45R1_ROOT_CAUSE.md` §12). Ek güreşçiler DENEYSEL; üretimde kullanma |
-| **M4.5 Revision 2 (eklenti 0.6.2, tanı paketi):** ek slotun el tamponlarının kurulumdan önce hazırlanması, kontrolü ve bırakılması (§2.8.3, §2.8.10) | **GELİŞTİRMEDE, oyunda denenmedi.** T3 çökmesinin nedeni çökme dökümünden bulundu: `keep_hand_pictures(4)` slot 4'ün boş el tablosu yüzünden 0 adresine 0x200 bayt kopyaladı (`M45R1_ROOT_CAUSE.md` §13). Statik denetim ve simülasyon geçti; bu, oyunda çökmeyeceğini göstermez |
+| **M4.5 Revision 2 (eklenti 0.6.2):** ek slotun el tamponlarının kurulumdan önce hazırlanması, kontrolü ve bırakılması (§2.8.3, §2.8.10) | **Oyunda test edildi (2026-12-19, kullanıcı raporu ve log):** T0, T3, T4, T5 **GEÇTİ**. Kurulum çökmesi tekrarlanmadı, beş güreşçi aynı sahnede göründü. Log: üç testin kontrol noktası dizisi beklenenle birebir aynı, bırakma satırları tam (45524 → 45564 → 45574 → 45534), çökme raporu yok. T3 çökmesinin nedeni (`keep_hand_pictures(4)`, boş el tablosu, `M45R1_ROOT_CAUSE.md` §13) düzeltmeyle ortadan kalktı. **Beş kişilik statik sahne (EXTRA ile yerleştirme): IN-GAME VERIFIED** |
+| M4.5 dinamik kullanım: ek güreşçinin yürüyüşü ve dönüşü (XWALK), EXTRA −1, ANIM / MOVE / FOLLOW 4–7, ek güreşçili sahneden sonra maç | **Oyunda doğrulanmadı.** Dinamik demo (`nmu_m45_dx_ambush_dynamic.json`, §2.8.11) bunu sınar; statik denetim ve simülasyon geçti |
+| 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
@@ -829,12 +831,14 @@ son karede kalır, **beyaz kapanışta da** (0.5.0). Hareket alanı için MOVE b
 10'un ikincisi. Bitiş −n ile geri verilen güreşçi sahnenin kendi animasyonuna (son `do`, ör. `stand`) döner ve kapanışta
 o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi başlar.
 
-## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R2: eklenti 0.6.2 — DENEYSEL)
+## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R2: eklenti 0.6.2 — beş kişilik statik sahne oyunda doğrulandı)
 
-**Durum: M4.5 (0.6.0) oyunda çöktü (üç demo: beyaz ekran, erişim ihlali). R1 (0.6.1) oyunda: T0–T2 geçti, T3 çöktü
-(ek güreşçinin model slotu kurulurken: slot 4'ün el tamponları boştu, `M45R1_ROOT_CAUSE.md` §13). R2 (0.6.2): o
-tamponları hazırlar; oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1_ROOT_CAUSE.md`; ilk araştırma:
-`M45_ACTOR_CAPACITY_REPORT.md`. Bu bölümdeki komut biçimleri geçerli; çalıştıkları oyunda henüz görülmedi.
+**Durum: M4.5 (0.6.0) oyunda çöktü. R1 (0.6.1): T0–T2 geçti, T3 çöktü (slot 4'ün el tamponları boştu,
+`M45R1_ROOT_CAUSE.md` §13). R2 (0.6.2, 2026-12-19): T0, T3, T4, T5 oyunda GEÇTİ: beş güreşçi aynı sahnede, sabit
+yerlerinde. Beş kişilik statik sahne IN-GAME VERIFIED. Ek güreşçinin yürüyüşü, animasyonu, ikili hareketi ve kamera
+takibi henüz oyunda görülmedi (dinamik demo, §2.8.11); 6–8 hiç denenmedi.** Üretimde yalnız statik yerleşimi (EXTRA ile
+koyma, sabit kalma) kullan; dinamik komutları demo onaylanana kadar deneysel say. İnceleme: `M45R1_ROOT_CAUSE.md`; ilk
+araştırma: `M45_ACTOR_CAPACITY_REPORT.md`.
 
 ### 2.8.1 Kapasite ve slotlar
 
@@ -884,7 +888,7 @@ tamponları hazırlar; oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1
 | Oyunun adımları: `who` + `do`, `camera` + `on`, `say` + `who`, `entrance` | **Hayır** | Derleyici ve önyüz 0–3 |
 | Konuşma | Anlatıcı balonu (`say`, `who` yok) + `ANIM ek 4 0` (konuşma), sonra `ANIM ek 0 0` | Balonda adı satırın içinde yaz |
 
-### 2.8.3 Yaşam döngüsü ve temizlik (R1; KAYNAK + statik simülasyon, oyunda doğrulanmadı)
+### 2.8.3 Yaşam döngüsü ve temizlik (R1/R2; KAYNAK + statik simülasyon; R2 log'unda T3–T5'te bu sırayla çalıştı)
 
 - **Kurulum (R1):** EXTRA kuyruğa alınır. Sahne en az 2 kare çalıştıktan ve dört güreşçinin her biri yüklendikten
   sonra (yükleme geri sayımı 0, yüklenen = istenen, karenin yükleme kilidi 0x800F6364 boş) her karede **tek** adım:
@@ -947,7 +951,8 @@ tamponları hazırlar; oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1
   4513x–4517x (§2.8.10). Ön kontroller çökmeyi önlemeyi amaçlar; önlediği oyunda gösterilmedi.
 - **Kemer yok**, oyunun `entrance` girişi yok, kendi balonu yok (anlatıcı balonu).
 - Sahnenin `"wait"` ve yürüyüş beklemeleri ek güreşçiyi beklemez: süreyi `5Bnn0000` ile ver.
-- Sahne sonrası maç normal yüklenmeli (model bırakılır); **oyunda denenecek**.
+- Sahne sonrası: R2'nin T3–T5'inde model sahne kararırken bırakıldı (log 45524 → 45534) ve testler geçti. Dinamik bir
+  sahneden (yürüyüş, animasyon, ikili hareket) sonra maçın başlaması **dinamik demoda doğrulanacak**.
 
 ### 2.8.7 Başarısız ya da reddedilen yollar
 
@@ -961,7 +966,7 @@ tamponları hazırlar; oyunda denenmedi. Üretimde kullanma.** İnceleme: `M45R1
   dizilere dokunanlar (`set_actor_belt`, `set_match_object_model`) hariç, aynı sırayla kendisi yapar.
 - Tek karede maç kurucusu (`build_slot_model(slot, id, kostüm)`, 0.6.0): **oyunda çöktü** (M4.5 testi).
 
-### 2.8.8 Kopyalanabilir beş kişilik başlangıç (Demo A'dan; T5 aynı dizilişi kullanır — oyunda doğrulanmadı)
+### 2.8.8 Kopyalanabilir beş kişilik başlangıç (Demo A'dan; T5 aynı dizilişi kullanır — R2'de oyunda doğrulandı)
 
 ```json
 {"place": "ring"},
@@ -1017,8 +1022,9 @@ Stunner dosyaları 4318/4319, son karede kal. (Demo C'de araya Austin'in TURN'ü
 - Her `place` adımından sonra ek güreşçiyi EXTRA −1 ile yeniden koy (place onu gizler).
 - XWALK'tan sonra süre kadar `5Bnn0000` (mesafe/4 kare + ~20).
 - Sınırlar: en çok 8; kemer yok; kapanışın son ~4 karesinde görünmez. Oyunda doğrulanana kadar 6–8 kullanma.
-- Doğrulama durumu: **M4.5 oyunda çöktü; R1'de T3 çöktü; R2 tanı aşamasında. Studio'ya ek güreşçi üretimini T5 oyunda onaylanana
-  kadar ekleme.**
+- Doğrulama durumu: **R2'de T5 oyunda geçti: Studio statik ek güreşçi (EXTRA ile yerleştirme, sabit duruş, CAM ile
+  beş kişilik çekim) üretebilir.** Dinamik bloklar (XWALK, EXTRA −1, ANIM / MOVE / FOLLOW 4–7) dinamik demo oyunda
+  onaylanana kadar deneysel; 6–8 üretme.
 
 ### 2.8.10 Kontrol noktaları (R1/R2 log satırları)
 
@@ -1049,6 +1055,45 @@ güreşçi (4–7; sahne için 0). F / L: o anda oyun yığınının boş belle�
 **"Önce" satırı (çift) var, "sonra" satırı (tek) yoksa çökme o çağrının içindedir.** T5'in beklenen dizisi (R2): 45020,
 45104, 45114, 45030, 45044, 45204, 45214, 45364, 45374, 45384, 45224 … 45314, 45334, 45344, 45354, (kapanışta) 45504,
 45524, 45564, 45574, 45534. T3'te 45314'ten sonra 45324 (DIAG 2: gösterilmedi), kapanışta 45524, 45564, 45574, 45534.
+
+### 2.8.11 Dinamik beş kişilik demo (R2 sonrası; yalnız JSON, eklenti 0.6.2 aynen)
+
+`stories/nmu_m45_dx_ambush_dynamic.json` (menüde "NMU M45 DX DYNAMIC", canon dışı teknik test): D-Generation X
+pususu. Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) sahnenin kendi güreşçileri; Mr. Ass ek güreşçi 4 (EXTRA,
+Superstar 259). **Yeni komut yok; yalnız R2'de var olan bloklar.** Statik denetim (iki derleyici, simülasyon) geçti;
+**oyunda denenmedi**.
+
+| Sıra | Ne olur | Sınanan |
+|---|---|---|
+| 1 | Austin ringde iki replik promo; çekimler önden-soldan (koridor kadrajın dışında). Mr. Ass sahne başından beri koridorda bekler | EXTRA (sahne başında kurulum) |
+| 2 | Triple H'nin müziği promoyu keser (MUSIC 1, MIX 160/48, 2 sn sonra CROWD 79); Austin koridora döner (TURN) | M3/M3.1 yolları |
+| 3 | Koridorda Triple H ve Mr. Ass; Triple H'nin repliği, Mr. Ass'in kendi tauntı | ANIM 4 18 (bitiş −1) |
+| 4 | İkisi birlikte koridordan yürür; kamera Mr. Ass'i takip eder | XWALK (Triple H'nin WALK'u ile aynı anda), FOLLOW 4 |
+| 5 | Apron kesmesi: ikisi ringe tırmanır | EXTRA −1 (kesmede yeniden yerleştirme), ANIM 4 2122 bitiş −1 |
+| 6 | Mr. Ass iki noktalı rotayla Austin'in solundan dolaşır, Triple H yürür; kamera Mr. Ass'i izler; müzik kısılır | çok noktalı XWALK, son yön 1000, FOLLOW 4 |
+| 7 | Triple H ve Austin yüz yüze (ikili ve yakın çekim) | M1/M2 kuralları |
+| 8 | X-Pac (sağ apron) ve Road Dogg (sol apron) tırmanır; geniş çekimde Austin'in arkasından yaklaşırlar; Austin döner: beş kişi ekranda | beş kişi aynı anda, CAM |
+| 9 | Mr. Ass seslenir (anlatıcı balonu + ANIM 4 4, sonra 4 0); Austin ona döner (TURN 1004); Mr. Ass içeri adım atar | yön 1004, XWALK |
+| 10 | Stunner: MOVE 4 → 0 (4318/4319, ikisi de son karede); Mr. Ass 2171 ile kalkar (zincir); Austin yerde kalır | MOVE'da ek güreşçi saldıran, ANIM 4 2171 |
+| 11 | Son geniş çekim: Austin yerde, dördü kendi tauntını bir kez yapar; kapanış; ardından sıradan bir maç (sonuç yazılmadı) | ANIM 18, kapanışta temizlik, maçın başlaması |
+
+- **Yalnız oyunda daha önce görülen animasyon dosyaları:** 2122 (M4R), 4318/4319 (M4, M4R2), 2171 (M4R2), sahne
+  animasyonları 18 ve 4 (M4R2). Yumruk ve tekme dosyaları (5044, 5031, 6867) oyunda hiç görülmedi: kullanılmadı.
+- **Tek `place`:** bir `place` adımı ek güreşçiyi gizler. Demo baştan sona `place ring`'dedir.
+- **Sahnenin güreşçisi, bir adım onu adlandırana kadar ekranda değildir** (`on_screen`: sahnenin ekran maskesi, KAYNAK).
+  Triple H, X-Pac ve Road Dogg bu yüzden saklanmadan, ilk göründükleri yerde (koridor, apronlar) adlandırılır. Ek
+  güreşçi EXTRA'dan sonra hep ekrandadır: onu kadraj dışında bekletmek gerekir (burada koridorda, promo çekimleri ondan
+  uzağa bakar).
+- **Aynı anda yürüyüş:** sahnenin güreşçileri tek tek yürür (R16); ek güreşçinin XWALK'u beklemesizdir, sahnenin bir
+  yürüyüşüyle aynı anda sürer (4. ve 6. adımlar).
+- **Tırmanıştan sonra yürüyüş hedefleri** apron çizgisinden en az 145 birim içeride (|z| ≤ 130 ya da |x| ≤ 130): tırmanışın
+  bitirdiği yer ölçülmedi; hedef böylece her durumda ileride kalır (geri dönüp yürüme olmaz).
+- **Kontrol listesi (oyunda):** beş kişi aynı anda ve düzgün görünüyor mu; Mr. Ass koridorda ve ringde yürüyor, köşede
+  dönüyor, Austin'e dönük duruyor mu; kamera onu takip ediyor mu; tırmanış, taunt, Stunner ve 2171 ek güreşçide oynuyor
+  mu; Stunner'da gövdeler hizalı ve iç içe değil mi; kimse kimsenin içinden geçiyor mu; kapanışta Mr. Ass kayboluyor mu
+  (son ~4 kare, §2.8.6); maç başlıyor mu. Log: `45534` satırı (bırakıldı) ve çökme raporu yokluğu.
+- **Bilinen sınırlar:** Mr. Ass'in kendi tauntının uzunluğu ölçülmedi; uzunsa koridor yürüyüşü onu keser (XWALK bir
+  ANIM'i bitirir). Ek güreşçinin müziği (MUSIC 4–7), kemeri (yok) ve 6–8 kullanılmadı.
 
 ## 3. Koordinat sistemi
 
@@ -1274,7 +1319,9 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
   (DIAG 1 + EXTRA: yalnız denetim), `nmu_m45r1_t3_extra_hidden.json` (DIAG 2 + EXTRA: kurulur, gösterilmez),
   `nmu_m45r1_t4_one_plus_extra.json` (Austin + Mr. Ass), `nmu_m45r1_t5_five_static.json` (Demo A'nın beş kişilik
   dizilişi, ~10 sn, hareketsiz).
-- **M4.5 demoları — BEKLEMEDE** (`stories/on_hold/`, kurulmaz; 0.6.0 ile oyunda çöktü; T5 onaylanmadan dönülmez):
+- **M4.5 dinamik demo** (R2 sonrası, yalnız JSON, oyunda denenmedi): `nmu-lab/directing/stories/nmu_m45_dx_ambush_dynamic.json`
+  ("NMU M45 DX DYNAMIC"), §2.8.11. Demo C'nin fikrinden; yalnız oyunda görülmüş dosyalarla yeniden yazıldı.
+- **M4.5 demoları — BEKLEMEDE** (`stories/on_hold/`, kurulmaz; 0.6.0 ile oyunda çöktü; yerlerini dinamik demo aldı):
   - `nmu-lab/directing/stories/on_hold/nmu_m45_a_visibility.json` ("NMU M45 A FIVE VISIBLE"): beş kişi bir çemberde (Austin
     ortada; Mr. Ass EXTRA 4), önden ve yandan geniş çekim, her birinin ayrı yönü (FACE ve EXTRA −1), sonra hepsi Austin'e.
   - `nmu_m45_b_directing.json` ("NMU M45 B FIVE DIRECTED"): bir yayda beş kişi; sırayla her biri: orta çekim, kesmede
@@ -1308,7 +1355,7 @@ Aynı anda birden çok yürüyüş; yükseklik değişen yollar (zemin → apron
 yok, §2.3); kesintisiz sahne → rampa → ring yürüyüşü; köşeye çıkma ve köşede taunt (yatay kayma ve yükseklik, §2.5); oyunun
 girişinde isim etiketini kapatma ve yönetilen girişte etiket (etiket oyunun giriş kodunda, §2.3); tema
 dosyasının ses düzeyi; seyirci tepkilerinin kesin türleri (yalnız 79 kesin, §2.6); oyunun kendi girişinde özel kamera;
-4'ten fazla kişi (M4.5'te ek güreşçiler 4–7: §2.8, DENEYSEL — oyunda çöktü, R1 tanı aşamasında; onlara kemer,
-oyunun girişi ve kendi balonu yok); yeni mekânlar; yeni animasyon dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer
+4'ten fazla kişinin dinamik kullanımı ve 6–8 (M4.5: beş kişilik statik sahne R2'de oyunda doğrulandı, §2.8; ek
+güreşçiye kemer, oyunun girişi ve kendi balonu yok); yeni mekânlar; yeni animasyon dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer
 objeler (güvenli bir obje kataloğu testiyle), Chokeslam gibi dosyası bilinmeyen hareketler. Duygusal tepki animasyonları
 (şaşırma, öfke, alay, alkış) sonraki bir milestone'da. Yol haritası: `nmu-lab/RESEARCH_REPORT.md` §7.

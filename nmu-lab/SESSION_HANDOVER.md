@@ -131,6 +131,25 @@ in the front end: one-time per-slot init only for $gp slots, six-engine count �
 (M45R1_ROOT_CAUSE.md §12). Next: the crash-time dump crash_20261218_233249_rdram.bin (slot 4's arrays, the N64 stack:
 which sub-call), else an R2 split diagnostic (T0 + T3). M4.5 R2: IN DEVELOPMENT; M5 ON HOLD.
 
+**M4.5 R2 in the game and the dynamic demo (2026-12-19).** NMU tested R2 (0.6.2, `4c7bc7f`): T0, T3, T4, T5 passed;
+the log's checkpoints match the expected sequences exactly (step 1b 45364/45374/45384, release 45524 → 45564 → 45574 →
+45534), no reject lines, no crash. Static five-wrestler scenes are IN-GAME VERIFIED (M45R1_ROOT_CAUSE §14). Then, JSON
+only (add-on unchanged, no new package, commit `[skip ci]` so the verified R2 release is not rebuilt):
+`directing/stories/nmu_m45_dx_ambush_dynamic.json` ("NMU M45 DX DYNAMIC", non-canon), one `place ring`: Austin's promo
+(shots from the front-left, the aisle out of frame; Mr. Ass, EXTRA 4, waits in the aisle from the start), Triple H's music
+(MUSIC 1, MIX 160/48, CROWD 79 at 60), Triple H and Mr. Ass in the aisle, Mr. Ass's own taunt (ANIM 4 18 −1), both walk
+down together (XWALK beside Triple H's WALK, FOLLOW 4), apron cut (EXTRA −1), both climb in (ANIM 2122 −1), Mr. Ass's
+two-point XWALK around Austin's left (FOLLOW 4), music out, face to face, X-Pac (right apron) and Road Dogg (left apron)
+climb in and walk up, Austin turns (five on screen), Mr. Ass speaks (narrator bubble + ANIM 4 4 / 0), Austin TURN 1004,
+Mr. Ass steps in (XWALK) and gives the Stunner (MOVE 4 0 4318 4319 1), ANIM 4 2171 chained, final wide with the four's
+taunts (ANIM 18 −1). Only animation files already seen in the game. Facts used: a scene wrestler is not on screen until a
+step names him (`on_screen` = the scene's screen mask), so no hiding is needed; the extra is always on screen after EXTRA,
+so the promo shots look away from the aisle (checked with a frustum script in scratch); walk targets after a climb are
+≥145 units inside the apron line (the climb's end point is not measured). check.py: the demo is test 6 (CP_WANT[6] =
+CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now names its first frame and wrestler.
+Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo NOT TESTED; M4.5 not closed until NMU approves it;
+6–8 not tested; M5 ON HOLD.
+
 **Milestone 4.5 Revision 2 (2026-12-19), add-on 0.6.2: diagnostic build.** The user sent both crash-time dumps (R1 T3
 and M4.5; 58,720,256 bytes: RDRAM 0x80000000–0x807FFFFF then 0x81000000–0x84000000; words host order, bytes a^3,
 halves a^2; never commit them). Slot 4 in both: 28 bones with draw objects, mesh pool filled, record and parts with

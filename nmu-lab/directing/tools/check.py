@@ -48,7 +48,8 @@ import storylib  # noqa: E402
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
 STAGED = [(os.path.join(DIR, "stories", n), t) for n, t in   # (M4.5 revision 1) the staged diagnostic tests 1-5
           (("nmu_m45r1_t1_four_native.json", 1), ("nmu_m45r1_t2_extra_check.json", 2), ("nmu_m45r1_t3_extra_hidden.json", 3),
-           ("nmu_m45r1_t4_one_plus_extra.json", 4), ("nmu_m45r1_t5_five_static.json", 5))]
+           ("nmu_m45r1_t4_one_plus_extra.json", 4), ("nmu_m45r1_t5_five_static.json", 5),
+           ("nmu_m45_dx_ambush_dynamic.json", 6))]   # (after R2's tests passed in the game) 6: the dynamic five-wrestler demo
 CROWD_TEST = os.path.join(DIR, "stories", "nmu_m4_crowd_test.json")
 FILES = (1737, 9458)                             # ANIM / MOVE: animation files 10000 + value, 0x2DD9-0x4C02
 SCENE_ANIMS = (1, 60)                            # (M4 revision 2) ANIM: the scene's own animation values
@@ -476,7 +477,7 @@ def frame_checks(ws, flags, trace):
         if pr:
             at = min([f for f, s in ov_on.items() if pr <= s] or [0])
             pairs[pr] = min(pairs.get(pr, at), at) - 120
-    worst_gap, back = 1e9, 0
+    worst_gap, back, back_at = 1e9, 0, None
     for a in range(N_ACTORS):
         prev = None
         for fr in frames:
@@ -492,9 +493,11 @@ def frame_checks(ws, flags, trace):
                     fails.append("frame %d: wrestler %d jumped %.0f units" % (fr, a, d))
                 elif d > 0.5 and apart(angle_units(dx, dz), s[3]) > 0x2AA:
                     back += 1
+                    back_at = back_at or (fr, a)
             prev = s
     if back:
-        fails.append("%d frame(s) with a step more than 60 degrees off the way the wrestler faces" % back)
+        fails.append("%d frame(s) with a step more than 60 degrees off the way the wrestler faces (first: frame %d, "
+                     "wrestler %d)" % ((back,) + back_at))
     for fr in frames:
         ks = sorted(F[fr])
         for i in range(len(ks)):
@@ -916,7 +919,7 @@ CP_WANT = {
     3: [(1, 0), (2, 0), (5, 2), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(32, 4)] + CP_FREED,
     4: [(1, 0), (2, 0), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(33, 4), (34, 4), (35, 4), (50, 4)] + CP_FREED,
 }
-CP_WANT[5] = CP_WANT[4]
+CP_WANT[5] = CP_WANT[6] = CP_WANT[4]   # (6: one extra wrestler built once; EXTRA -1 and XWALK log nothing)
 GAME_CALLS = ("XHANDS", "XBUILD", "XLOOKS", "XMOVES", "XSTEP")
 
 
@@ -948,7 +951,7 @@ def m45_checks(ws, trace, test):
     at = {c: f for f, c, s in heaps}
     if test in (1, 2, 3) and xf:
         fails.append("wrestler 4 posed (%d frames), expected never" % len(xf))
-    if test in (4, 5) and 33 in at and 50 in at:
+    if test in (4, 5, 6) and 33 in at and 50 in at:
         gaps = [k for k in range(at[33], at[50]) if k not in xf]
         if gaps:
             fails.append("wrestler 4 not posed at frame(s) %s" % gaps[:5])
@@ -963,7 +966,7 @@ def m45_checks(ws, trace, test):
         if g.startswith("F "):
             per.setdefault(int(g.split()[1]), set()).add(int(g.split()[2]))
     most = max([len(x) for x in per.values()] or [0])
-    if test in (4, 5):
+    if test in (4, 5, 6):
         need = 2 if test == 4 else 5
         if most < need:
             fails.append("at most %d wrestlers on screen together, not %d" % (most, need))
@@ -1037,7 +1040,9 @@ def demo_checks(path, test, exe, roster, host, out, res, lines):
                     1: "no extra wrestler, no build call", 2: "the EXTRA checked only, no build call",
                     3: "his build a game call a frame, only once the scene's four are loaded, never shown or posed",
                     4: "his build a game call a frame once the four are loaded, then posed every frame; two on screen",
-                    5: "his build a game call a frame once the four are loaded, then posed every frame; five on screen"}[test],
+                    5: "his build a game call a frame once the four are loaded, then posed every frame; five on screen",
+                    6: "the dynamic demo: his build a game call a frame once the four are loaded, then posed every frame "
+                       "while he walks, climbs and moves; five on screen"}[test],
                     "" if not xfails else ": " + "; ".join(xfails)))
             lines.extend("      " + n for n in xnotes)
         got = got or tr
