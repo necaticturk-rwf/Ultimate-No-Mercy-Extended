@@ -1,0 +1,343 @@
+{
+ "$comment": "NMU Directing M5.1 (add-on 0.7.0, unchanged), non-canon, T4 the parking lot. Built by tools/gen_m51.py from the backstage sets' own marks and camera eyes (data/backstage_geometry.json, Snapshot 1). STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.1 T4: the parking lot (Steve Austin, The Rock)",
+ "menu": "NMU M51 T4 - PARKING LOT",
+ "championship": "world",
+ "cast": {
+  "rck": "the_rock",
+  "stv": "steve_austin"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "parking lot"
+    },
+    {
+     "who": "rck",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "who": "stv",
+     "do": "stand",
+     "at": 5
+    },
+    {
+     "raw": "5B0A0000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "rck"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000116"
+    },
+    {
+     "raw": "7C000188"
+    },
+    {
+     "raw": "7D000267"
+    },
+    {
+     "raw": "7C000030"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "5B5A0000"
+    },
+    {
+     "camera": "close",
+     "on": "stv"
+    },
+    {
+     "raw": "7E000800"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7C000114"
+    },
+    {
+     "raw": "7D000127"
+    },
+    {
+     "raw": "7C000165"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 70,
+     "wait": true,
+     "camera": false
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000090"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "raw": "7C000109"
+    },
+    {
+     "raw": "7D000200"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "who": "stv",
+     "say": "You have got a lot of nerve showing up here.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rck"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000109"
+    },
+    {
+     "raw": "7D000200"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000168"
+    },
+    {
+     "raw": "7D000122"
+    },
+    {
+     "who": "rck",
+     "say": "You do not own this parking lot.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "stv"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "raw": "7C000109"
+    },
+    {
+     "raw": "7D000200"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "who": "stv",
+     "say": "Maybe not. But I own what happens in it.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rck"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000109"
+    },
+    {
+     "raw": "7D000200"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000168"
+    },
+    {
+     "raw": "7D000122"
+    },
+    {
+     "who": "rck",
+     "say": "Then we will see who walks out first.",
+     "camera": false
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "who": "rck",
+     "do": "stand"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "who": "stv",
+     "do": "walk",
+     "mark": 74,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7D000300"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000270"
+    },
+    {
+     "who": "stv",
+     "do": "stand"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rck"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000093"
+    },
+    {
+     "raw": "7C000122"
+    },
+    {
+     "raw": "7C000077"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "7C000160"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "5B780000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Parking lot test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

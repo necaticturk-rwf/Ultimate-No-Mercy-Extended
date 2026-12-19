@@ -482,18 +482,21 @@ s32 func_80027884(s32 h, s32 v) {
     return n;
 }
 
+/* The game's marks as the test holds them: made-up ones (1000 + m ...) unless an "M" line gives a mark its real values
+ * (M5.1: the backstage sets' marks, so that native placements and walks have real places). */
+static s16 stock_v[N_MARKS][4];
+static void set_stock(u32 m, s16 x, s16 y, s16 z, u16 f) {
+    stock_v[m][0] = x; stock_v[m][1] = y; stock_v[m][2] = z; stock_v[m][3] = (s16)f;
+    MEM(s16, MARKS + 8u * m) = x; MEM(s16, MARKS + 8u * m + 2u) = y; MEM(s16, MARKS + 8u * m + 4u) = z;
+    MEM(u16, MARKS + 8u * m + 6u) = f;
+}
 static void stock_marks(void) {
-    for (u32 m = 0; m < N_MARKS; m++) {
-        MEM(s16, MARKS + 8u * m) = (s16)(1000 + m);
-        MEM(s16, MARKS + 8u * m + 2u) = (s16)(2000 + m);
-        MEM(s16, MARKS + 8u * m + 4u) = (s16)(3000 + m);
-        MEM(u16, MARKS + 8u * m + 6u) = (u16)(m * 8);
-    }
+    for (u32 m = 0; m < N_MARKS; m++) set_stock(m, (s16)(1000 + m), (s16)(2000 + m), (s16)(3000 + m), (u16)(m * 8));
 }
 static int marks_stock(void) {
     for (u32 m = 0; m < N_MARKS; m++)
-        if (MEM(s16, MARKS + 8u * m) != (s16)(1000 + m) || MEM(s16, MARKS + 8u * m + 2u) != (s16)(2000 + m) ||
-            MEM(s16, MARKS + 8u * m + 4u) != (s16)(3000 + m) || MEM(u16, MARKS + 8u * m + 6u) != (u16)(m * 8)) return 0;
+        if (MEM(s16, MARKS + 8u * m) != stock_v[m][0] || MEM(s16, MARKS + 8u * m + 2u) != stock_v[m][1] ||
+            MEM(s16, MARKS + 8u * m + 4u) != stock_v[m][2] || MEM(u16, MARKS + 8u * m + 6u) != (u16)stock_v[m][3]) return 0;
     return 1;
 }
 
@@ -882,6 +885,7 @@ int main(int argc, char** argv) {
     for (u32 i = 0; i < 4; i++) MEM(u16, HAND_FILES + 2u * i) = 0x2955;
     char kind[4];
     unsigned long a, b;
+    long sx, sy, sz;
     s32 n = 0;
     while (fscanf(f, "%3s", kind) == 1) {
         if (kind[0] == 'C' && fscanf(f, "%lx %lu", &a, &b) == 2) {
@@ -898,6 +902,8 @@ int main(int argc, char** argv) {
         else if (kind[0] == 'H' && fscanf(f, "%lu", &a) == 1) mirror_side = (int)a;
         else if (kind[0] == 'K' && fscanf(f, "%lu", &a) == 1) show_bodies = (int)a;
         else if (kind[0] == 'L' && fscanf(f, "%lu", &a) == 1) MEM(u32, SIM_FREE_BLOCK + 4u) = (u32)a;
+        else if (kind[0] == 'M' && fscanf(f, "%lu %ld %ld %ld %lu", &a, &sx, &sy, &sz, &b) == 5 && a < N_MARKS)
+            set_stock((u32)a, (s16)sx, (s16)sy, (s16)sz, (u16)b);   /* (M5.1) a mark's real values */
         else if (kind[0] == 'S' && fscanf(f, "%lu", &a) == 1) play((s32)a);
         else { fprintf(stderr, "bad line\n"); return 2; }
     }

@@ -1,0 +1,427 @@
+{
+ "$comment": "NMU Directing M5.1 (add-on 0.7.0, unchanged), non-canon, T1 the hallway. Built by tools/gen_m51.py from the backstage sets' own marks and camera eyes (data/backstage_geometry.json, Snapshot 1). STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.1 T1: the hallway (Triple H, Vince McMahon)",
+ "menu": "NMU M51 T1 - HALLWAY",
+ "championship": "world",
+ "cast": {
+  "vin": "vince_mcmahon",
+  "hhh": "triple_h"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "hall"
+    },
+    {
+     "music": "on"
+    },
+    {
+     "who": "vin",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000170"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000021"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000552"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000148"
+    },
+    {
+     "raw": "7D000020"
+    },
+    {
+     "raw": "5B5A0000"
+    },
+    {
+     "who": "hhh",
+     "do": "walk",
+     "wait": true
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh",
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000021"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000552"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000140"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "who": "vin",
+     "do": "walk",
+     "mark": 59,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "vin",
+     "do": "stand"
+    },
+    {
+     "raw": "5B0F0000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000118"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000137"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000050"
+    },
+    {
+     "who": "hhh",
+     "say": "Mr. McMahon. You wanted to see me?",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000118"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "7D000113"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "who": "vin",
+     "say": "I did. Tonight's main event just changed.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000118"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000137"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000050"
+    },
+    {
+     "who": "hhh",
+     "say": "Changed how?",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000118"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "7D000113"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "who": "vin",
+     "say": "That is for me to know and for you to win.",
+     "camera": false
+    },
+    {
+     "camera": "two",
+     "on": [
+      "hhh",
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000230"
+    },
+    {
+     "raw": "7C000169"
+    },
+    {
+     "raw": "7D000130"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000156"
+    },
+    {
+     "raw": "7C000005"
+    },
+    {
+     "who": "hhh",
+     "say": "Then I will see you after the show.",
+     "camera": false
+    },
+    {
+     "who": "vin",
+     "say": "Make it a good show.",
+     "camera": false
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "who": "vin",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh",
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000021"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000552"
+    },
+    {
+     "raw": "7D000030"
+    },
+    {
+     "raw": "7C000122"
+    },
+    {
+     "raw": "7D000150"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "who": "hhh",
+     "do": "walk",
+     "mark": 62,
+     "wait": true
+    },
+    {
+     "raw": "7E000402"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000150"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000450"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "music": "off"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "vin"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000118"
+    },
+    {
+     "raw": "7C000120"
+    },
+    {
+     "raw": "7D000113"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5B780000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Hallway test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

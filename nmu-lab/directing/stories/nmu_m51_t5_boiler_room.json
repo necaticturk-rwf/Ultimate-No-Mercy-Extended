@@ -1,0 +1,411 @@
+{
+ "$comment": "NMU Directing M5.1 (add-on 0.7.0, unchanged), non-canon, T5 the boiler room. Built by tools/gen_m51.py from the backstage sets' own marks and camera eyes (data/backstage_geometry.json, Snapshot 1). STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.1 T5: the boiler room (Mankind, Raven)",
+ "menu": "NMU M51 T5 - BOILER ROOM",
+ "championship": "world",
+ "cast": {
+  "man": "mankind",
+  "rav": "raven"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "boiler room"
+    },
+    {
+     "who": "man",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7D000150"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "raw": "7C000045"
+    },
+    {
+     "who": "rav",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7D000050"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000010"
+    },
+    {
+     "raw": "7C000225"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "man",
+      "rav"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000127"
+    },
+    {
+     "raw": "7C000103"
+    },
+    {
+     "raw": "7D000409"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000042"
+    },
+    {
+     "raw": "7E000600"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000172"
+    },
+    {
+     "raw": "7D000320"
+    },
+    {
+     "raw": "7D000100"
+    },
+    {
+     "raw": "7C000168"
+    },
+    {
+     "raw": "7D000042"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "5BB40000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "man"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000118"
+    },
+    {
+     "raw": "7C000177"
+    },
+    {
+     "raw": "7D000093"
+    },
+    {
+     "raw": "7D000150"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "who": "man",
+     "say": "You were not supposed to find this place.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rav"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000277"
+    },
+    {
+     "raw": "7C000075"
+    },
+    {
+     "raw": "7D000008"
+    },
+    {
+     "raw": "7D000050"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000010"
+    },
+    {
+     "who": "rav",
+     "say": "Everybody ends up in the dark eventually.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "man"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000118"
+    },
+    {
+     "raw": "7C000177"
+    },
+    {
+     "raw": "7D000093"
+    },
+    {
+     "raw": "7D000150"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "who": "man",
+     "say": "Then let me show you how it feels.",
+     "camera": false
+    },
+    {
+     "who": "man",
+     "do": "stand"
+    },
+    {
+     "who": "rav",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "two",
+     "on": [
+      "man",
+      "rav"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000127"
+    },
+    {
+     "raw": "7C000103"
+    },
+    {
+     "raw": "7D000409"
+    },
+    {
+     "raw": "7D000035"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7D000028"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "man",
+     "do": "walk",
+     "mark": 78,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7D000121"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000011"
+    },
+    {
+     "raw": "7C000106"
+    },
+    {
+     "who": "man",
+     "do": "stand"
+    },
+    {
+     "who": "rav",
+     "do": "walk",
+     "mark": 77,
+     "wait": true
+    },
+    {
+     "raw": "7E000500"
+    },
+    {
+     "raw": "7C001000"
+    },
+    {
+     "who": "rav",
+     "do": "stand"
+    },
+    {
+     "raw": "5B0F0000"
+    },
+    {
+     "camera": "two",
+     "on": [
+      "man",
+      "rav"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000127"
+    },
+    {
+     "raw": "7C000103"
+    },
+    {
+     "raw": "7D000409"
+    },
+    {
+     "raw": "7D000035"
+    },
+    {
+     "raw": "7C000138"
+    },
+    {
+     "raw": "7D000028"
+    },
+    {
+     "raw": "5B0A0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000D00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C004318"
+    },
+    {
+     "raw": "7C004319"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C002171"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "5B8C0000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "man"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000127"
+    },
+    {
+     "raw": "7C000103"
+    },
+    {
+     "raw": "7D000409"
+    },
+    {
+     "raw": "7D000035"
+    },
+    {
+     "raw": "7C000132"
+    },
+    {
+     "raw": "7D000028"
+    },
+    {
+     "raw": "5B780000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Boiler room test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

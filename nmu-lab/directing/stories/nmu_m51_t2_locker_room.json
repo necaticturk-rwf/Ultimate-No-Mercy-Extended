@@ -1,0 +1,468 @@
+{
+ "$comment": "NMU Directing M5.1 (add-on 0.7.0, unchanged), non-canon, T2 the locker room. Built by tools/gen_m51.py from the backstage sets' own marks and camera eyes (data/backstage_geometry.json, Snapshot 1). STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.1 T2: the locker room (four wrestlers)",
+ "menu": "NMU M51 T2 - LOCKER ROOM",
+ "championship": "world",
+ "cast": {
+  "hhh": "triple_h",
+  "xpc": "x_pac",
+  "rdd": "road_dogg",
+  "ass": "mr_ass"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "locker room"
+    },
+    {
+     "who": "hhh",
+     "do": "stand",
+     "at": 7
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000155"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000180"
+    },
+    {
+     "raw": "7C000045"
+    },
+    {
+     "who": "rdd",
+     "do": "stand",
+     "at": 8
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000180"
+    },
+    {
+     "raw": "7C000045"
+    },
+    {
+     "who": "xpc",
+     "do": "stand",
+     "at": 6
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000340"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "raw": "7C000225"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh",
+      "rdd",
+      "xpc"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000040"
+    },
+    {
+     "raw": "7C000076"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000190"
+    },
+    {
+     "raw": "7C000124"
+    },
+    {
+     "raw": "7D000135"
+    },
+    {
+     "raw": "5B4B0000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rdd"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "7C000062"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000180"
+    },
+    {
+     "who": "rdd",
+     "say": "Listen up. Ten minutes until we are out there.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000201"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "7C000062"
+    },
+    {
+     "raw": "7C000155"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7D000180"
+    },
+    {
+     "who": "hhh",
+     "say": "Then we do it my way. Same plan as last week.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "xpc"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000174"
+    },
+    {
+     "raw": "7C000170"
+    },
+    {
+     "raw": "7D000295"
+    },
+    {
+     "raw": "7C000340"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "who": "xpc",
+     "say": "Same plan? I never saw a plan.",
+     "camera": false
+    },
+    {
+     "who": "rdd",
+     "do": "stand"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "who": "xpc",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh",
+      "rdd",
+      "xpc"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000040"
+    },
+    {
+     "raw": "7C000076"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000190"
+    },
+    {
+     "raw": "7C000124"
+    },
+    {
+     "raw": "7D000135"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "ass",
+     "do": "stand",
+     "at": 4
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000225"
+    },
+    {
+     "raw": "7C000143"
+    },
+    {
+     "raw": "5B1E0000"
+    },
+    {
+     "who": "ass",
+     "do": "walk",
+     "mark": 44,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7C000235"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "raw": "7C000225"
+    },
+    {
+     "who": "ass",
+     "do": "stand"
+    },
+    {
+     "raw": "5B0F0000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "ass"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000174"
+    },
+    {
+     "raw": "7C000170"
+    },
+    {
+     "raw": "7D000295"
+    },
+    {
+     "raw": "7C000235"
+    },
+    {
+     "raw": "7C000166"
+    },
+    {
+     "raw": "7D000090"
+    },
+    {
+     "who": "ass",
+     "say": "Sorry I am late. Did I miss the plan?",
+     "camera": false
+    },
+    {
+     "camera": "two",
+     "on": [
+      "hhh",
+      "ass"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000346"
+    },
+    {
+     "raw": "7C000210"
+    },
+    {
+     "raw": "7D000346"
+    },
+    {
+     "raw": "7C000195"
+    },
+    {
+     "raw": "7C000156"
+    },
+    {
+     "raw": "7D000135"
+    },
+    {
+     "who": "hhh",
+     "say": "Right on time. Close in.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "rdd"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "raw": "7C000062"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7D000180"
+    },
+    {
+     "who": "rdd",
+     "say": "Everyone clear? Then let us go to work.",
+     "camera": false
+    },
+    {
+     "who": "rdd",
+     "do": "stand"
+    },
+    {
+     "who": "hhh",
+     "do": "stand"
+    },
+    {
+     "who": "ass",
+     "do": "stand"
+    },
+    {
+     "who": "xpc",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh",
+      "rdd",
+      "xpc",
+      "ass"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000040"
+    },
+    {
+     "raw": "7C000076"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000190"
+    },
+    {
+     "raw": "7C000128"
+    },
+    {
+     "raw": "7D000135"
+    },
+    {
+     "raw": "5B780000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Locker room test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

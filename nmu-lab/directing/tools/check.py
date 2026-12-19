@@ -251,6 +251,14 @@ def chain(ws, i, start, flags):
     return pos, face
 
 
+REAL_MARKS = {}      # (M5.1) mark -> (x, y, z, facing) the game's real values, for a backstage demo; else made-up (below)
+
+
+def mark_tuple(m):
+    """x, y, z, facing of mark m as the host test holds it: its real values when the demo has them, else made up"""
+    return REAL_MARKS.get(m, (1000 + m, 2000 + m, 3000 + m, m * 8))
+
+
 def model(ws, starts, flags):
     """The rules, written independently of the C code: the events the add-on must produce. A run's directed places are
     in their marks before it starts, so every placement on such a mark in that run gets it (the last one written). A
@@ -316,14 +324,15 @@ def model(ws, starts, flags):
                     if a in on_before:
                         directed[m] = "LIVE"
                 elif d_pos is not None or d_face is not None:
-                    x, y, z = d_pos if d_pos is not None else (1000 + m, 2000 + m, 3000 + m)
-                    directed[m] = (x, y, z, facing(d_face) if d_face is not None else m * 8)
+                    sx, sy, sz, sf = mark_tuple(m)
+                    x, y, z = d_pos if d_pos is not None else (sx, sy, sz)
+                    directed[m] = (x, y, z, facing(d_face) if d_face is not None else sf)
             for p in places:
                 if len(p) == 1:
                     out.append(p[0])
                     continue
                 k, a, m = p
-                d = directed.get(m, (1000 + m, 2000 + m, 3000 + m, m * 8))
+                d = directed.get(m, mark_tuple(m))
                 out.append("PLACE %d actor %d mark %d -> %s" % (k, a, m, "LIVE" if d == "LIVE" else "%d %d %d %d" % d))
             if ended:
                 out.append("END %d" % i)
@@ -552,10 +561,13 @@ def frame_checks(ws, flags, trace):
     notes.append("closest two wrestlers ever got: %s (a MOVE's two, a strike's two, from 120 frames before it on, aside)"
                  % ("%.0f units" % worst_gap if worst_gap < 1e8 else "-"))
     # every directed walk / turn: its DONE, in the order they ran
-    walks = [k for k in range(len(ws)) if directed_walk(ws, k, flags)]
-    if len(done) < len(walks):
-        fails.append("%d directed walk(s), %d ended" % (len(walks), len(done)))
-    for k, d in zip(walks, done):
+    every = [k for k in range(len(ws)) if flags[k] & 2]       # (M5.1) the game's own door walks end too: DONE for them
+    walks = [k for k in every if directed_walk(ws, k, flags)]
+    if len(done) < len(every):
+        fails.append("%d walk step(s), %d ended" % (len(every), len(done)))
+    for k, d in zip(every, done):
+        if not directed_walk(ws, k, flags):
+            continue
         kind, vals = block(ws, k + 1)
         a, fr = (ws[k] >> 24) & 0xF, d[0]
         fv = vals[-1]
@@ -1259,6 +1271,111 @@ def invalid_checks(exe, roster, host, out, res, lines):
                ", refused %d time(s)" % len(refused) if refused else "", "" if ok else ": " + "; ".join(bads + ends)[:400]))
 
 
+# ---- (M5.1) the five backstage test stories: static region checks on their own numbers --------------------------------
+M51_STORIES = sorted(glob.glob(os.path.join(DIR, "stories", "nmu_m51_t*.json")))
+GEO_FILE = os.path.join(DIR, "data", "backstage_geometry.json")
+
+
+def seg_dist(px, pz, ax, az, bx, bz):
+    vx, vz = bx - ax, bz - az
+    L2 = vx * vx + vz * vz
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * vx + (pz - az) * vz) / L2))
+    return math.hypot(px - (ax + t * vx), pz - (az + t * vz))
+
+
+def decode_blocks(sc):
+    """(kind code, [values]) for every directing block among a scene's steps, with the step index"""
+    out, i = [], 0
+    def val(x):
+        r = x.get("raw", "") if isinstance(x, dict) else ""
+        return (int(r[4:], 10) * (1 if r[:2] == "7C" else -1)) if r[:2] in ("7C", "7D") else None
+    while i < len(sc):
+        r = sc[i].get("raw", "") if isinstance(sc[i], dict) else ""
+        if r.startswith("7E00") and r != "7E001100":
+            code = int(r[4:6], 16)
+            n = {1: 4, 2: 6, 3: 1, 5: 1, 6: 7, 7: 8, 8: 6, 9: 2, 10: 3, 11: 2, 12: 4, 13: 5}.get(code)
+            if code == 4:
+                n = 3 * int(r[6:8], 16) + 1
+            if n:
+                out.append((i, code, [val(x) for x in sc[i + 1:i + 1 + n]]))
+                i += n
+        i += 1
+    return out
+
+
+def backstage_checks(path, geo, res, lines):
+    """The camera eyes, directed walks and placements of a backstage story against the sets' own marks and camera eyes
+    (data/backstage_geometry.json). Hard: every fixed camera eye is a native eye, near one, or on a line from a native eye to
+    a native mark (the game's own sight lines) and at a native eye height. Soft (listed, never failed): a walk point or a
+    placement with no native mark line within reach is data the game has not shown: it goes in the report as UNVERIFIED."""
+    tag = os.path.splitext(os.path.basename(path))[0]
+    st = json.load(open(path, encoding="utf-8"))
+    sc = st["nodes"][st["start"]]["scene"]
+    first = next(x for x in sc if isinstance(x, dict) and "place" in x)["place"]
+    pl = next((p for p in geo["places"].values() if first in p["aliases"]), None)
+    if pl is None:
+        res(False, tag + ": the first place %r is not one of the five backstage sets" % first)
+        return
+    marks = {m: geo["marks"][str(m)] for m in pl["marks"]}
+    eyes = []
+    for s_ in pl["shots"].values():
+        eyes.append((tuple(s_["start"]), tuple(s_["end"]) if s_["motion"] == "glide" else None))
+    ys = [e[0][1] for e in eyes] + [e[1][1] for e in eyes if e[1]]
+    ylo, yhi = min(ys) - 30, max(ys) + 30
+    bad, notes = [], []
+    cams = []
+    for k, code, v in decode_blocks(sc):
+        if code == 2:
+            cams.append(("CAM", v[0:3]))
+        elif code == 6:
+            cams.append(("GLIDE end", v[0:3]))
+    for what, (ex, ey, ez) in cams:
+        kind = None
+        for a, b in eyes:
+            if math.hypot(ex - a[0], ez - a[2]) <= 2 or (b and math.hypot(ex - b[0], ez - b[2]) <= 2):
+                kind = "native eye"
+            elif kind is None and (math.hypot(ex - a[0], ez - a[2]) <= 45 or (b and (math.hypot(ex - b[0], ez - b[2]) <= 45
+                                   or seg_dist(ex, ez, a[0], a[2], b[0], b[2]) <= 30))):
+                kind = "near a native eye"
+        if kind is None:
+            for a, b in eyes:
+                for e in (a, b):
+                    if e and any(seg_dist(ex, ez, e[0], e[2], m[0], m[2]) <= 30 for m in marks.values()):
+                        kind = "on a sight line, native eye to a native mark"
+                        break
+                if kind:
+                    break
+        if kind is None or not ylo <= ey <= yhi:
+            bad.append("%s eye (%d, %d, %d): %s" % (what, ex, ey, ez, "no native eye or sight line within reach" if kind is None
+                                                    else "height %d outside the set's native eye heights %d-%d" % (ey, ylo, yhi)))
+        else:
+            notes.append("%s eye (%d, %d, %d): %s" % (what, ex, ey, ez, kind))
+    lines_ = [(a, b) for a in marks.values() for b in marks.values() if a is not b]
+    doors = [(marks[a], marks[b]) for a, b in ((55, 56), (57, 58), (70, 71), (72, 73), (74, 75)) if a in marks and b in marks]
+    for k, code, v in decode_blocks(sc):
+        pts = []
+        if code == 4:
+            pts = [(v[3 * c], v[3 * c + 2]) for c in range((len(v) - 1) // 3)]
+            what = "WALK point"
+        elif code == 1:
+            pts, what = [(v[0], v[2])], "placement"
+        for (x, z) in pts:
+            near_mark = min(math.hypot(x - m[0], z - m[2]) for m in marks.values())
+            if near_mark <= 40:
+                continue                              # at a native mark (or a short step from one): the game's own floor
+            if any(seg_dist(x, z, a[0], a[2], b[0], b[2]) <= 25 for a, b in doors):
+                notes.append("%s (%d, %d): on the game's own door line (native marks), %d from the nearest mark" % (what, x, z, near_mark))
+            elif any(seg_dist(x, z, a[0], a[2], b[0], b[2]) <= 25 for a, b in lines_):
+                notes.append("INFERRED %s (%d, %d): %d from the nearest native mark, on a straight line between two native marks"
+                             % (what, x, z, near_mark))
+            else:
+                notes.append("UNVERIFIED %s (%d, %d): %d from the nearest native mark and not on any line between them: the game's "
+                             "data does not show this floor" % (what, x, z, near_mark))
+    res(not bad, tag + ": every fixed camera eye is a native camera eye of the set, near one, or on a sight line from one to a "
+        "native mark, at a native eye height (STATIC)%s" % ("" if not bad else ": " + "; ".join(bad)))
+    lines.extend("      " + n for n in sorted(set(notes)))
+
+
 def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=(), extra=""):
     with open(path, "w") as f:
         for w, fl in zip(ws, flags):
@@ -1269,6 +1386,8 @@ def run_host(exe, ws, starts, flags, path, order=0, delay=90, themes=(), extra="
         for t in themes:
             f.write("T %X\n" % t)
         f.write(extra)
+        for m, (mx, my, mz, mf) in sorted(REAL_MARKS.items()):    # (M5.1) a backstage demo: the sets' real marks
+            f.write("M %d %d %d %d %d\n" % (m, mx, my, mz, mf))
         for s in starts:
             f.write("S %d\n" % s)
     r = subprocess.run([exe, path], capture_output=True, text=True)
@@ -1367,6 +1486,16 @@ def main(argv):
         e = ending_errors(json.load(open(path, encoding="utf-8")))
         res(not e, os.path.splitext(os.path.basename(path))[0] + ": the camera ending standard (one fixed CAM, nothing "
             "after it changes the camera, held 60 frames or more into the fade-out)" + ("" if not e else ": " + "; ".join(e)))
+    geo = json.load(open(GEO_FILE, encoding="utf-8"))          # (M5.1) the five backstage test stories, the sets' real marks
+    for path in M51_STORIES:
+        REAL_MARKS.clear()
+        REAL_MARKS.update({int(m): tuple(v) for m, v in geo["marks"].items()})
+        demo_checks(path, 0, exe, roster, host, out, res, lines)
+        e = ending_errors(json.load(open(path, encoding="utf-8")))
+        res(not e, os.path.splitext(os.path.basename(path))[0] + ": the camera ending standard (one fixed CAM, nothing after "
+            "it changes the camera, held 60 frames or more into the fade-out)" + ("" if not e else ": " + "; ".join(e)))
+        backstage_checks(path, geo, res, lines)
+        REAL_MARKS.clear()
     invalid_checks(exe, roster, host, out, res, lines)
     title_unit_checks(exe, roster, host, out, res, lines)
 
@@ -1421,7 +1550,7 @@ def main(argv):
 
 def fake_tail(line):
     m = int(line.split(" mark ")[1].split()[0])
-    return "%d %d %d %d" % (1000 + m, 2000 + m, 3000 + m, m * 8)
+    return "%d %d %d %d" % mark_tuple(m)
 
 
 def finish(lines, bad, report):

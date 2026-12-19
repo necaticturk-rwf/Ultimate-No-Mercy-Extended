@@ -1,0 +1,420 @@
+{
+ "$comment": "NMU Directing M5.1 (add-on 0.7.0, unchanged), non-canon, T3 the bar. Built by tools/gen_m51.py from the backstage sets' own marks and camera eyes (data/backstage_geometry.json, Snapshot 1). STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.1 T3: the pool hall / bar (Bradshaw, Faarooq)",
+ "menu": "NMU M51 T3 - BAR",
+ "championship": "world",
+ "cast": {
+  "brad": "bradshaw",
+  "faa": "faarooq"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "bar"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000A00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000014"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "who": "brad",
+     "do": "stand",
+     "at": 1
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7D000030"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "raw": "7C000045"
+    },
+    {
+     "who": "faa",
+     "do": "stand",
+     "at": 2
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "raw": "7C000225"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "brad",
+      "faa"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000122"
+    },
+    {
+     "raw": "7C000250"
+    },
+    {
+     "raw": "7C000006"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "7C000172"
+    },
+    {
+     "raw": "7C000168"
+    },
+    {
+     "raw": "7E000600"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "raw": "7C000253"
+    },
+    {
+     "raw": "7C000354"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "7C000182"
+    },
+    {
+     "raw": "7C000168"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "5BB40000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "brad"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000043"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7C000311"
+    },
+    {
+     "raw": "7D000030"
+    },
+    {
+     "raw": "7C000166"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "who": "brad",
+     "say": "You are late. The first round is on you.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "faa"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000134"
+    },
+    {
+     "raw": "7C000188"
+    },
+    {
+     "raw": "7D000027"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000164"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "who": "faa",
+     "say": "I have not decided to stay yet.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "brad"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000043"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7C000311"
+    },
+    {
+     "raw": "7D000030"
+    },
+    {
+     "raw": "7C000166"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "who": "brad",
+     "say": "Nobody walks in here just to leave.",
+     "camera": false
+    },
+    {
+     "who": "brad",
+     "do": "stand"
+    },
+    {
+     "who": "faa",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "brad"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000043"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7C000311"
+    },
+    {
+     "raw": "7D000075"
+    },
+    {
+     "raw": "7C000170"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "raw": "5B010000"
+    },
+    {
+     "who": "brad",
+     "do": "walk",
+     "mark": 53,
+     "wait": true
+    },
+    {
+     "raw": "7E000401"
+    },
+    {
+     "raw": "7D000125"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "raw": "7C000070"
+    },
+    {
+     "who": "brad",
+     "do": "stand"
+    },
+    {
+     "raw": "5B0F0000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "faa"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000163"
+    },
+    {
+     "raw": "7C000205"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "7C000050"
+    },
+    {
+     "raw": "7C000160"
+    },
+    {
+     "raw": "7C000200"
+    },
+    {
+     "who": "faa",
+     "say": "Then pour me one. And keep it short.",
+     "camera": false
+    },
+    {
+     "camera": "close",
+     "on": [
+      "brad"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000043"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7C000311"
+    },
+    {
+     "raw": "7D000125"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "who": "brad",
+     "say": "Short is how I tell everything.",
+     "camera": false
+    },
+    {
+     "who": "brad",
+     "do": "stand"
+    },
+    {
+     "who": "faa",
+     "do": "stand"
+    },
+    {
+     "raw": "5B140000"
+    },
+    {
+     "camera": "close",
+     "on": [
+      "brad"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000043"
+    },
+    {
+     "raw": "7C000142"
+    },
+    {
+     "raw": "7C000311"
+    },
+    {
+     "raw": "7D000125"
+    },
+    {
+     "raw": "7C000162"
+    },
+    {
+     "raw": "7C000135"
+    },
+    {
+     "who": "brad",
+     "do": "drink",
+     "wait": 90
+    },
+    {
+     "who": "brad",
+     "do": "stand"
+    },
+    {
+     "raw": "5B780000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Bar test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}
