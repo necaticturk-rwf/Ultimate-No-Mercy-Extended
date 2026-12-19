@@ -15,10 +15,20 @@ DURUM
   M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (eklenti 0.5.0)
   M4.5 ..................... ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): beş kişilik statik sahne (R2) ve
                              dinamik DX demosu (R5, eklenti 0.6.3). Demo değiştirilmeyecek.
-  M4.6 (0.7.0) ............. bu paket. OYUNDA DENENMEDİ.
+  M4.6 (0.7.0) ............. bu paket. Unvan satırı OYUNDA DOĞRULANDI (2026-12-19).
+  M4.6 R1 (yalnız JSON) .... demo düzeltmesi (aşağıda). OYUNDA DENENMEDİ. M4.6'nın onayı bu testten sonra.
   6-8 güreşçi, M5 .......... BEKLEMEDE
 
 GitHub'daki derleme ve statik denetimlerin geçmesi, etiketin oyunda doğru göründüğü anlamına GELMEZ.
+
+R1 (yalnız JSON, eklenti 0.7.0 aynen): M4.6 paketi kuruluysa yalnız şu dosyayı değiştir:
+  oyun klasörü\stories\nmu_m46_title_captions.json  (GitHub'daki yeni sürümüyle; menü adı aynı)
+  * Rock'ın girişi: kadroda "triple_h, the_rock" listesi vardı. Liste, oyunun seçtiği şampiyonu atlar; senin
+    kaydında World şampiyonu Triple H olduğu için rol The Rock'a geçti. Artık her rol tek güreşçi.
+  * Jericho'nun kemeri: kayıtta vardı (0:16-0:21, sol omzunda altın kemer; pozda sırtı dönük). Değişiklik yok.
+  * Kapanış: demo kadrosuz bir "place ring" ile bitiyordu; bu adım kamera komutu üretmez, oyunun kendi görüntüsü
+    kaydı. Artık Holly yolun başında, sabit tek bir çekim, 2 sn, kararma bu çekimde.
+  * Yeni kalıcı kural: her segment sabit, kontrollü bir son çekimle biter (referans §4.2).
 
 M4.6'da değişen:
   * Oyunun kendi girişinde ("do": "entrance") alttaki isim etiketi, maçtaki gibi adın üstünde unvan satırını
@@ -59,17 +69,20 @@ Kaldırmak / geri dönmek için:
 T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika) - gerilemeye karşı
   Eskisi gibi görünmeli. Rock'ın girişinde etiket eskisi gibi (unvan satırı YOK; bu demoda unvan yazılmadı).
 
-M46 - "NMU M46 TITLE CAPTIONS"  (yaklaşık 2 dakika) - dört giriş art arda, başka bir şey yok
+M46 - "NMU M46 TITLE CAPTIONS" (R1)  (yaklaşık 2 dakika) - dört giriş art arda ve kapanış
+  ÖNEMLİ: Süperstar olarak bu dördünden (Triple H, Jericho, Kurt Angle, Holly) BAŞKA birini seç (ör. Kane).
   1) Triple H: omzunda kemer, etikette adının üstünde "World Heavyweight Champion".
   2) Chris Jericho: kemerli, etikette "Intercontinental Champion".
   3) Kurt Angle: BELT yok; etiket eskisi gibi (yalnız adı ya da oyunun lakap satırı), unvan satırı yok.
   4) Hardcore Holly: KEMERSİZ, etikette "Hardcore Champion".
-  5) Boş ring, sahne biter, normal tekli maç yüklenir (sonuç ayarlı değil, unvan maçı değil).
+  5) Kapanış: Holly yolun başında, kamera ringin üstünden ona bakan TEK SABİT çekim, 2 sn; kararma bu çekimde.
+     Kamera kaymamalı, spiker masasına ya da arena dışına gitmemeli. Sonra normal tekli maç (sonuç ayarlı değil).
   Bak: a) unvan satırı oyunun maçtaki etiketiyle aynı görünüyor mu (yazı tipi, yer, renk)?
        b) etiket görünürken satır titriyor ya da bir an kayboluyor mu?
        c) bir güreşçinin unvanı diğerinde görünüyor mu? (görünmemeli)
-       d) Jericho'nun kemeri hangi kemer? (kemer 2'nin görüntüsü ilk kez görülecek)
-       e) maçtan sonra Champions/Title History ekranında hiçbir şey değişmemiş olmalı.
+       d) Jericho'nun omzundaki altın kemer Intercontinental kemeri mi? (kemer 2)
+       e) ilk giren Triple H mi? kapanış çekimi sabit ve temiz mi?
+       f) maçtan sonra Champions/Title History ekranında hiçbir şey değişmemiş olmalı.
 
 BİLİNEN RİSKLER (oyunda ilk kez görülecek):
   * Etiketin ilk görünen karesinde ve beyaz kapanışın son 1-2 karesinde unvan satırı görünmeyebilir (güvenlik
@@ -83,7 +96,7 @@ BİLİNEN RİSKLER (oyunda ilk kez görülecek):
   1. NoMercyRecompiled.log - oyun klasöründe ya da %LOCALAPPDATA%\NoMercyRecompiled içinde. Oyunu yeniden açmadan
      önce al. (Beklenen: M46 testinde kontrol noktaları 45600, 45601, 45603.)
   2. Oyun çöktüyse: crash_reports\crash_*.txt (en yeni) ve mümkünse aynı adlı _rdram.bin.
-  3. OBS kaydı ve kısa bir not (yukarıdaki a-e'den hangisi sorunlu).
+  3. OBS kaydı ve kısa bir not (yukarıdaki a-f'den hangisi sorunlu).
   Klasör yollarında Windows kullanıcı adın görünebilir; istersen paylaşmadan önce silebilirsin.
 
 

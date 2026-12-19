@@ -1098,6 +1098,41 @@ def title_unit_checks(exe, roster, host, out, res, lines):
     lines.extend("      " + n for n in notes[:4])
 
 
+def ending_errors(st):
+    """(M4.6 R1) The camera ending standard (reference 4.2), on the JSON: the start node's scene ends on a camera step
+    with a fixed CAM right after it, nothing after it changes the camera (no place, say, entrance, tron, commentary,
+    narrate, camera step or camera block), and at least 60 frames of silent pause follow it before the scene ends."""
+    node = st["nodes"][st.get("start", next(iter(st["nodes"])))]
+    sc = node.get("scene", [])
+    if isinstance(sc, dict):
+        sc = ([{k: sc[k] for k in ("place", "cast", "camera") if k in sc}] if "place" in sc else []) + list(sc.get("steps", []))
+    def raw(x): return x.get("raw", "") if isinstance(x, dict) else ""
+    def cams(x):
+        if not isinstance(x, dict) or "raw" in x:
+            return raw(x).startswith("7E00") and int(raw(x)[4:6], 16) in (0x02, 0x06, 0x07, 0x08)
+        if any(k in x for k in ("place", "narrate", "tron", "commentary", "if")):
+            return True
+        if "say" in x and x.get("camera", True) is not False:
+            return True
+        if "camera" in x and x["camera"] is not False:
+            return True
+        return x.get("do") in ("entrance", "tag entrance", "walk", "run") and "who" in x and "raw" not in x
+    last = max([i for i, x in enumerate(sc) if cams(x) and "raw" not in x] or [-1])
+    errs = []
+    if last < 0 or "camera" not in sc[last] or "say" in sc[last] or "place" in sc[last]:
+        return ["the scene's last camera change is %r, not a camera step" % (sc[last] if last >= 0 else None,)]
+    if last + 7 > len(sc) or raw(sc[last + 1]) != "7E000200":
+        return ["the last camera step has no fixed CAM right after it"]
+    rest = sc[last + 7:]
+    moves = [raw(x) for x in rest if cams(x)]
+    if moves:
+        errs.append("a camera move or a camera change after the closing CAM: %s" % moves)
+    hold = sum(int(raw(x)[2:4], 16) for x in rest if raw(x).startswith("5B") and raw(x)[4:] == "0000")
+    if hold < 60:
+        errs.append("only %d frames of silent pause after the closing CAM (60 at least)" % hold)
+    return errs
+
+
 def demo_checks(path, test, exe, roster, host, out, res, lines):
     """One demo: both compilers, the blocks' rules, the host test both orders against the rules' model and the frame,
     music, sound, milestone 4 (and for a five-wrestler demo, milestone 4.5) checks"""
@@ -1328,6 +1363,10 @@ def main(argv):
         return finish(lines, bad, report)
     for path, test in [(DEMO, 0)] + STAGED + [(M46_DEMO, 0)]:
         demo_checks(path, test, exe, roster, host, out, res, lines)
+    for path in (DEMO, STAGED[-1][0], M46_DEMO):            # (M4.6 R1) the camera ending standard (M4R2, DX: approved)
+        e = ending_errors(json.load(open(path, encoding="utf-8")))
+        res(not e, os.path.splitext(os.path.basename(path))[0] + ": the camera ending standard (one fixed CAM, nothing "
+            "after it changes the camera, held 60 frames or more into the fade-out)" + ("" if not e else ": " + "; ".join(e)))
     invalid_checks(exe, roster, host, out, res, lines)
     title_unit_checks(exe, roster, host, out, res, lines)
 

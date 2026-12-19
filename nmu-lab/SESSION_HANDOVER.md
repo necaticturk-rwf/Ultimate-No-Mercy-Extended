@@ -150,6 +150,21 @@ CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now na
 Status (2026-12-19): M4R2 APPROVED; M4.5 APPROVED (R2 static five, R5 dynamic demo); M4.6 (0.7.0) built, not tested in the game (see above);
 6–8 not tested; M5 ON HOLD.
 
+**M4.6 R1 (2026-12-19), JSON only; add-on 0.7.0 and the M4.6 release unchanged.** NMU tested M4.6 (47 s recording +
+log): no crash, the match loaded, checkpoints 45600/45601/45603, and the captions right: World Heavyweight (first entrant),
+Intercontinental (Jericho), none (Kurt Angle), Hardcore (Holly, no belt). **Title line IN-GAME VERIFIED.** Three reports:
+(1) The Rock entered first: the role was a list `["triple_h", "the_rock"]`; a listed role skips the player, the partner
+and the champions the engine picks (roles 2/3; `story.c` `story_recast`), and in NMU's save role 2 of the World story is
+Triple H (their 2026-12-18 RAM dump: roles `0004 0000 0101 0000`, and T5's `["triple_h", "shawn_michaels"]` had become
+Shawn Michaels). Fix: single-Superstar roles (rule R57). (2) "Jericho's belt not visible": it was there (recording
+0:16 strap on his back, 0:18–0:21 gold belt on his left shoulder); `belt_pictures` 0x80052CEC = 0x27, 0x29, 0x2B, 0x2D,
+0x2F, 0x35, 0x31, 0x33, 0x37 (dump). No change. (3) The ending camera drifted behind the announce table: the demo ended
+on a cast-less `place ring`, which compiles to no camera command (`storyc.py` step), so the game's own place view played
+(log: eye (0, 70, −1800)). Fix: Holly at the aisle top (POS 0 0 790 180) and one fixed CAM (110, 340, −60) → (0, 128,
+790) (M4R2's approved aisle shot), held 60 frames. NMU's permanent rule: reference §4.2 (K1–K7, R58); check.py's "camera
+ending standard" checks the M4R2, DX and M4.6 demos (all pass; the old M4.6 demo fails it). Static: 184 OK. Status: R1
+NOT TESTED; M4.6 not complete until NMU approves.
+
 **Milestone 4.6 (2026-12-19), add-on 0.7.0: championship entrance captions.** NMU approved M4.5 in the game ("M4.5'i
 resmen onaylıyorum"): R5 (`ee42828`, add-on 0.6.3, pre-release `nmu-directing-m4-5-r3`) is IN-GAME VERIFIED / APPROVED;
 its recording (`Ultimate No Mercy 2026-12-19 15-15-07.mp4`, not in the repo, not analysed) is the production reference

@@ -1,25 +1,13 @@
 {
- "$comment": "NMU Directing M4.6 test (add-on 0.7.0), non-canon: championship entrance captions. Four of the game's own entrances in a row, nothing else (no dialogue, no attacks, no custom cameras). 1) Triple H (wrestler 0): BELT 0 0 0 = belt 0 on him and title 0 on his caption: 'World Heavyweight Champion' over his name. 2) Chris Jericho (1): BELT 1 2 2 = belt 2 and title 2: 'Intercontinental Champion'. 3) Kurt Angle (2): no BELT: the game's own caption (his name; his nickname line if he has one). 4) Hardcore Holly (3): BELT 3 -1 4 = no belt, title 4: 'Hardcore Champion' over his name, no belt on him. Then the empty ring for a second and the scene ends; the match is a normal single match with no set result and no title on the line (nothing is written to the save or the title records). BELT's title value: 0 World Heavyweight, 1 Tag Team, 2 Intercontinental, 3 European, 4 Hardcore, 5 Light Heavyweight, 6 Women's (the game's texts 0xF11B-0xF121); -1 none; left out: the caption as before. Silent pauses: raw 5Bnn0000. Without the add-on (or with 0.6.3) the entrances play with the belts as before and the captions show only the names.",
- "title": "NMU Directing M4.6: championship entrance captions",
+ "$comment": "NMU Directing M4.6 R1 test (add-on 0.7.0, unchanged), non-canon: championship entrance captions. Four of the game's own entrances in a row, then one fixed closing shot (no dialogue, no attacks). 1) Triple H (wrestler 0): BELT 0 0 0 = belt 0 on him and title 0 on his caption: 'World Heavyweight Champion' over his name. 2) Chris Jericho (1): BELT 1 2 2 = belt 2 and title 2: 'Intercontinental Champion'. 3) Kurt Angle (2): no BELT: the game's own caption (his name; his nickname line if he has one). 4) Hardcore Holly (3): BELT 3 -1 4 = no belt, title 4: 'Hardcore Champion' over his name, no belt on him. 5) The closing shot (the camera ending standard, reference 4.2): Holly at the top of the aisle (POS 0 0 790 180), one fixed CAM (110, 340, -60) -> (0, 128, 790) - M4R2's approved aisle shot - held 60 frames and through the fade-out; never a bare place step (no cast: no camera command, the game's own drifting view). Every role is one Superstar, not a list: a listed role skips the player's pick and the champions the engine picks (roles 2 and 3; story.c story_recast), so ['triple_h', 'the_rock'] gave The Rock in a save where Triple H holds the World title. Pick a Superstar other than these four. The match is a normal single match with no set result and no title on the line (nothing is written to the save or the title records). BELT's title value: 0 World Heavyweight, 1 Tag Team, 2 Intercontinental, 3 European, 4 Hardcore, 5 Light Heavyweight, 6 Women's (the game's texts 0xF11B-0xF121); -1 none; left out: the caption as before. Silent pauses: raw 5Bnn0000.",
+ "title": "NMU Directing M4.6 R1: championship entrance captions",
  "menu": "NMU M46 TITLE CAPTIONS",
  "championship": "world",
  "cast": {
-  "hhh": [
-   "triple_h",
-   "the_rock"
-  ],
-  "y2j": [
-   "chris_jericho",
-   "x_pac"
-  ],
-  "kurt": [
-   "kurt_angle",
-   "road_dogg"
-  ],
-  "holly": [
-   "hardcore_holly",
-   "ken_shamrock"
-  ]
+  "hhh": "triple_h",
+  "y2j": "chris_jericho",
+  "kurt": "kurt_angle",
+  "holly": "hardcore_holly"
  },
  "start": "demo",
  "nodes": {
@@ -113,6 +101,51 @@
     },
     {
      "place": "ring"
+    },
+    {
+     "who": "holly",
+     "do": "stand",
+     "at": 3
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000790"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "camera": "close",
+     "on": "holly"
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000110"
+    },
+    {
+     "raw": "7C000340"
+    },
+    {
+     "raw": "7D000060"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000128"
+    },
+    {
+     "raw": "7C000790"
     },
     {
      "raw": "5B3C0000"

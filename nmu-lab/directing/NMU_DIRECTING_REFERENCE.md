@@ -40,7 +40,9 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | M4.5 R4 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | **Oyunda test edildi (2026-12-19, kayıt + log; kullanıcı: "büyük oranda istediğimiz sonuç"):** çökme yok, ip ve konum düzeltmeleri tuttu. **Başarılı:** Triple H'nin yumruğu + Austin'in düşüşü (2567), yerde tekme ve tepkiler. **Değişiklik istendi:** diğer üç yumruk isabet etmedi, Austin onlara tepki vermedi ("hurt" 23 görünür bir tepki üretmedi); tekmeler eşit ve uzun aralıklı; tepkiler fazla büyük |
 | **M4.5 R5 DX demosu (yalnız JSON, eklenti 0.6.3 aynen)** | **IN-GAME VERIFIED / APPROVED** (2026-12-19, kullanıcı: "Sonuçtan tamamen memnunum. M4.5'i resmen onaylıyorum."). Kaydı (`Ultimate No Mercy 2026-12-19 15-15-07.mp4`, repoda değil) **beş kişilik dinamik sahne için başarılı prodüksiyon referansı**; ayrıca analiz edilmedi. Demo değiştirilmeyecek (§2.8.12) |
 | **M4.5 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): beş kişilik statik sahne (R2) ve dinamik DX demosu (R5, eklenti 0.6.3). Onaylı durum: ön sürüm `nmu-directing-m4-5-r3` (0.6.3) + R5 JSON'u (`ee42828`) |
-| **M4.6 (eklenti 0.7.0):** BELT'in üçüncü değeri, oyunun giriş etiketinde unvan satırı (§2.9) | KAYNAK + RAM dökümü (metinler, LOG) + statik simülasyon. **OYUN TESTİ GEREKİR** |
+| **M4.6 (eklenti 0.7.0):** BELT'in üçüncü değeri, oyunun giriş etiketinde unvan satırı (§2.9) | **IN-GAME VERIFIED** (2026-12-19, kullanıcı raporu + kayıt + log): World Heavyweight, Intercontinental, Hardcore satırları doğru; unvansız giriş normal; kemersiz şampiyon (Holly) doğru; çökme yok, maç yüklendi; log 45600/45601/45603. M4.6'nın nihai onayı R1 demosunun testinden sonra |
+| M4.6 R1 demosu (yalnız JSON): tek Superstar'lı kadro, §4.2 kapanışı (§2.9.7) | Statik denetim geçti; **oyunda denenmedi** |
+| **Segment kapanışı kamera standardı (§4.2)** | Kalıcı kural. Kapanış çekimleri oyunda onaylanmış çekimlerden; standart M4.6 R1 testinde doğrulanacak |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
@@ -63,7 +65,8 @@ DX demosunu ve M4.6 testini siler (M4R2 demosu ve seyirci testi kalır). **Onayl
 **Yeni bir segment yazma süreci:**
 1. Hikâyeyi `mod/stories/README.md`'deki biçimde yaz (`cast`, `nodes`, `scene`, `match`). Komutları bu dosyanın
    tablolarından ve §7'nin örneklerinden kopyala; değerleri §3–§5'in kurallarıyla hesapla.
-2. Maça `"script"` ile sonuç yazma (R10).
+2. Maça `"script"` ile sonuç yazma (R10). Görünmesi gereken her güreşçiyi kadroya **tek Superstar** olarak yaz (R57).
+   Son kamerayı §4.2'ye göre kur (R58).
 3. JSON'u oyun klasöründeki `stories\` klasörüne koy. Oyun hikâyeleri açılışta kendi derleyicisiyle derler:
    `NoMercyRecompiled.log`'da kabul edilen hikâye `[stories] ad.json -> N bytes (başlık)`, reddedilen
    `[stories] ad.json: hata` satırıyla görünür.
@@ -130,6 +133,11 @@ sırasıyla; derleyici `gather`, KAYNAK).
   (FACE) bir kamera adımının hemen arkasına koy; dönüş kesmede olur, ekranda kimse yerinde dönmez.
 - **R10 – maç sonucu:** Hikâyelere NMU'nun onayı olmadan zorunlu maç sonucu (maçta `"script"` ile `"do": "end"` / `"winner"`)
   eklenmez.
+- **R57 – kadro listesi (M4.6 R1):** `"rol": ["a", "b"]` listesinde oyun, oyuncunun seçtiğini, partneri, **oyunun seçtiği
+  şampiyonları (rol 2/3; kaydın o şampiyonluğun sahibi)** ve önceki rolleri atlar (`story.c` `story_recast`, KAYNAK). Şampiyon
+  olan bir güreşçi listede hep atlanır (M4.6: Triple H yerine The Rock). Mutlaka görünmesi gereken güreşçiyi tek Superstar
+  yaz: `"rol": "triple_h"`. Liste yalnız gerçekten yedek kabul edilen roller için.
+- **R58 – kapanış kamerası (M4.6 R1):** her segment §4.2'deki standartla biter.
 - **R43 – sessiz duraklama (M4R):** `{"raw": "5Bnn0000"}` oyunun 11 numaralı efektidir (hiçbir şey yapmaz) ve nn kare
   bekler. **Ses çalmaz** (yalnız `{"wait": n}`, yani efekt 3 seyirci tepkisi 79'u çalar). **A ile geçilemez** (oyunun
   bekleme sayacı, KAYNAK: A yalnız sayaç negatifken beklemeyi bitirir). Kimseyi adlandırmaz, bu yüzden bir güreşçi ANIM/MOVE
@@ -1113,6 +1121,9 @@ Stunner dosyaları 4318/4319, son karede kal. (Demo C'de araya Austin'in TURN'ü
 - Her `place` adımından sonra ek güreşçiyi EXTRA −1 ile yeniden koy (place onu gizler).
 - XWALK'tan sonra süre kadar `5Bnn0000` (mesafe/4 kare + ~20).
 - Sınırlar: en çok 8; kemer yok; kapanışın son ~4 karesinde görünmez. Oyunda doğrulanana kadar 6–8 kullanma.
+- **Üretim standartları (M4.6 R1, bütün segmentler):** her şablon §4.2'nin kapanış bloğuyla biter (tek sabit CAM, ≥ 60
+  kare, ardından kamera değiştiren adım yok, kadrosuz `place` yok); görünmesi gereken her güreşçi kadroda tek Superstar
+  (R57); şampiyon etiketi BELT'in üçüncü değeriyle (§2.9).
 - Doğrulama durumu: **R2'de T5 oyunda geçti: Studio statik ek güreşçi (EXTRA ile yerleştirme, sabit duruş, CAM ile
   beş kişilik çekim) üretebilir.** Dinamik bloklar (XWALK, EXTRA −1, ANIM / MOVE / FOLLOW 4–7) dinamik demo oyunda
   onaylanana kadar deneysel; 6–8 üretme.
@@ -1269,7 +1280,7 @@ kare; 2901 ≈ 12, 2902 ≈ 23, 2903 ≈ 33. Tekmeler 64 kare arayla başladığ
 - Sınırlar (OYUN TESTİ GEREKİR): uzunluklar bir kayıttan ±2 kare. 6867 hâlâ bel hizasında: temas tekmenin 10.
   karesine bağlı. Triple H'nin tekmesi ayaklara, 88 birim uzaktan.
 
-## 2.9 Şampiyonluk giriş etiketi (M4.6; eklenti 0.7.0 — statik, OYUN TESTİ GEREKİR)
+## 2.9 Şampiyonluk giriş etiketi (M4.6; eklenti 0.7.0 — unvan satırı OYUNDA DOĞRULANDI; R1 demosu oyunda denenmedi)
 
 **Sorun:** oyunun kendi girişinde (`"do": "entrance"`) alttaki isim etiketi Story Mode'da yalnız adı (ya da lakabı)
 gösteriyor; maçtaki girişte adın üstünde unvan satırı ("World Heavyweight Champion" gibi) çıkıyor.
@@ -1314,7 +1325,7 @@ gösteriyor; maçtaki girişte adın üstünde unvan satırı ("World Heavyweigh
 - Unvan sırası `mod/src/save.c` `title_name[7]` ve derleyicinin `BELTS` listesiyle aynı (KAYNAK).
 - **Kemer modeli ≠ unvan varsayılmadı.** Oyunun kendi kuralı: hikâye kadrosunda unvan sahibi `title + 1` ile işaretlenir
   ve bu bayt kemer olarak okunur (`set_up_story_match`, `start_scene_entrance`; KAYNAK); yani 0–6 için kemer değeri =
-  unvan değeri. Kemer 0'ın görüntüsü M4R/M4R2'de görüldü; **kemer 1–6'nın görüntüsü oyunda doğrulanmadı.** Bu yüzden
+  unvan değeri. Kemer 0'ın görüntüsü M4R/M4R2'de, kemer 2'ninki M4.6 kaydında görüldü; **kemer 1, 3–6'nın görüntüsü oyunda doğrulanmadı.** Bu yüzden
   BELT'te kemer ve unvan ayrı değerlerdir; biri diğerini değiştirmez.
 
 ### 2.9.3 Komut: BELT'in üçüncü değeri
@@ -1377,17 +1388,44 @@ Kemersiz Hardcore şampiyonu (güreşçi 3, kemer −1, unvan 4):
 
 Test hikâyesi: `stories/nmu_m46_title_captions.json` (menü **NMU M46 TITLE CAPTIONS**, canon dışı): Triple H (kemer 0 +
 World Heavyweight), Chris Jericho (kemer 2 + Intercontinental), Kurt Angle (BELT yok: oyunun etiketi), Hardcore Holly
-(kemersiz + Hardcore); sonra boş ring 2 sn ve normal tekli maç (sonuç ayarlı değil, unvan maçı değil).
+(kemersiz + Hardcore); sonra §4.2'nin kapanışı (R1: Holly yolun başında, tek sabit CAM, 2 sn) ve normal tekli maç (sonuç
+ayarlı değil, unvan maçı değil). R1'den beri her rol tek Superstar (R57); oyuncu bu dördünden biri olmamalı.
 
-### 2.9.6 Sınırlar ve kalan riskler (OYUN TESTİ GEREKİR)
+### 2.9.6 Sınırlar ve kalan riskler
 
 - Etiketin ilk görünen karesi (saydamlık ≈ %3) ve beyaz kapanışın son ≈ 2 karesi oyunun kendi satırını (lakap ya da
   yok) gösterir: ödünç o karelerde güvenli değil. Pratikte görülmemesi beklenir; kayıtta bakılacak.
-- Kemer 1–6'nın görüntüsü doğrulanmadı (unvan metinleri LOG ile doğrulandı).
+- Kemer 1, 3–8'in görüntüsü görülmedi; kemer 2 M4.6 kaydında Jericho'nun omzunda göründü (§2.9.7).
 - Etiket süresince oyun girişteki güreşçinin modelini yeniden kurarsa kemer ödünç verilen taşıyıcıyı izleyebilir
   (`set_actor_belt`, yalnız `venue_mode` 3'te; beklenmiyor).
 - Lakabı olan bir güreşçide unvan verilince lakap yerine unvan çıkar (oyunun maçtaki davranışı).
 - Yönetilen girişte (`tron` balonu) ve ek güreşçilerde etiket yok (değişmedi).
+
+### 2.9.7 M4.6 oyun testi ve R1 düzeltmeleri (2026-12-19)
+
+**Oyun testi (kullanıcı raporu + 47 sn kayıt + log):** eklenti yüklendi, çökme yok, maç normal yüklendi. Etiketler
+doğru çıktı: "World Heavyweight Champion" (ilk giriş), "Intercontinental Champion" (Jericho), Kurt Angle'da unvan yok,
+"Hardcore Champion" (Holly, kemersiz). Log'da kontrol noktaları 45600, 45601, 45603 (güreşçi 2'de unvan yok: doğru).
+**Unvan satırı: IN-GAME VERIFIED.** Kullanıcının bildirdiği üç sorun ve nedenleri:
+
+| Sorun | Neden | Kanıt | Sınıf |
+|---|---|---|---|
+| İlk girişte Triple H yerine The Rock | Kadroda `"hhh": ["triple_h", "the_rock"]` (liste). Listeli rol, oyuncunun seçtiğini, partneri ve **oyunun seçtiği şampiyonları (rol 2/3)** atlar (`mod/src/story.c` `story_recast` / `role_taken`). Kullanıcının kaydındaki World şampiyonluğu hikâyesinde rol 2 = Triple H: liste The Rock'a geçti | KAYNAK + LOG: kullanıcının 2026-12-18 RAM dökümünde roller `0004 0000 0101 0000 …` (oyuncu Kane, rol 2 = 0x0101 Triple H); aynı dökümde T5'in `["triple_h", "shawn_michaels"]` rolü Shawn Michaels (0x0009) olmuş. Kayıtta oyuncu Kane | JSON (eklenti değil) |
+| Jericho'nun kemeri görünmüyor | **Kemer vardı.** Kayıtta 0:16'da (sırtı dönük poz, yeşil/kırmızı ışık) omuz askısı, 0:18–0:21'de sol omzunda altın kemer açıkça görünüyor. Poz sırasında sırtı kameraya dönük ve renkli ışık altında olduğu için gözden kaçabiliyor | Kayıt (kare analizi). KAYNAK: girişte kemeri `set_actor_belt` taşıyıcı tablosundan takar; unvan ödüncü Jericho'da taşıyıcıya dokunmadı (taşıyıcı zaten unvan 2'yi veriyordu) | Hata yok |
+| Kapanışta kamera spikerlerin arkasından uzaklaştı | Demo kadrosuz bir `{"place": "ring"}` ile bitiyordu. Kadrosuz `place` hiç kamera komutu üretmez (`storyc.py` `step`: `if acts and cam is not False`); oyun mekânın kendi varsayılan görüntüsünü, kendi kaymasıyla gösterdi | KAYNAK + LOG (son sahne kamerası göz (0, 70, −1800), zemine yakın, uzakta) + kayıt 0:40,5–0:43 | JSON |
+
+Kemer resimleri (`belt_pictures` 0x80052CEC, kullanıcının RAM dökümü, LOG): kemer 0–8 → dosya 0x27, 0x29, 0x2B, 0x2D,
+0x2F, 0x35, 0x31, 0x33, 0x37. Her kemerin kendi resmi var. Kemer 0 (Rock, gümüş/beyaz levha) ve kemer 2 (Jericho, altın)
+bu kayıtta görüldü; kemer 2'nin gerçekten Intercontinental kemeri olduğunu kullanıcı gözle teyit etmeli. 1, 3–8: görülmedi.
+
+**R1 (yalnız JSON; eklenti 0.7.0 aynen):**
+- Her rol tek Superstar: `"hhh": "triple_h"`, `"y2j": "chris_jericho"`, `"kurt": "kurt_angle"`, `"holly": "hardcore_holly"`.
+  Tek Superstar'lı rol şampiyon olsa da oynar (DX demosunda Triple H böyle oynadı, R5 onaylı). Oyuncu bu dördünden biri
+  olmamalı.
+- Girişler ve BELT değerleri aynen.
+- Kapanış §4.2'deki standartla: Holly yolun başında (POS 0 0 790 180), M4R2'de onaylanmış yol çekimi tek sabit CAM
+  olarak (110, 340, −60) → (0, 128, 790), 60 kare tutulur, kararma bu çekimde olur. Kadrosuz `place` yok.
+- Durum: statik denetim geçti (`check.py`: kapanış standardı da). **Oyunda denenmedi.**
 
 ## 3. Koordinat sistemi
 
@@ -1483,6 +1521,48 @@ hemen önce, Austin = 1 numara, kip 0):
 - **R20:** FOLLOW'da güreşçi ekranda değilse oyunun yedek çekimi oynar. Kip 0'da yolun tamamı kadrajın ortadaki %80'inde
   kalacak bir göz seç (yolun ortasından yaklaşık 400–500 birim).
 - **R21:** Yedek (eklenti yoksa): hareketin önündeki kamera adımı, oyunun kendi çekimiyle.
+
+## 4.2 Segment kapanışı — kalıcı kamera standardı (M4.6 R1; bütün NMU segmentleri)
+
+**Neden:** M4.6 testinde demo kadrosuz bir `{"place": "ring"}` ile bitti. Kadrosuz `place` kamera komutu üretmez
+(`storyc.py`, KAYNAK); oyun mekânın kendi varsayılan görüntüsünü kendi kaymasıyla gösterdi: kamera zemine yakın,
+uzakta (göz (0, 70, −1800), LOG), spiker masasının arkasından geriye kaydı. Eklenti kararma adımında (0x2E) kameraya
+dokunmaz; oyun son kamerayı kararma bitene kadar korur (KAYNAK: `nmu_on_scene_stage`; M4R2 ve DX R5 kapanışları oyunda
+onaylandı).
+
+**Kurallar:**
+- **K1 – son kamera bizim:** sahnenin kamerayı değiştiren son adımı bir kamera adımı + hemen ardından **tek sabit CAM**
+  olur. Kapanışta FOLLOW, GLIDE, ORBIT ya da oyunun kendi çekimi (`"camera": "wide"` vb., CAM'siz) kullanılmaz.
+- **K2 – ardından kamera değişmez:** son CAM'den sonra `place`, `say`, `entrance`, `walk`, `tron`, `commentary`, `narrate`,
+  kamera adımı ya da kamera bloğu yok. ANIM, CROWD, MIX ve `5Bnn0000` serbest.
+- **K3 – tut:** son CAM'den sonra en az **60 kare** (2 sn) sessiz duraklama (`5Bnn0000`); kararma da bu çekimde olur.
+- **K4 – kadrosuz `place` yok:** kapanış dahil hiçbir yerde kadrosuz `place` ardından kamera adımı olmadan bırakılmaz.
+- **K5 – yalnız onaylı çekimler:** kapanış çekimi oyunda görülmüş çekimlerden seçilir ya da §4'ün kurallarına uyar
+  (kimseye 100'den yakın değil, ring dışında iplere yakınsa göz y ≥ 270, arena kenarına, seyirciye ve spiker masasına
+  doğru gitmeyen bir göz). Kamera kimsenin, seyircinin ya da arena geometrisinin içinden geçmez; kapanışta hareket yok.
+- **K6 – maça devir:** sahnenin son adımı K3'ün duraklamasıdır; ardından oyun kendi geçişiyle (kararma, kural sayfası,
+  maç girişi) devam eder. Kapanıştan sonra adım ekleme.
+- **K7 – denetim:** `tools/check.py` "the camera ending standard" bu kuralları (K1–K3) M4R2, DX ve M4.6 demolarında
+  denetler.
+
+**Onaylı kapanış çekimleri (oyunda görüldü):**
+
+| Çekim | Göz → bakış | Nerede görüldü |
+|---|---|---|
+| Ringde beş kişi geniş (yüksek) | (−599, 470, −160) → (0, 235, 0), DX R5'in son CAM'i | M4.5 R5, onaylı |
+| Yolun başındaki güreşçi, ringin üstünden | (110, 340, −60) → (0, 128, 790); güreşçi POS 0 0 790 180 | M4R2'de FOLLOW'un ilk karesi, onaylı; M4.6 R1'de kapanış (denenmedi) |
+| Ringde dört kişi geniş | §7.1 dizilişi + §4'ün grup geniş değerleriyle hesaplanan CAM | Hesap: M1.2'de dizilişler ve CAM ölçeği doğrulandı; kapanış olarak denenmedi |
+
+**Kopyalanabilir kapanış (yolun başında tek güreşçi, `holly` = 3 numara):**
+
+```json
+{"place": "ring"},
+{"who": "holly", "do": "stand", "at": 3},
+{"raw": "7E000100"}, {"raw": "7C000000"}, {"raw": "7C000000"}, {"raw": "7C000790"}, {"raw": "7C000180"},
+{"camera": "close", "on": "holly"},
+{"raw": "7E000200"}, {"raw": "7C000110"}, {"raw": "7C000340"}, {"raw": "7D000060"}, {"raw": "7C000000"}, {"raw": "7C000128"}, {"raw": "7C000790"},
+{"raw": "5B3C0000"}
+```
 
 ## 5. Konuşma balonu kuralları
 
