@@ -37,7 +37,8 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | ANIM 1–60 bir **ek güreşçide** | **Kullanma.** Değer onun KENDİ animasyon tablosunun sırasıdır (maç hareketleri), sahnenin "talk"ı değil: ilk dinamik demoda ANIM 4 4 bitiş 0 Mr. Ass'e bodyslam benzeri bir hareketi döngüde yaptırdı (kayıt + KAYNAK `func_800E609C`). Ek güreşçide yalnız dosya değerleri (1737–9458) |
 | **M4.5 Revision 3 (eklenti 0.6.3):** CROWD cue 0 = arenanın seyirci uğultusu (§2.4) | Kaynak + statik simülasyon. R3 demosunda kullanıldı; uğultunun kendisi ayrıca onaylanmadı |
 | M4.5 R3 DX demosu ("NMU M45 DX ASSAULT", 0.6.3) | **Oyunda test edildi (2026-12-19, kayıt + log):** çökme yok, beş güreşçi, maç yüklendi. **Onaylanan bölümler (kullanıcı):** DX'in koridorda belirmesi, ringe ilerlemesi, konuşmalar ve promo kesintisi, ringe girişi, saldırı öncesi sahne yönetimi. **Hatalı:** ayakta saldırı (iç içe geçme, karışan tepkiler), ipin uzaması, Austin'in çömelik donması, yerde temas yok, uzun yer değiştirmeler. Nedenler JSON'da (§2.8.11) |
-| M4.5 R4 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | Statik denetim geçti; **oyunda denenmedi** (§2.8.12) |
+| M4.5 R4 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | **Oyunda test edildi (2026-12-19, kayıt + log; kullanıcı: "büyük oranda istediğimiz sonuç"):** çökme yok, ip ve konum düzeltmeleri tuttu. **Başarılı:** Triple H'nin yumruğu + Austin'in düşüşü (2567), yerde tekme ve tepkiler. **Değişiklik istendi:** diğer üç yumruk isabet etmedi, Austin onlara tepki vermedi ("hurt" 23 görünür bir tepki üretmedi); tekmeler eşit ve uzun aralıklı; tepkiler fazla büyük |
+| M4.5 R5 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | Statik denetim geçti; **oyunda denenmedi** (§2.8.12) |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
@@ -481,8 +482,8 @@ olmaz**. Yere yatan bir gövdede yönü de korur. Oyunun sürücüsü yeni anima
 | Clothesline | `3381` (0x3445) | `3383` (0x3447) | DOCUMENTED (export.py) |
 | Suplex | `3235` (0x33B3) | `3237` (0x33B5) | DOCUMENTED (export.py; alanın dosyası +2) |
 | Yumruk / darbe alma | `5044` (0x3AC4) | `5031` (0x3AB7) | DOCUMENTED (export.py); ikili dosya değil: iki ayrı ANIM. **R3 kaydı:** 5044 saldıranı **≈ 62 birim (±15) ileri taşır** (kök hareketi; R54); 5031 Austin'i ≈ 180° döndürdü: tepki olarak kullanma |
-| Tekme | `6867` (0x41E3) | – | DOCUMENTED (export.py). **R3 kaydı:** ayaktaki rakibe bel hizasında; bacak ≈ 9–10. karede uzanır; yerde yatanın **üstünden geçer** (temas görünmez) |
-| Ayakta, yerinde darbe tepkisi (R4) | – | sahne ID `23` "hurt" (0x31F3) | Snapshot 1; sahnenin bloğunda (0x31E8–0x31F7: "stand", "talk" oyunda görüldü), "doubled over" (DOCUMENTED). Herkes için aynı dosya. **Oyunda denenmedi** |
+| Tekme | `6867` (0x41E3) | – | DOCUMENTED (export.py). **R3 kaydı:** ayaktaki rakibe bel hizasında; bacak ≈ 9–10. karede uzanır; yerde yatanın **üstünden geçer** (temas görünmez). **R4 kaydı: ≈ 31 kare** (±2); saldıran yerinden kaymaz |
+| Ayakta, yerinde darbe tepkisi (R4) | – | sahne ID `23` "hurt" (0x31F3) | Snapshot 1; sahnenin bloğunda, "doubled over" (DOCUMENTED). **R4 testi (kullanıcı):** Austin bu yumruklara tepki vermedi. Darbe tepkisi olarak kullanma (R5'te kullanılmıyor) |
 | Yerden kalkış | `2153` (0x2F79), `2158` (0x2F7E) | – | DOCUMENTED (export.py; `native_test` ikili hareketten sonra 2153'ü oynatır). 2153 **M4 kaydında oynadı** (Rock'ın kalkışı) |
 | Ringe tırmanma (apron → ring, M4R) | `2122` (0x2F5A); yetenek bitlerine göre `2123`–`2127` | – | KAYNAK (durum 111, `lifted_changed.inc:18528`). **M4R kaydında oynadı: ≈ 39 kare** |
 | Kendi hareketinden sonra toparlanma (M4R2) | `2171` (0x2F8B); sonra oyun `2157` (0x2F7D) ile döner | – | KAYNAK (durum 78, `wrestler_state_78_recovering`, lifted.cpp:251054: hareketini bitiren saldıran önce bunu oynar). Austin'in Stunner sonrası kalkışı için. **Oyunda denenmedi** |
@@ -491,9 +492,9 @@ olmaz**. Yere yatan bir gövdede yönü de korur. Oyunun sürücüsü yeni anima
 | Düşme / yerde | sahne ID 29 (0x3121) / 30 (0x3127) | – | Snapshot 1 (oyunun sahne animasyonları: `do` ile) |
 | Duruş / yürüyüş / koşu | `1737` / `1752` / `7523` | – | DOCUMENTED (export.py) |
 | Chokeslam | **bilinmiyor** | **bilinmiyor** | Hareket numarası belli (Huge Chokeslam 1520, `mod/NOTES.md`), dosyaları ROM'daki hareket kayıtlarında |
-| Ayakta darbe alma, önden (R3) | – | `2565`, `2567`, `2569`, `2571`, `2573` (0x3115 … 0x311D, hasara göre) | KAYNAK (`hit_reaction_file`, lifted.cpp:190900). Dayanıklılık < 100 ise +14. **R3 kaydı: hepsi yere düşürme tepkisi** — 2567 ayaktaki Austin'i sırtüstü düşürdü (görüldü); yerde yatana oynatılınca onu kaldırıp yeniden düşürür: yalnız son darbede, bir kez |
+| Ayakta darbe alma, önden (R3) | – | `2565`, **`2567` (R4 kaydı: yumruktan 10 kare sonra başlatıldı, ≈ 22. karede yerde; kullanıcı onayladı)**, `2569`, `2571`, `2573` (0x3115 … 0x311D, hasara göre) | KAYNAK (`hit_reaction_file`, lifted.cpp:190900). Dayanıklılık < 100 ise +14. **R3 kaydı: hepsi yere düşürme tepkisi** — 2567 ayaktaki Austin'i sırtüstü düşürdü (görüldü); yerde yatana oynatılınca onu kaldırıp yeniden düşürür: yalnız son darbede, bir kez |
 | Ayakta darbe alma, arkadan (R3) | – | `2566`, `2568`, … (0x3116 …) | KAYNAK (aynı). R3'te yerdeki Austin'e oynatıldı (yanlış kullanım). Ayakta **oyunda denenmedi** |
-| Yerde (sırtüstü) darbe alma (R3) | – | `2901` / `2902` / `2903` (0x3265–0x3267: hasar < 11 / 11–30 / ≥ 31) | KAYNAK (durum 99, `wrestler_state_99_lying_man_hit`, lifted.cpp:81705). Yüzüstü: `2904`–`2906`. Bitiş 1 ile tutulursa adam yerde kalır. **Oyunda denenmedi** |
+| Yerde (sırtüstü) darbe alma (R3) | – | `2901` / `2902` / `2903` (0x3265–0x3267: hasar < 11 / 11–30 / ≥ 31) | KAYNAK (durum 99, `wrestler_state_99_lying_man_hit`, lifted.cpp:81705). Yüzüstü: `2904`–`2906`. Bitiş 1 ile tutulursa adam yerde kalır. **R4 kaydında oynadı, kullanıcı beğendi:** 2901 küçük, ≈ 12 kare; 2902 orta (bacaklar kalkar), ≈ 23 kare; 2903 büyük, ≈ 33 kare (±2) |
 | ~~Sahnenin yumruğu (dosya olarak, R3)~~ | **`1876` YANLIŞ: 0x2E64**, 0x2E54 değil | – | **Dönüşüm hatası (R3).** 0x2E64 durum 9'un "apron'daki tag ortağı" dosyası (lifted.cpp:74544/74585): **ipi tutar** — R3'te ipi ringin ortasına çekti (§2.5.1, §2.8.12). **Kullanma (R53).** Sahne ID 15 "punch"ın dosyası 0x2E54 = `1860` ise durum 5'in koşarak çarpışma dosyasıdır (lifted.cpp:142678): **yanıltıcı ad**, yumruk değil |
 | Kollar havada (dosya olarak) | **`2746`** (0x31CA) | – | Snapshot 1 (sahne ID 17). R3'teki `2762` (0x31DA) **dönüşüm hatasıydı**: başka, bilinmeyen bir dosya. R4'te kullanılmıyor. **Oyunda denenmedi** |
 | Yerdeki rakibe stomp (R3, araştırma) | **dosya bilinmiyor** | – | Oyunun hareketi **4510 Stomp** (moveset girişi 222; koşarak 4530, giriş 223; yüzüstü yatana 8080/8090, giriş 210; sırtüstü yatana giriş 209). KAYNAK (`wrestler_state_41_42_stomp_downed_man`: `start_moveset_entry(.., 0xDE/0xDF)`, lifted.cpp:188214) + R1 çökme dökümünde güreşçilerin hareket tabloları. Dosya numarası hareketin `file 0x1F0` tablosunda (`0x8015A700`, yalnız maç kurulurken bellekte): dökümde yok. Bulmak için maç sırasında alınmış bir bellek görüntüsü gerekir |
@@ -688,6 +689,13 @@ her balonda tek bir tepki çalar: balon açıldıktan 20 kare sonra, oyunun düz
     - son darbede: bir kez yere düşürme (2567, bitiş 1);
     - yerde: yalnız yerde darbe dosyaları (2901–2903, bitiş 1).
   - Tepki her zaman bir darbeyle aynı adımda yazılır; darbesiz tepki yok.
+  - **R55a – yerde grup saldırısı (M4.5 R5 demosu):**
+    - Aralıklar eşit değil (15–29 kare) ve sabit bir sıra yok. Bir saldıranın toparlanması sürerken başkası tekmeye
+      başlayabilir: ANIM'ler güreşçi başına ayrı.
+    - Austin'in yeni tepkisi, bir öncekinin uzunluğu bitince başlar (2901 ≈ 12, 2902 ≈ 23, 2903 ≈ 33 kare). Austin'de
+      tek ANIM vardır; iki tepki aynı anda onu süremez.
+    - Aynı saldıran ancak kendi tekmesi bittikten sonra (≥ 31 kare) yeniden tekme atar.
+    - Tepkilerin çoğu küçük (2901), arada orta (2902), en sertte büyük (2903).
 - **R56 – mesafe denetimi (`check.py`, R4):**
   - Duran iki güreşçi ≥ 100.
   - Biri yürürken yanından geçilen ≥ 75 (DX'in koridoru ve apronu, oyunda onaylı).
@@ -1181,7 +1189,7 @@ güncelleme sırası) geçti; **oyunda denenmedi**.
   ayrı MOVE aynı alıcıyı dört yere çekerdi. Yerine bağımsız ANIM'ler, Austin'in tepkileri 10–12 kare sonra.
 - **Kontrol listesi (oyunda):** README a–h.
 
-### 2.8.12 R3 testi ve R4 demosu (DX saldırısı, yalnız JSON; eklenti 0.6.3 aynen)
+### 2.8.12 R3/R4 testleri ve R5 demosu (DX saldırısı, yalnız JSON; eklenti 0.6.3 aynen)
 
 **R3 oyun testi (2026-12-19; kayıt 146,4 sn, 60 fps + log):** eklenti yüklendi, çökme yok, maç yüklendi. Kullanıcının
 onayladığı bölümler: girişten saldırı öncesine kadar (1–8). Kayıt analizi (saniye = video süresi):
@@ -1235,6 +1243,26 @@ yumruktan segment sonuna ≈ 19 sn (R3: ≈ 55 sn).
   - Yerdeki gövdenin yeri (0, −15…−110) tahmin.
   - 6867 bel hizasında tekme: yerdeki gövdeye gerçek temas gösteremez. Tepki, bacağın uzandığı kareye (10)
     bağlandı. Gerçek stomp dosyası (hareket 4510) maç sırasında alınmış bir bellek görüntüsü gerektirir (§2.5).
+
+**R4 testi (2026-12-19; kayıt 105 sn + log):** çökme yok, temizlik satırları normal (45524 → 45564 → 45574 → 45534).
+Kayıttan ölçülenler (±2 kare): Triple H'nin yumruğu ≈ 40 kare; Austin 2567'nin ≈ 22. karesinde yerde; 6867 ≈ 31
+kare; 2901 ≈ 12, 2902 ≈ 23, 2903 ≈ 33. Tekmeler 64 kare arayla başladığı için her tekmeden sonra ≈ 1 sn boşluk kaldı
+("sırasını bekliyor" görüntüsü).
+
+**R5 demosu (aynı dosya ve menü adı; 1–8. bölümler aynı, 339 adım karşılaştırıldı):** saldırı kesmesinden sona ≈ 11 sn.
+
+| Sıra | Ne olur | Komutlar ve senkron |
+|---|---|---|
+| 9 | Nakavt çekimine kesme. Triple H 135'e (R4 ile aynı), Mr. Ass düşme çizgisinin dışına (−60, −140); X-Pac ve Road Dogg yerinde (110). 15 kare sonra Triple H'nin tek yumruğu, Austin düşer ve yerde kalır | CAM (310, 275, 537) → (0, 225, 0); POS; EXTRA 4 −1; MIX −1 96; CROWD 79; 78 (12), 82 (30); `ANIM 1 5044 −1 0` + `ANIM 0 2567 1 10` |
+| 10 | Yumruktan 40 kare sonra (Austin yere indikten ≈ 9 kare sonra) yüksek geniş çekime kesme. X-Pac ve Road Dogg birer küçük adım, Mr. Ass döner, Triple H ayakucunda. 7 tekme: X-Pac, Road Dogg, Mr. Ass, X-Pac, Triple H, Road Dogg, Mr. Ass; aralar 18, 15, 27, 17, 21, 29 kare | CAM (−599, 470, −160) → (0, 235, 0); MIX −1 100; POS ×2; EXTRA 4 −1; her tekme `ANIM a 6867 −1 0` + `ANIM 0 <tepki> 1 10`; tepkiler 2901, 2901, 2902, 2901, 2901, 2902, 2903; CROWD 82 (8) |
+| 11 | R4'ün finali aynen: Triple H'nin tauntı, beşi geniş çekimde, uğultu tabana | `ANIM 1 18 −1 0`; CROWD 79 80 (6); MIX −1 60 |
+
+- Kaldırılanlar: X-Pac, Road Dogg ve Mr. Ass'ın ayakta yumrukları, "hurt" (23), ilk orta çekim, Mr. Ass'ın yürüyüşü
+  (artık kesmede yerinde), eşit 64 karelik aralar.
+- Simülasyon (statik): yerdeki hiçbir tepki bir öncekinin ölçülen uzunluğundan önce başlamıyor; aynı saldıranın iki
+  tekmesi arası ≥ 60 kare.
+- Sınırlar (OYUN TESTİ GEREKİR): uzunluklar bir kayıttan ±2 kare. 6867 hâlâ bel hizasında: temas tekmenin 10.
+  karesine bağlı. Triple H'nin tekmesi ayaklara, 88 birim uzaktan.
 
 ## 3. Koordinat sistemi
 

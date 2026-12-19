@@ -1,6 +1,6 @@
 {
- "$comment": "NMU Directing M4.5 revision 4 demo (add-on 0.6.3, no add-on change), non-canon technical test: the D-Generation X four-on-one. Steve Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) are the scene's own; Mr. Ass is the add-on's extra wrestler 4 (EXTRA, Superstar 259). Sections 1-8 (promo, DX's music, aisle, walks, climb in, surround, face to face) are revision 3's, unchanged. R4, from the first punch on: one punch at a time, 64 frames apart, from 135 out (5044 carries the puncher ~62 in, R3 recording): Mr. Ass from behind, X-Pac, Road Dogg, Austin's reaction the scene's hurt (23) 10 frames into each; Mr. Ass steps off Austin's fall line; Triple H's punch knocks him down backward (2567, seen in R3), held. On the mat (a cut to a high wide shot, three men a step from where they stood, ~100 from his body): one kick at a time, 64 frames apart (6867), his lying hit (2901-2903) 10 frames in, held. Triple H's own taunt; all five in the last wide shot. Not used any more: 1876 (0x2E64, the apron rope hold of state 9: it pulled the ropes in R3), 5031, the clothesline, walks after the attack. No scene wait, no count-like cue (85/86/87). Without the add-on Mr. Ass isn't there and every block's step plays as written. The match after it is a normal match with no set result.",
- "title": "NMU Directing M4.5 R4: the D-Generation X four-on-one (five wrestlers)",
+ "$comment": "NMU Directing M4.5 revision 5 demo (add-on 0.6.3, no add-on change), non-canon technical test: the D-Generation X four-on-one. Steve Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) are the scene's own; Mr. Ass is the add-on's extra wrestler 4 (EXTRA, Superstar 259). Sections 1-8 (promo, DX's music, aisle, walks, climb in, surround, face to face) unchanged since revision 3. R5, from the attack on: Triple H alone punches (5044 from 135 out), Austin's knockdown (2567) 10 frames in, held, as approved in R4; the others don't punch. At once on the mat: seven kicks (6867) close together at uneven gaps (15-29 frames), never two at once, in no fixed order (X-Pac twice, Triple H once), Austin's lying hit 10 frames into each (mostly the small 2901, two 2902, the last 2903), held; the next hit only after his last one. Triple H's own taunt; all five in the last wide shot. No scene wait, no count-like cue (85/86/87). Without the add-on Mr. Ass isn't there and every block's step plays as written. The match after it is a normal match with no set result.",
+ "title": "NMU Directing M4.5 R5: the D-Generation X four-on-one (five wrestlers)",
  "menu": "NMU M45 DX ASSAULT",
  "championship": "world",
  "cast": {
@@ -1123,16 +1123,16 @@
      "raw": "7E000200"
     },
     {
-     "raw": "7D000475"
+     "raw": "7C000310"
     },
     {
      "raw": "7C000275"
     },
     {
-     "raw": "7C000399"
+     "raw": "7C000537"
     },
     {
-     "raw": "7D000010"
+     "raw": "7C000000"
     },
     {
      "raw": "7C000225"
@@ -1182,44 +1182,6 @@
      "raw": "7C000180"
     },
     {
-     "who": "xpc",
-     "do": "stand"
-    },
-    {
-     "raw": "7E000100"
-    },
-    {
-     "raw": "7C000135"
-    },
-    {
-     "raw": "7C000090"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000270"
-    },
-    {
-     "who": "rdd",
-     "do": "stand"
-    },
-    {
-     "raw": "7E000100"
-    },
-    {
-     "raw": "7D000135"
-    },
-    {
-     "raw": "7C000090"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000090"
-    },
-    {
      "raw": "5B000000"
     },
     {
@@ -1235,19 +1197,16 @@
      "raw": "7C000000"
     },
     {
-     "raw": "7C000000"
+     "raw": "7D000060"
     },
     {
      "raw": "7C000090"
     },
     {
-     "raw": "7D000135"
+     "raw": "7D000140"
     },
     {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "5B0C0000"
+     "raw": "7C000023"
     },
     {
      "raw": "5B000000"
@@ -1277,172 +1236,7 @@
      "raw": "7C000000"
     },
     {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000004"
-    },
-    {
-     "raw": "7C005044"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000023"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000010"
-    },
-    {
-     "raw": "5B400000"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000002"
-    },
-    {
-     "raw": "7C005044"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000023"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000010"
-    },
-    {
-     "raw": "5B400000"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000003"
-    },
-    {
-     "raw": "7C005044"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E000C00"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000023"
-    },
-    {
-     "raw": "7D000001"
-    },
-    {
-     "raw": "7C000010"
-    },
-    {
-     "raw": "5B000000"
-    },
-    {
-     "raw": "7E001001"
-    },
-    {
-     "raw": "7C000004"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7D000060"
-    },
-    {
-     "raw": "7C000090"
-    },
-    {
-     "raw": "7D000140"
-    },
-    {
-     "raw": "7C001000"
-    },
-    {
-     "raw": "5B380000"
-    },
-    {
-     "camera": "wide"
-    },
-    {
-     "raw": "7E000200"
-    },
-    {
-     "raw": "7C000310"
-    },
-    {
-     "raw": "7C000275"
-    },
-    {
-     "raw": "7C000537"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "7C000225"
-    },
-    {
-     "raw": "7C000000"
-    },
-    {
-     "raw": "5B080000"
+     "raw": "5B0F0000"
     },
     {
      "raw": "5B000000"
@@ -1511,7 +1305,7 @@
      "raw": "7C000010"
     },
     {
-     "raw": "5B4B0000"
+     "raw": "5B280000"
     },
     {
      "camera": "wide"
@@ -1618,7 +1412,7 @@
      "raw": "7C000037"
     },
     {
-     "raw": "5B100000"
+     "raw": "5B050000"
     },
     {
      "raw": "5B000000"
@@ -1672,7 +1466,163 @@
      "raw": "7C000008"
     },
     {
-     "raw": "5B400000"
+     "raw": "5B120000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000003"
+    },
+    {
+     "raw": "7C006867"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C002901"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "5B0F0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "7C006867"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C002902"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "5B1B0000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000002"
+    },
+    {
+     "raw": "7C006867"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C002901"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "5B110000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C006867"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000C00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C002901"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000010"
+    },
+    {
+     "raw": "5B150000"
     },
     {
      "raw": "5B000000"
@@ -1711,7 +1661,7 @@
      "raw": "7C000010"
     },
     {
-     "raw": "5B400000"
+     "raw": "5B1D0000"
     },
     {
      "raw": "5B000000"
@@ -1750,7 +1700,7 @@
      "raw": "7C000010"
     },
     {
-     "raw": "5B400000"
+     "raw": "5B240000"
     },
     {
      "raw": "5B000000"

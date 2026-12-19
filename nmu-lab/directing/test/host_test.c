@@ -106,6 +106,11 @@ static s32 sim_frames(s32 file) {
     if (file == 0x2F79) return 80;
     if (file == 0x2F5A) return 40;
     if (file == 0x3447) return 70;                       /* (M4.5 R3) the clothesline's receiver */
+    if (file == 0x41E3) return 31;                       /* (M4.5 R5) lengths seen in the R4 recording (+-2): the kick */
+    if (file == 0x3265) return 12;                       /*   a lying man's small hit */
+    if (file == 0x3266) return 23;                       /*   middling */
+    if (file == 0x3267) return 33;                       /*   hard */
+    if (file == 0x3AC4) return 40;                       /*   the punch */
     return 60;
 }
 static float ramp(s32 fr, s32 a, s32 b) { return fr <= a ? 0.0f : fr >= b ? 1.0f : (float)(fr - a) / (float)(b - a); }
@@ -172,7 +177,13 @@ void func_80012130(s32 slot, s32 file, s32 frame, u32 place, s32 extra, s32 flag
     sim_pose(file, stream_last[slot] < 0 ? 0 : stream_last[slot], &p);
     bones_put(slot, &p, MEM(float, place), MEM(float, place + 8u), MEM(s32, place + 12u));
 }
-s32 func_800E609C(u32 record, s32 animation) {          /* actor_animation_file */
+static u32 begun[16]; static int n_begun;               /* (M4.5 R5) records the add-on started an animation on, this frame */
+static s32 host_anim_file(u32 record, s32 animation);
+s32 func_800E609C(u32 record, s32 animation) {          /* actor_animation_file, as the add-on calls it (begin) */
+    if (n_begun < 16) begun[n_begun++] = record;
+    return host_anim_file(record, animation);
+}
+static s32 host_anim_file(u32 record, s32 animation) {
     if (animation == -9) return MEM(u16, record + R_LAST_FILE) == 0x37EF ? 0x2F79 : 0x2DE0;
     if (animation >= FILE_FIRST && animation <= FILE_LAST) return animation;
     if (animation >= 1 && animation <= SCENE_LAST) return 0x4400 + animation;   /* (his own file for a scene value) */
@@ -324,7 +335,7 @@ void func_800E6274(s32 actor, s32 angle) {               /* pose_and_light_scene
     MEM(s32, r + A_FACING) &= 0xFFF;
     func_80014E44(actor, MEM(s32, r + R_DRAW) & 0xFF);
     if (MEM(s32, r + R_DRAW) == 0x80) return;
-    s32 file = func_800E609C(r, MEM(s16, r + R_ANIMATION));
+    s32 file = host_anim_file(r, MEM(s16, r + R_ANIMATION));
     MEM(s16, r + R_ANIM_FILE) = (s16)file;
     MEM(s16, r + R_LENGTH) = (s16)sim_frames(file);
     if (MEM(s16, r + R_LENGTH) < MEM(s16, r + R_FRAME)) { MEM(s16, r + R_FRAME) = 0; MEM(s16, r + R_START) = 0; }
@@ -375,7 +386,7 @@ static void draw_wrestlers(void) {                       /* update_story_scene_a
             MEM(s16, r + R_FRAME) = 0; stream_file[a] = -1;
         }
         restart[a] = 0;
-        s32 file = func_800E609C(r, MEM(s16, r + R_ANIMATION));
+        s32 file = host_anim_file(r, MEM(s16, r + R_ANIMATION));
         MEM(s16, r + R_ANIM_FILE) = (s16)file;
         MEM(s16, r + R_LENGTH) = (s16)sim_frames(file);
         if (MEM(s16, r + R_LENGTH) < MEM(s16, r + R_FRAME)) MEM(s16, r + R_FRAME) = 0;
@@ -396,13 +407,17 @@ static u16 seen_cost[8];
 static void note_m4(void) {
     for (int a = 0; a < N_ACTORS; a++) {
         int end = anims[a].release ? -anims[a].times : anims[a].times, was = seen_anim[a].release ? -seen_anim[a].times : seen_anim[a].times;
-        if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || end != was)))
+        int again = 0;                                   /* (M4.5 R5) the same animation started again from frame 0 */
+        u32 ra = actor_rec(a);
+        for (int k = 0; k < n_begun; k++) if (ra && begun[k] == ra) again = 1;
+        if (anims[a].on != seen_anim[a].on || (anims[a].on && (anims[a].value != seen_anim[a].value || end != was || again)))
             printf("OV %d %d %d %d %d\n", frame_no, a, anims[a].on, anims[a].on ? anims[a].value : 0, anims[a].on ? end : 0);
         seen_anim[a] = anims[a];
         if (a >= 4) continue;
         u16 c = MEM(u16, MEN_COSTUMES + 2u * (u32)a);
         if (c != seen_cost[a]) { printf("COST %d %d %d\n", frame_no, a, c); seen_cost[a] = c; }
     }
+    n_begun = 0;
 }
 
 /* (milestone 3) The calls MUSIC makes: logged. The exe's player: a theme file for the IDs "T" names (only asked: on = 2) */

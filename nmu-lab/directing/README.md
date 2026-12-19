@@ -16,7 +16,8 @@ DURUM
   M4.5 Revision 2 (0.6.2) .. T0, T3, T4, T5 OYUNDA GEÇTİ: beş güreşçili statik sahne doğrulandı.
                              Dinamik DX demosu çökmeden bitti; fiziksel etkileşim ve ses ONAYLANMADI.
   M4.5 Revision 3 (0.6.3) .. bu paket. DX demosu oyunda çökmeden bitti; giriş - saldırı öncesi ONAYLANDI.
-  M4.5 R4 (yalnız JSON) .... DX demosunun saldırı bölümü yeniden yazıldı (aşağıda). OYUNDA DENENMEDİ.
+  M4.5 R4 (yalnız JSON) .... oyunda test edildi: büyük oranda başarılı (Triple H'nin yumruğu, düşüş, yerde tepkiler).
+  M4.5 R5 (yalnız JSON) .... saldırı koreografisi ve zamanlaması (aşağıda). OYUNDA DENENMEDİ.
   6-8 güreşçi .............. denenmedi, kapsam dışı
   M5 ve sonrası ............ BEKLEMEDE
 
@@ -34,11 +35,10 @@ R3'te değişen:
   * M1-M4R2 komutları, T0-T5 test hikâyeleri ve beşinci güreşçinin kurulumu değişmedi.
 
 
-R4 (yalnız JSON, eklenti 0.6.3 aynen): R3 paketi kuruluysa yalnız şu dosyayı değiştir:
+R5 (yalnız JSON, eklenti 0.6.3 aynen): R3 paketi kuruluysa yalnız şu dosyayı değiştir:
   oyun klasörü\stories\nmu_m45_dx_ambush_dynamic.json  (GitHub'daki yeni sürümüyle; menü adı aynı)
-  Saldırı artık tek tek ve sırayla: Mr. Ass (arkadan), X-Pac, Road Dogg, Triple H (Austin'i yere indirir).
-  1876 (ipi çeken apron dosyası, bir dönüşüm hatasıydı), clothesline, yerde düşürme tepkileri ve saldırı sonrası
-  yürüyüşler kaldırıldı.
+  Ayakta yalnız Triple H'nin yumruğu ve Austin'in düşüşü (R4'teki gibi). Hemen ardından yedi tekme, kısa ve eşit
+  olmayan aralarla, sabit sıra olmadan; Austin'in tepkileri çoğunlukla küçük.
 
 
 1. KURULUM
@@ -66,24 +66,19 @@ T1-T5 0.6.2 ile geçti; R3 onların kullandığı hiçbir şeyi değiştirmedi: 
 T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika) - gerilemeye karşı
   Eskisi gibi görünmeli ve duyulmalı. Geçti: demo eskisi gibi bitti, maç yüklendi.
 
-DX - "NMU M45 DX ASSAULT" (R4)  (yaklaşık 2 dakika)
-  Giriş ve promo R3 ile aynı (onaylı). Güreşçiler yürürken A'ya basma. İlk yumruktan sonrasına bak ve dinle:
-  a) Ayakta: yumruklar tek tek mi (Mr. Ass arkadan, X-Pac sağdan, Road Dogg soldan, Triple H önden)? Saldıran
-     Austin'in içine giriyor mu? Bekleyen DX üyeleri yerinde mi, birbirine yumruk atıyor gibi görünen var mı?
-  b) Austin her yumrukta sarsılıyor mu (yumruğun değdiği anda)? Bir sonraki yumruk, önceki tepki bitmeden geliyor mu?
-     Aralar uzun mu kısa mı?
-  c) İpler: herhangi bir anda ip uzuyor ya da çekiliyor mu? Herkes iplerin içinde mi?
-  d) Triple H'nin yumruğu: Austin doğal biçimde sırtüstü düşüyor mu, çömelip donuyor mu?
-  e) Yerde: tekmeler sırayla mı, Austin her tekmede yerde sarsılıyor mu, tekmesiz sarsılma var mı? Ayak gövdenin
-     üstünden mi geçiyor, gövdeye değiyor gibi mi görünüyor?
-  f) Final: Austin yerde, Triple H tauntı, beşi geniş çekimde, kısa mı? Kimse donmuş kalmıyor mu?
-  g) Seyirci: saldırıda yükselip sonra uğultuya dönüyor mu, sayım benzeri ses yok mu?
-  h) Maç normal yükleniyor mu?
+DX - "NMU M45 DX ASSAULT" (R5)  (yaklaşık 2 dakika)
+  Giriş, promo ve çevreleme aynı (onaylı). Saldırıya bak ve dinle:
+  a) Ayakta yalnız Triple H mi vuruyor? Diğerleri yerinde mi bekliyor, kimse kimsenin içinde değil mi?
+  b) Austin yumrukla R4'teki gibi sırtüstü düşüyor mu?
+  c) Tekmeler hemen başlıyor mu? Aralar kısa ve düzensiz mi, kimse sırasını bekliyor gibi görünmüyor mu?
+     Hiçbir anda iki kişi aynı anda vurmuyor mu?
+  d) Austin her tekmede, temas anında, çoğunlukla küçük bir tepki veriyor mu? Tekmesiz tepki ya da çömelme var mı?
+  e) İpler normal mi, herkes iplerin içinde mi?
+  f) Final R4'teki gibi mi (Triple H tauntı, beşi geniş çekimde)? Seyirci sesi kesilmiyor mu?
+  g) Maç normal yükleniyor mu?
 
 BİLİNEN RİSKLER (oyunda ilk kez görülecek):
-  * Austin'in ayaktaki tepkisi "hurt" (sahne 23) ve yumruğun (5044) uzunluğu bilinmiyor; 64 karelik aralık bir tahmin.
-  * Yumruğun saldıranı ≈ 62 birim ileri taşıdığı R3 kaydından ölçüldü (±15): saldıran biraz kısa ya da biraz içeri
-    kalabilir.
+  * Tekme ve tepki uzunlukları R4 kaydından ölçüldü (±2 kare); aralar bunlara göre ayarlandı.
   * Tekme 6867 bel hizasında: yerdeki gövdeye gerçek temas gösteremez; tepki bacağın uzandığı kareye bağlandı.
     Gerçek stomp dosyası (hareket 4510) maç sırasında alınmış bir bellek görüntüsü gerektirir.
   * Seyirci tepkilerinden yalnız 79 (yuhalama) doğrulandı.

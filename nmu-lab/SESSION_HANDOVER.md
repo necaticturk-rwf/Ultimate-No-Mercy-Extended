@@ -150,6 +150,19 @@ CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now na
 Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo ran without a crash (see below); M4.5 not closed until NMU approves it;
 6–8 not tested; M5 ON HOLD.
 
+**M4.5 R5 (2026-12-19), JSON only; add-on 0.6.3 and the R3 release unchanged.** NMU tested R4 (recording 105 s, log
+clean: cleanup 45524 → 45564 → 45574 → 45534): "largely the result we wanted". Kept: Triple H's punch (5044 from 135) +
+`2567 1 10` (lands ~22 frames in), the lying hits. Asked: no other standing punches (they didn't land; Austin showed no
+reaction to scene 23 "hurt"), kicks faster, uneven, no fixed order, smaller reactions. Measured in the R4 recording (±2
+frames): punch ~40, kick 6867 ~31 (foot out ~10, no drift), 2901 ~12 (small), 2902 ~23, 2903 ~33. R5 (scratch gen5.py
+from gen4.py; sections 1–8 identical, 339 steps): cut straight to the knockdown shot (Triple H to 135, Mr. Ass placed at
+(−60, −140) by EXTRA −1 at the cut, X-Pac/Road Dogg stay at 110: shot re-checked, lying body 0% covered); ground cut 40
+frames after the punch; seven kicks X, R, M, X, T, R, M at gaps 18, 15, 27, 17, 21, 29, reactions 2901, 2901, 2902, 2901,
+2901, 2902, 2903 at +10, each after the previous one's measured length; R4's ending. host_test: measured lengths
+(0x41E3, 0x3265–0x3267, 0x3AC4) and a restart of the same animation now prints an OV line (func_800E609C as the add-on
+calls it records the record; the host's own draw calls use host_anim_file). All checks pass (static only). Status: R5 NOT
+TESTED; M4.5 not closed until NMU approves; M5 ON HOLD.
+
 **M4.5 R4 (2026-12-19), JSON only; add-on 0.6.3 and the R3 release unchanged.** NMU tested R3 ("NMU M45 DX ASSAULT";
 recording 146.4 s, 60 fps; log): no crash, match loads; sections 1–8 (entrance to pre-assault) APPROVED by NMU; the rest
 failed. Recording analysis (reference §2.5.1, §2.8.12): 5044 carries the puncher ~62 forward (measured, ±15), so 74 out
