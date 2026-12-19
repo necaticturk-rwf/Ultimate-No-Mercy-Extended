@@ -1,6 +1,6 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.7.0, M4.6 — şampiyonluk giriş etiketi, oyunda denenmedi; M4.5 (0.6.3) oyunda onaylandı**) için: komutlar (M1: POS, FACE, CAM; M2:
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.7.0, M4.6 — şampiyonluk giriş etiketi; M4.5 ve M4.6 oyunda onaylandı**) için: komutlar (M1: POS, FACE, CAM; M2:
 WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX; M4: ANIM, MOVE, BELT; M4R2: ANIM'in yeni değerleri ve
 BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8: beş kişilik statik sahne R2'de oyunda
 doğrulandı, R5 dinamik beş kişilik demo ONAYLANDI; 6–8 denenmedi; R1: DIAG; M4.6: BELT'in üçüncü değeri = giriş etiketinde unvan, §2.9**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
@@ -40,9 +40,10 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | M4.5 R4 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | **Oyunda test edildi (2026-12-19, kayıt + log; kullanıcı: "büyük oranda istediğimiz sonuç"):** çökme yok, ip ve konum düzeltmeleri tuttu. **Başarılı:** Triple H'nin yumruğu + Austin'in düşüşü (2567), yerde tekme ve tepkiler. **Değişiklik istendi:** diğer üç yumruk isabet etmedi, Austin onlara tepki vermedi ("hurt" 23 görünür bir tepki üretmedi); tekmeler eşit ve uzun aralıklı; tepkiler fazla büyük |
 | **M4.5 R5 DX demosu (yalnız JSON, eklenti 0.6.3 aynen)** | **IN-GAME VERIFIED / APPROVED** (2026-12-19, kullanıcı: "Sonuçtan tamamen memnunum. M4.5'i resmen onaylıyorum."). Kaydı (`Ultimate No Mercy 2026-12-19 15-15-07.mp4`, repoda değil) **beş kişilik dinamik sahne için başarılı prodüksiyon referansı**; ayrıca analiz edilmedi. Demo değiştirilmeyecek (§2.8.12) |
 | **M4.5 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): beş kişilik statik sahne (R2) ve dinamik DX demosu (R5, eklenti 0.6.3). Onaylı durum: ön sürüm `nmu-directing-m4-5-r3` (0.6.3) + R5 JSON'u (`ee42828`) |
-| **M4.6 (eklenti 0.7.0):** BELT'in üçüncü değeri, oyunun giriş etiketinde unvan satırı (§2.9) | **IN-GAME VERIFIED** (2026-12-19, kullanıcı raporu + kayıt + log): World Heavyweight, Intercontinental, Hardcore satırları doğru; unvansız giriş normal; kemersiz şampiyon (Holly) doğru; çökme yok, maç yüklendi; log 45600/45601/45603. M4.6'nın nihai onayı R1 demosunun testinden sonra |
-| M4.6 R1 demosu (yalnız JSON): tek Superstar'lı kadro, §4.2 kapanışı (§2.9.7) | Statik denetim geçti; **oyunda denenmedi** |
-| **Segment kapanışı kamera standardı (§4.2)** | Kalıcı kural. Kapanış çekimleri oyunda onaylanmış çekimlerden; standart M4.6 R1 testinde doğrulanacak |
+| **M4.6 (eklenti 0.7.0):** BELT'in üçüncü değeri, oyunun giriş etiketinde unvan satırı (§2.9) | **IN-GAME VERIFIED** (2026-12-19, kullanıcı raporu + kayıt + log): World Heavyweight, Intercontinental, Hardcore satırları doğru; unvansız giriş normal; kemersiz şampiyon (Holly) doğru; çökme yok, maç yüklendi; log 45600/45601/45603. |
+| **M4.6 R1 demosu (yalnız JSON): tek Superstar'lı kadro, §4.2 kapanışı (§2.9.7)** | **IN-GAME VERIFIED / APPROVED** (2026-12-19, kullanıcı: "testler başarılı") |
+| **M4.6 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): eklenti 0.7.0 (ön sürüm `nmu-directing-m4-6`, `22a8dfe`) + R1 demosu (`b35e949`) |
+| **Segment kapanışı kamera standardı (§4.2)** | Kalıcı kural; **M4.6 R1 testinde oyunda doğrulandı** (yolun başındaki güreşçi, tek sabit CAM, 60 kare) |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
@@ -1280,7 +1281,7 @@ kare; 2901 ≈ 12, 2902 ≈ 23, 2903 ≈ 33. Tekmeler 64 kare arayla başladığ
 - Sınırlar (OYUN TESTİ GEREKİR): uzunluklar bir kayıttan ±2 kare. 6867 hâlâ bel hizasında: temas tekmenin 10.
   karesine bağlı. Triple H'nin tekmesi ayaklara, 88 birim uzaktan.
 
-## 2.9 Şampiyonluk giriş etiketi (M4.6; eklenti 0.7.0 — unvan satırı OYUNDA DOĞRULANDI; R1 demosu oyunda denenmedi)
+## 2.9 Şampiyonluk giriş etiketi (M4.6; eklenti 0.7.0 — OYUNDA DOĞRULANDI / ONAYLANDI)
 
 **Sorun:** oyunun kendi girişinde (`"do": "entrance"`) alttaki isim etiketi Story Mode'da yalnız adı (ya da lakabı)
 gösteriyor; maçtaki girişte adın üstünde unvan satırı ("World Heavyweight Champion" gibi) çıkıyor.
@@ -1425,7 +1426,8 @@ bu kayıtta görüldü; kemer 2'nin gerçekten Intercontinental kemeri olduğunu
 - Girişler ve BELT değerleri aynen.
 - Kapanış §4.2'deki standartla: Holly yolun başında (POS 0 0 790 180), M4R2'de onaylanmış yol çekimi tek sabit CAM
   olarak (110, 340, −60) → (0, 128, 790), 60 kare tutulur, kararma bu çekimde olur. Kadrosuz `place` yok.
-- Durum: statik denetim geçti (`check.py`: kapanış standardı da). **Oyunda denenmedi.**
+- Durum: statik denetim geçti (`check.py`: kapanış standardı da). **Oyunda test edildi ve onaylandı (2026-12-19, kullanıcı:
+  "testler başarılı"): Triple H ilk girişte, dört etiket doğru, kemersiz Holly, sabit kapanış çekimi, maç normal.**
 
 ## 3. Koordinat sistemi
 
@@ -1550,7 +1552,7 @@ onaylandı).
 | Çekim | Göz → bakış | Nerede görüldü |
 |---|---|---|
 | Ringde beş kişi geniş (yüksek) | (−599, 470, −160) → (0, 235, 0), DX R5'in son CAM'i | M4.5 R5, onaylı |
-| Yolun başındaki güreşçi, ringin üstünden | (110, 340, −60) → (0, 128, 790); güreşçi POS 0 0 790 180 | M4R2'de FOLLOW'un ilk karesi, onaylı; M4.6 R1'de kapanış (denenmedi) |
+| Yolun başındaki güreşçi, ringin üstünden | (110, 340, −60) → (0, 128, 790); güreşçi POS 0 0 790 180 | M4R2'de FOLLOW'un ilk karesi; **M4.6 R1'de kapanış olarak onaylandı** |
 | Ringde dört kişi geniş | §7.1 dizilişi + §4'ün grup geniş değerleriyle hesaplanan CAM | Hesap: M1.2'de dizilişler ve CAM ölçeği doğrulandı; kapanış olarak denenmedi |
 
 **Kopyalanabilir kapanış (yolun başında tek güreşçi, `holly` = 3 numara):**

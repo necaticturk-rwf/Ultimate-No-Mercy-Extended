@@ -15,8 +15,8 @@ DURUM
   M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (eklenti 0.5.0)
   M4.5 ..................... ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): beş kişilik statik sahne (R2) ve
                              dinamik DX demosu (R5, eklenti 0.6.3). Demo değiştirilmeyecek.
-  M4.6 (0.7.0) ............. bu paket. Unvan satırı OYUNDA DOĞRULANDI (2026-12-19).
-  M4.6 R1 (yalnız JSON) .... demo düzeltmesi (aşağıda). OYUNDA DENENMEDİ. M4.6'nın onayı bu testten sonra.
+  M4.6 (0.7.0) + R1 ........ ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): unvan satırı, R1 demosu ve kapanış
+                             kamerası standardı.
   6-8 güreşçi, M5 .......... BEKLEMEDE
 
 GitHub'daki derleme ve statik denetimlerin geçmesi, etiketin oyunda doğru göründüğü anlamına GELMEZ.

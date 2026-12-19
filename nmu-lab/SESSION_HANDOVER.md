@@ -162,8 +162,10 @@ Shawn Michaels). Fix: single-Superstar roles (rule R57). (2) "Jericho's belt not
 on a cast-less `place ring`, which compiles to no camera command (`storyc.py` step), so the game's own place view played
 (log: eye (0, 70, −1800)). Fix: Holly at the aisle top (POS 0 0 790 180) and one fixed CAM (110, 340, −60) → (0, 128,
 790) (M4R2's approved aisle shot), held 60 frames. NMU's permanent rule: reference §4.2 (K1–K7, R58); check.py's "camera
-ending standard" checks the M4R2, DX and M4.6 demos (all pass; the old M4.6 demo fails it). Static: 184 OK. Status: R1
-NOT TESTED; M4.6 not complete until NMU approves.
+ending standard" checks the M4R2, DX and M4.6 demos (all pass; the old M4.6 demo fails it). Static: 184 OK. **NMU tested R1
+in the game (2026-12-19): "testler başarılı". M4.6 APPROVED / closed** (add-on 0.7.0, pre-release `nmu-directing-m4-6`,
+`22a8dfe`; R1 demo `b35e949`). The camera ending standard is in-game verified with M4R2's aisle shot. Next: wait for NMU's
+instructions; 6–8 wrestlers and M5 ON HOLD.
 
 **Milestone 4.6 (2026-12-19), add-on 0.7.0: championship entrance captions.** NMU approved M4.5 in the game ("M4.5'i
 resmen onaylıyorum"): R5 (`ee42828`, add-on 0.6.3, pre-release `nmu-directing-m4-5-r3`) is IN-GAME VERIFIED / APPROVED;
