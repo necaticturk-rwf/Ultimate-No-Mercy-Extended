@@ -33,7 +33,7 @@ Koordinat kaynağı: Snapshot 1 mark tablosu (kullanıcı çıktısı, bu depoda
 | B8 | Kapanış: kadroda ikisinin de olduğu `camera` adımı + sabit CAM + ≥ 60 kare (demolarda 120); sonrasında kamera değiştiren adım yok; kadrosuz `place` yok | K1–K7, R58 |
 | B9 | Seyirci sesi zorunlu değil; mekâna uygun ses OYUN TESTİ GEREKİR | M5.1 kararı |
 | B10 | Aynı karede çalışan adımlar için R44d: kamera adımı → `5B010000` → POS (kesmede yer değiştirme) | R44d |
-| B11 | `{"music":"on"}` sahne şarkısı / `CROWD 0` backstage'de denenmedi: deneme demolarında ayrı işaretli | Bu belge |
+| B11 | `CROWD 0` backstage'de çalışır (T3 kaydı: −63 dBFS sabit); `{"music":"on"}` T1'de çaldı (−18 dBFS). R1 düzeyleri DENENMEDİ | §12 |
 
 ## 2. Komut uyumluluğu (özet; ayrıntı: `M51_BACKSTAGE_COMPATIBILITY.md` §2)
 
@@ -118,7 +118,7 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 
 **Fiziksel etkileşim alanları.** Bilinmiyor. Koridorun genişliği (x yönü) yalnız 0 / −75 / −150 hatlarından biliniyor; MOVE için gereken 74+ birim boş zemin (R36) bu dar koridorda **doğrulanmadı**. Fiziksel saldırı için önerilmez (OYUN TESTİ GEREKİR).
 
-**Ses seçenekleri.** Sahne kendisi ortam sesi başlatmaz. `{"music":"on"}` sahne şarkısı (T1'de denendi: kapı girişinden kapanışa) — backstage'de ne çaldığı OYUN TESTİ GEREKİR. `{"wait":n}` **kullanılmaz** (yuhalama 79). Seyirci uğultusu gerekmez.
+**Ses seçenekleri** (güncel ayarlar ve ölçümler: §12). Sahne kendisi ortam sesi başlatmaz. `{"music":"on"}` sahne şarkısı (T1'de denendi: kapı girişinden kapanışa) — backstage'de ne çaldığı OYUN TESTİ GEREKİR. `{"wait":n}` **kullanılmaz** (yuhalama 79). Seyirci uğultusu gerekmez.
 
 **Bilinen sınırlamalar.**
 
@@ -183,7 +183,7 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 
 **Fiziksel etkileşim alanları.** Bilinmiyor. 38/45 ile 39/47 arası 120 birim (kısa), 40–39 arası 70. MOVE için 74+ birim: 38–40 (150) hattı yeterli görünüyor ama dolap/bank konumları bilinmiyor → fiziksel etkileşim OYUN TESTİ GEREKİR.
 
-**Ses seçenekleri.** Ortam sesi yok (T2 tamamen sessiz: müzik ve CROWD yok). Dört kişilik grup konuşması için `talk` animasyonu. Müzik/ambiyans backstage'de OYUN TESTİ GEREKİR.
+**Ses seçenekleri** (güncel ayarlar ve ölçümler: §12). Ortam sesi yok (T2 tamamen sessiz: müzik ve CROWD yok). Dört kişilik grup konuşması için `talk` animasyonu. Müzik/ambiyans backstage'de OYUN TESTİ GEREKİR.
 
 **Bilinen sınırlamalar.**
 
@@ -241,7 +241,7 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 
 **Fiziksel etkileşim alanları.** Bilinmiyor. Dekor yoğun olabilir (bilardo masası, taburelere benzer mark'lar: 51/53 ve 52 yön olarak taburelere işaret ediyor olabilir). Oturma animasyonu yok (yeni sistem yazılmadı). Fiziksel saldırı için önerilmez.
 
-**Ses seçenekleri.** T3 `CROWD 0` düzey 14 (arena uğultusunun çok kısık hâli) ile ambiyans dener: backstage'de çalıp çalmadığı ve sahne bitince döngünün sürüp sürmediği **bilinmiyor**. Şarkı yok. `{"wait":n}` kullanılmaz.
+**Ses seçenekleri** (güncel ayarlar ve ölçümler: §12). R0: `CROWD 0` düzey 14 → kayıtta sabit −63 dBFS (çalıştı, duyulmadı). R1: düzey 112 + tek alçak mırıltı (tepki 74, düzey 30); ayrıntı §12.2. Şarkı yok. `{"wait":n}` kullanılmaz.
 
 **Bilinen sınırlamalar.**
 
@@ -303,7 +303,7 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 
 **Fiziksel etkileşim alanları.** Geniş alan (en uygun aday): 66–67 aralığı 120, 66–70 arası 300. Ama araç/dekor konumları bilinmiyor. Fiziksel saldırı T4'te yok; denenmedi.
 
-**Ses seçenekleri.** Açık alan; ambiyans yok. T4 sessiz (müzik/CROWD yok). Araç sesi/sokak ambiyansı için ses kaynağı bilinmiyor.
+**Ses seçenekleri** (güncel ayarlar ve ölçümler: §12). Açık alan; ambiyans yok. T4 sessiz (müzik/CROWD yok). Araç sesi/sokak ambiyansı için ses kaynağı bilinmiyor.
 
 **Bilinen sınırlamalar.**
 
@@ -352,7 +352,7 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 
 **Fiziksel etkileşim alanları.** **Tek fiziksel test alanı:** T5 (Stunner 4318/4319, Raven yerde, Mankind 2171). Düşüş yönü Raven'ın yönüne göre (T5'te +x, yaw 106°) — kazan/boru yerleşimi bilinmiyor, düşen karakter dekorun içine girebilir. Sabit kamera 120 (127, 103, −409) Raven'ın son yerini kadrajda tutmayabilir (yaklaşık hesap).
 
-**Ses seçenekleri.** Ortam sesi yok. Müzik/CROWD kullanılmadı (T5 sessiz). Boiler için uygun ses önerisi OYUN TESTİ GEREKİR.
+**Ses seçenekleri** (güncel ayarlar ve ölçümler: §12). Ortam sesi yok. Müzik/CROWD kullanılmadı (T5 sessiz). Boiler için uygun ses önerisi OYUN TESTİ GEREKİR.
 
 **Bilinen sınırlamalar.**
 
@@ -435,3 +435,56 @@ M5.1 NMU oyunda onaylamadan tamamlanmış sayılmaz. Onaydan sonra bu belgede ya
 5. Boiler Room: Stunner düşüşü dekora giriyor mu; Raven yerde kalıyor mu; sabit kamera 120 yeterli mi?
 6. Hangi mekânda kamera duvar/dekor arkasına geçiyor?
 
+## 12. Mekân bazlı ses prodüksiyon standartları (M5.1 R1)
+
+Ayrıntılı analiz: `M51_R1_AUDIO_REPORT.md`. Doğrulama sınıfları bu bölümde ayrı tutulur:
+**KULLANICI TESTİ** (NMU oynadı), **VİDEODAN ÖLÇÜLDÜ** (ekran kaydı, dBFS), **KAYNAK** (kod), **DENENMEDİ** (R1 yeni ayar; kimse duymadı). Hiçbiri VERIFIED değil.
+
+### 12.1 Ortak bulgular
+
+| Bulgu | Sınıf |
+|---|---|
+| Sahne kendiliğinden hiçbir ses başlatmaz: T2, T4, T5 kayıtlarında 38–48 sn **dijital sessizlik** | VİDEODAN ÖLÇÜLDÜ (R0 kayıtları) |
+| `CROWD 0` backstage'de uğultu döngüsünü başlatır (bar: sabit, 500–2000 Hz ağırlıklı) | VİDEODAN ÖLÇÜLDÜ |
+| Düzey 14 → −63 dBFS (duyulmaz, kullanıcı: "çok sessiz"). Düzey doğrusal; 128 ≈ −44 dBFS | −63: VİDEODAN ÖLÇÜLDÜ · diğer düzeyler: KAYNAK + TAHMİN, DENENMEDİ |
+| Döngü her mekânda aynı örnek; tavan 128. Mekâna özel ortam (makine, rüzgâr, araç) sesi yok | KAYNAK + VİDEODAN ÖLÇÜLDÜ |
+| Stunner/düşüş/yürüme sesleri sahnede çalmıyor (T5 sessiz) | VİDEODAN ÖLÇÜLDÜ |
+| Oyunun kendi ambiyans düzeyi: alan < 20 → 128, = 20 → 112, > 20 → 80 | KAYNAK |
+| Backstage şarkısı (`music on`): ≈ −18 dBFS, bas ağırlıklı, `music off` ≈ 2 sn'de kısar | VİDEODAN ÖLÇÜLDÜ (T1) |
+| Tepki 73/74 alçak "mırıltı": tür kulakla doğrulanmadı | DENENMEDİ (§2.6 tahmin) |
+
+Ses standartları (B12–B17): **B12** `{"wait"}` yok. **B13** yüksek seyirci tepkileri (71, 79, 81, 85–87, 82…) backstage'de kullanılmaz. **B14** ortam her sahnede ilk adımlarda `CROWD 0 <düzey> 0` ile başlar (dijital sessizlik olmaz). **B15** tepki 73/74 yalnız düzey ≤ 36 ve sahne başına ≤ 2 kez. **B16** `MIX` ile şarkı ≤ 28/128. **B17** kapanışta düzey değiştirilmez (sahne sonunda oyun düzeyi geri verir; sıçrama riski).
+
+### 12.2 Mekân tablosu (hepsi R1 ayarı: DENENMEDİ)
+
+| Mekân | Kullanılabilir sesler | Önerilen düzey (tahmini dBFS) | Başlatma / sonlandırma | Fiziksel etkileşim sesi | Sınırlama | Durum |
+|---|---|---|---|---|---|---|
+| Hallway | uğultu, şarkı 7, tepki 73/74 | uğultu 128 (≈ −44), şarkı MIX 28 (≈ −31), tepki 30–36 | `CROWD 0 128 0`; `{"music":"on"}` + `MIX 28 −1`; `{"music":"off"}` (2 sn kısılma); uğultuyu sahne sonu kapatır | yok | gerçek "uzak arena" örneği yok; kapı/adım sesi yok | T1 R0: şarkı VİDEODAN ÖLÇÜLDÜ; R1: DENENMEDİ |
+| Locker Room | uğultu, şarkı 7 | uğultu 100 (≈ −46), şarkı MIX 10 (≈ −40) | `CROWD 0 100 0`; `music on` + `MIX 10 −1`; kapanışta `music off` | yok | R0'da tamamen sessizdi; şarkı bu kadar kısıkken nasıl duyulur bilinmiyor | DENENMEDİ |
+| Bar | uğultu, tepki 74 | uğultu 112 (≈ −45), tepki 30 | `CROWD 0 112 0`; `CROWD 74 30 <gecikme>` | yok | jukebox/bar sesi yok; tepki türü doğrulanmadı | R0 (14): VİDEODAN ÖLÇÜLDÜ; 112: DENENMEDİ |
+| Parking Lot | uğultu | uğultu 96 (≈ −46) | `CROWD 0 96 0` | yok | rüzgâr/araç yok; "uzak arena" olarak kalır | DENENMEDİ |
+| Boiler Room | uğultu | uğultu 128 (≈ −44) | `CROWD 0 128 0` | **Stunner sessiz** (SOUND komutu önerisi: report §5, onay bekliyor) | mekanik ambiyans yok; uğultu makine sesi değil | DENENMEDİ |
+
+### 12.3 JSON örnekleri (R1; hiçbiri oyunda duyulmadı)
+
+Ortam başlatma (sahnenin başında, `place`'ten sonra; 7E000A00 = CROWD: tepki 0 = uğultu döngüsü, düzey 128, gecikme 0):
+
+```json
+{"place": "boiler room"},
+{"raw": "5B000000"}, {"raw": "7E000A00"}, {"raw": "7C000000"}, {"raw": "7C000128"}, {"raw": "7C000000"}
+```
+
+Alçak mırıltı (tepki 74, düzey 36, hemen; **tür doğrulanmadı**):
+
+```json
+{"raw": "5B000000"}, {"raw": "7E000A00"}, {"raw": "7C000074"}, {"raw": "7C000036"}, {"raw": "7C000000"}
+```
+
+Kısık backstage şarkısı (`music on`, sonra MIX: şarkı 10, uğultuya dokunma −1):
+
+```json
+{"music": "on"},
+{"raw": "5B000000"}, {"raw": "7E000B00"}, {"raw": "7C000010"}, {"raw": "7D000001"}
+```
+
+Doğrulama özeti (ses): R0 kayıtları ölçüldü; R1 ayarları **yalnız statik** (`check.py`: CROWD/MIX çağrıları iki modelle denetlendi). R1 oyunda test edilene kadar §12.2'deki hiçbir düzey onaylı sayılmaz.

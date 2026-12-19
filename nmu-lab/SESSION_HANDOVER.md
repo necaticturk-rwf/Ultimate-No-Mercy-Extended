@@ -125,6 +125,15 @@ then mark only what NMU approved as VERIFIED in the library. Known risks: Vince'
 floor; X-Pac/Road Dogg offsets are 35-unit extensions; walls/decor are unknowable statically; `CROWD 0` and `{"music":"on"}`
 backstage and the `drink` animation are untried; T4 FOLLOW offset and the door-3 exit; T5 Stunner fall area.
 
+**M5.1 R1 (2026-12-19), backstage audio; JSON only, add-on 0.7.0 unchanged.** NMU played T1–T5 (five recordings, `/mnt/user-data/uploads`,
+not in the repo): no visual problem; sound too quiet in T3–T5. Measured (`directing/M51_R1_AUDIO_REPORT.md`): T2/T4/T5 digital silence
+(48/38/41 s), T3 `CROWD 0` at level 14 = steady −63 dBFS (the loop **works** backstage; the level was the fault: channel volume is linear,
+128 ≈ −44 dBFS, the loop cap), T1 backstage song −18 dBFS, T5 Stunner silent (scene ANIM/MOVE play no impact sound). R1 JSON (`gen_m51.py`):
+loop 128/100/112/96/128 (T1–T5), T1 song MIX 28, T2 very faint song MIX 10, cues 73/74 as soft murmurs in T1 and T3 (type unverified);
+no closing taper (the game restores its own level at scene end). `check.py` 293 OK. **Not heard in the game.** Open, awaiting NMU's approval:
+a `SOUND` command (add-on change, needs a sound-ID catalogue test first) for impact/walk/ambience sounds. Next: NMU tests R1 and reports; tune levels
+from his recordings; mark only what he approves.
+
 **Milestone 4.5 Revision 1 (2026-12-18), add-on 0.6.1: diagnostic build.** NMU tested M4.5: all three demos went to
 a white screen and the game crashed (log: the add-on's note 60014 "before" the spawn, no 60024 "after"; the game
 thread stalled, memory grew ~15 MB per few seconds, then an access violation writing at 0x254D89F0000 under 5 exe frames).

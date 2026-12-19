@@ -56,6 +56,7 @@ def FOLLOW(w, mode, ex, ey, ez, ly): return cmd("7E000800", w, mode, ex, ey, ez,
 def TURN(f): return cmd("7E000500", f)
 def WALK(pts, final): return cmd("7E0004%02d" % len(pts), *[c for p in pts for c in p], final)
 def CROWD(cue, level, delay): return carried("7E000A00", cue, level, delay)
+def MIX(music, loop): return carried("7E000B00", music, loop)
 def MOVE(a, b, fa, fb, end): return carried("7E000D00", a, b, fa, fb, end)
 def ANIM(w, anim, end, delay): return carried("7E000C00", w, anim, end, delay)
 
@@ -210,10 +211,13 @@ def t1():
     # evidence: marks 55 (0,-600) door 1, 56 (0,-50), 59 (0,-60), 60 (0,60), 62 (-75,-150); native eyes 106 (-21,164,552),
     # 79 (-118,201,137), 81 (-118,45,-113), 82 start (230,169,-130). Inferred: the floor at (0, 60..170) is the same floor.
     W = (-21, 164, 552)                               # native eye 106, looking down the hall
-    d.add({"place": "hall"}, {"music": "on"})
+    d.add({"place": "hall"})
+    d.add({"music": "on"}, MIX(28, -1))               # R1: the backstage song kept (the R0 audio had it), lowered from 128 to 28 (-13 dB)
+    d.add(CROWD(0, 128, 0))                           # R1: the arena's loop at its top level, far off (backstage level of the game: 80-112)
     d.place("vin", 1, 0, 170, 180)                    # start of the approach (inferred floor); his own spot 1 = mark 59
     d.shot("opening wide", ["vin"], W, (0, -20), "wide")
     d.add(pause(90))
+    d.add(CROWD(74, 36, 0))                           # R1: one soft low murmur (cue 74, type UNVERIFIED) as the door opens
     d.add({"who": "hhh", "do": "walk", "wait": True})            # the game's own door 1 walk (mark 55 -> 56) and its shot 77
     d.at("hhh", 0, -50, 0)
     d.stand("hhh")
@@ -240,11 +244,12 @@ def t1():
     d.stand("hhh"); d.stand("vin")
     d.add(pause(20))
     d.shot("exit wide", ["hhh", "vin"], W, (-30, -150), "wide", head=0.30)
+    d.add(CROWD(73, 30, 0))                           # R1: a second, softer murmur (cue 73, UNVERIFIED)
     d.add(pause(20))
     d.walk("hhh", 62, [(-75, 0, -150), (-75, 0, -450)], 180)     # off along door 2's line (57 -> 58), away from Vince
     d.at("hhh", -75, -450, 180)
     d.stand("hhh")
-    d.add({"music": "off"})
+    d.add({"music": "off"})                           # the song's own fade (effect 8) as before
     # closing: Vince alone, fixed close from the -z side (native eye 81's place), held 4 s
     CL = (-118, 120, -113)
     d.shot("closing, Vince", ["vin"], CL, (0, 60), roles=["vin"])
@@ -263,6 +268,8 @@ def t2():
     FA = (174, 170, -295)
     WIDE = (-40, 76, 445)
     d.add({"place": "locker room"})
+    d.add(CROWD(0, 100, 0))                           # R1: the arena's loop, a little under the top (measured: about -46 dBFS)
+    d.add({"music": "on"}, MIX(10, -1))               # R1: the game's backstage song (7) as a faint bed: 10/128 of its normal level
     d.place("hhh", 7, 155, -180, 45)                  # mark 47, native
     d.place("rdd", 8, 50, -180, 45)                   # 35 beyond mark 48 along the row (gap to hhh 105)
     d.place("xpc", 6, 340, -90, 225)                  # 35 beyond mark 46 along the row
@@ -299,6 +306,7 @@ def t2():
     d.add(pause(20))
     # closing: the group wide, fixed (native eye 94), held 4 s
     d.shot("closing group wide", ["hhh", "rdd", "xpc", "ass"], WIDE, (190, -135), "wide", head=0.30)
+    d.add({"music": "off"})                           # R1: the song's own fade (effect 8)
     d.add(pause(120))
     return d
 
@@ -312,7 +320,7 @@ def t3():
     # eyes: 97 (122,250,6) -> (200,253,354) high glide, 99 (43,142,311) close on 51, 101 (134,188,-27) close on 52,
     # 98 (-287,160,-6) wide, 103 (-216,205,-37) close on 53.
     d.add({"place": "bar"})
-    d.add(CROWD(0, 14, 0))                            # a very low arena loop behind the wall (unverified in the bar)
+    d.add(CROWD(0, 112, 0))                           # R1 (was 14: measured -63 dBFS, inaudible; level is linear, 112 = about -45)
     d.place("brad", 1, -30, 135, 45)                  # mark 51, native
     d.place("faa", 2, 50, 200, 225)                   # mark 52, native
     # overview: the game's own high glide (97), the look held on the middle of the room
@@ -321,7 +329,9 @@ def t3():
     d.add({"camera": "wide", "on": ["brad", "faa"]}, CAM(eye0, look0), GLIDE(eye1, look1, 150))
     d.log("overview glide, start", eye0, look0, d.actors)
     d.log("overview glide, end", eye1, look1, d.actors)
-    d.add(pause(180))
+    d.add(pause(100))
+    d.add(CROWD(74, 30, 0))                           # R1: one soft low murmur (cue 74, type UNVERIFIED) under the overview
+    d.add(pause(80))
     B1, F1 = (43, 142, 311), (134, 188, -27)
     d.shot("Bradshaw", ["brad"], B1, (-30, 135), roles=["brad", "faa"])
     d.say("brad", "You are late. The first round is on you.")
@@ -362,6 +372,7 @@ def t4():
     # eyes: 108 (-116,188,-267) wide, 114 start (-100,109,-200) / end (200,109,-200), 112 (-138,114,-227) -> (162,114,-227),
     # 113 (202,163,-229) -> (-98,163,-229) door 3, 109 (-93,122,77), 111 (166,56,-241)
     d.add({"place": "parking lot"})
+    d.add(CROWD(0, 96, 0))                            # R1: the arena's loop, outdoors a little lower (about -46 dBFS)
     d.place("rck", 2, 120, -100, 270)                 # mark 67, native
     d.add({"who": "stv", "do": "stand", "at": 5})     # mark 70, native (-300,-100) facing east: far outside the overview's picture
     d.add(pause(10))
@@ -404,6 +415,7 @@ def t5():
     # marks 76 (-150,-75) f45 and 77 (-50,-10) f225 face each other 119 apart; eyes: 120 (127,103,-409) wide,
     # 118 start (0,172,-320) -> end (262,177,-102), 119 (-334,75,-8) close on 77.
     d.add({"place": "boiler room"})
+    d.add(CROWD(0, 128, 0))                           # R1: the loop at its top level (about -44 dBFS): the only ambience the game has to give
     d.place("man", 3, -150, -75, 45)                  # mark 76, native
     d.place("rav", 1, -50, -10, 225)                  # mark 77, native
     W0, W1 = (127, 103, -409), (0, 172, -320)

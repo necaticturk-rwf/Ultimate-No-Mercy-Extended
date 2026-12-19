@@ -50,6 +50,24 @@ Bu demolardaki mark, kamera ve yürüyüş değerleri oyunun belleğinden okunan
 görülmedi. Sorun bildirirken hangi test ve yaklaşık hangi saniye olduğunu yaz; sayıları ben düzeltirim. Ayrıntı:
 NMU_BACKSTAGE_LOCATION_LIBRARY.md ve M51_BACKSTAGE_COMPATIBILITY.md.
 
+M5.1 R1 - BACKSTAGE SESİ (yalnız JSON; yeni eklenti veya ZIP YOK)
+-----------------------------------------------------------------
+Önceki beş dosyanın yerine GitHub'daki yeni sürümleri kopyala (aynı adlar, `stories\` klasörüne üzerine yaz). Görüntü aynı;
+yalnız ses değişti. Mümkünse kulaklıkla, oyun sesi normal düzeydeyken, her demoyu ayrı ayrı kaydet.
+  T1: uğultu + hafif mırıltı (iki kez) + kısık backstage şarkısı (eskisinden çok daha alçak)
+  T2: uğultu + çok kısık backstage şarkısı (eskiden tamamen sessizdi)
+  T3: uğultu (eskisinin ~8 katı düzey) + bir hafif mırıltı
+  T4: uğultu     T5: uğultu (tavan düzey); Stunner'ın kendisi sessiz kalır (mevcut komutlarla darbe sesi yok)
+Sor / not et:
+  * Uğultu duyuluyor mu, kaçıncı saniyede başlıyor, düzeyi (çok kısık / uygun / yüksek)?
+  * Hafif mırıltı (T1, T3) gerçekten alçak uğultu mu, yoksa "ooh" ya da tezahürat gibi mi?
+  * T1/T2'de şarkı uğultuyu bastırıyor mu, çok mu kısık?
+  * Sahne sonunda ses ani mi kesiliyor? Sahneden sonra menüde/maçta uğultu sürüyor mu? Sonraki maç normal mi?
+  * Rahatsız edici sessiz bölüm kaldı mı? Boiler'da (T5) mekâna uygun hissediyor mu?
+Düzeyleri beğenmezsen "T3 biraz yüksek/kısık" demen yeterli; kayıttan dBFS'yi ölçüp sayıları ayarlarım.
+Ayrıntı: M51_R1_AUDIO_REPORT.md. Mekâna özel ambiyans (makine/rüzgâr) ve darbe/yürüme sesi için yeni bir SOUND komutu önerisi
+raporda duruyor; onayın olmadan başlamadım.
+
 R1 (yalnız JSON, eklenti 0.7.0 aynen): M4.6 paketi kuruluysa yalnız şu dosyayı değiştir:
   oyun klasörü\stories\nmu_m46_title_captions.json  (GitHub'daki yeni sürümüyle; menü adı aynı)
   * Rock'ın girişi: kadroda "triple_h, the_rock" listesi vardı. Liste, oyunun seçtiği şampiyonu atlar; senin
