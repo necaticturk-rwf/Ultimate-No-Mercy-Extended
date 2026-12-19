@@ -150,6 +150,29 @@ CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now na
 Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo ran without a crash (see below); M4.5 not closed until NMU approves it;
 6–8 not tested; M5 ON HOLD.
 
+**M4.5 R4 (2026-12-19), JSON only; add-on 0.6.3 and the R3 release unchanged.** NMU tested R3 ("NMU M45 DX ASSAULT";
+recording 146.4 s, 60 fps; log): no crash, match loads; sections 1–8 (entrance to pre-assault) APPROVED by NMU; the rest
+failed. Recording analysis (reference §2.5.1, §2.8.12): 5044 carries the puncher ~62 forward (measured, ±15), so 74 out
+went through Austin; 5031 spins him ~180°; the 0x3115 series are knockdowns (2567 seen working standing; 2565/2566 on a
+lying man lift and drop him); **`1876` was a hex slip: 0x2E64 (state 9's apron tag man, rope-hold frame events), not
+0x2E54** — rope stretch 88.50–90.5 s = its sim interval exactly (`set_rope_holder` picks the rope by the hand's quadrant at
+any distance, `pull_ropes_to_holders` each frame, released when the file changes); 0x2E54 itself is state 5's running
+collision (misleading "punch" alias); `2762` was another slip (0x31CA = 2746); the crouch freeze was the clothesline
+MOVE's end 1 hold during long walks; 6867 is a waist-high kick (no contact on a lying man; leg out at ~9–10 frames); the
+R3 back mark (−110, −245) was outside the ropes. R4 (scratch generator, not committed; sections 1–8 copied byte-for-byte
+from R3's gen2.py, 339 steps compared identical): marks 135 out (post-punch 73; neighbours 103 apart); Mr. Ass → X-Pac →
+Road Dogg → Triple H (Austin keeps facing Triple H; the knockdown drops him back along −z, kept clear: Mr. Ass XWALKs to
+(−60, −140) with Road Dogg's punch, 128 frames after his own, since XWALK ends an ANIM without keeping the body);
+attacker `5044 −1 0`, Austin `23 −1 10` ("hurt"), 64 frames apart; Triple H's punch with `2567 1 10` held; ground cut:
+small POS (≈17) to ~100 from the body, kicks one at a time `6867 −1 0` + `2901/2902/2903 1 10`, 64 apart; Triple H's taunt
+`ANIM 1 18 −1`; final in the ground shot. Shots chosen with a scratch on-screen box-overlap metric (front/side of Austin
+only): (−475,275,399)→(−10,225,0), (310,275,537)→(0,225,0), (−599,470,−160)→(0,235,0). check.py: the strike-pair
+exemption fell back to frame 0 when the pair's OVs weren't on one frame (whole scene exempt) — fixed to the step's own
+frame; that exposed three NMU-approved spots in sections 3–6 (row 70, aisle file 81.6, apron pass 78), so R56 classes:
+standing 100, passing walker 75, side-by-side row 65. host_test: 0x3AC4 lunge-62 and 0x3117 fall models (test only).
+All checks pass (static only). Open: real lengths of 23 / 5044, the lunge, 2567's last pose, the body's spot; a real stomp
+needs a match-time dump (move 4510). Status: R4 NOT TESTED; M4.5 not closed until NMU approves; M5 ON HOLD.
+
 **M4.5 Revision 3 (2026-12-19), add-on 0.6.3.** NMU played the dynamic demo: no crash, five on screen, segment and match
 fine; asked for a real four-on-one, all four DX entering, no loop, no frozen poses, continuous crowd. Findings (recording:
 frames + audio RMS; reference §2.8.11): the aisle pair was Shawn Michaels (hhh list fallback; Triple H held by another role)

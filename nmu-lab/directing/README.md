@@ -15,7 +15,8 @@ DURUM
   M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (eklenti 0.5.0)
   M4.5 Revision 2 (0.6.2) .. T0, T3, T4, T5 OYUNDA GEÇTİ: beş güreşçili statik sahne doğrulandı.
                              Dinamik DX demosu çökmeden bitti; fiziksel etkileşim ve ses ONAYLANMADI.
-  M4.5 Revision 3 (0.6.3) .. bu paket. OYUNDA DENENMEDİ.
+  M4.5 Revision 3 (0.6.3) .. bu paket. DX demosu oyunda çökmeden bitti; giriş - saldırı öncesi ONAYLANDI.
+  M4.5 R4 (yalnız JSON) .... DX demosunun saldırı bölümü yeniden yazıldı (aşağıda). OYUNDA DENENMEDİ.
   6-8 güreşçi .............. denenmedi, kapsam dışı
   M5 ve sonrası ............ BEKLEMEDE
 
@@ -31,6 +32,13 @@ R3'te değişen:
     yumruklarla saldırırlar, Triple H'nin clothesline'ı Austin'i yere indirir, yerde tekmelerler, Austin yerde kalır,
     DX tauntlarıyla biter. Stunner yok, finisher yok, sonuç ayarlı maç yok.
   * M1-M4R2 komutları, T0-T5 test hikâyeleri ve beşinci güreşçinin kurulumu değişmedi.
+
+
+R4 (yalnız JSON, eklenti 0.6.3 aynen): R3 paketi kuruluysa yalnız şu dosyayı değiştir:
+  oyun klasörü\stories\nmu_m45_dx_ambush_dynamic.json  (GitHub'daki yeni sürümüyle; menü adı aynı)
+  Saldırı artık tek tek ve sırayla: Mr. Ass (arkadan), X-Pac, Road Dogg, Triple H (Austin'i yere indirir).
+  1876 (ipi çeken apron dosyası, bir dönüşüm hatasıydı), clothesline, yerde düşürme tepkileri ve saldırı sonrası
+  yürüyüşler kaldırıldı.
 
 
 1. KURULUM
@@ -58,31 +66,27 @@ T1-T5 0.6.2 ile geçti; R3 onların kullandığı hiçbir şeyi değiştirmedi: 
 T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika) - gerilemeye karşı
   Eskisi gibi görünmeli ve duyulmalı. Geçti: demo eskisi gibi bitti, maç yüklendi.
 
-DX - "NMU M45 DX ASSAULT"  (yaklaşık 2,5 dakika)
-  Güreşçiler yürürken A'ya basma (yürüyüş yarıda kalır). Bak ve dinle:
-  a) Ses: promo dahil hiçbir anda ses tamamen kesilmiyor mu? Uğultu konuşmayı ve DX müziğini bastırmıyor mu?
-     Müzik önce net duyulup yuhalar sonra mı başlıyor?
-  b) Giriş: Triple H, X-Pac, Road Dogg ve Mr. Ass (sarışın, yeşil tayt) koridorun başında görünüyor mu?
-     Triple H ile Mr. Ass birlikte, sonra X-Pac ve Road Dogg yürüyor mu? Dördü ön apron'dan birlikte giriyor mu?
-     (Koridorun dibinden apron'a geçiş bir kamera kesmesiyle olur.)
-     Triple H yerine başka biri (ör. Shawn Michaels) görünürse yaz.
-  c) Çevreleme: dördü Austin'in dört yanında, Austin'e dönük, kimse kimsenin içinde değil mi?
-  d) Yumruklar: yumruk Austin'e doğru mu, Austin her yumrukta sarsılıyor mu, ritim doğal mı?
-  e) Clothesline: Triple H'nin kolu Austin'e değiyor mu, Austin sırtüstü yere düşüyor mu?
-  f) Yerde: tekmeler yerdeki Austin'e uygun mu, yoksa üzerinden havaya mı gidiyor? Austin her darbede yerde
-     sarsılıyor ve kalkmıyor mu? Ayaklar gövdesinin içinden geçiyor mu?
-  g) Final: Austin yerde, DX ayakta/taunt, beşi geniş çekimde görünüyor mu? Kimse son pozda donmuş kalmıyor mu?
+DX - "NMU M45 DX ASSAULT" (R4)  (yaklaşık 2 dakika)
+  Giriş ve promo R3 ile aynı (onaylı). Güreşçiler yürürken A'ya basma. İlk yumruktan sonrasına bak ve dinle:
+  a) Ayakta: yumruklar tek tek mi (Mr. Ass arkadan, X-Pac sağdan, Road Dogg soldan, Triple H önden)? Saldıran
+     Austin'in içine giriyor mu? Bekleyen DX üyeleri yerinde mi, birbirine yumruk atıyor gibi görünen var mı?
+  b) Austin her yumrukta sarsılıyor mu (yumruğun değdiği anda)? Bir sonraki yumruk, önceki tepki bitmeden geliyor mu?
+     Aralar uzun mu kısa mı?
+  c) İpler: herhangi bir anda ip uzuyor ya da çekiliyor mu? Herkes iplerin içinde mi?
+  d) Triple H'nin yumruğu: Austin doğal biçimde sırtüstü düşüyor mu, çömelip donuyor mu?
+  e) Yerde: tekmeler sırayla mı, Austin her tekmede yerde sarsılıyor mu, tekmesiz sarsılma var mı? Ayak gövdenin
+     üstünden mi geçiyor, gövdeye değiyor gibi mi görünüyor?
+  f) Final: Austin yerde, Triple H tauntı, beşi geniş çekimde, kısa mı? Kimse donmuş kalmıyor mu?
+  g) Seyirci: saldırıda yükselip sonra uğultuya dönüyor mu, sayım benzeri ses yok mu?
   h) Maç normal yükleniyor mu?
-  Ekran beyaza kapanırken Mr. Ass son birkaç karede kaybolabilir (bilinen sınır).
 
 BİLİNEN RİSKLER (oyunda ilk kez görülecek):
-  * Yumruk 5044, ikinci yumruk 1876, Austin'in darbe tepkileri 5031/2565/2566/2567, clothesline 3381/3383,
-    tekme 6867 ve yerde darbe 2901-2903 dosyaları oyunda hiç görülmedi.
-  * Tekme 6867 ayakta bir rakibe atılan tekmedir. Oyunun yerdeki rakibe stomp'u hareket 4510'dur (dökümden), ama
-    onun dosya numarası yalnız maç sırasında yüklenen bir tabloda: şimdilik okunamadı. Tekme havaya gidiyorsa bu
-    beklenen sınırdır.
-  * Seyirci tepkilerinin (69, 71, 72, 73, 78, 82) anlamı doğrulanmadı; yalnız 79 (yuhalama) doğrulandı.
-    85/86/87 (önceki demoda tuş sayımına benzeyen) kullanılmadı.
+  * Austin'in ayaktaki tepkisi "hurt" (sahne 23) ve yumruğun (5044) uzunluğu bilinmiyor; 64 karelik aralık bir tahmin.
+  * Yumruğun saldıranı ≈ 62 birim ileri taşıdığı R3 kaydından ölçüldü (±15): saldıran biraz kısa ya da biraz içeri
+    kalabilir.
+  * Tekme 6867 bel hizasında: yerdeki gövdeye gerçek temas gösteremez; tepki bacağın uzandığı kareye bağlandı.
+    Gerçek stomp dosyası (hareket 4510) maç sırasında alınmış bir bellek görüntüsü gerektirir.
+  * Seyirci tepkilerinden yalnız 79 (yuhalama) doğrulandı.
 
 
 3. GÖNDERİLECEK DOSYALAR

@@ -141,6 +141,12 @@ static void sim_pose(s32 file, s32 fr, Pose* out) {
         pose_mix(out, &a, &b, ramp(fr, 20, 50));
     } else if (file >= 0x3265 && file <= 0x326A) {       /* (M4.5 R3) a lying man hit: lying from start to end */
         pose_lie(out, 0, 0, 0);
+    } else if (file == 0x3AC4) {                         /* (M4.5 R4) the punch: it carries him ~62 ahead (R3 recording) */
+        pose_stand(&a, 0, 0); pose_stand(&b, 0, 62);
+        pose_mix(out, &a, &b, ramp(fr, 5, 25));
+    } else if (file == 0x3117) {                         /* (M4.5 R4) the knockdown hit: back and down, alone */
+        pose_stand(&a, 0, 0); pose_lie(&b, 0, -66.5f, 0);
+        pose_mix(out, &a, &b, ramp(fr, 10, 40));
     } else if (file == 0x2F5A) {                         /* the climb in: from the apron, through the ropes, 70 ahead */
         pose_stand(&a, 0, 0); pose_stand(&b, 0, 70);
         pose_mix(out, &a, &b, ramp(fr, 5, 35));

@@ -66,6 +66,8 @@ IMPORTS = {"recomp_arcade_entrance_media", "recomp_arcade_heap_note"}   # (M4.5:
 CAST = [0x0100, 0x1101, 0x0102, 0x0103]           # the host test's cast words: Superstar 0x100 + slot, slot 1 in costume 1
 TOWARD = 1000                                    # a facing 1000-1003: toward wrestler 0-3
 MIN_APART, CAM_NEAR, HEAD_MAX = 100.0, 100.0, 0.36   # units, units, the head top's height in the picture (1 = its top)
+LINE_APART = 65.0     # (M4.5 R4) two in a row, shoulder to shoulder, facing one way (the DX line-up, approved in the game)
+PASS_APART = 75.0     # (M4.5 R4) one walking past another (the DX aisle and apron, approved in the game)
 TV = math.tan(math.radians(16.5))                # the scene lens: 33 degrees high, 4:3
 TH = TV * 4 / 3
 
@@ -365,6 +367,20 @@ def apart(a, b):
     return min(d, 4096 - d)
 
 
+def moving(F, fr, a):
+    """(M4.5 R4) wrestler a stepped since the frame before"""
+    p, q = F.get(fr - 1, {}).get(a), F[fr].get(a)
+    return bool(p and q) and math.hypot(q[0] - p[0], q[2] - p[2]) > 0.5
+
+def side_by_side(A, B):
+    """(M4.5 R4) two wrestlers in a row: both facing one way (within 30 degrees), the line between them across that way
+    (within 30 degrees of square to it). Frame tuples: x, y, z, facing, ..."""
+    if apart(A[3], B[3]) > 0x155:
+        return False
+    across = apart(angle_units(B[0] - A[0], B[2] - A[2]), A[3])
+    return abs(across - 1024) <= 0x155
+
+
 def project(eye, look, p):
     """(x, y, depth) of point p in the picture of a camera at eye looking at look (mark space; screen right of a forward
     (fx, fz) is (fz, -fx)); x and y -1..1 across the picture"""
@@ -460,10 +476,7 @@ def frame_checks(ws, flags, trace):
     animated = anim_frames(trace)
     recut = camera_cut_places(ws, flags, trace)
     # a MOVE's two stand a lock-up apart from the step in before it (at most 120 frames before) to the end
-    ov_on = {}
-    for g in trace:
-        if g.startswith("OV ") and g.split()[3] == "1":
-            ov_on.setdefault(int(g.split()[1]), set()).add(int(g.split()[2]))
+    runs = [(int(g.split()[1]), int(g.split()[2])) for g in trace if g.startswith("RUN ")]
     pairs, last_anim = {}, None
     for j in range(len(ws)):
         b = block(ws, j)
@@ -474,10 +487,11 @@ def frame_checks(ws, flags, trace):
             if last_anim and last_anim[0] == j - 6 and last_anim[1] != b[1][0]:   # one on another wrestler: his reaction
                 pr = frozenset((last_anim[1], b[1][0]))
             last_anim = (j, b[1][0])
-        if pr:
-            at = min([f for f, s in ov_on.items() if pr <= s] or [0])
-            pairs[pr] = min(pairs.get(pr, at), at) - 120
-    worst_gap, back, back_at = 1e9, 0, None
+        if pr:                                            # (M4.5 R4: from the step's own frame; before, a pair whose two
+            ran = [f for f, p in runs if p <= j - 1]      #  never started on one frame was let off from frame 0 on)
+            at = ran[-1] + 1 if ran else 0
+            pairs[pr] = min(pairs.get(pr, at - 120), at - 120)
+    worst_gap, line_gap, pass_gap, back, back_at = 1e9, 1e9, 1e9, 0, None
     for a in range(N_ACTORS):
         prev = None
         for fr in frames:
@@ -506,9 +520,23 @@ def frame_checks(ws, flags, trace):
                 if (pr in pairs and fr >= pairs[pr]) or fr in animated[ks[i]] or fr in animated[ks[j]]:
                     continue
                 A, B = F[fr][ks[i]], F[fr][ks[j]]
-                worst_gap = min(worst_gap, math.hypot(A[0] - B[0], A[2] - B[2]))
+                d = math.hypot(A[0] - B[0], A[2] - B[2])
+                if side_by_side(A, B):                    # (M4.5 R4) a row, both facing one way: LINE_APART
+                    line_gap = min(line_gap, d)
+                elif moving(F, fr, ks[i]) or moving(F, fr, ks[j]):   # (M4.5 R4) one walking past: PASS_APART
+                    pass_gap = min(pass_gap, d)
+                else:
+                    worst_gap = min(worst_gap, d)
     if worst_gap < MIN_APART:
         fails.append("two wrestlers %.0f units apart (at least %.0f)" % (worst_gap, MIN_APART))
+    if pass_gap < PASS_APART:
+        fails.append("a wrestler walking %.0f units past another (at least %.0f)" % (pass_gap, PASS_APART))
+    if pass_gap < 1e9:
+        notes.append("closest a walking wrestler passed another: %.0f units" % pass_gap)
+    if line_gap < LINE_APART:
+        fails.append("two wrestlers side by side %.0f units apart (at least %.0f)" % (line_gap, LINE_APART))
+    if line_gap < 1e9:
+        notes.append("closest two wrestlers side by side, facing one way: %.0f units" % line_gap)
     notes.append("closest two wrestlers ever got: %s (a MOVE's two, a strike's two, from 120 frames before it on, aside)"
                  % ("%.0f units" % worst_gap if worst_gap < 1e8 else "-"))
     # every directed walk / turn: its DONE, in the order they ran
