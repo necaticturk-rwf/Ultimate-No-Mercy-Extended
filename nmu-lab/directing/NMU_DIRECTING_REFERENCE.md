@@ -33,22 +33,24 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | **M4.5 (eklenti 0.6.0):** ek güreşçiler 4–7 (EXTRA, XWALK; §2.8) | **OYUN TESTİNDE BAŞARISIZ** (2026-12-18): üç demo da beyaz ekranda kaldı, oyun çöktü (erişim ihlali). Çökme beşinci güreşçinin kurulumunun içinde (`M45R1_ROOT_CAUSE.md`). 0.6.0 belgelerindeki "güvenli", "sızıntı yok", "çökmez" ifadeleri yalnız statik simülasyondu: **doğrulanmamış** |
 | **M4.5 Revision 1 (eklenti 0.6.1, tanı paketi):** ek güreşçinin kare kare kurulumu, kontrol noktası logu, DIAG (§2.8.3, §2.8.10) | **Oyunda test edildi (2026-12-18):** T0, T1, T2 GEÇTİ; **T3 ÇÖKTÜ** (`build_slot_model(4, 0, 0)` içinde, oyun belleğinde 0 adresine yazma; M4.5 ile aynı yol); T4/T5 denenmedi (`M45R1_ROOT_CAUSE.md` §12). Ek güreşçiler DENEYSEL; üretimde kullanma |
 | **M4.5 Revision 2 (eklenti 0.6.2):** ek slotun el tamponlarının kurulumdan önce hazırlanması, kontrolü ve bırakılması (§2.8.3, §2.8.10) | **Oyunda test edildi (2026-12-19, kullanıcı raporu ve log):** T0, T3, T4, T5 **GEÇTİ**. Kurulum çökmesi tekrarlanmadı, beş güreşçi aynı sahnede göründü. Log: üç testin kontrol noktası dizisi beklenenle birebir aynı, bırakma satırları tam (45524 → 45564 → 45574 → 45534), çökme raporu yok. T3 çökmesinin nedeni (`keep_hand_pictures(4)`, boş el tablosu, `M45R1_ROOT_CAUSE.md` §13) düzeltmeyle ortadan kalktı. **Beş kişilik statik sahne (EXTRA ile yerleştirme): IN-GAME VERIFIED** |
-| M4.5 dinamik kullanım: ek güreşçinin yürüyüşü ve dönüşü (XWALK), EXTRA −1, ANIM / MOVE / FOLLOW 4–7, ek güreşçili sahneden sonra maç | **Oyunda doğrulanmadı.** Dinamik demo (`nmu_m45_dx_ambush_dynamic.json`, §2.8.11) bunu sınar; statik denetim ve simülasyon geçti |
+| M4.5 dinamik kullanım: ek güreşçinin yürüyüşü ve dönüşü (XWALK), EXTRA −1, ANIM / MOVE / FOLLOW 4–7, ek güreşçili sahneden sonra maç | **Oyunda çökmeden çalıştı** (2026-12-19, ilk dinamik demo, kullanıcı raporu + kayıt + log): beş güreşçi aynı anda ringde, segment sonuna kadar oynadı, maç yüklendi. Kayıtta oynayanlar: Mr. Ass'in koridor ve ring yürüyüşü (XWALK), apron kesmesinde EXTRA −1, ek güreşçide ANIM 2122, MOVE 4→0 (Stunner). **Fiziksel etkileşim ve ses ONAYLANMADI** (kullanıcı). Hatalar JSON'daydı (§2.8.11) |
+| ANIM 1–60 bir **ek güreşçide** | **Kullanma.** Değer onun KENDİ animasyon tablosunun sırasıdır (maç hareketleri), sahnenin "talk"ı değil: ilk dinamik demoda ANIM 4 4 bitiş 0 Mr. Ass'e bodyslam benzeri bir hareketi döngüde yaptırdı (kayıt + KAYNAK `func_800E609C`). Ek güreşçide yalnız dosya değerleri (1737–9458) |
+| **M4.5 Revision 3 (eklenti 0.6.3):** CROWD cue 0 = arenanın seyirci uğultusu (§2.4) | Kaynak + statik simülasyon. **Oyunda denenmedi** |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
 ## 1. Kurulum
 
-`NMU-Directing-M4.5R2-Diagnostic.zip` içindeki `1 - Install NMU Directing.bat` sekiz dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`, **0.6.2**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
-DIRECTING DEMO**), seyirci tepkisi testi (`stories\nmu_m4_crowd_test.json`) ve beş tanı testi
-(`stories\nmu_m45r1_t1_four_native.json` … `nmu_m45r1_t5_five_static.json`; menüde **NMU M45R1 T1 FOUR NATIVE**,
-**T2 EXTRA CHECK**, **T3 HIDDEN**, **T4 TWO MEN**, **T5 FIVE STATIC**). Beklemedeki M4.5 demolarını (A, B, C) varsa siler.
+`NMU-Directing-M4.5R3.zip` içindeki `1 - Install NMU Directing.bat` dokuz dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`, **0.6.3**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
+DIRECTING DEMO**), seyirci tepkisi testi (`stories\nmu_m4_crowd_test.json`), beş tanı testi
+(`stories\nmu_m45r1_t1_four_native.json` … `nmu_m45r1_t5_five_static.json`) ve DX demosu
+(`stories\nmu_m45_dx_ambush_dynamic.json`, menüde **NMU M45 DX ASSAULT**). Beklemedeki M4.5 demolarını (A, B, C) varsa siler.
 Eklenti yoksa ya da bir komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 `2 - Remove the add-on only.bat` yalnız eklentiyi, `3 - Remove everything.bat` bu dosyaların hepsini kaldırır;
-**`4 - Roll back to M4R2.bat`** onaylı M4R2 eklentisini (0.5.0, M4R2 sürümünün kendi dosyası) geri koyar ve tanı
-testlerini siler (M4R2 demosu ve seyirci testi kalır).
+**`4 - Roll back to M4R2.bat`** onaylı M4R2 eklentisini (0.5.0, M4R2 sürümünün kendi dosyası) geri koyar, tanı testlerini
+ve DX demosunu siler (M4R2 demosu ve seyirci testi kalır). Oyunda doğrulanmış 0.6.2: GitHub sürümü `nmu-directing-m4-5-r2`.
 
 **Yeni bir segment yazma süreci:**
 1. Hikâyeyi `mod/stories/README.md`'deki biçimde yaz (`cast`, `nodes`, `scene`, `match`). Komutları bu dosyanın
@@ -381,6 +383,14 @@ döngüsünü oyunun düzeyine döndürür ve `{"wait": 120}` oyunun kendi tepki
   `play_wrestler_sound`, KAYNAK). Düzey 1–128; 0 = oyunun alana göre düzeyi. Gecikme: adım çalıştıktan sonra beklenen
   kare (0 = hemen). Oyunun kendi fonksiyonu çalar (`play_crowd_cue`), düzeyi oyunun kendi fonksiyonu kurar
   (`set_sound_volume`).
+- **CROWD cue 0 – arenanın seyirci uğultusu (R3, eklenti 0.6.3).** `7E000A00 7C000000 <düzey> <gecikme>`. Oyunun kendi
+  `play_crowd_cue(0)` → `keep_ambient_sound_playing` çağrısı (lifted.cpp:33466): maçın ve girişin başlattığı sürekli
+  uğultu (ses 0x57). Düzey 1–128 MIX'in seyirci değeri gibi uygulanır; 0 = oyunun düzeyi. **Neden gerekli (KAYNAK +
+  kayıt):** bu döngüyü oyunda yalnız maç (`update_rumble`), giriş (`reset_entrance_sequence`) ve maç sonu ekranı başlatır;
+  hikâye sahnesi başlatmaz. CROWD 69–88'i kabul ettiği, MIX yalnız çalan döngünün düzeyini değiştirdiği için hiçbir
+  mevcut komut onu başlatamıyordu. İlk dinamik demonun kaydında promo boyunca ve saldırıda ses **dijital sessizlikti**
+  (5,5–25,5 sn, 52,5–86 sn). M3.1'de döngü duyuldu çünkü önce bir giriş onu başlatmıştı. 0.6.2 ve öncesi bu bloğu yok
+  sayar (eski hikâyeler aynen). **Oyunda denenmedi.**
 - **MIX – müzik ve seyirci döngüsünün düzeyi.** Müzik: oyunun çalan şarkısı ve **bundan sonra başlayan şarkılar**. 128
   aşağı yukarı oyunun normal düzeyidir (akışlı şarkılarda müzik ayarına göre 96 / 128 / 144, KAYNAK). `0` = şarkının
   MIX'ten önceki düzeyi. Seyirci döngüsü (sürekli kalabalık uğultusu, ses 0x57): 1–128; `0` = oyunun düzeyi. Döngünün
@@ -401,6 +411,17 @@ döngüsünü oyunun düzeyine döndürür ve `{"wait": 120}` oyunun kendi tepki
   olmadığı oyunda denenmedi: **160–176 ile başla.**
 - **R32:** Klasördeki tema dosyası çalarken MIX'in müzik değeri etkisizdir (R25); seyirci değerleri çalışır.
 - **R33:** Aynı anda en fazla 4 gecikmeli CROWD bekleyebilir; fazlası yok sayılır.
+
+**Kesintisiz seyirci standardı (R3; bütün NMU cutscene'leri için):**
+- **R49:** Her segment ilk adımlarında `CROWD 0 <düzey 50–70> 0` ile başlar: uğultu segment boyunca, promo, kesme ve
+  duraklamalarda da sürer. Hiçbir anda tam sessizlik olmaz.
+- **R50:** Müzik çalarken `MIX <160> <35–45>` (uğultu müziği bastırmaz); müzik kısılınca `MIX −1 <taban>` ile tabana dön.
+  Konuşmada taban 50–70.
+- **R51:** Olaylarda tepki CROWD 69–88 ile yükselir (giriş, kesinti, açıklama, laf sokma, tehdit, yumruklaşma, saldırı,
+  düşme, finisher, final) ve kendiliğinden biter; uğultu altta sürer. Saldırı boyunca tabanı MIX ile geçici yükselt
+  (90–100), sonra indir.
+- **R52:** Saldırı ve düşmelerde **85, 86, 87 kullanma** (§2.6: tuş sayımına eşlik eden seyirci gibi duyuldu). `{"wait"}`
+  hâlâ yasak (R28).
 
 ## 2.5 Animasyonlar, ikili hareketler ve kemer (M4, M4R2)
 
@@ -467,6 +488,12 @@ olmaz**. Yere yatan bir gövdede yönü de korur. Oyunun sürücüsü yeni anima
 | Düşme / yerde | sahne ID 29 (0x3121) / 30 (0x3127) | – | Snapshot 1 (oyunun sahne animasyonları: `do` ile) |
 | Duruş / yürüyüş / koşu | `1737` / `1752` / `7523` | – | DOCUMENTED (export.py) |
 | Chokeslam | **bilinmiyor** | **bilinmiyor** | Hareket numarası belli (Huge Chokeslam 1520, `mod/NOTES.md`), dosyaları ROM'daki hareket kayıtlarında |
+| Ayakta darbe alma, önden (R3) | – | `2565`, `2567`, `2569`, `2571`, `2573` (0x3115 … 0x311D, hasara göre) | KAYNAK (`hit_reaction_file`, lifted.cpp:190900). Dayanıklılık < 100 ise +14. **Oyunda denenmedi** |
+| Ayakta darbe alma, arkadan (R3) | – | `2566`, `2568`, … (0x3116 …) | KAYNAK (aynı). **Oyunda denenmedi** |
+| Yerde (sırtüstü) darbe alma (R3) | – | `2901` / `2902` / `2903` (0x3265–0x3267: hasar < 11 / 11–30 / ≥ 31) | KAYNAK (durum 99, `wrestler_state_99_lying_man_hit`, lifted.cpp:81705). Yüzüstü: `2904`–`2906`. Bitiş 1 ile tutulursa adam yerde kalır. **Oyunda denenmedi** |
+| Sahnenin yumruğu (dosya olarak, R3) | `1876` (0x2E54) | – | Snapshot 1 (sahne ID 15). Ek güreşçide de geçerli (dosya). **Oyunda denenmedi** |
+| Kollar havada (dosya olarak, R3) | `2762` (0x31CA) | – | Snapshot 1 (sahne ID 17). Ek güreşçinin tauntı için (ANIM 18 onun kendi tablosundan okunur). **Oyunda denenmedi** |
+| Yerdeki rakibe stomp (R3, araştırma) | **dosya bilinmiyor** | – | Oyunun hareketi **4510 Stomp** (moveset girişi 222; koşarak 4530, giriş 223; yüzüstü yatana 8080/8090, giriş 210; sırtüstü yatana giriş 209). KAYNAK (`wrestler_state_41_42_stomp_downed_man`: `start_moveset_entry(.., 0xDE/0xDF)`, lifted.cpp:188214) + R1 çökme dökümünde güreşçilerin hareket tabloları. Dosya numarası hareketin `file 0x1F0` tablosunda (`0x8015A700`, yalnız maç kurulurken bellekte): dökümde yok. Bulmak için maç sırasında alınmış bir bellek görüntüsü gerekir |
 
 **Yerde bekletip kaldırma** (M4 demosunun sırası, M4 kaydında oynadı; burada `{"wait"}` yerine sessiz duraklama):
 
@@ -654,8 +681,8 @@ türü **ses analizinden tahmindir** (frekans dengesi, başlama hızı, ritim); 
 | 82 | Uzayan, kabaran uğultu? | Uzun; tepe geç (2,6 sn), sonuna kadar güçlü | Orta (−20,9) | 5,30 sn | Hareket sonrası, segment sonu | Unverified |
 | 83 | – | Dijital sessizlik | – | – | Kullanma | **Silent in Test** |
 | 84 | – | Dijital sessizlik | – | – | Kullanma | **Silent in Test** |
-| 85 | Kısa patlama ("ooh"?) | Çok kısa, hızlı başlar (0,3 sn), düşük frekans payı yüksek | Orta (−20,5) | 1,60 sn | Darbe, büyük hareketin anı | Unverified |
-| 86 | Kısa patlama? | 85'e çok benzer | Orta (−19,6) | 1,60 sn | Darbe, kısa tepki, kemerin gösterilmesi | Unverified |
+| 85 | Kısa patlama ("ooh"?) | Çok kısa, hızlı başlar (0,3 sn), düşük frekans payı yüksek | Orta (−20,5) | 1,60 sn | **Saldırıda kullanma (R52):** ilk dinamik demoda Stunner'dan sonra (85 + 87) kullanıcı "hakemin 1-2-3 sayımına eşlik eden seyirci" duydu; kayıtta 85 0,9 sn'lik bir patlama, 87 hemen ardından | Unverified (sayım benzeri olasılık) |
+| 86 | Kısa patlama? | 85'e çok benzer | Orta (−19,6) | 1,60 sn | Saldırıda kullanma (R52; 85 ile aynı tür olabilir) | Unverified |
 | 87 | Büyük tezahürat (pop)? | En uzun; çok hızlı başlar (0,24 sn), geniş bant | Orta (−20,1) | 5,45 sn | Popüler güreşçinin girişi, büyük hareket, beklenmedik gelen | Unverified |
 | 88 | – | Dijital sessizlik | – | – | Kullanma | **Silent in Test** |
 
@@ -672,7 +699,7 @@ türü **ses analizinden tahmindir** (frekans dengesi, başlama hızı, ritim); 
 
 | Ses | Nasıl | Ne | Doğrulama |
 |---|---|---|---|
-| Seyirci döngüsü (ses 0x57) | MIX ikinci değer (§2.4) | Sürekli kalabalık uğultusu | **In-Game Verified** (M3.1) |
+| Seyirci döngüsü (ses 0x57) | Başlatma: CROWD 0 (R3, §2.4); düzey: MIX ikinci değer | Sürekli kalabalık uğultusu | Düzey **In-Game Verified** (M3.1, bir giriş başlatmıştı); CROWD 0 ile başlatma **denenmedi** |
 | Sahne beklemesinin tepkisi (79) | `{"wait": n}` | Yuhalama, bekleme boyunca yeniden | **In-Game Verified** |
 | Güreşçinin giriş müziği | MUSIC (§2.2) ya da `entrance` | Oyunun şarkısı ya da klasördeki tema | **In-Game Verified** (M3) |
 | Müziğin kısılması ve düzeyi | MUSIC `−1, kare`; MIX ilk değer | | **In-Game Verified** (M3, M3.1) |
@@ -690,8 +717,8 @@ türü **ses analizinden tahmindir** (frekans dengesi, başlama hızı, ritim); 
 | Önemli açıklama | 69 | Açıklamanın hemen ardından |
 | Yuhalama | **79** | Tek doğrulanmış tür |
 | Beklenmedik gelen | 78 ya da 85, sonra 87 | |
-| Saldırı, darbe | 85 / 86 | Darbe anında, gecikme 0–10 |
-| Büyük hareket | 85 (an) + 87 (30–60 kare sonra) | M4R demosu |
+| Saldırı, darbe | 82, 79 (heel saldırısı) | **85/86/87 kullanma (R52)** |
+| Büyük hareket | 78 (an) + 82 | 85+87 M4R demosunda kullanıldı; ilk dinamik demoda Stunner'dan sonra tuş sayımına eşlik eden seyirci gibi duyuldu (kullanıcı) |
 | Kemerin gösterilmesi | 86 ya da 72 | |
 | Seyirciye taunt | 77 | |
 | Yüz yüze | 81 ya da 71 | |
@@ -831,7 +858,7 @@ son karede kalır, **beyaz kapanışta da** (0.5.0). Hareket alanı için MOVE b
 10'un ikincisi. Bitiş −n ile geri verilen güreşçi sahnenin kendi animasyonuna (son `do`, ör. `stand`) döner ve kapanışta
 o animasyonu oynar. Sahne bitince hiçbir şey tutulmaz; maç her zamanki gibi başlar.
 
-## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R2: eklenti 0.6.2 — beş kişilik statik sahne oyunda doğrulandı)
+## 2.8 Ek güreşçiler: beşinci–sekizinci aktör (M4.5; R2: eklenti 0.6.2 — beş kişilik statik sahne oyunda doğrulandı; R3: 0.6.3)
 
 **Durum: M4.5 (0.6.0) oyunda çöktü. R1 (0.6.1): T0–T2 geçti, T3 çöktü (slot 4'ün el tamponları boştu,
 `M45R1_ROOT_CAUSE.md` §13). R2 (0.6.2, 2026-12-19): T0, T3, T4, T5 oyunda GEÇTİ: beş güreşçi aynı sahnede, sabit
@@ -1056,44 +1083,50 @@ güreşçi (4–7; sahne için 0). F / L: o anda oyun yığınının boş belle�
 45104, 45114, 45030, 45044, 45204, 45214, 45364, 45374, 45384, 45224 … 45314, 45334, 45344, 45354, (kapanışta) 45504,
 45524, 45564, 45574, 45534. T3'te 45314'ten sonra 45324 (DIAG 2: gösterilmedi), kapanışta 45524, 45564, 45574, 45534.
 
-### 2.8.11 Dinamik beş kişilik demo (R2 sonrası; yalnız JSON, eklenti 0.6.2 aynen)
+### 2.8.11 Dinamik beş kişilik demo (R3: DX dörde bir saldırı; eklenti 0.6.3)
 
-`stories/nmu_m45_dx_ambush_dynamic.json` (menüde "NMU M45 DX DYNAMIC", canon dışı teknik test): D-Generation X
-pususu. Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) sahnenin kendi güreşçileri; Mr. Ass ek güreşçi 4 (EXTRA,
-Superstar 259). **Yeni komut yok; yalnız R2'de var olan bloklar.** Statik denetim (iki derleyici, simülasyon) geçti;
-**oyunda denenmedi**.
+**İlk dinamik demo (R2 sonrası, 0.6.2) – oyun testi 2026-12-19:** çökme yok, beş güreşçi aynı anda ringde, segment bitti,
+maç yüklendi. Kayıt analizi (kare + ses), hataların nedenleri:
 
-| Sıra | Ne olur | Sınanan |
+| Görülen | Neden | Sınıf |
 |---|---|---|
-| 1 | Austin ringde iki replik promo; çekimler önden-soldan (koridor kadrajın dışında). Mr. Ass sahne başından beri koridorda bekler | EXTRA (sahne başında kurulum) |
-| 2 | Triple H'nin müziği promoyu keser (MUSIC 1, MIX 160/48, 2 sn sonra CROWD 79); Austin koridora döner (TURN) | M3/M3.1 yolları |
-| 3 | Koridorda Triple H ve Mr. Ass; Triple H'nin repliği, Mr. Ass'in kendi tauntı | ANIM 4 18 (bitiş −1) |
-| 4 | İkisi birlikte koridordan yürür; kamera Mr. Ass'i takip eder | XWALK (Triple H'nin WALK'u ile aynı anda), FOLLOW 4 |
-| 5 | Apron kesmesi: ikisi ringe tırmanır | EXTRA −1 (kesmede yeniden yerleştirme), ANIM 4 2122 bitiş −1 |
-| 6 | Mr. Ass iki noktalı rotayla Austin'in solundan dolaşır, Triple H yürür; kamera Mr. Ass'i izler; müzik kısılır | çok noktalı XWALK, son yön 1000, FOLLOW 4 |
-| 7 | Triple H ve Austin yüz yüze (ikili ve yakın çekim) | M1/M2 kuralları |
-| 8 | X-Pac (sağ apron) ve Road Dogg (sol apron) tırmanır; geniş çekimde Austin'in arkasından yaklaşırlar; Austin döner: beş kişi ekranda | beş kişi aynı anda, CAM |
-| 9 | Mr. Ass seslenir (anlatıcı balonu + ANIM 4 4, sonra 4 0); Austin ona döner (TURN 1004); Mr. Ass içeri adım atar | yön 1004, XWALK |
-| 10 | Stunner: MOVE 4 → 0 (4318/4319, ikisi de son karede); Mr. Ass 2171 ile kalkar (zincir); Austin yerde kalır | MOVE'da ek güreşçi saldıran, ANIM 4 2171 |
-| 11 | Son geniş çekim: Austin yerde, dördü kendi tauntını bir kez yapar; kapanış; ardından sıradan bir maç (sonuç yazılmadı) | ANIM 18, kapanışta temizlik, maçın başlaması |
+| Koridorda "Shawn Michaels ve X-Pac" | Koridordaki ikili, Triple H rolünün listesindeki yedek **Shawn Michaels** (Triple H kayıtta başka bir rolde, büyük olasılıkla şampiyon) ve ek güreşçi **Mr. Ass**'ti (sarışın, yeşil tayt). Liste rolü, başka rolün tuttuğu güreşçiyi atlar (`story_recast`, mod/src/story.c) | KAYNAK + kayıt (Triple H'nin hangi rolde olduğu: GÜÇLÜ OLASILIK) |
+| X-Pac ve Road Dogg ringde beliriyor | Teknik zorunluluk değil, **demonun kurgusu**: ikisi kısa çekimlerde yan apronlardan tırmandı | JSON |
+| Mr. Ass bodyslam benzeri hareketi döngüde yapıyor, Austin alıcı değil | `ANIM 4 4 0 0`: değer 4, bitiş 0 = döngü (ANIM 4 0'a kadar). Ek güreşçide 1–60 **onun kendi animasyon tablosunun** sırasıdır (maç hareketleri), sahnenin "talk"ı değil. MOVE eşleşmesi yoktu: tek kişilik bir saldırı dosyası, alıcısız | JSON (doğrulanmamış bir yolun kullanımı) + ek güreşçinin tablosu |
+| Stunner'dan sonra Mr. Ass ≈ 2 sn çömelik | MOVE bitiş 1 saldıranı son pozunda tutar; 2171 zinciri ancak sonra ve yavaş | JSON |
+| Promo ve saldırı sessiz | Seyirci uğultusu hikâye sahnesinde hiç başlamıyor (§2.4, CROWD 0) | Eklentide eksik özellik → 0.6.3 |
+| Stunner'dan sonra "1-2-3 sayımına eşlik eden seyirci" | Tepki 85 (86,0 sn, 0,9 sn patlama) + 87 (87,1 sn'den, 6,8 sn) | Kayıt; tür doğrulanmadı (§2.6, R52) |
 
-- **Yalnız oyunda daha önce görülen animasyon dosyaları:** 2122 (M4R), 4318/4319 (M4, M4R2), 2171 (M4R2), sahne
-  animasyonları 18 ve 4 (M4R2). Yumruk ve tekme dosyaları (5044, 5031, 6867) oyunda hiç görülmedi: kullanılmadı.
-- **Tek `place`:** bir `place` adımı ek güreşçiyi gizler. Demo baştan sona `place ring`'dedir.
-- **Sahnenin güreşçisi, bir adım onu adlandırana kadar ekranda değildir** (`on_screen`: sahnenin ekran maskesi, KAYNAK).
-  Triple H, X-Pac ve Road Dogg bu yüzden saklanmadan, ilk göründükleri yerde (koridor, apronlar) adlandırılır. Ek
-  güreşçi EXTRA'dan sonra hep ekrandadır: onu kadraj dışında bekletmek gerekir (burada koridorda, promo çekimleri ondan
-  uzağa bakar).
-- **Aynı anda yürüyüş:** sahnenin güreşçileri tek tek yürür (R16); ek güreşçinin XWALK'u beklemesizdir, sahnenin bir
-  yürüyüşüyle aynı anda sürer (4. ve 6. adımlar).
-- **Tırmanıştan sonra yürüyüş hedefleri** apron çizgisinden en az 145 birim içeride (|z| ≤ 130 ya da |x| ≤ 130): tırmanışın
-  bitirdiği yer ölçülmedi; hedef böylece her durumda ileride kalır (geri dönüp yürüme olmaz).
-- **Kontrol listesi (oyunda):** beş kişi aynı anda ve düzgün görünüyor mu; Mr. Ass koridorda ve ringde yürüyor, köşede
-  dönüyor, Austin'e dönük duruyor mu; kamera onu takip ediyor mu; tırmanış, taunt, Stunner ve 2171 ek güreşçide oynuyor
-  mu; Stunner'da gövdeler hizalı ve iç içe değil mi; kimse kimsenin içinden geçiyor mu; kapanışta Mr. Ass kayboluyor mu
-  (son ~4 kare, §2.8.6); maç başlıyor mu. Log: `45534` satırı (bırakıldı) ve çökme raporu yokluğu.
-- **Bilinen sınırlar:** Mr. Ass'in kendi tauntının uzunluğu ölçülmedi; uzunsa koridor yürüyüşü onu keser (XWALK bir
-  ANIM'i bitirir). Ek güreşçinin müziği (MUSIC 4–7), kemeri (yok) ve 6–8 kullanılmadı.
+**R3 demosu:** `stories/nmu_m45_dx_ambush_dynamic.json` (menüde **"NMU M45 DX ASSAULT"**, aynı dosya adı, canon dışı).
+Austin (0), Triple H (1), X-Pac (2), Road Dogg (3) sahnenin kendi güreşçileri, **her rol tek Superstar** (yedek yok);
+Mr. Ass ek güreşçi 4 (EXTRA, Superstar 259). Yeni komut yalnız CROWD 0. Statik denetim (iki derleyici, simülasyon, iki
+güncelleme sırası) geçti; **oyunda denenmedi**.
+
+| Sıra | Ne olur | Komutlar |
+|---|---|---|
+| 1 | Uğultu baştan (CROWD 0, 60). Austin'in iki replikli promosu; Mr. Ass koridorun başında, kadraj dışında | CROWD 0, EXTRA |
+| 2 | DX müziği promoyu keser: önce müzik, 2 sn sonra yuhalama; Austin koridora döner | MUSIC 1, MIX 160/40, CROWD 79 (60 kare) |
+| 3 | **Dördü birden koridorun başında** (sabit çekim); Triple H'nin repliği | POS ×3 (y 0, z 760) |
+| 4 | Triple H ve Mr. Ass birlikte yürür (kamera onlarla); sonra X-Pac, sonra Road Dogg | WALK + XWALK aynı anda, FOLLOW |
+| 5 | Kesme: dördü ön apron'da, birkaç kare arayla birlikte tırmanır | POS / EXTRA −1, ANIM 2122 bitiş −1 (gecikme 0/4/8/12) |
+| 6 | Austin'i dört yandan çevirirler (geniş); Austin her birine döner; müzik kısılır, uğultu tabana döner | XWALK (Austin'in düşme çizgisinin dışından), WALK, TURN 1001–1003, MUSIC −1, MIX −1 60 |
+| 7 | Yüz yüze: Triple H (omuz üstü ikili), Austin (yakın) | CAM |
+| 8 | Birer adım yaklaşırlar; yumruklar: üç tur (tek tek, daha hızlı, dördü birden); Austin her yumrukta yönüne göre sarsılır | ANIM 5044 / 1876; Austin 5031, 2567, 2565, 2566 (art arda aynı dosya yok); MIX taban 96 |
+| 9 | Triple H'nin clothesline'ı Austin'i yere indirir | Kesmede ikisi 74 arayla yüz yüze (POS), MOVE 1→0 3381/3383 bitiş 1, Triple H zincirle geri verilir (`ANIM 1 0 0 −1`) |
+| 10 | Yerde: tek tek, ikişer, dördü birden tekme; Austin her darbede yerde sarsılır ve kalkmaz | ANIM 6867; Austin 2901/2902/2903 bitiş 1 (tutulur) |
+| 11 | Geri çekilirler; Austin yerde; tauntlar; beşi geniş çekimde; kapanış; sıradan maç (sonuç yazılmadı) | ANIM 18 (yerliler), ANIM 4 2762 (Mr. Ass, dosya), CROWD 79, MIX 72 |
+
+- **Kamera (R3):** yalnız seviyeye yakın çekimler (göz y 275–290, bakış y 230–260; ring dışı uzaklık ≤ 720, M1.2'de doğrulanan
+  geniş çekim aralığı). Çevreleme ve final geniş, ilk yumruklar orta, toplu saldırı karşı köşeden, yerde tekme alçak açı.
+  Hiçbir çekimde önde duran biri Austin'i kapatmaz; kafa üstleri balon kuralında (§5) her karede.
+- **Seyirci:** R49–R52. 79, 82, 69, 78, 71/72/73 kullanıldı; 85/86/87 yok.
+- **Kurtarma (R3):** hiçbir saldıran son pozunda tutulmaz. Yumruk ve tekmeler bitiş −1 (oynar, kendiliğinden geri verilir);
+  clothesline'dan sonra Triple H zincirle geri verilir. Yalnız Austin bilerek tutulur (yerde kalsın diye).
+- **Yerdeki tekme:** 6867 ayaktaki rakibe atılan tekmedir; yerdeki adamın üstünden geçebilir. Oyunun stomp'u (hareket
+  4510) dosyası bilinmiyor (§2.5). **Bu demonun en riskli bölümü.**
+- **Dört kişi tek alıcıya eş zamanlı MOVE: kullanılmadı.** MOVE iki gövdeyi tek bir başlangıç noktasına bağlar (R36); dört
+  ayrı MOVE aynı alıcıyı dört yere çekerdi. Yerine bağımsız ANIM'ler, Austin'in tepkileri 10–12 kare sonra.
+- **Kontrol listesi (oyunda):** README a–h.
 
 ## 3. Koordinat sistemi
 
@@ -1319,8 +1352,9 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
   (DIAG 1 + EXTRA: yalnız denetim), `nmu_m45r1_t3_extra_hidden.json` (DIAG 2 + EXTRA: kurulur, gösterilmez),
   `nmu_m45r1_t4_one_plus_extra.json` (Austin + Mr. Ass), `nmu_m45r1_t5_five_static.json` (Demo A'nın beş kişilik
   dizilişi, ~10 sn, hareketsiz).
-- **M4.5 dinamik demo** (R2 sonrası, yalnız JSON, oyunda denenmedi): `nmu-lab/directing/stories/nmu_m45_dx_ambush_dynamic.json`
-  ("NMU M45 DX DYNAMIC"), §2.8.11. Demo C'nin fikrinden; yalnız oyunda görülmüş dosyalarla yeniden yazıldı.
+- **M4.5 dinamik demo, R3** (eklenti 0.6.3, oyunda denenmedi): `nmu-lab/directing/stories/nmu_m45_dx_ambush_dynamic.json`
+  ("NMU M45 DX ASSAULT"): DX'in dörde bir saldırısı, §2.8.11. İlk sürümü ("NMU M45 DX DYNAMIC", oyunda çökmeden bitti):
+  git geçmişinde, commit `52546a0`.
 - **M4.5 demoları — BEKLEMEDE** (`stories/on_hold/`, kurulmaz; 0.6.0 ile oyunda çöktü; yerlerini dinamik demo aldı):
   - `nmu-lab/directing/stories/on_hold/nmu_m45_a_visibility.json` ("NMU M45 A FIVE VISIBLE"): beş kişi bir çemberde (Austin
     ortada; Mr. Ass EXTRA 4), önden ve yandan geniş çekim, her birinin ayrı yönü (FACE ve EXTRA −1), sonra hepsi Austin'e.

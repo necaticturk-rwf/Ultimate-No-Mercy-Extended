@@ -35,7 +35,7 @@
  * hook; update_story_scene_actor / start_actor_animation and pose_and_light_scene_actor after the commands: a new value
  * starts at frame 0, an actor command restarts his animation, a frame past the length goes back to 0), and a stand-in
  * animation driver (func_80012130) that puts 20 bones per wrestler from made-up poses: stock animations stand still at
- * his place; the files the demos play (Stunner 0x37EE / 0x37EF, get-up 0x2F79, climb in 0x2F5A) travel, sit and lie down. "P 0|1": a
+ * his place; the files the demos play (Stunner 0x37EE / 0x37EF, get-up 0x2F79, climb in 0x2F5A; R3: clothesline 0x3445 / 0x3447, the lying man's hits 0x3265-0x326A) travel, sit and lie down. "P 0|1": a
  * two-man move's files share one origin (0) or each sits at its own man (1); "H 0|1": which side a facing turns a pose's
  * left and right to. "K 1": print the bodies. The poses are made up: this checks what the add-on does with bones, not
  * what the game's animations look like.
@@ -105,6 +105,7 @@ static s32 sim_frames(s32 file) {
     if (file == 0x37EF) return 110;
     if (file == 0x2F79) return 80;
     if (file == 0x2F5A) return 40;
+    if (file == 0x3447) return 70;                       /* (M4.5 R3) the clothesline's receiver */
     return 60;
 }
 static float ramp(s32 fr, s32 a, s32 b) { return fr <= a ? 0.0f : fr >= b ? 1.0f : (float)(fr - a) / (float)(b - a); }
@@ -127,6 +128,19 @@ static void sim_pose(s32 file, s32 fr, Pose* out) {
     } else if (file == 0x2F79) {                         /* the get-up: lying across, then up a little ahead */
         pose_lie(&a, 10, 0, 1); pose_stand(&b, 0, 20);
         pose_mix(out, &a, &b, ramp(fr, 10, 70));
+    } else if (file == 0x3445) {                         /* (M4.5 R3) the clothesline's attacker: a step in, still up */
+        pose_stand(&a, 0, 0); pose_stand(&b, 0, 12);
+        pose_mix(out, &a, &b, ramp(fr, 5, 30));
+    } else if (file == 0x3447) {                         /* (M4.5 R3) its receiver: knocked back and down, as 0x37EF */
+        pose_stand(&a, 0, 0);
+        pose_lie(&b, 0, -66.5f, 0);
+        if (pair_shared) {
+            pose_turn(&a); pose_turn(&b);
+            for (int k = 0; k < NB; k++) { a.z[k] += 73.5f; b.z[k] += 73.5f; }
+        }
+        pose_mix(out, &a, &b, ramp(fr, 20, 50));
+    } else if (file >= 0x3265 && file <= 0x326A) {       /* (M4.5 R3) a lying man hit: lying from start to end */
+        pose_lie(out, 0, 0, 0);
     } else if (file == 0x2F5A) {                         /* the climb in: from the apron, through the ropes, 70 ahead */
         pose_stand(&a, 0, 0); pose_stand(&b, 0, 70);
         pose_mix(out, &a, &b, ramp(fr, 5, 35));
@@ -410,6 +424,14 @@ static void channel_set(int k, s32 h) {
     MEM(s32, ch + 4u) = h ? 1 : 0; MEM(s32, ch + 0x44u) = h; MEM(s16, ch + 0x9Eu) = 0x80;
 }
 void func_80017568(s32 cue) {
+    if (cue <= 0) {                     /* (M4.5 revision 3) the game's keep_ambient_sound_playing: the loop, if none */
+        if (MEM(s32, AMBIENT_HANDLE) == 0) {
+            s32 h = next_handle++;
+            channel_set(0, h); MEM(s32, AMBIENT_HANDLE) = h; MEM(s16, AMBIENT_LEVEL) = 0x80;
+        }
+        printf("SND %d cue 0 %d\n", frame_no, MEM(s32, AMBIENT_HANDLE));
+        return;
+    }
     s32 sound = MEM(s16, CUE_SOUNDS + 2u * (u32)cue), h = next_handle++;
     channel_set(cue_channel, h);
     cue_channel = cue_channel == 15 ? 2 : cue_channel + 1;

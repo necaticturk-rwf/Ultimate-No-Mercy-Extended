@@ -1,129 +1,98 @@
-NMU DIRECTING - M4.5 REVISION 2 - TANI PAKETİ (DIAGNOSTIC BUILD)
-================================================================
+NMU DIRECTING - M4.5 REVISION 3
+===============================
 
-Ultimate No Mercy 0.87.0 (Windows) için eklenti (add-on), sürüm 0.6.2. Story Mode'a, kullandığın hikâye JSON'u
+Ultimate No Mercy 0.87.0 (Windows) için eklenti (add-on), sürüm 0.6.3. Story Mode'a, kullandığın hikâye JSON'u
 içinde yazılan yönetmen komutlarını ekler:
 
   M1:      POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
   M2:      WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
   M3/M3.1: MUSIC (giriş müziği başlat/kısarak durdur), CROWD (seyirci tepkisi), MIX (ses düzeyleri)
   M4/M4R2: ANIM (animasyon dosyası, taunt), MOVE (iki kişilik hareket), BELT (kemer)
-  M4.5:    EXTRA, XWALK (beşinci güreşçi) - DENEYSEL, M4.5'te oyunda çöktü
-  R1:      DIAG (yalnız tanı testleri için)
+  M4.5:    EXTRA, XWALK (beşinci güreşçi)
+  R3:      CROWD 0 (arenanın kendi seyirci uğultusu, segment boyunca)
 
 DURUM
-  M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (son onaylı sürüm, eklenti 0.5.0)
-  M4.5 (0.6.0) ............. OYUN TESTİNDE BAŞARISIZ (üç demo: beyaz ekran, çökme)
-  M4.5 Revision 1 (0.6.1) .. T0, T1, T2 GEÇTİ; T3 ÇÖKTÜ; T4/T5 DENENMEDİ
-  M4.5 Revision 2 (0.6.2) .. GELİŞTİRMEDE - bu paket. OYUNDA DENENMEDİ.
-  Ek güreşçi kapasitesi .... DENEYSEL. Üretim hikâyelerinde kullanma.
+  M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (eklenti 0.5.0)
+  M4.5 Revision 2 (0.6.2) .. T0, T3, T4, T5 OYUNDA GEÇTİ: beş güreşçili statik sahne doğrulandı.
+                             Dinamik DX demosu çökmeden bitti; fiziksel etkileşim ve ses ONAYLANMADI.
+  M4.5 Revision 3 (0.6.3) .. bu paket. OYUNDA DENENMEDİ.
+  6-8 güreşçi .............. denenmedi, kapsam dışı
   M5 ve sonrası ............ BEKLEMEDE
 
-Bu paketin tek amacı beşinci güreşçinin oyunu neden çökerttiğini adım adım bulmak ve onu dört güreşçinin yanında
-güvenle göstermek. GitHub'daki derleme ve statik denetimlerin geçmesi oyunda çalıştığı anlamına GELMEZ (M4.5 de
-geçmişti). Neden ve değişiklikler: M45R1_ROOT_CAUSE.md (R2: bölüm 13).
+GitHub'daki derleme ve statik denetimlerin geçmesi, yumrukların, tekmelerin ya da seyirci sesinin oyunda doğru
+göründüğü/duyulduğu anlamına GELMEZ.
 
-R2'de değişen (yalnız bu):
-  * T3 çökmesinin nedeni çökme anının bellek dökümünden bulundu: oyun, 4. slotun modelini kurarken ellerin resmini
-    slotun el tamponlarına kopyalıyor. Oyun bu tamponları yalnız maçın kendi dört slotu için hazırlıyor; 4. slotta
-    boştular ve kopya bellek adresi 0'a yazıldı (çökme).
-  * Eklenti artık modeli kurmadan önce 4. slotun el tamponlarını oyunun kendi fonksiyonlarıyla hazırlar (oyunun 0-3
-    için yaptığının aynısı), modeli kuran her oyun çağrısından önce tamponları denetler (eksikse oyunu çağırmaz, log'a
-    yazar ve beşinci güreşçiyi iptal eder) ve sahne sonunda onları modelle birlikte bırakır.
-  * Başka hiçbir şey değişmedi: M1-M4R2 komutları, ANIM/MOVE/BELT/MUSIC/CROWD/kamera ve test hikâyeleri aynı.
-
-R1'de değişenler (kısaca, hâlâ geçerli):
-  * Beşinci güreşçi artık tek seferde değil, oyunun menü sahnelerinin kendi güreşçilerini kurduğu sırayla, her karede
-    tek bir oyun çağrısıyla ve ancak sahnenin dört güreşçisi tamamen yüklendikten sonra kurulur.
-  * Her adımdan önce ve sonra log'a bir satır yazılır (oyun çökse de log'da kalır).
-  * ANIM 1-60 tam olarak onaylı M4R2 (0.5.0) davranışına döndü. M4R2 demosu eskisi gibi oynamalı.
-  * M4.5 demoları (A, B, C) beklemede: kurulmaz, kurulum eski kopyalarını siler.
-  * Kolay geri dönüş: "4 - Roll back to M4R2.bat".
+R3'te değişen:
+  * Eklentide tek bir ekleme var: CROWD cue 0. Oyunun maçta ve girişte başlattığı seyirci uğultusunu (oyunun kendi
+    keep_ambient_sound_playing'i) hikâye sahnesinde de başlatır; level 1-128 onun ses düzeyidir. Önceki demoda promo
+    sırasında ve saldırıda ses tamamen kesiliyordu (videoda ölçüldü): uğultu hikâye sahnesinde hiç başlamıyordu ve
+    mevcut hiçbir komut onu başlatamıyordu. 0.6.2 bu komutu yok sayar (eski hikâyeler aynen oynar).
+  * DX demosu baştan yazıldı (NMU M45 DX ASSAULT): dört DX üyesi de koridorda görünür ve girer; Austin'i çevrelerler,
+    yumruklarla saldırırlar, Triple H'nin clothesline'ı Austin'i yere indirir, yerde tekmelerler, Austin yerde kalır,
+    DX tauntlarıyla biter. Stunner yok, finisher yok, sonuç ayarlı maç yok.
+  * M1-M4R2 komutları, T0-T5 test hikâyeleri ve beşinci güreşçinin kurulumu değişmedi.
 
 
 1. KURULUM
 ----------
 
-1. NMU-Directing-M4.5R2-Diagnostic.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının
-   olduğu klasör) çıkar.
-2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Sekiz dosya kopyalanır:
-     assets\mods\nmu_directing.nrm              eklenti (0.6.2)
-     stories\nmu_m1_directing_demo.json         T0  NMU M4R2 DIRECTING DEMO (değişmedi)
-     stories\nmu_m45r1_t1_four_native.json      T1  NMU M45R1 T1 FOUR NATIVE   (R1'de geçti; tekrar gerekmez)
-     stories\nmu_m45r1_t2_extra_check.json      T2  NMU M45R1 T2 EXTRA CHECK   (R1'de geçti; tekrar gerekmez)
-     stories\nmu_m45r1_t3_extra_hidden.json     T3  NMU M45R1 T3 HIDDEN
-     stories\nmu_m45r1_t4_one_plus_extra.json   T4  NMU M45R1 T4 TWO MEN
-     stories\nmu_m45r1_t5_five_static.json      T5  NMU M45R1 T5 FIVE STATIC
-     stories\nmu_m4_crowd_test.json             seyirci testi (değişmedi)
-   M4.5 demoları (nmu_m45_a/b/c) varsa silinir. Kayıt, ayar ya da senin bir hikâyen değişmez.
+1. NMU-Directing-M4.5R3.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu
+   klasör) çıkar.
+2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Eklenti (0.6.3), M4R2 demosu, seyirci testi, T1-T5 ve
+   yeni DX demosu (stories\nmu_m45_dx_ambush_dynamic.json, menüde "NMU M45 DX ASSAULT") kopyalanır. Kayıt, ayar ya
+   da senin bir hikâyen değişmez.
 
 Kaldırmak / geri dönmek için:
   "2 - Remove the add-on only.bat"   yalnız eklenti silinir; hikâyeler kalır ve yedek adımlarını oynar
   "3 - Remove everything.bat"        eklenti ve bu paketin bütün hikâyeleri silinir
-  "4 - Roll back to M4R2.bat"        onaylı M4R2 eklentisi (0.5.0, M4R2 sürümünün kendi dosyası) geri konur;
-                                     T1-T5 silinir; M4R2 demosu ve seyirci testi kalır
+  "4 - Roll back to M4R2.bat"        onaylı M4R2 eklentisi (0.5.0) geri konur; T1-T5 ve DX demosu silinir
+  Doğrulanmış 0.6.2'ye dönmek istersen: GitHub'daki nmu-directing-m4-5-r2 sürümü olduğu gibi duruyor.
 
 
-2. OYUNDA TEST - SIRAYLA T0, T3, T4, T5
-----------------------------------------
+2. OYUNDA TEST - SIRAYLA
+------------------------
 
-Test hikâyeleri R1'dekilerle aynı (adları "M45R1" kalıyor); onları yeni eklenti oynatır. T1 ve T2 R1'de geçti ve
-R2 onların kullandığı hiçbir şeyi değiştirmedi: tekrar oynaman gerekmez.
+T1-T5 0.6.2 ile geçti; R3 onların kullandığı hiçbir şeyi değiştirmedi: tekrar gerekmez.
+İLK BAŞARISIZ TESTTE DUR ve 3. bölümdeki dosyaları gönder. OBS kaydını SESLİ al (ses de test ediliyor).
 
-KURAL: İLK BAŞARISIZ TESTTE DUR. Sonrakileri oynama. Oyunu kapat ve 3. bölümdeki dosyaları gönder.
+T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika) - gerilemeye karşı
+  Eskisi gibi görünmeli ve duyulmalı. Geçti: demo eskisi gibi bitti, maç yüklendi.
 
-Başarısız sayılır: beyaz/siyah ekranda kalma, donma, oyunun kapanması, sahnenin bitmemesi, görüntü bozulması ya da
-sonraki maçın yüklenmemesi.
-
-Her testi Story Mode menüsünden herhangi bir güreşçiyle seç. Her test sonunda normal bir maç gelir (sonucu ayarlı
-değil): girişleri görünce oyundan çıkabilir ya da sonraki teste geçmek için menüye dönebilirsin. Test hikâyelerinde
-diyalog yok; hepsi ringde, sabit geniş kamera açısında, hareketsiz. OBS kaydı isteğe bağlı (ses gerekmiyor).
-
-T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika)
-  Onaylı M4R2 demosu, yeni eklentiyle. Eskisiyle aynı görünmeli: girişler, kemer, Stunner, Austin'in tek tauntı.
-  Geçti: demo eskisi gibi bitti, maç yüklendi.
-
-(T1 ve T2 R1'de geçti: atla.)
-
-T3 - "NMU M45R1 T3 HIDDEN"  (yaklaşık 10 saniye)  R1'DE ÇÖKEN TEST
-  Austin, Triple H, X-Pac ve Road Dogg ringde, geniş çekim. Beşinci güreşçi (Mr. Ass) bellekte kurulur ama hiç
-  gösterilmez; sahne sonunda bırakılır.
-  Geçti: dört güreşçi görünür (Mr. Ass GÖRÜNMEMELİ), sahne biter, maç normal yüklenir.
-  Çökerse: dur ve 3. bölümdeki dosyaları gönder. Log'daki son kontrol noktası çökmenin yeni yerini gösterir.
-
-T4 - "NMU M45R1 T4 TWO MEN"  (yaklaşık 10 saniye)
-  Austin solda, Mr. Ass sağda; birbirlerine bakarlar. Mr. Ass sahne açıldıktan kısa süre sonra (yaklaşık 1 saniye)
-  belirir: bu R1'de beklenen davranış.
-  BAK: Mr. Ass görünüyor mu? Modeli, dokusu, kostümü ve başı (şapka/maske) normal mi? Austin'e dönük mü?
-
-T5 - "NMU M45R1 T5 FIVE STATIC"  (yaklaşık 11 saniye)  ASIL HEDEF
-  Austin ortada; çevresinde Triple H, X-Pac, Road Dogg ve Mr. Ass. Sabit geniş açı, hareket yok.
-  BAK: BEŞİ DE aynı anda görünüyor mu? Kimse birbirinin içinde değil mi? Sahne temiz bitiyor mu? Sonraki maç normal
-       yükleniyor mu (girişler, modeller, görüntü bozulması yok)?
+DX - "NMU M45 DX ASSAULT"  (yaklaşık 2,5 dakika)
+  Güreşçiler yürürken A'ya basma (yürüyüş yarıda kalır). Bak ve dinle:
+  a) Ses: promo dahil hiçbir anda ses tamamen kesilmiyor mu? Uğultu konuşmayı ve DX müziğini bastırmıyor mu?
+     Müzik önce net duyulup yuhalar sonra mı başlıyor?
+  b) Giriş: Triple H, X-Pac, Road Dogg ve Mr. Ass (sarışın, yeşil tayt) koridorun başında görünüyor mu?
+     Triple H ile Mr. Ass birlikte, sonra X-Pac ve Road Dogg yürüyor mu? Dördü ön apron'dan birlikte giriyor mu?
+     (Koridorun dibinden apron'a geçiş bir kamera kesmesiyle olur.)
+     Triple H yerine başka biri (ör. Shawn Michaels) görünürse yaz.
+  c) Çevreleme: dördü Austin'in dört yanında, Austin'e dönük, kimse kimsenin içinde değil mi?
+  d) Yumruklar: yumruk Austin'e doğru mu, Austin her yumrukta sarsılıyor mu, ritim doğal mı?
+  e) Clothesline: Triple H'nin kolu Austin'e değiyor mu, Austin sırtüstü yere düşüyor mu?
+  f) Yerde: tekmeler yerdeki Austin'e uygun mu, yoksa üzerinden havaya mı gidiyor? Austin her darbede yerde
+     sarsılıyor ve kalkmıyor mu? Ayaklar gövdesinin içinden geçiyor mu?
+  g) Final: Austin yerde, DX ayakta/taunt, beşi geniş çekimde görünüyor mu? Kimse son pozda donmuş kalmıyor mu?
+  h) Maç normal yükleniyor mu?
   Ekran beyaza kapanırken Mr. Ass son birkaç karede kaybolabilir (bilinen sınır).
-  Geçtiyse T5'i ikinci kez arka arkaya oynat: yine beş kişi görünmeli, oyun yavaşlamamalı.
 
-T5 geçmeden beş kişilik yönetim (eski Demo B) ve DX pususu (eski Demo C) testlerine dönülmeyecek.
+BİLİNEN RİSKLER (oyunda ilk kez görülecek):
+  * Yumruk 5044, ikinci yumruk 1876, Austin'in darbe tepkileri 5031/2565/2566/2567, clothesline 3381/3383,
+    tekme 6867 ve yerde darbe 2901-2903 dosyaları oyunda hiç görülmedi.
+  * Tekme 6867 ayakta bir rakibe atılan tekmedir. Oyunun yerdeki rakibe stomp'u hareket 4510'dur (dökümden), ama
+    onun dosya numarası yalnız maç sırasında yüklenen bir tabloda: şimdilik okunamadı. Tekme havaya gidiyorsa bu
+    beklenen sınırdır.
+  * Seyirci tepkilerinin (69, 71, 72, 73, 78, 82) anlamı doğrulanmadı; yalnız 79 (yuhalama) doğrulandı.
+    85/86/87 (önceki demoda tuş sayımına benzeyen) kullanılmadı.
 
 
 3. GÖNDERİLECEK DOSYALAR
 ------------------------
 
-Bir test başarısız olursa (ya da hepsi geçerse) şunları gönder:
-
-  1. NoMercyRecompiled.log - oyun klasöründe ya da %LOCALAPPDATA%\NoMercyRecompiled içinde (hangisinde
-     oluşuyorsa). Oyunu yeniden açmadan önce al: yeni açılış eski log'un üzerine yazabilir.
-  2. crash_reports\crash_*.txt - log'un bulunduğu klasördeki crash_reports klasöründe, en yeni dosya (oyun
-     çöktüyse). Hatanın oyundaki tam yeri bu dosyada.
-  3. Hangi testte ne gördüğün (bir cümle yeter). Kayıt varsa video.
-  İsteğe bağlı: aynı adlı _rdram.bin dosyası.
-
-Log satırlarını sen okumak zorunda değilsin. Merak edersen: "second: 45... KB in use" satırları eklentinin kontrol
-noktalarıdır (bellek değil). Çift sayıyla biten adım "önce", bir sonraki tek sayı "sonra" demektir; son satırda
-"önce" olup "sonra" yoksa çökme o adımın içindedir. R2'nin yeni noktaları: 45364/45374 el tamponları önce/sonra,
-45384 tamponların adresleri, 45394 tamponlar eksik (kurulum iptal, çökme yok), 45564/45574 tamponlar bırakıldı.
-Tablo: NMU_DIRECTING_REFERENCE.md §2.8.10.
-Klasör yollarında Windows kullanıcı adın görünebilir; istersen paylaşmadan önce silebilirsin.
+  1. NoMercyRecompiled.log - oyun klasöründe ya da %LOCALAPPDATA%\NoMercyRecompiled içinde. Oyunu yeniden açmadan
+     önce al.
+  2. Oyun çöktüyse: crash_reports\crash_*.txt (en yeni) ve mümkünse aynı adlı _rdram.bin.
+  3. Sesli OBS kaydı ve kısa bir not (yukarıdaki a-h'den hangisi sorunlu).
+  Klasör yollarında Windows kullanıcı adın görünebilir; istersen paylaşmadan önce silebilirsin.
 
 
 4. NASIL ÇALIŞIR (kayıt için)
@@ -131,7 +100,6 @@ Klasör yollarında Windows kullanıcı adın görünebilir; istersen paylaşmad
 
 Oyuna göre her yönetmen sözcüğü, hiçbir şeyi atlamayan bir sahne "seçim testidir" (op 0x7_); oyun onu yok sayar.
 Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı): func_80106AB0 ve func_8010DD38. Oyunun
-programına, ana moda ve 93 mevcut hikâyeye dokunulmaz (statik denetim). Beşinci güreşçi model slotu 4'te, oyunun
-kendi fonksiyonlarıyla, menü sahnesinin kendi yükleyicisinin sırasıyla kurulur; R2'de önce slotun el tamponları,
-oyunun maç slotları için kullandığı fonksiyonlarla hazırlanır (M45R1_ROOT_CAUSE.md, bölüm 13).
-Kaynak: nmu-lab/directing/src/nmu_directing.c. Denetimler: nmu-lab/directing/tools/check.py.
+programına, ana moda ve 93 mevcut hikâyeye dokunulmaz (statik denetim). CROWD 0 oyunun kendi play_crowd_cue(0)
+çağrısıdır; maçın ve girişin kullandığı yol.
+Komut başvurusu: NMU_DIRECTING_REFERENCE.md. Kaynak: nmu-lab/directing/src/nmu_directing.c.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 4, revision 2). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 4.5, revision 3). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -137,8 +137,8 @@ def structure(ws):
                 errs.append("command %d: %s not right after a camera command (%02X)" % (i, NAMES[b[0]], prev))
             if b[0] in (9, 10, 11, 12, 13, 14, 15, 16, 17) and (i == 0 or ws[i - 1] >> 28 in (0, 7) or ws[i - 1] >> 28 >= 0xB):
                 errs.append("command %d: %s not right after an ordinary step" % (i, NAMES[b[0]]))
-            if b[0] == 10 and not (69 <= b[1][0] <= 88 and 0 <= b[1][1] <= 128 and 0 <= b[1][2] <= 600):
-                errs.append("command %d: CROWD %s: cue 69 to 88, level 0 to 128, delay 0 to 600 frames" % (i, b[1]))
+            if b[0] == 10 and not ((b[1][0] == 0 or 69 <= b[1][0] <= 88) and 0 <= b[1][1] <= 128 and 0 <= b[1][2] <= 600):
+                errs.append("command %d: CROWD %s: cue 0 (the arena's loop, R3) or 69 to 88, level 0 to 128, delay 0 to 600 frames" % (i, b[1]))
             if b[0] == 11 and not (-1 <= b[1][0] <= 256 and -1 <= b[1][1] <= 128):
                 errs.append("command %d: MIX %s: music -1 to 256, ambience -1 to 128" % (i, b[1]))
             v = b[1]
@@ -664,7 +664,11 @@ def sound_checks(ws, trace):
 
     def cue(f, c, lv):
         want.append((f, "cue", c, None))
-        if lv > 0:
+        if c == 0:                          # (M4.5 R3) the arena's loop: the game's own; a level is MIX's loop level
+            if lv > 0:
+                amb.update(want=lv, h=0)
+            keep(f)
+        elif lv > 0:
             want.append((f, "vol", "cue", lv))
 
     def music_now(f):
@@ -691,7 +695,7 @@ def sound_checks(ws, trace):
                     cue(f, p[0], p[1])
         keep(f)
         for kind, v in seen.get(f, []):
-            if kind == 10 and 69 <= v[0] <= 88 and 0 <= v[1] <= 128 and 0 <= v[2] <= 600:
+            if kind == 10 and (v[0] == 0 or 69 <= v[0] <= 88) and 0 <= v[1] <= 128 and 0 <= v[2] <= 600:
                 if v[2] == 0:
                     cue(f, v[0], v[1])
                 else:
@@ -788,7 +792,7 @@ def m4_checks(ws, trace, flags=None):
         v, f = b[1], ran[-1] + 1
         if b[0] == 12:
             if v[1] == 0:
-                want_off.append((f + v[3], v[0], j))
+                want_off.append((None if v[3] == -1 else f + v[3], v[0], j, f))   # (R3: delay -1, once his animation plays out)
             else:                                         # (a chained one, delay -1: at or after its step's frame)
                 val = v[1] if v[1] == -9 or SCENE_ANIMS[0] <= v[1] <= SCENE_ANIMS[1] else 10000 + v[1]   # (M4.5R1: 0.5.0's again)
                 want_on.append((None if v[3] == -1 else f + v[3], v[0], val, v[2], j, f))
@@ -833,12 +837,17 @@ def m4_checks(ws, trace, flags=None):
     extra = [got_on[k] for k in range(len(got_on)) if k not in used]
     if extra:
         fails.append("animation changes no step asked for: %s" % extra)
-    for f, a, j in want_off:
+    for f, a, j, anchor in want_off:
+        if f is None:                                 # (R3) a chained ANIM 0: given back at or after its step's frame
+            if not any(o[1] == a and o[2] == 0 and o[0] >= anchor for o in ov):
+                fails.append("step %d: the chained ANIM %d 0 never gave him back (after frame %d)" % (j, a, anchor))
+            continue
         before = [o for o in ov if o[1] == a and o[0] <= f]
         if (f, a, 0, 0, 0) not in ov and before and before[-1][2] == 1:
             fails.append("step %d: ANIM %d 0 didn't give him back at frame %d" % (j, a, f))
     for o in ov:
-        if o[2] == 0 and not any(f == o[0] and a == o[1] for f, a, j in want_off):
+        if o[2] == 0 and not any((f == o[0] if f is not None else o[0] >= anchor) and a == o[1]
+                                 for f, a, j, anchor in want_off):
             last = [x for x in ov if x[1] == o[1] and x[0] < o[0] and x[2] == 1]
             if not last or last[-1][4] >= 0:
                 fails.append("frame %d: wrestler %d given back with no ANIM 0 and no end -1 to -9" % (o[0], o[1]))
@@ -1181,7 +1190,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4.5 revision 2 (diagnostic build): static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4.5 revision 3: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad

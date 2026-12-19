@@ -10,10 +10,11 @@ the player's that has the demo's file name, and work with the package unzipped o
 """
 import hashlib, os, shutil, subprocess, sys, zipfile
 
-TOP = "NMU-Directing-M4.5R2-Diagnostic"
+TOP = "NMU-Directing-M4.5R3"
 NRM, DEMO, TEST = "nmu_directing.nrm", "nmu_m1_directing_demo.json", "nmu_m4_crowd_test.json"
 M45 = ("nmu_m45r1_t1_four_native.json", "nmu_m45r1_t2_extra_check.json", "nmu_m45r1_t3_extra_hidden.json",
-       "nmu_m45r1_t4_one_plus_extra.json", "nmu_m45r1_t5_five_static.json")      # (R1: tests 1-5)
+       "nmu_m45r1_t4_one_plus_extra.json", "nmu_m45r1_t5_five_static.json",       # (R1: tests 1-5)
+       "nmu_m45_dx_ambush_dynamic.json")                                            # (R3: the DX demo)
 HOLD = ("nmu_m45_a_visibility.json", "nmu_m45_b_directing.json", "nmu_m45_c_dx_ambush.json")   # (on hold: removed)
 
 
@@ -31,7 +32,7 @@ def tree(*roots):
 
 def main(argv):
     pkg, work, report = argv
-    lines, bad = ["NMU Directing M4.5 revision 2: .bat test on Windows with a stand-in game folder", ""], 0
+    lines, bad = ["NMU Directing M4.5 revision 3: .bat test on Windows with a stand-in game folder", ""], 0
 
     def ok(cond, text):
         nonlocal bad
@@ -74,7 +75,7 @@ def main(argv):
         ok(rc == 0 and os.path.exists(added) and open(added, "rb").read() == nrm_bytes,
            tag + "install: the add-on is in assets\\mods")
         ok(os.path.exists(story) and os.path.exists(test) and all(map(os.path.exists, five)),
-           tag + "install: the M4R2 demo, the crowd test and tests 1-5 are in stories")
+           tag + "install: the M4R2 demo, the crowd test, tests 1-5 and the DX demo are in stories")
         after = tree(game, local)
         ok(all(after.get(p) == h for p, h in before.items()) and set(after) - set(before) == {added, story, test, *five},
            tag + "install: no other file added or changed")

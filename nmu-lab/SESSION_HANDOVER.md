@@ -147,8 +147,27 @@ step names him (`on_screen` = the scene's screen mask), so no hiding is needed; 
 so the promo shots look away from the aisle (checked with a frustum script in scratch); walk targets after a climb are
 ≥145 units inside the apron line (the climb's end point is not measured). check.py: the demo is test 6 (CP_WANT[6] =
 CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now names its first frame and wrestler.
-Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo NOT TESTED; M4.5 not closed until NMU approves it;
+Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo ran without a crash (see below); M4.5 not closed until NMU approves it;
 6–8 not tested; M5 ON HOLD.
+
+**M4.5 Revision 3 (2026-12-19), add-on 0.6.3.** NMU played the dynamic demo: no crash, five on screen, segment and match
+fine; asked for a real four-on-one, all four DX entering, no loop, no frozen poses, continuous crowd. Findings (recording:
+frames + audio RMS; reference §2.8.11): the aisle pair was Shawn Michaels (hhh list fallback; Triple H held by another role)
+and Mr. Ass; X-Pac/Road Dogg's ring appearance was the demo's choice; the looped "bodyslam" was `ANIM 4 4 0 0` (an
+extra's 1–60 value indexes HIS animation table, func_800E609C); the 2 s crouch was MOVE end 1; the silence: the crowd
+loop (sound 0x57, handle 0x800484E4) is started only by `keep_ambient_sound_playing` via `play_crowd_cue(cue ≤ 0)`
+(lifted.cpp:33466), called by matches, entrances and the after-match screen, never by a story scene; CROWD rejected cue 0,
+so no command could start it. Fix: CROWD cue 0 → `func_80017568(0)` then MIX's loop level (`ambience_now`). Demo
+rewritten (same file, "NMU M45 DX ASSAULT"; generator kept in scratch only): single-Superstar roles; all four at the
+aisle top, walks (WALK + XWALK, FOLLOW), apron climb together, surround at 110, punches (5044/1876; Austin 5031, 2567,
+2565, 2566 by direction), clothesline MOVE 1 0 3381 3383 with a chained give-back of Triple H, kicks 6867 with Austin's
+lying hits 2901–2903 held, taunts (natives ANIM 18; Mr. Ass file 2762), crowd R49–R52 (no 85/86/87). Shots found by a
+scratch search: level-ish (eye y 275–290), every head under the bubble line on start and end positions, nobody in front of
+Austin. Stomp research: entries 222/223 = moves 4510/4530 (the R1 dump's per-wrestler tables at 0x804E34C0), 209/210 the
+lying-man strikes; the file comes from `file 0x1F0` (NM_ANIMS 0x8015A700), present only during a match's set-up, so not in
+the dumps: a dump taken during a match (or a log line) would give it. check.py / host_test: CROWD 0, chained ANIM 0, the
+clothesline and lying-hit poses; 145 checks pass. Workflow tag moved to `nmu-directing-m4-5-r3` (R2's verified release
+untouched). Status: R3 NOT TESTED; M4.5 not closed until NMU approves; 6–8 not tested; M5 ON HOLD.
 
 **Milestone 4.5 Revision 2 (2026-12-19), add-on 0.6.2: diagnostic build.** The user sent both crash-time dumps (R1 T3
 and M4.5; 58,720,256 bytes: RDRAM 0x80000000–0x807FFFFF then 0x81000000–0x84000000; words host order, bytes a^3,

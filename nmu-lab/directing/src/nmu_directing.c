@@ -1,4 +1,4 @@
-/* NMU Directing 0.6.2 (milestone 4.5 revision 2, a diagnostic build): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.6.3 (milestone 4.5 revision 3): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -19,6 +19,8 @@
  *                                             fading over fade frames (0: at once)
  *     CROWD  7E000A00  cue  level  delay      (milestone 3.1) one of the game's crowd reactions (cue 69-88: its scene
  *                                             waits play 79) delay frames (0-600) later, at level 1-128 (0: the game's)
+ *                                             (M4.5 revision 3) cue 0: the arena's crowd loop starts (the game's own,
+ *                                             as in a match); level 1-128 its level (MIX's), 0 the game's
  *     MIX    7E000B00  music  ambience        (milestone 3.1) the game's song's level 1-256 (128: the bank's own) and the
  *                                             crowd loop's 1-128, from now on; 0: the game's level again; -1: unchanged
  *     ANIM   7E000C00  wrestler  anim  end  delay   (milestone 4) the wrestler (0-3) plays animation file 10000 + anim
@@ -790,7 +792,22 @@ static s32 channel_volume(s32 h) {
     return -1;
 }
 
+static void keep_mix(void);
+
+/* (M4.5 revision 3) The arena's crowd loop. play_crowd_cue(0) is the game's keep_ambient_sound_playing (lifted.cpp:33466):
+ * the looping sound 0x57 at the area's level, started when none plays. The game calls it in a match (update_rumble), at an
+ * entrance (reset_entrance_sequence) and after a match (set_up_after_match_screen), never in a story scene of its own: a
+ * scene with neither has no crowd under it at all (the M4.5 dynamic demo's recording: digital silence between the
+ * cues). A level 1-128 is MIX's loop level from now on (0: the game's). The scene's end takes nothing more than before
+ * (sound_reset: the game's level back); a match after it keeps the loop going itself. */
+static void ambience_now(s32 level) {
+    func_80017568(0);
+    if (level > 0) { amb_want = level; amb_handle = 0; }
+    keep_mix();
+}
+
 static void crowd_now(s32 cue, s32 level) {
+    if (cue == 0) { ambience_now(level); return; }
     s32 sound = MEM(s16, CUE_SOUNDS + 2u * (u32)cue);
     if (sound < 0) return;
     func_80017568(cue);
@@ -801,7 +818,7 @@ static void crowd_now(s32 cue, s32 level) {
 }
 
 static void crowd(s32 cue, s32 level, s32 delay) {
-    if (cue < CUE_FIRST || cue > CUE_LAST || level < 0 || level > 128 || delay < 0 || delay > 600) return;
+    if ((cue != 0 && (cue < CUE_FIRST || cue > CUE_LAST)) || level < 0 || level > 128 || delay < 0 || delay > 600) return;
     if (delay == 0) { crowd_now(cue, level); return; }
     for (int k = 0; k < MAX_PENDING; k++)
         if (pending[k].left <= 0) { pending[k].cue = cue; pending[k].level = level; pending[k].left = delay; return; }
