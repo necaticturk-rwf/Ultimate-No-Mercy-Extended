@@ -2,7 +2,7 @@
 
 [manifest]
 id = "nmu_directing"
-version = "0.6.1"
+version = "0.6.2"
 display_name = "NMU Directing"
 short_description = "Story Mode directing: wrestler positions, facings, walks and turns, fixed and moving cameras, entrance music cues, crowd reactions, sound levels, wrestling moves and belts from story JSON."
 description = """

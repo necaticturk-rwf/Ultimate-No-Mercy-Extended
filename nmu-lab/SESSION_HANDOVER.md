@@ -131,6 +131,28 @@ in the front end: one-time per-slot init only for $gp slots, six-engine count �
 (M45R1_ROOT_CAUSE.md §12). Next: the crash-time dump crash_20261218_233249_rdram.bin (slot 4's arrays, the N64 stack:
 which sub-call), else an R2 split diagnostic (T0 + T3). M4.5 R2: IN DEVELOPMENT; M5 ON HOLD.
 
+**Milestone 4.5 Revision 2 (2026-12-19), add-on 0.6.2: diagnostic build.** The user sent both crash-time dumps (R1 T3
+and M4.5; 58,720,256 bytes: RDRAM 0x80000000–0x807FFFFF then 0x81000000–0x84000000; words host order, bytes a^3,
+halves a^2; never commit them). Slot 4 in both: 28 bones with draw objects, mesh pool filled, record and parts with
+pictures, the main mod's palette ring (0x807F2C80) ending with slot 4's face/skin decals, extra parts all 0, loaded 0
+→ the crash is inside `set_up_model_textures` phase 1 (the main mod's `skel_textures`, mod/src/skel.c:327) at
+`keep_hand_pictures(slot)` (lifted.cpp:33232): its second `copy_memory(part palette, entry +0x10, 0x200)` with slot 4's
+hand entry (0x804DD860 + slot × 0x50) all 0 writes to address 0 = rdram + 0x80000000, the fault address exactly.
+`load_hand_meshes` (lifted.cpp:32948) sets entries (`set_entry_picture`, files at 0x80048468) and triple pools
+(0x804DC660 + slot × 0x90, `allocate_triple_pool`) only for $gp slots; slots 0–3 filled, 4–5 empty in the dumps.
+Corrections: K6 withdrawn (the main mod's 437 functions are compiled into the exe: `mod_native.cpp`, so "no live mod
+code" excluded nothing); the "~10 s stall" is most likely the crash handler writing the report and dump (no long loop
+in the dump). The main mod's `hands_frame` also covers slots 4–5 (span ≥ 6, match record +0xA0 is 0 there, not −1), so
+the triple pools are needed once he is posed. R2: step 1b (own frame, after the stream) prepares missing entries/pools
+for the extra slot; `hands_ready` checked before `build_slot_model` and before `run_slot_load_step(slot, 1)` (no call
+when missing, checkpoint 39); freed in `extra_free` / the not-built hide path (`free_three_buffers`, `free_triple_pool`,
+only what step 1b set, only while entry 0 is still its buffer; checkpoints 56/57). New checkpoints 36/37 (step 1b),
+38 (entry 0's buffer and pool 0's points, value × 1024 = address). host_test: stubs for the four functions, a rule that
+flags a build with empty hand entries (a negative run without the fix triggers it), XHANDS as a build call; check.py
+expects step 1b in the sequence and no heap block left. Next: the user's T0, T3, T4, T5; if T3 crashes again, the last
+checkpoint and a new dump point to the next missing per-slot preparation (other $gp-bound loops: lifted.cpp, e.g.
+`load_morph_shapes` in venue mode 3).
+
 **Milestone 4.5 (2026-12-18), add-on 0.6.0: extended actor capacity.** **(FAILED in the game: see R1 above.)** The user approved M4R2 in the game ("M4
 Revision 2 tarafımdan oyun içerisinde test edildi ve onaylandı") and asked for a fifth wrestler. Finding
 (`directing/M45_ACTOR_CAPACITY_REPORT.md`): the 4 limit is the compilers (storyc.py:255, arcade_stories.cpp:766), the

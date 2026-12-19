@@ -1,6 +1,7 @@
 # M4.5 Revision 1 — Çökme incelemesi (kök neden raporu)
 
-Ultimate No Mercy 0.87.0. NMU Directing 0.6.0 (M4.5, `fe45bf9`) → 0.6.1 (M4.5 Revision 1, tanı / diagnostic build).
+Ultimate No Mercy 0.87.0. NMU Directing 0.6.0 (M4.5, `fe45bf9`) → 0.6.1 (M4.5 Revision 1, tanı / diagnostic build) →
+0.6.2 (M4.5 Revision 2, tanı; T3 çökmesinin nedeni ve düzeltmesi: **§13**).
 Dal: `claude/peaceful-einstein-p3z5tg`. Etiketler: KAYNAK (SOURCE VERIFIED), LOG (kullanıcının log/video kaydı),
 STATİK (simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR.
 
@@ -9,7 +10,7 @@ STATİK (simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR.
 | M4 Revision 2 (`ab2c9b0`, eklenti 0.5.0) | ONAYLANDI / OYUNDA DOĞRULANDI |
 | M4.5 (`fe45bf9`, eklenti 0.6.0) | OYUN TESTİNDE BAŞARISIZ (üç demo: beyaz ekran, çökme) |
 | M4.5 Revision 1 (eklenti 0.6.1, `6a08018`) | OYUNDA TEST EDİLDİ (2026-12-18): T0, T1, T2 GEÇTİ; **T3 BAŞARISIZ — çökme**; T4/T5 DENENMEDİ (§12) |
-| M4.5 Revision 2 | GELİŞTİRMEDE |
+| M4.5 Revision 2 (eklenti 0.6.2) | GELİŞTİRMEDE — neden bellek dökümünden bulundu (§13), düzeltme hazır, OYUNDA DENENMEDİ |
 | Genişletilmiş aktör kapasitesi (EXTRA, XWALK, 4–7) | DENEYSEL |
 | M5 ve sonrası | BEKLEMEDE |
 
@@ -184,7 +185,7 @@ Kaynak: kullanıcının `NoMercyRecompiled.log` (4132 satır), `crash_20261218_2
   +0xB99336 ← +0xFF6E9 ← mod kodu). İki çökmenin yolu aynı. **Elenenler:** zamanlama (M4.5 sahnenin kurulum
   karesinde çağırıyordu; R1 dört güreşçi yüklendikten sonra, karede tek çağrıyla), Superstar numarası (259 ve 0),
   görünüş, animasyon, çizim, kemer ve objeler, ANIM değişikliği (T0 geçti), yığın / kayıt / çizim listesi azlığı (K2).
-- **K6.** Yığın taramasında eklentinin çerçevesi dışında canlı derlenmiş mod kodu yok. Ana mod, `build_slot_model`'in
+- **K6. (§13'te geri çekildi: ana modun fonksiyonları exe'nin içinde derlenmiş, `mod_native.cpp`.)** Yığın taramasında eklentinin çerçevesi dışında canlı derlenmiş mod kodu yok. Ana mod, `build_slot_model`'in
   bazı alt fonksiyonlarını kendi koduyla değiştiriyor: `func_80016464` (dokular), `func_80015D8C` (iskelet),
   `func_80003C94` (dosya okuma), `func_8001AC44` (görünüş) (`mod/recomp/hooks_recomp.c`). Çöken zincirde bunlar yok →
   çökme oyunun kendi kodunda, bu değiştirilmiş fonksiyonların dışında.
@@ -232,3 +233,113 @@ okunabilir. Tahminle düzeltme yapılmayacak.
 | Önyüzde altı kişilik motorun sayacını geçici olarak 5+ yapmak | Çizim listeleri ve sayacı okuyan her yer etkilenir. Yüksek risk; kanıt olmadan önerilmez |
 | Sahne katmanını 8'e genişletmek | Reddedildi (dizilerin arkasındaki değişkenler, iki derleyici, 93 hikâye) |
 
+## 13. Revision 2: T3 çökmesinin nedeni (çökme anının bellek dökümü)
+
+Kaynak: kullanıcının gönderdiği iki döküm, `crash_20261218_233249_rdram.bin` (R1 T3) ve `crash_20261218_222427_rdram.bin`
+(M4.5), 58.720.256 bayt: ilk 8 MB oyun belleği 0x80000000–0x807FFFFF, sonra 0x81000000–0x84000000
+(`crash_report.cpp` dump_memory). Okuma: sözcükler ev sahibi sırasında, bayt a^3, yarım sözcük a^2 (`lift_mem.h`).
+Dökümler depoya konmadı.
+
+### 13.1 Dökümde görülen (KANIT)
+
+| Bakılan | R1 T3 (slot 4: Superstar 0) | M4.5 (slot 4: Superstar 259) | Anlamı |
+|---|---|---|---|
+| Slot 4'ün 28 kemiği | hepsinin çizim nesnesi var (0x80429988 …) | aynı | kemikler kuruldu |
+| Mesh havuzu 4 (0x804B1B20) | ayrıldı, kullanılan 709 / 1057 | 698 / 1057 | `build_model_from_looks` meshleri doldurdu |
+| Model kaydı 4 (0x8054C280), 24 parça (0x8053D3E0) | dolu; parça 1–24'ün resim ve paletleri var | aynı | model kuruldu, dokular 0. aşama tamam |
+| Ana modun palet halkası (0x807F2C80, son 40 çağrı) | en yeni kayıtlar slot 4'ün parça 1, 22, 5, 20'si | slot 4'ün 18 kaydı | yüz/ten boyası (dokuların 1. aşaması) slot 4 için çalıştı |
+| Ek parçalar (0x804BE5A0, 20 kemik) | hepsi 0 | hepsi 0 | `set_up_slot_extra_parts` hiç çalışmadı |
+| Slot 4 yüklendi bayrağı | 0 | 0 | `build_slot_model` bitmedi |
+| **El girişleri, slot 0–3 (0x804DD860 + slot × 0x50)** | dolu: +4 = 0x208, +8/+0xC/+0x10 tampon adresleri | dolu | |
+| **El girişleri, slot 4–5** | **hepsi 0** | **hepsi 0** | |
+| El üçlü havuzları (0x804DC660 + slot × 0x90) | 0–3 kullanımda, 4–5 boş | aynı | |
+| `hand_meshes_loaded` (0x800484EC) | 1 | 1 | el kopyası çalışır |
+| Sahne kaydı sayacı (0x800619B0) | 561 (önce 513 + 48) | 561 | |
+| 0x81000000 üstü | 0x81400000'den sonrası boş; ardışık doldurma izi yok | aynı | uzun bir yazma döngüsü yok |
+
+### 13.2 Çöken yer
+
+1. `build_slot_model` (lifted.cpp:32003) sırasıyla: 28 kemik → mesh havuzu → görünüş → `build_model_from_looks` →
+   resim blokları → `set_up_model_textures(kayıt, slot, 0)`, `(…, 1)` → `set_up_slot_extra_parts` → yüklendi = 1.
+   Döküme göre `build_model_from_looks` bitti, ek parçalara gelinmedi: **çökme `set_up_model_textures` içinde.**
+2. `set_up_model_textures` (func_80016464) ana modun `skel_textures`'ı (`mod/src/skel.c:327`,
+   `mod/recomp/hooks_recomp.c:697`). 1. aşaması: eklentiler (slot 4'te yok), yüz ve ten (`func_80019D88`; halkada
+   görüldü), sonra **`func_80017190` = `keep_hand_pictures(slot)`**.
+3. `keep_hand_pictures` (lifted.cpp:33232), el meshleri yüklüyse dört el parçası için:
+   `copy_memory(parça resmi, giriş +0xC, giriş +4)` ve `copy_memory(parça paleti, giriş +0x10, 0x200)`. Slot 4'ün
+   girişi 0: ilk kopya uzunluk 0 (bir şey yapmaz), **ikincisi 0x200 baytı 0 adresine kopyalar.**
+4. `copy_memory` (lifted.cpp:51293) hedef kaynağın altında olduğu için baştan kopyalar; ilk yazma tam 0 adresine:
+   ev sahibi adresi rdram + 0x80000000 = **0x213FE4D0000, crash raporundaki hata adresinin tam kendisi** (KANIT,
+   hesap).
+5. Exe çağrı zinciri buna uyuyor (GÜÇLÜ OLASILIK, exe'nin simge haritası olmadan): +0xFF6E9 `build_slot_model` ←
+   +0xB99336 / +0xB0D786 lifted.cpp'nin dışında, ana modun exe'ye derlenmiş kodu (`func_80016464` yaması,
+   `skel_textures`) ← +0x106DD6 `keep_hand_pictures` (kaynakta `build_slot_model`'den 1229 satır sonra) ← +0x155955
+   `copy_memory` (lifted.cpp:51293).
+
+**Neden yalnız slot 4:** `load_hand_meshes` (lifted.cpp:32948) el girişlerini (`set_entry_picture`) ve üçlü havuzları
+(`allocate_triple_pool`) `$gp` kadar slot için hazırlar; `free_hand_meshes` aynı sayıyla bırakır. `$gp` maçtaki
+güreşçi sayısı: dört kişilik hikâyede 4. Altı kişilik maçta 6 olduğu için orada çalışıyor. Slot 4'ün diğer dizileri
+32 slotluk (altı kişilik motor); eksik olan yalnız bu maç başı hazırlık.
+
+**M4.5 ile aynı neden:** M4.5 dökümünde de slot 4 aynı yerde kaldı (kemikler, mesh, dokular var; ek parçalar ve el
+girişleri 0; aynı hata adresi ve aynı exe zinciri).
+
+### 13.3 Düzeltilen eski yorumlar
+
+- **K4'teki "~10 s duraklama sonra yazma":** döküm uzun bir döngü göstermiyor (ardışık yazma izi yok, kopya ilk
+  yazmada çöküyor). Duraklama büyük olasılıkla çökme işleyicisinin raporu ve 56 MB dökümü yazdığı süre; çizim iş
+  parçacığı bu arada log yazmaya devam etti (OLASILIK). M4.5'teki bellek büyümesi de bununla uyumlu.
+- **K6 geri çekildi:** ana modun 437 fonksiyonu exe'nin içine derlenmiş (`exe/.../src/game/mod_native.cpp`), canlı
+  kod olarak görünmez. "Zincirde canlı mod kodu yok, öyleyse ana modun fonksiyonları değil" çıkarımı yanlıştı; çökme
+  zinciri ana modun `skel_textures`'ından geçiyor. Ana modda hata yok: o, oyunun kendi `keep_hand_pictures`'ını
+  çağırıyor.
+- **O2a, O2b, O2c, O3 ve H5–H8:** bu çökmenin nedeni değil (ilk kurulum döngüsü ve mesh havuzu doğru, sayaç ve grafik
+  iş parçacığı ilgisiz, uzun döngü yok).
+
+### 13.4 Dört aktör sınırı hakkında sonuç
+
+Story Mode'un sahne katmanı 4 aktörlü (§12.2 O1, değişmedi). Model katmanı 32 slotlu ve slot 4'ü kurabiliyor. Bu çökme,
+motorun temel bir sınırından değil, **maç başında yalnız maçın güreşçi sayısı kadar slot için yapılan bir hazırlığın
+(el resimleri) slot 4'te eksik olmasından** geliyor. Kalan adımlarda (hareket seti, doku adımları, poz) başka bir
+"yalnız ilk N slot" hazırlığı olup olmadığı kaynakta tamamıyla taranmadı; `$gp` kadar dönen başka döngüler var
+(ör. `load_morph_shapes`, yalnız mekân kipi 3'te; `init_animation_streams`, R1'in 1. adımı karşılıyor). T3–T5 bunu
+gösterecek.
+
+### 13.5 Revision 2 düzeltmesi (eklenti 0.6.2)
+
+- **Adım 1b** (akıştan sonra, `build_slot_model`'den önce, kendi karesinde): el meshleri yüklüyse, slotun boş olan
+  her el girişi için `set_entry_picture(giriş, dosya + 1, dosya)` (dosyalar 0x80048468'den, `load_hand_meshes`'in
+  okuduğu yer) ve boş her havuz için `allocate_triple_pool(havuz)`. Oyunun slot 0–3 için yaptığının aynısı, aynı
+  fonksiyonlarla.
+- **Ön koşul denetimi:** `build_slot_model`'den ve `run_slot_load_step(slot, 1)`'den (ikisi de `keep_hand_pictures`'ı
+  çalıştırır) önce dört girişin +4, +0xC, +0x10'u ve dört havuz denetlenir. Eksikse oyun çağrılmaz; cc 39 yazılır,
+  kurulum iptal edilir. Geçersiz bellek erişimi gizlenmiyor: oyun fonksiyonu, ihtiyaç duyduğu tamponlar yokken hiç
+  çağrılmıyor.
+- **Bırakma:** model bırakılırken (cc 52–53 arası, cc 56 / 57) yalnız adım 1b'nin kurduğu girişler
+  (`free_three_buffers`) ve havuzlar (`free_triple_pool`), yalnız giriş 0 hâlâ onunsa.
+- **Log:** 36 / 37 adım 1b önce / sonra; 38 giriş 0'ın tamponu ve havuz 0'ın noktaları (değer × 1024 = adres).
+- **Değişmeyenler:** M1–M4R2 komutları, ANIM / MOVE / BELT / MUSIC / CROWD / MIX / kamera, iki kanca, iki içe aktarma,
+  93 hikâye, test hikâyeleri. Yeni kullanılan oyun fonksiyonları: `func_8000D688`, `func_8000DDA4`, `func_8000DD30`,
+  `func_8000DE40` (simge dosyasında var).
+- **Statik doğrulama:** `check.py` geçti (iki derleyici, 93 hikâye, kanca tablosu, T1–T5 simülasyonda beklenen
+  kontrol noktası dizisi, sahne sonunda yığında açık blok yok). Host testine slot 4'ün el girişleri boşken
+  `build_slot_model`'i "0 adresine yazma" diye işaretleyen bir kural eklendi; düzeltmesiz kodla denendiğinde bu
+  kuralı tetikledi, düzeltmeyle tetiklemiyor. **Bu bir simülasyon: oyunda çökmeyeceğini göstermez.**
+
+### 13.6 Kanıt düzeyleri
+
+| Bulgu | Düzey |
+|---|---|
+| Çökme `build_slot_model(4, …)` içinde, `build_model_from_looks`'tan sonra, `set_up_slot_extra_parts`'tan önce | KANIT (döküm) |
+| Slot 4'ün el girişleri ve havuzları boş; 0–3'ünkü dolu | KANIT (döküm) |
+| `keep_hand_pictures` boş girişle 0 adresine yazar; hata adresi bununla birebir | KANIT (kaynak + hesap) |
+| Exe zincirinin `skel_textures → keep_hand_pictures → copy_memory` olması | GÜÇLÜ OLASILIK (adres aralıkları; exe simge haritası yok) |
+| M4.5 aynı neden | KANIT (aynı döküm durumu, aynı hata adresi ve zincir) |
+| Duraklamanın çökme işleyicisinden gelmesi | OLASILIK |
+| Düzeltmeden sonra T3'ün geçmesi; T4/T5'te başka bir eksik hazırlık olmaması | OYUN TESTİ GEREKİR |
+
+### 13.7 Test sırası (R2)
+
+T0 (M4R2 demosu, gerilemeye karşı) → T3 → T4 → T5. T1 ve T2 R1'de geçti ve R2 onların kullandığı hiçbir şeyi
+değiştirmedi: tekrar gerekmez. İlk başarısız testte dur; `NoMercyRecompiled.log`, en yeni `crash_reports\crash_*.txt`
+ve mümkünse aynı adlı `_rdram.bin` gönderilir.

@@ -60,6 +60,7 @@
  *     XF frame a x y z f animation    pose_and_light_scene_actor on wrestler 4-7 (his place as posed)
  *     XLEFT a state                   an extra wrestler not gone when the front end hands over (a leak)
  *     XEND allocations loaded         after the scene: the heap blocks still out, the slots 4-7 still loaded
+ *     XHANDS frame slot               (M4.5R2) set_entry_picture on the slot's first hand entry (step 1b)
  *     BAD ...                         anything a rule of the game's calls forbids
  */
 #include <stdio.h>
@@ -193,6 +194,43 @@ static void one_call(const char* what, int slot) {
     steps_frame = build_step_frame = frame_no;
     step_calls++;
 }
+/* (M4.5R2) The slots' hand pictures: load_hand_meshes sets them up for the match's own slots only; keep_hand_pictures
+ * (build_slot_model's textures, run_slot_load_step 1) copies into them -- all 0, it wrote to address 0 (the T3 crash) */
+static int hand_set(int slot) {
+    for (u32 i = 0; i < 4; i++) {
+        u32 e = 0x804DD860u + 0x50u * (u32)slot + 0x14u * i, q = 0x804DC660u + 0x90u * (u32)slot + 0x24u * i;
+        if (!MEM(s32, e + 4u) || !MEM(u32, e + 0xCu) || !MEM(u32, e + 0x10u) || !MEM(u16, q)) return 0;
+    }
+    return 1;
+}
+void func_8000D688(u32 entry, s32 picture, s32 palette) {   /* set_entry_picture */
+    u32 off = entry - 0x804DD860u, i = (off % 0x50u) / 0x14u;
+    int slot = (int)(off / 0x50u);
+    if (entry < 0x804DD860u || (off % 0x50u) % 0x14u || slot < 4 || slot > 7) { printf("BAD hand entry %08x\n", entry); return; }
+    if (i == 0) { printf("XHANDS %d %d\n", frame_no, slot); one_call("set_entry_picture", slot); }
+    u32 file = MEM(u16, 0x80048468u + 2u * i);
+    if (palette != (s32)file || picture != (s32)file + 1) printf("BAD hand picture %d / %d, file %u\n", picture, palette, file);
+    if (MEM(s32, entry + 4u)) printf("BAD hand entry %08x set up again\n", entry);
+    MEM(u32, entry) = 0x00200010u; MEM(s32, entry + 4u) = 0x208;
+    for (u32 o = 8; o <= 0x10u; o += 4) MEM(u32, entry + o) = func_800007D4(0x208u);
+}
+void func_8000DD30(u32 holder) {                         /* free_three_buffers */
+    if (!MEM(s32, holder + 4u)) return;
+    MEM(s32, holder + 4u) = 0;
+    for (u32 o = 8; o <= 0x10u; o += 4) if (MEM(u32, holder + o)) { func_8000093C(MEM(u32, holder + o)); MEM(u32, holder + o) = 0; }
+}
+void func_8000DDA4(u32 pool) {                           /* allocate_triple_pool */
+    if (MEM(u16, pool)) printf("BAD triple pool %08x set up again\n", pool);
+    MEM(u16, pool) = 1;
+    MEM(u32, pool + 4u) = func_800007D4(0xC00u);
+    MEM(u32, pool + 0x14u) = func_800007D4(0x60u);
+}
+void func_8000DE40(u32 pool) {                           /* free_triple_pool */
+    if (!MEM(u16, pool)) return;
+    MEM(u16, pool) = 0;
+    func_8000093C(MEM(u32, pool + 4u)); MEM(u32, pool + 4u) = 0;
+    func_8000093C(MEM(u32, pool + 0x14u)); MEM(u32, pool + 0x14u) = 0;
+}
 void func_800140B4(s32 slot, s32 id, s32 costume) {      /* build_slot_model */
     printf("XBUILD %d %d %d %d\n", frame_no, slot, id, costume);
     one_call("build_slot_model", slot);
@@ -200,6 +238,7 @@ void func_800140B4(s32 slot, s32 id, s32 costume) {      /* build_slot_model */
     if (slot < 4 || slot > 7) { printf("BAD build of slot %d\n", slot); return; }
     if (built[slot]) printf("BAD build of slot %d still built\n", slot);
     if (!MEM(u32, STREAMS + 0xC0u * (u32)slot + 8u)) printf("BAD build of slot %d with no stream\n", slot);
+    if (MEM(s32, HANDS_LOADED) && !hand_set(slot)) printf("BAD build of slot %d with no hand pictures (keep_hand_pictures: a write to 0)\n", slot);
     builds++;
     MEM(u32, POOLS + 0x10u * (u32)slot) = 0x81000000u + (u32)builds;
     MEM(s16, SLOT_IDS + 2u * (u32)slot) = (s16)id;
@@ -246,6 +285,7 @@ void func_80014D7C(s32 slot, s32 step) {                 /* run_slot_load_step *
     printf("XSTEP %d %d %d\n", frame_no, slot, step);
     one_call("run_slot_load_step", slot);
     if (slot < 4 || slot > 7 || !looked[slot] || stepped[slot] != step) printf("BAD load step %d of slot %d\n", step, slot);
+    if (step == 1 && MEM(s32, HANDS_LOADED) && !hand_set(slot)) printf("BAD load step 1 of slot %d with no hand pictures\n", slot);
     stepped[slot] = step + 1;
 }
 void func_80014E44(s32 slot, s32 flag) { if (slot >= 0 && slot < 8) shown[slot] = flag & 0xFF; }   /* show_model_whole */
@@ -701,6 +741,8 @@ int main(int argc, char** argv) {
     MEM(u32, HEAP_FREE_LIST) = SIM_FREE_BLOCK;           /* (M4.5) the heap: one free block, 1 MB */
     MEM(u32, SIM_FREE_BLOCK) = SIM_FREE_BLOCK; MEM(u32, SIM_FREE_BLOCK + 4u) = 0x10000u;
     MEM(s16, DRAW_COUNT) = 300; MEM(s16, DRAW_RECORDS) = 600;   /* (the scene's own four built)  */
+    MEM(s32, HANDS_LOADED) = 1;                          /* (M4.5R2) the hand meshes loaded, the four files (the dump's) */
+    for (u32 i = 0; i < 4; i++) MEM(u16, HAND_FILES + 2u * i) = 0x2955;
     char kind[4];
     unsigned long a, b;
     s32 n = 0;

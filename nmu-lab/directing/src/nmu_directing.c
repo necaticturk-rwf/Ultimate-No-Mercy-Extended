@@ -1,4 +1,4 @@
-/* NMU Directing 0.6.1 (milestone 4.5 revision 1, a diagnostic build): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.6.2 (milestone 4.5 revision 2, a diagnostic build): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -1231,12 +1231,26 @@ static void play_music(s32 pos) {
  *           record, his size, copy_actor_looks, build_model_from_looks, set_slot_loaded_id -- not set_actor_belt nor
  *           set_match_object_model (4-entry arrays)
  *   step 4  his moves: load_actor_moveset                  step 5 / 6  run_slot_load_step(slot, 0), then (slot, 1)
+ *   (revision 2) step 1b, between 1 and 2: his slot's hand pictures, as load_hand_meshes sets them up for the match's
+ *           own slots only (see below)
  *   step 7  shown: placed, his animation set, the game's pose_and_light_scene_actor on him (its record base pointed for
  *           the one call so that record n is his), and so every frame after.
  * Before each step: the checks it needs (heap, the scene record pool, the draw list, the slot free); refused, nothing
  * of his is kept and the scene plays on with its four. A failure INSIDE a game call cannot be caught here.
  * He goes: hidden, then 2 frames later free_model_slot and his stream's buffers freed (scene fade-out, a new scene's
  * set-up, the front end leaving the scene, EXTRA's 0); a build not finished is cancelled the same way.
+ *
+ * Revision 2 (the T3 crash, M45R1_ROOT_CAUSE.md section 13, from the crash's memory dump): build_slot_model's textures
+ * (set_up_model_textures, the main mod's skel_textures) end, in phase 1, with keep_hand_pictures(slot), which copies
+ * each hand part's picture into the slot's four hand entries (0x804DD860 + slot x 0x50: +4 the length, +0xC and +0x10
+ * the buffers). load_hand_meshes fills those entries, and the slot's four triple pools (0x804DC660 + slot x 0x90) that
+ * the main mod's hands_frame draws the hand poses with, only for the match's own slots ($gp: 4 in a four-man story).
+ * Slot 4's were all 0, so it copied 0x200 bytes to address 0: the access violation at rdram + 0x80000000. Step 1b does
+ * for his slot what load_hand_meshes does for each of its own (set_entry_picture with the four files at 0x80048468,
+ * allocate_triple_pool), only for what is not set up already and only while the hand meshes are loaded; before
+ * build_slot_model and before run_slot_load_step(slot, 1) the entries are checked and, not all set, the build stops
+ * (checkpoint 39) instead of calling the game; they are freed with his model (free_three_buffers, free_triple_pool),
+ * only the ones step 1b set up and only while they are still those.
  *
  * DIAG 7E001100 level (a diagnostic): the EXTRAs that follow in this scene stop at a step: 1 checked only (nothing
  * allocated); 2 built (steps 1-6) but never shown, posed or animated, freed when the scene ends; 0 everything.
@@ -1262,6 +1276,10 @@ void func_800E65E8(u32 record, s32 with_part3);
 void func_800148F0(s32 slot, u32 looks, s32 size);
 void func_80017148(s32 slot, s32 id);
 void func_80014D7C(s32 slot, s32 step);
+void func_8000D688(u32 entry, s32 picture, s32 palette);
+void func_8000DDA4(u32 pool);
+void func_8000DD30(u32 holder);
+void func_8000DE40(u32 pool);
 void recomp_arcade_heap_note(u32 low, u32 high, u32 big);
 #else
 extern void func_800140B4(s32 slot, s32 id, s32 costume);    /* build_slot_model */
@@ -1278,6 +1296,10 @@ extern void func_800E65E8(u32 record, s32 with_part3);        /* copy_actor_look
 extern void func_800148F0(s32 slot, u32 looks, s32 size);     /* build_model_from_looks */
 extern void func_80017148(s32 slot, s32 id);                  /* set_slot_loaded_id */
 extern void func_80014D7C(s32 slot, s32 step);                /* run_slot_load_step */
+extern void func_8000D688(u32 entry, s32 picture, s32 palette); /* set_entry_picture (revision 2) */
+extern void func_8000DDA4(u32 pool);                          /* allocate_triple_pool */
+extern void func_8000DD30(u32 holder);                        /* free_three_buffers */
+extern void func_8000DE40(u32 pool);                          /* free_triple_pool */
 RECOMP_IMPORT("*", void recomp_arcade_heap_note(u32 low, u32 high, u32 big));
 #endif
 #define HEAP_FREE_LIST 0x800435F0u  /* *: the heap's free blocks {next, size in 16-byte units} (mod/src/logic.c) */
@@ -1305,6 +1327,10 @@ RECOMP_IMPORT("*", void recomp_arcade_heap_note(u32 low, u32 high, u32 big));
 #define FREE_AFTER     2            /* frames between hiding and freeing */
 #define SETTLE_FRAMES  2            /* scene frames before a build may start */
 #define SETTLE_MAX     300          /* ... and the most it waits for the scene's own four to load (10 s): then refused */
+#define HANDS_LOADED   0x800484ECu  /* s32 hand_meshes_loaded (load_hand_meshes: 1; free_hand_meshes: 0) */
+#define HAND_FILES     0x80048468u  /* u16 x 4: the hand pictures' files (palette = file, picture = file + 1) */
+#define HAND_ENTRIES   0x804DD860u  /* 0x50 a slot: 4 entries of 0x14 (+4 length, +8, +0xC copy target, +0x10 kept) */
+#define HAND_POOLS     0x804DC660u  /* 0x90 a slot: 4 triple pools of 0x24 (+0 u16 in use, +4 points) */
 #define R_WANTED_ID    0x264u       /* s16 the Superstar wanted (step_actor_model_load) */
 #define R_LOOKS        0x270u       /* his built looks (0x3F bytes) */
 #define R_LOOKS_WANTED 0x2AFu       /* his wanted looks */
@@ -1316,14 +1342,15 @@ enum { CP_ACTIVE = 1, CP_SCENE = 2, CP_SETTLED = 3, CP_RESOURCES = 4, CP_DIAG = 
        CP_RECEIVED = 10, CP_QUEUED = 11, CP_CHECKED_ONLY = 12, CP_BAD = 13, CP_NO_HEAP = 14, CP_NO_ROOM = 15,
        CP_NO_STREAM = 16, CP_NEVER_SETTLED = 17, CP_CANCELLED = 18, CP_ABORTED = 19,
        CP_STREAM = 20, CP_SLOT = 22, CP_LOOKS = 24, CP_MOVES = 26, CP_TEX0 = 28, CP_TEX1 = 30, CP_HELD = 32,
-       CP_POSE = 33, CP_DRAWN = 35, CP_HIDDEN = 50, CP_FREE = 52, CP_REBUILT = 54 };
+       CP_POSE = 33, CP_DRAWN = 35, CP_HIDDEN = 50, CP_FREE = 52, CP_REBUILT = 54,
+       CP_HANDS = 36, CP_HAND_PTRS = 38, CP_NO_HANDS = 39, CP_HANDS_FREE = 56 };   /* (revision 2) */
 
 enum { X_NONE = 0, X_QUEUED = 1, X_BUILDING = 2, X_HELD = 3, X_LIVE = 4, X_HIDDEN = 5 };
 typedef struct { int on, leg, n, phase, run; s32 p[3 * MAX_POINTS], face; } XWalk;
 typedef struct {
     int state, wait, step, level, built, drawn, pend, pend_level;
     s32 id, costume, records, place[4], pend_id, pend_costume, pend_place[4];
-    u32 pool, bone_obj, buf_a, buf_b;
+    u32 pool, bone_obj, buf_a, buf_b, hand_mask, hand_kept;
     XWalk walk;
 } Extra;
 static Extra extras[N_EXTRA];
@@ -1401,6 +1428,49 @@ static void stream_close(int slot, Extra* x) {
     x->buf_a = x->buf_b = 0;
 }
 
+/* (revision 2) The slot's hand entries and pools, as load_hand_meshes sets them up for the match's own slots */
+static u32 hand_entry(int slot, u32 i) { return HAND_ENTRIES + 0x50u * (u32)slot + 0x14u * i; }
+static u32 hand_pool(int slot, u32 i) { return HAND_POOLS + 0x90u * (u32)slot + 0x24u * i; }
+/* All that keep_hand_pictures and hands_frame use for the slot is there (or the hand meshes are not loaded: unused) */
+static int hands_ready(int slot) {
+    if (MEM(s32, HANDS_LOADED) == 0) return 1;
+    for (u32 i = 0; i < 4; i++) {
+        u32 e = hand_entry(slot, i);
+        if (MEM(s32, e + 4u) == 0 || MEM(u32, e + 0xCu) == 0 || MEM(u32, e + 0x10u) == 0) return 0;
+        if (MEM(u16, hand_pool(slot, i)) == 0) return 0;
+    }
+    return 1;
+}
+static int hands_open(int slot, Extra* x) {
+    x->hand_mask = 0;
+    if (MEM(s32, HANDS_LOADED) == 0) return 1;
+    for (u32 i = 0; i < 4; i++) {
+        u32 e = hand_entry(slot, i);
+        if (MEM(s32, e + 4u) == 0) {                         /* (free_three_buffers' "in use") */
+            u32 file = MEM(u16, HAND_FILES + 2u * i);
+            func_8000D688(e, (s16)(file + 1u), (s16)file);
+            x->hand_mask |= 1u << i;
+        }
+        if (MEM(u16, hand_pool(slot, i)) == 0) { func_8000DDA4(hand_pool(slot, i)); x->hand_mask |= 0x10u << i; }
+    }
+    x->hand_kept = MEM(u32, hand_entry(slot, 0) + 0x10u);
+    return hands_ready(slot);
+}
+/* ... and freed: only the ones step 1b set up, and only while entry 0 is still the one it set up */
+static void hands_close(int slot, Extra* x) {
+    u32 m = x->hand_mask;
+    x->hand_mask = 0;
+    if (!m || MEM(u32, hand_entry(slot, 0) + 0x10u) != x->hand_kept) return;
+    note(CP_HANDS_FREE, slot);
+    for (u32 i = 0; i < 4; i++) {
+        if (m & (1u << i)) func_8000DD30(hand_entry(slot, i));
+        if (m & (0x10u << i)) func_8000DE40(hand_pool(slot, i));
+    }
+    note(CP_HANDS_FREE + 1, slot);
+}
+/* A pointer for a checkpoint line: its address / 1024 (the line's "KB" figure x 1024 = the address) */
+static u32 kb_of(u32 p) { return p >> 10; }
+
 /* The slot still holds his model of this frame set-up */
 static int same_build(int slot, const Extra* x) {
     u32 obj = MEM(u32, MODEL_BONES + 0x1810u * (u32)slot + 0xDCu + 0x14u);
@@ -1432,7 +1502,8 @@ static void extra_hide(int k) {
     anims[slot].on = 0;
     x->walk.on = 0;
     if (x->state == X_QUEUED || x->state == X_BUILDING) note(CP_CANCELLED, slot);
-    if (!x->built) {                                          /* (nothing built: only his stream, if it was opened) */
+    if (!x->built) {                                          /* (nothing built: only his stream and hands, if made) */
+        hands_close(slot, x);
         stream_close(slot, x);
         x->state = X_NONE;
         return;
@@ -1452,6 +1523,7 @@ static void extra_queue(int k, s32 id, s32 costume, const s32* place, int level)
     x->step = 1;
     x->built = x->drawn = x->pend = 0;
     x->buf_a = x->buf_b = 0;
+    x->hand_mask = 0;
     x->walk.on = 0;
     x->state = X_QUEUED;
     note(CP_QUEUED, FIRST_EXTRA + k);
@@ -1472,9 +1544,11 @@ static void extra_free(int k) {
         func_80014678(slot);
         MEM(s8, SLOT_LOADED + (u32)slot) = 0;
         stream_close(slot, x);
+        hands_close(slot, x);
         note(CP_FREE + 1, slot);
     } else {
         stream_close(slot, x);
+        hands_close(slot, x);
         note(CP_REBUILT, slot);
     }
     x->state = X_NONE;
@@ -1602,9 +1676,20 @@ static void extras_build(void) {
         if (!stream_open(slot, x)) { note(CP_NO_STREAM, slot); x->state = X_NONE; return; }
         note(CP_STREAM + 1, slot);
         break;
-    case 2:                                                   /* his model slot: the front end's own set-up of one */
+    case 2: {                                                 /* (revision 2) his slot's hand pictures (step 1b) */
         heap_walk(&low, &big);
         if (low < NEED_HEAP) { note(CP_NO_HEAP, slot); stream_close(slot, x); x->state = X_NONE; return; }
+        note(CP_HANDS, slot);
+        int ok = hands_open(slot, x);
+        note(CP_HANDS + 1, slot);
+        note_values(CP_HAND_PTRS, slot, kb_of(MEM(u32, hand_entry(slot, 0) + 0x10u)), kb_of(MEM(u32, hand_pool(slot, 0) + 4u)));
+        if (!ok) { note(CP_NO_HANDS, slot); hands_close(slot, x); stream_close(slot, x); x->state = X_NONE; return; }
+        break;
+    }
+    case 3:                                                   /* his model slot: the front end's own set-up of one */
+        heap_walk(&low, &big);
+        if (low < NEED_HEAP) { note(CP_NO_HEAP, slot); hands_close(slot, x); stream_close(slot, x); x->state = X_NONE; return; }
+        if (!hands_ready(slot)) { note(CP_NO_HANDS, slot); hands_close(slot, x); stream_close(slot, x); x->state = X_NONE; return; }
         note(CP_SLOT, slot);
         func_800140B4(slot, 0, 0);
         func_80014E44(slot, 0x80);
@@ -1613,7 +1698,7 @@ static void extras_build(void) {
         note(CP_SLOT + 1, slot);
         if (!x->pool || !x->bone_obj) { extra_abort(k); return; }
         break;
-    case 3: {                                                 /* his looks and model: the scene loader's calls */
+    case 4: {                                                 /* his looks and model: the scene loader's calls */
         record_set_up(k);
         note(CP_LOOKS, slot);
         func_8001AC44(func_8000A900(x->id, x->costume), r + R_LOOKS_WANTED);
@@ -1629,17 +1714,18 @@ static void extras_build(void) {
         if (!x->pool || !x->bone_obj) { extra_abort(k); return; }
         break;
     }
-    case 4:
+    case 5:
         note(CP_MOVES, slot);
         func_800E7C18(r);                                     /* his moves: his record's table of animations */
         note(CP_MOVES + 1, slot);
         break;
-    case 5:
+    case 6:
         note(CP_TEX0, slot);
         func_80014D7C(slot, 0);
         note(CP_TEX0 + 1, slot);
         break;
-    case 6:
+    case 7:
+        if (!hands_ready(slot)) { note(CP_NO_HANDS, slot); extra_abort(k); return; }   /* (keep_hand_pictures again) */
         note(CP_TEX1, slot);
         func_80014D7C(slot, 1);
         keep_build(slot, x);

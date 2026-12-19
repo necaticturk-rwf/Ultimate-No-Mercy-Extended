@@ -905,15 +905,19 @@ def m4_checks(ws, trace, flags=None):
 
 
 # (M4.5 revision 1) The checkpoints a test logs, in order (45ccs: cc, s), written apart from the C code
-CP_BUILD = [(20, 4), (21, 4), (22, 4), (23, 4), (24, 4), (25, 4), (26, 4), (27, 4), (28, 4), (29, 4), (30, 4), (31, 4)]
+# (revision 2: step 1b, the slot's hand pictures, 36 / 37 and its pointers 38, between the stream and the slot; freed
+#  with his model, 56 / 57, between 52 and 53)
+CP_BUILD = [(20, 4), (21, 4), (36, 4), (37, 4), (38, 4), (22, 4), (23, 4), (24, 4), (25, 4), (26, 4), (27, 4), (28, 4),
+            (29, 4), (30, 4), (31, 4)]
+CP_FREED = [(52, 4), (56, 4), (57, 4), (53, 4)]
 CP_WANT = {
     1: [(1, 0)],
     2: [(1, 0), (2, 0), (5, 1), (10, 4), (12, 4)],
-    3: [(1, 0), (2, 0), (5, 2), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(32, 4), (52, 4), (53, 4)],
-    4: [(1, 0), (2, 0), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(33, 4), (34, 4), (35, 4), (50, 4), (52, 4), (53, 4)],
+    3: [(1, 0), (2, 0), (5, 2), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(32, 4)] + CP_FREED,
+    4: [(1, 0), (2, 0), (10, 4), (11, 4), (3, 0), (4, 4)] + CP_BUILD + [(33, 4), (34, 4), (35, 4), (50, 4)] + CP_FREED,
 }
 CP_WANT[5] = CP_WANT[4]
-GAME_CALLS = ("XBUILD", "XLOOKS", "XMOVES", "XSTEP")
+GAME_CALLS = ("XHANDS", "XBUILD", "XLOOKS", "XMOVES", "XSTEP")
 
 
 def m45_checks(ws, trace, test):
@@ -928,7 +932,7 @@ def m45_checks(ws, trace, test):
     if got != CP_WANT[test]:
         fails.append("checkpoints %s, expected %s" % (got, CP_WANT[test]))
     calls = [(g.split()[0], int(g.split()[1])) for g in trace if g.startswith(GAME_CALLS)]
-    want_calls = [] if test in (1, 2) else ["XBUILD", "XLOOKS", "XMOVES", "XSTEP", "XSTEP"]
+    want_calls = [] if test in (1, 2) else ["XHANDS", "XBUILD", "XLOOKS", "XMOVES", "XSTEP", "XSTEP"]
     if [c for c, _ in calls] != want_calls:
         fails.append("the game's build calls %s, expected %s" % ([c for c, _ in calls], want_calls))
     frames = [f for _, f in calls]
@@ -1172,7 +1176,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4.5 revision 1 (diagnostic build): static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4.5 revision 2 (diagnostic build): static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
