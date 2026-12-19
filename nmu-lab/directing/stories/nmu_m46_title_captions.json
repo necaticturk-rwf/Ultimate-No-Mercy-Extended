@@ -1,0 +1,134 @@
+{
+ "$comment": "NMU Directing M4.6 test (add-on 0.7.0), non-canon: championship entrance captions. Four of the game's own entrances in a row, nothing else (no dialogue, no attacks, no custom cameras). 1) Triple H (wrestler 0): BELT 0 0 0 = belt 0 on him and title 0 on his caption: 'World Heavyweight Champion' over his name. 2) Chris Jericho (1): BELT 1 2 2 = belt 2 and title 2: 'Intercontinental Champion'. 3) Kurt Angle (2): no BELT: the game's own caption (his name; his nickname line if he has one). 4) Hardcore Holly (3): BELT 3 -1 4 = no belt, title 4: 'Hardcore Champion' over his name, no belt on him. Then the empty ring for a second and the scene ends; the match is a normal single match with no set result and no title on the line (nothing is written to the save or the title records). BELT's title value: 0 World Heavyweight, 1 Tag Team, 2 Intercontinental, 3 European, 4 Hardcore, 5 Light Heavyweight, 6 Women's (the game's texts 0xF11B-0xF121); -1 none; left out: the caption as before. Silent pauses: raw 5Bnn0000. Without the add-on (or with 0.6.3) the entrances play with the belts as before and the captions show only the names.",
+ "title": "NMU Directing M4.6: championship entrance captions",
+ "menu": "NMU M46 TITLE CAPTIONS",
+ "championship": "world",
+ "cast": {
+  "hhh": [
+   "triple_h",
+   "the_rock"
+  ],
+  "y2j": [
+   "chris_jericho",
+   "x_pac"
+  ],
+  "kurt": [
+   "kurt_angle",
+   "road_dogg"
+  ],
+  "holly": [
+   "hardcore_holly",
+   "ken_shamrock"
+  ]
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "stage"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000E00"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "5B020000"
+    },
+    {
+     "who": "hhh",
+     "do": "entrance",
+     "wait": true
+    },
+    {
+     "place": "stage"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000E00"
+    },
+    {
+     "raw": "7C000001"
+    },
+    {
+     "raw": "7C000002"
+    },
+    {
+     "raw": "7C000002"
+    },
+    {
+     "raw": "5B020000"
+    },
+    {
+     "who": "y2j",
+     "do": "entrance",
+     "wait": true
+    },
+    {
+     "place": "stage"
+    },
+    {
+     "who": "kurt",
+     "do": "entrance",
+     "wait": true
+    },
+    {
+     "place": "stage"
+    },
+    {
+     "raw": "5B000000"
+    },
+    {
+     "raw": "7E000E00"
+    },
+    {
+     "raw": "7C000003"
+    },
+    {
+     "raw": "7D000001"
+    },
+    {
+     "raw": "7C000004"
+    },
+    {
+     "raw": "5B020000"
+    },
+    {
+     "who": "holly",
+     "do": "entrance",
+     "wait": true
+    },
+    {
+     "place": "ring"
+    },
+    {
+     "raw": "5B3C0000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "kurt",
+      "big_show"
+     ]
+    ]
+   },
+   "requirement": "Test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

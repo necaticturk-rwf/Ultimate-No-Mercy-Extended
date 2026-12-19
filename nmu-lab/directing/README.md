@@ -1,96 +1,89 @@
-NMU DIRECTING - M4.5 REVISION 3
-===============================
+NMU DIRECTING - M4.6 (ŞAMPİYONLUK GİRİŞ ETİKETİ)
+================================================
 
-Ultimate No Mercy 0.87.0 (Windows) için eklenti (add-on), sürüm 0.6.3. Story Mode'a, kullandığın hikâye JSON'u
+Ultimate No Mercy 0.87.0 (Windows) için eklenti (add-on), sürüm 0.7.0. Story Mode'a, kullandığın hikâye JSON'u
 içinde yazılan yönetmen komutlarını ekler:
 
   M1:      POS (konum ve yön), FACE (anında yön), CAM (sabit özel kamera)
   M2:      WALK (yürüme/koşma yolu), TURN (yerinde dönüş), GLIDE, ORBIT, FOLLOW (hareketli kameralar)
   M3/M3.1: MUSIC (giriş müziği başlat/kısarak durdur), CROWD (seyirci tepkisi), MIX (ses düzeyleri)
   M4/M4R2: ANIM (animasyon dosyası, taunt), MOVE (iki kişilik hareket), BELT (kemer)
-  M4.5:    EXTRA, XWALK (beşinci güreşçi)
-  R3:      CROWD 0 (arenanın kendi seyirci uğultusu, segment boyunca)
+  M4.5:    EXTRA, XWALK (beşinci güreşçi); CROWD 0 (arenanın seyirci uğultusu)
+  M4.6:    BELT'in üçüncü değeri = oyunun giriş etiketinde unvan satırı
 
 DURUM
   M4 Revision 2 ............ ONAYLANDI / OYUNDA DOĞRULANDI (eklenti 0.5.0)
-  M4.5 Revision 2 (0.6.2) .. T0, T3, T4, T5 OYUNDA GEÇTİ: beş güreşçili statik sahne doğrulandı.
-                             Dinamik DX demosu çökmeden bitti; fiziksel etkileşim ve ses ONAYLANMADI.
-  M4.5 Revision 3 (0.6.3) .. bu paket. DX demosu oyunda çökmeden bitti; giriş - saldırı öncesi ONAYLANDI.
-  M4.5 R4 (yalnız JSON) .... oyunda test edildi: büyük oranda başarılı (Triple H'nin yumruğu, düşüş, yerde tepkiler).
-  M4.5 R5 (yalnız JSON) .... saldırı koreografisi ve zamanlaması (aşağıda). OYUNDA DENENMEDİ.
-  6-8 güreşçi .............. denenmedi, kapsam dışı
-  M5 ve sonrası ............ BEKLEMEDE
+  M4.5 ..................... ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): beş kişilik statik sahne (R2) ve
+                             dinamik DX demosu (R5, eklenti 0.6.3). Demo değiştirilmeyecek.
+  M4.6 (0.7.0) ............. bu paket. OYUNDA DENENMEDİ.
+  6-8 güreşçi, M5 .......... BEKLEMEDE
 
-GitHub'daki derleme ve statik denetimlerin geçmesi, yumrukların, tekmelerin ya da seyirci sesinin oyunda doğru
-göründüğü/duyulduğu anlamına GELMEZ.
+GitHub'daki derleme ve statik denetimlerin geçmesi, etiketin oyunda doğru göründüğü anlamına GELMEZ.
 
-R3'te değişen:
-  * Eklentide tek bir ekleme var: CROWD cue 0. Oyunun maçta ve girişte başlattığı seyirci uğultusunu (oyunun kendi
-    keep_ambient_sound_playing'i) hikâye sahnesinde de başlatır; level 1-128 onun ses düzeyidir. Önceki demoda promo
-    sırasında ve saldırıda ses tamamen kesiliyordu (videoda ölçüldü): uğultu hikâye sahnesinde hiç başlamıyordu ve
-    mevcut hiçbir komut onu başlatamıyordu. 0.6.2 bu komutu yok sayar (eski hikâyeler aynen oynar).
-  * DX demosu baştan yazıldı (NMU M45 DX ASSAULT): dört DX üyesi de koridorda görünür ve girer; Austin'i çevrelerler,
-    yumruklarla saldırırlar, Triple H'nin clothesline'ı Austin'i yere indirir, yerde tekmelerler, Austin yerde kalır,
-    DX tauntlarıyla biter. Stunner yok, finisher yok, sonuç ayarlı maç yok.
-  * M1-M4R2 komutları, T0-T5 test hikâyeleri ve beşinci güreşçinin kurulumu değişmedi.
-
-
-R5 (yalnız JSON, eklenti 0.6.3 aynen): R3 paketi kuruluysa yalnız şu dosyayı değiştir:
-  oyun klasörü\stories\nmu_m45_dx_ambush_dynamic.json  (GitHub'daki yeni sürümüyle; menü adı aynı)
-  Ayakta yalnız Triple H'nin yumruğu ve Austin'in düşüşü (R4'teki gibi). Hemen ardından yedi tekme, kısa ve eşit
-  olmayan aralarla, sabit sıra olmadan; Austin'in tepkileri çoğunlukla küçük.
+M4.6'da değişen:
+  * Oyunun kendi girişinde ("do": "entrance") alttaki isim etiketi, maçtaki gibi adın üstünde unvan satırını
+    gösterebilir. Yeni grafik, katman ya da sistem yok: oyunun kendi etiketi ve kendi metinleri.
+  * Yazımı: BELT'e üçüncü bir değer. 7E000E00 güreşçi kemer [unvan]
+      unvan 0 World Heavyweight Champion    4 Hardcore Champion
+            1 Tag Team Champion             5 Light Heavyweight Champion
+            2 Intercontinental Champion     6 Women's Champion
+            3 European Champion            -1 unvan satırı yok
+    Üçüncü değer yazılmazsa her şey eskisi gibi (eski hikâyeler aynen oynar).
+  * Kemer ve unvan ayrı değerlerdir: kemersiz şampiyon (kemer -1, unvan 0-6) da olur.
+  * Yalnız o sahnedeki o girişte geçerlidir. Kayda, şampiyonlara ve unvan kayıtlarına hiçbir şey yazılmaz.
+  * M1-M4.5 komutları, beş güreşçi desteği ve onaylı DX demosu değişmedi.
 
 
 1. KURULUM
 ----------
 
-1. NMU-Directing-M4.5R3.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu
+1. NMU-Directing-M4.6.zip dosyasını Ultimate No Mercy klasörüne ("Ultimate No Mercy.exe" dosyasının olduğu
    klasör) çıkar.
-2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Eklenti (0.6.3), M4R2 demosu, seyirci testi, T1-T5 ve
-   yeni DX demosu (stories\nmu_m45_dx_ambush_dynamic.json, menüde "NMU M45 DX ASSAULT") kopyalanır. Kayıt, ayar ya
-   da senin bir hikâyen değişmez.
+2. "1 - Install NMU Directing.bat" dosyasına çift tıkla. Eklenti (0.7.0), M4R2 demosu, seyirci testi, T1-T5, onaylı
+   DX demosu ve M4.6 testi (stories\nmu_m46_title_captions.json, menüde "NMU M46 TITLE CAPTIONS") kopyalanır. Kayıt,
+   ayar ya da senin bir hikâyen değişmez.
 
 Kaldırmak / geri dönmek için:
   "2 - Remove the add-on only.bat"   yalnız eklenti silinir; hikâyeler kalır ve yedek adımlarını oynar
   "3 - Remove everything.bat"        eklenti ve bu paketin bütün hikâyeleri silinir
-  "4 - Roll back to M4R2.bat"        onaylı M4R2 eklentisi (0.5.0) geri konur; T1-T5 ve DX demosu silinir
-  Doğrulanmış 0.6.2'ye dönmek istersen: GitHub'daki nmu-directing-m4-5-r2 sürümü olduğu gibi duruyor.
+  "4 - Roll back to M4R2.bat"        onaylı M4R2 eklentisi (0.5.0) geri konur; T1-T5, DX demosu ve M4.6 testi silinir
+  Onaylı M4.5 durumuna (0.6.3) dönmek istersen: GitHub'daki nmu-directing-m4-5-r3 sürümünün ZIP'ini aynı biçimde kur,
+  sonra stories\nmu_m45_dx_ambush_dynamic.json dosyasını bu paketteki (onaylı R5) ile değiştir.
 
 
 2. OYUNDA TEST - SIRAYLA
 ------------------------
 
-T1-T5 0.6.2 ile geçti; R3 onların kullandığı hiçbir şeyi değiştirmedi: tekrar gerekmez.
-İLK BAŞARISIZ TESTTE DUR ve 3. bölümdeki dosyaları gönder. OBS kaydını SESLİ al (ses de test ediliyor).
+İLK BAŞARISIZ TESTTE DUR ve 3. bölümdeki dosyaları gönder. OBS kaydı yeterli (ses bu testte önemli değil).
 
 T0 - "NMU M4R2 DIRECTING DEMO"  (yaklaşık 2 dakika) - gerilemeye karşı
-  Eskisi gibi görünmeli ve duyulmalı. Geçti: demo eskisi gibi bitti, maç yüklendi.
+  Eskisi gibi görünmeli. Rock'ın girişinde etiket eskisi gibi (unvan satırı YOK; bu demoda unvan yazılmadı).
 
-DX - "NMU M45 DX ASSAULT" (R5)  (yaklaşık 2 dakika)
-  Giriş, promo ve çevreleme aynı (onaylı). Saldırıya bak ve dinle:
-  a) Ayakta yalnız Triple H mi vuruyor? Diğerleri yerinde mi bekliyor, kimse kimsenin içinde değil mi?
-  b) Austin yumrukla R4'teki gibi sırtüstü düşüyor mu?
-  c) Tekmeler hemen başlıyor mu? Aralar kısa ve düzensiz mi, kimse sırasını bekliyor gibi görünmüyor mu?
-     Hiçbir anda iki kişi aynı anda vurmuyor mu?
-  d) Austin her tekmede, temas anında, çoğunlukla küçük bir tepki veriyor mu? Tekmesiz tepki ya da çömelme var mı?
-  e) İpler normal mi, herkes iplerin içinde mi?
-  f) Final R4'teki gibi mi (Triple H tauntı, beşi geniş çekimde)? Seyirci sesi kesilmiyor mu?
-  g) Maç normal yükleniyor mu?
+M46 - "NMU M46 TITLE CAPTIONS"  (yaklaşık 2 dakika) - dört giriş art arda, başka bir şey yok
+  1) Triple H: omzunda kemer, etikette adının üstünde "World Heavyweight Champion".
+  2) Chris Jericho: kemerli, etikette "Intercontinental Champion".
+  3) Kurt Angle: BELT yok; etiket eskisi gibi (yalnız adı ya da oyunun lakap satırı), unvan satırı yok.
+  4) Hardcore Holly: KEMERSİZ, etikette "Hardcore Champion".
+  5) Boş ring, sahne biter, normal tekli maç yüklenir (sonuç ayarlı değil, unvan maçı değil).
+  Bak: a) unvan satırı oyunun maçtaki etiketiyle aynı görünüyor mu (yazı tipi, yer, renk)?
+       b) etiket görünürken satır titriyor ya da bir an kayboluyor mu?
+       c) bir güreşçinin unvanı diğerinde görünüyor mu? (görünmemeli)
+       d) Jericho'nun kemeri hangi kemer? (kemer 2'nin görüntüsü ilk kez görülecek)
+       e) maçtan sonra Champions/Title History ekranında hiçbir şey değişmemiş olmalı.
 
 BİLİNEN RİSKLER (oyunda ilk kez görülecek):
-  * Tekme ve tepki uzunlukları R4 kaydından ölçüldü (±2 kare); aralar bunlara göre ayarlandı.
-  * Tekme 6867 bel hizasında: yerdeki gövdeye gerçek temas gösteremez; tepki bacağın uzandığı kareye bağlandı.
-    Gerçek stomp dosyası (hareket 4510) maç sırasında alınmış bir bellek görüntüsü gerektirir.
-  * Seyirci tepkilerinden yalnız 79 (yuhalama) doğrulandı.
+  * Etiketin ilk görünen karesinde ve beyaz kapanışın son 1-2 karesinde unvan satırı görünmeyebilir (güvenlik
+    için bilerek); gözle fark edilmemesi beklenir.
+  * Kemer 1-6'nın görüntüsü doğrulanmadı; unvan metinleri oyunun kendi belleğinden okundu.
 
 
 3. GÖNDERİLECEK DOSYALAR
 ------------------------
 
   1. NoMercyRecompiled.log - oyun klasöründe ya da %LOCALAPPDATA%\NoMercyRecompiled içinde. Oyunu yeniden açmadan
-     önce al.
+     önce al. (Beklenen: M46 testinde kontrol noktaları 45600, 45601, 45603.)
   2. Oyun çöktüyse: crash_reports\crash_*.txt (en yeni) ve mümkünse aynı adlı _rdram.bin.
-  3. Sesli OBS kaydı ve kısa bir not (yukarıdaki a-h'den hangisi sorunlu).
+  3. OBS kaydı ve kısa bir not (yukarıdaki a-e'den hangisi sorunlu).
   Klasör yollarında Windows kullanıcı adın görünebilir; istersen paylaşmadan önce silebilirsin.
 
 
@@ -99,6 +92,8 @@ BİLİNEN RİSKLER (oyunda ilk kez görülecek):
 
 Oyuna göre her yönetmen sözcüğü, hiçbir şeyi atlamayan bir sahne "seçim testidir" (op 0x7_); oyun onu yok sayar.
 Eklenti 0.87.0'ın derlenmiş iki yerine kanca atar (M1.1'den beri aynı): func_80106AB0 ve func_8010DD38. Oyunun
-programına, ana moda ve 93 mevcut hikâyeye dokunulmaz (statik denetim). CROWD 0 oyunun kendi play_crowd_cue(0)
-çağrısıdır; maçın ve girişin kullandığı yol.
-Komut başvurusu: NMU_DIRECTING_REFERENCE.md. Kaynak: nmu-lab/directing/src/nmu_directing.c.
+programına, ana moda ve 93 mevcut hikâyeye dokunulmaz (statik denetim).
+Oyun etiketteki unvan satırını yalnız "title_on_the_line" 0 ya da büyükse çizer; hikâye sahnelerinde bu değer -1'dir.
+0.7.0 bu değeri (ve gerekirse kemer taşıyıcısını) yalnız etiketin çizildiği karede ödünç verir ve bir sonraki karenin
+başında geri alır.
+Komut başvurusu: NMU_DIRECTING_REFERENCE.md (§2.9). Kaynak: nmu-lab/directing/src/nmu_directing.c.

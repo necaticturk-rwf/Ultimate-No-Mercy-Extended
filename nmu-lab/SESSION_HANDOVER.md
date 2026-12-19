@@ -147,8 +147,33 @@ step names him (`on_screen` = the scene's screen mask), so no hiding is needed; 
 so the promo shots look away from the aisle (checked with a frustum script in scratch); walk targets after a climb are
 ≥145 units inside the apron line (the climb's end point is not measured). check.py: the demo is test 6 (CP_WANT[6] =
 CP_WANT[4]); all 145 checks pass (static only); the backward-step failure now names its first frame and wrestler.
-Status: M4R2 APPROVED; R2 static five IN-GAME VERIFIED; dynamic demo ran without a crash (see below); M4.5 not closed until NMU approves it;
+Status (2026-12-19): M4R2 APPROVED; M4.5 APPROVED (R2 static five, R5 dynamic demo); M4.6 (0.7.0) built, not tested in the game (see above);
 6–8 not tested; M5 ON HOLD.
+
+**Milestone 4.6 (2026-12-19), add-on 0.7.0: championship entrance captions.** NMU approved M4.5 in the game ("M4.5'i
+resmen onaylıyorum"): R5 (`ee42828`, add-on 0.6.3, pre-release `nmu-directing-m4-5-r3`) is IN-GAME VERIFIED / APPROVED;
+its recording (`Ultimate No Mercy 2026-12-19 15-15-07.mp4`, not in the repo, not analysed) is the production reference
+for five-wrestler dynamic scenes; do not change that demo. M4.6 request: the game's own entrance caption should show the
+championship line ("World Heavyweight Champion") above the name in Story Mode, as in a match, with no overlay.
+Mechanism (KAYNAK, lifted.cpp read-only): `draw_entrance_caption_texts` (func_80107D84, 118904) draws the title line only
+when `title_on_the_line` (0x8055072C) ≥ 0, using `entrance_caption_belt_texts[carried_belt(id, costume)]`; `carried_belt`
+(func_80107C08, 118855) reads the scene's belt carriers (0x800A9984 / 0x80097EB8 / 0x80091CB5) when `menu_context` == 8.
+Story scenes have `title_on_the_line` = −1 (RAM dumps), hence name/nickname only. Texts (RAM dump 0x801254F0, LOG):
+0xF11B World Heavyweight, 0xF11C Tag Team, 0xF11D Intercontinental, 0xF11E European, 0xF11F Hardcore, 0xF120 Light
+Heavyweight, 0xF121 Women's (titles 0–6, same order as save.c / storyc BELTS). func_80107D84 has no compiled hook place,
+so 0.7.0 lends the value inside the frame: BELT's optional third value sets a per-scene title for wrestler 0–3; in the
+stage hook at FE_SEQ 0x2B, just before `run_entrance_step`, while the caption timer is on, `menu_context` == 8, the
+white-out has not begun (`save_screen_kind` even, fade < 0xDF) and the entrant is that wrestler, it sets
+`title_on_the_line` and (when the carriers don't already give that title: no belt, Austin's 0→7) carrier entry 0; both
+are put back at the next frame's first hook and at the stage hook's start, and reset at scene set-up, 0x2E and outside
+scenes. No new hooks or imports; nothing written to the save, title records or `story_cast_belts`. Log: checkpoint 60 →
+heap note 45600 + wrestler, once per scene. Test story `stories/nmu_m46_title_captions.json` ("NMU M46 TITLE CAPTIONS":
+Triple H belt 0 + title 0, Jericho belt 2 + title 2, Kurt Angle no BELT, Holly no belt + title 4; normal match).
+check.py: caption model in host_test (ENTI / CAP / TEND), title_checks per demo, a unit scene (Austin remap, −1, 7, no
+title), existing stories unchanged; 180 OK; mutation tests (no put-back → 104 BAD; no white-out guard → BAD in the demo).
+Residual (OYUN TESTİ GEREKİR): the caption's first frame and the white-out's last ~2 frames show the game's own line;
+belts 1–6's look unverified. Reference §2.9. Status: M4.6 NOT TESTED in the game; not complete until NMU approves; 6–8
+wrestlers and M5 ON HOLD.
 
 **M4.5 R5 (2026-12-19), JSON only; add-on 0.6.3 and the R3 release unchanged.** NMU tested R4 (recording 105 s, log
 clean: cleanup 45524 → 45564 → 45574 → 45534): "largely the result we wanted". Kept: Triple H's punch (5044 from 135) +

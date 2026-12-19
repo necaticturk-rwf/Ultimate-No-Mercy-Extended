@@ -1,9 +1,9 @@
 # NMU Directing — Story Mode sahne yönetimi teknik referansı
 
-Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.6.2, M4.5 Revision 2 — beş kişilik statik sahne oyunda doğrulandı**) için: komutlar (M1: POS, FACE, CAM; M2:
+Ultimate No Mercy 0.87.0 + `nmu_directing.nrm` eklentisi (**0.7.0, M4.6 — şampiyonluk giriş etiketi, oyunda denenmedi; M4.5 (0.6.3) oyunda onaylandı**) için: komutlar (M1: POS, FACE, CAM; M2:
 WALK, TURN, GLIDE, ORBIT, FOLLOW; M3: MUSIC; M3.1: CROWD, MIX; M4: ANIM, MOVE, BELT; M4R2: ANIM'in yeni değerleri ve
 BELT'in girişte çalışması; **M4.5: EXTRA, XWALK — beşinci–sekizinci güreşçi, §2.8: beş kişilik statik sahne R2'de oyunda
-doğrulandı; dinamik kullanım ve 6–8 DENEYSEL; R1: DIAG**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
+doğrulandı, R5 dinamik beş kişilik demo ONAYLANDI; 6–8 denenmedi; R1: DIAG; M4.6: BELT'in üçüncü değeri = giriş etiketinde unvan, §2.9**), M4R tarifleri (sessiz duraklama, koridordan ringe giriş, hareket sonrası, köşe), **M4R2 hazır
 tarifleri (§2.7)**, seyirci sesi kataloğu (§2.6), giriş ve yayın kuralları,
 koordinat sistemi, kamera mesafesi kuralları, konuşma balonu kuralları, konuşmacı/dinleyici animasyon kuralları ve çalışan
 JSON örnekleri. **Yeni bir segment bu dosya ve §7'deki örneklerle doğrudan JSON olarak yazılabilir.** Kaynak kod, JSON ve
@@ -38,22 +38,27 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | **M4.5 Revision 3 (eklenti 0.6.3):** CROWD cue 0 = arenanın seyirci uğultusu (§2.4) | Kaynak + statik simülasyon. R3 demosunda kullanıldı; uğultunun kendisi ayrıca onaylanmadı |
 | M4.5 R3 DX demosu ("NMU M45 DX ASSAULT", 0.6.3) | **Oyunda test edildi (2026-12-19, kayıt + log):** çökme yok, beş güreşçi, maç yüklendi. **Onaylanan bölümler (kullanıcı):** DX'in koridorda belirmesi, ringe ilerlemesi, konuşmalar ve promo kesintisi, ringe girişi, saldırı öncesi sahne yönetimi. **Hatalı:** ayakta saldırı (iç içe geçme, karışan tepkiler), ipin uzaması, Austin'in çömelik donması, yerde temas yok, uzun yer değiştirmeler. Nedenler JSON'da (§2.8.11) |
 | M4.5 R4 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | **Oyunda test edildi (2026-12-19, kayıt + log; kullanıcı: "büyük oranda istediğimiz sonuç"):** çökme yok, ip ve konum düzeltmeleri tuttu. **Başarılı:** Triple H'nin yumruğu + Austin'in düşüşü (2567), yerde tekme ve tepkiler. **Değişiklik istendi:** diğer üç yumruk isabet etmedi, Austin onlara tepki vermedi ("hurt" 23 görünür bir tepki üretmedi); tekmeler eşit ve uzun aralıklı; tepkiler fazla büyük |
-| M4.5 R5 DX demosu (yalnız JSON, eklenti 0.6.3 aynen) | Statik denetim geçti; **oyunda denenmedi** (§2.8.12) |
+| **M4.5 R5 DX demosu (yalnız JSON, eklenti 0.6.3 aynen)** | **IN-GAME VERIFIED / APPROVED** (2026-12-19, kullanıcı: "Sonuçtan tamamen memnunum. M4.5'i resmen onaylıyorum."). Kaydı (`Ultimate No Mercy 2026-12-19 15-15-07.mp4`, repoda değil) **beş kişilik dinamik sahne için başarılı prodüksiyon referansı**; ayrıca analiz edilmedi. Demo değiştirilmeyecek (§2.8.12) |
+| **M4.5 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): beş kişilik statik sahne (R2) ve dinamik DX demosu (R5, eklenti 0.6.3). Onaylı durum: ön sürüm `nmu-directing-m4-5-r3` (0.6.3) + R5 JSON'u (`ee42828`) |
+| **M4.6 (eklenti 0.7.0):** BELT'in üçüncü değeri, oyunun giriş etiketinde unvan satırı (§2.9) | KAYNAK + RAM dökümü (metinler, LOG) + statik simülasyon. **OYUN TESTİ GEREKİR** |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
 ## 1. Kurulum
 
-`NMU-Directing-M4.5R3.zip` içindeki `1 - Install NMU Directing.bat` dokuz dosya kopyalar: eklenti
-(`assets\mods\nmu_directing.nrm`, **0.6.3**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
+`NMU-Directing-M4.6.zip` içindeki `1 - Install NMU Directing.bat` on dosya kopyalar: eklenti
+(`assets\mods\nmu_directing.nrm`, **0.7.0**), M4R2 demosu (`stories\nmu_m1_directing_demo.json`, menüde **NMU M4R2
 DIRECTING DEMO**), seyirci tepkisi testi (`stories\nmu_m4_crowd_test.json`), beş tanı testi
-(`stories\nmu_m45r1_t1_four_native.json` … `nmu_m45r1_t5_five_static.json`) ve DX demosu
-(`stories\nmu_m45_dx_ambush_dynamic.json`, menüde **NMU M45 DX ASSAULT**). Beklemedeki M4.5 demolarını (A, B, C) varsa siler.
+(`stories\nmu_m45r1_t1_four_native.json` … `nmu_m45r1_t5_five_static.json`), onaylı DX demosu
+(`stories\nmu_m45_dx_ambush_dynamic.json`, menüde **NMU M45 DX ASSAULT**) ve M4.6 testi
+(`stories\nmu_m46_title_captions.json`, menüde **NMU M46 TITLE CAPTIONS**). Beklemedeki M4.5 demolarını (A, B, C) varsa siler.
 Eklenti yoksa ya da bir komut hatalı yazılmışsa her komutun önündeki sıradan adım (yedek) aynen oynar; hikâye bozulmaz.
 `2 - Remove the add-on only.bat` yalnız eklentiyi, `3 - Remove everything.bat` bu dosyaların hepsini kaldırır;
-**`4 - Roll back to M4R2.bat`** onaylı M4R2 eklentisini (0.5.0, M4R2 sürümünün kendi dosyası) geri koyar, tanı testlerini
-ve DX demosunu siler (M4R2 demosu ve seyirci testi kalır). Oyunda doğrulanmış 0.6.2: GitHub sürümü `nmu-directing-m4-5-r2`.
+**`4 - Roll back to M4R2.bat`** onaylı M4R2 eklentisini (0.5.0, M4R2 sürümünün kendi dosyası) geri koyar, tanı testlerini,
+DX demosunu ve M4.6 testini siler (M4R2 demosu ve seyirci testi kalır). **Onaylı M4.5 durumuna (0.6.3) dönmek için:** GitHub
+ön sürümü `nmu-directing-m4-5-r3`'ün ZIP'ini aynı biçimde kur, sonra onaylı R5 DX demosunu bu paketteki
+`stories\nmu_m45_dx_ambush_dynamic.json` ile değiştir (R3 ZIP'i demonun R3 sürümünü taşır). M4.6 testi kalırsa yalnız etiketler unvansız olur.
 
 **Yeni bir segment yazma süreci:**
 1. Hikâyeyi `mod/stories/README.md`'deki biçimde yaz (`cast`, `nodes`, `scene`, `match`). Komutları bu dosyanın
@@ -90,7 +95,7 @@ yedeğidir.
 | MIX (M3.1) | `7E000B00` | müzik düzeyi (−1: dokunma, 0: oyunun düzeyi, 1–256), seyirci döngüsü düzeyi (−1, 0, 1–128) (2 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.4) |
 | ANIM (M4, M4R2) | `7E000C00` | güreşçi (0–3; **M4.5: 4–7 de**); animasyon (1737–9458: dosya 10000 + değer; **1–60: sahnenin kendi animasyonu**, ör. 18 taunt; −9: oyunun "bir sonraki" animasyonu; 0: sahnenin kendi animasyonuna dönüş); bitiş (0: döngü; 1: son karede kal; **2–9: o kadar oynat, son karede kal; −1…−9: 1–9 kez oynat, sonra kendiliğinden geri ver**); gecikme (kare, 0–600; **−1: üzerindeki animasyon bitince**) (4 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
 | MOVE (M4) | `7E000D00` | saldıran (0–7), alan (0–7; **M4.5: 4–7 de**), saldıranın animasyonu, alanın animasyonu (1737–9458), bitiş (0/1) (5 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
-| BELT (M4, M4R2) | `7E000E00` | güreşçi (0–3), kemer (0–8: oyunun taşınan kemeri; −1: kemer yok) (2 değer). **M4R2: ardından gelen oyunun kendi girişinde de görünür** | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
+| BELT (M4, M4R2, **M4.6**) | `7E000E00` | güreşçi (0–3), kemer (0–8: oyunun taşınan kemeri; −1: kemer yok), **isteğe bağlı unvan (M4.6: 0–6, giriş etiketinde unvan satırı; −1 yok; verilmezse eskisi gibi)** (2 ya da 3 değer). **M4R2: ardından gelen oyunun kendi girişinde de görünür** | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.5) |
 | **EXTRA (M4.5)** | `7E000F00` | güreşçi (4–7), Superstar (1–4095: oyunun numarası; **−1: oradaki, yeniden yerleştir**; **0: gider**), kostüm (0–3), x, y, z, yön (derece; 1000–1007) (7 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.8) |
 | **XWALK (M4.5)** | `7E0010nn` | güreşçi (4–7), koş (0 yürü / 1 koş), nn nokta (`00`–`08`; 00: yerinde dönüş) her biri x, y, z; son yön (−1: gittiği yön) (3·nn + 3 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına (§2.8) |
 | **DIAG (M4.5 R1, tanı)** | `7E001100` | düzey: 1 = bu sahnede ardından gelen EXTRA'lar yalnız denetlenir (hiçbir şey kurulmaz); 2 = kurulur ama hiç gösterilmez, poz ve animasyon yok; 0 = tam (varsayılan; her sahne başında 0) (1 değer) | MUSIC gibi: `{"raw": "5B000000"}` arkasına, EXTRA'dan önce (§2.8.10) |
@@ -1189,7 +1194,7 @@ güncelleme sırası) geçti; **oyunda denenmedi**.
   ayrı MOVE aynı alıcıyı dört yere çekerdi. Yerine bağımsız ANIM'ler, Austin'in tepkileri 10–12 kare sonra.
 - **Kontrol listesi (oyunda):** README a–h.
 
-### 2.8.12 R3/R4 testleri ve R5 demosu (DX saldırısı, yalnız JSON; eklenti 0.6.3 aynen)
+### 2.8.12 R3/R4 testleri ve R5 demosu (DX saldırısı, yalnız JSON; eklenti 0.6.3 aynen) — R5 OYUNDA ONAYLANDI (2026-12-19)
 
 **R3 oyun testi (2026-12-19; kayıt 146,4 sn, 60 fps + log):** eklenti yüklendi, çökme yok, maç yüklendi. Kullanıcının
 onayladığı bölümler: girişten saldırı öncesine kadar (1–8). Kayıt analizi (saniye = video süresi):
@@ -1263,6 +1268,126 @@ kare; 2901 ≈ 12, 2902 ≈ 23, 2903 ≈ 33. Tekmeler 64 kare arayla başladığ
   tekmesi arası ≥ 60 kare.
 - Sınırlar (OYUN TESTİ GEREKİR): uzunluklar bir kayıttan ±2 kare. 6867 hâlâ bel hizasında: temas tekmenin 10.
   karesine bağlı. Triple H'nin tekmesi ayaklara, 88 birim uzaktan.
+
+## 2.9 Şampiyonluk giriş etiketi (M4.6; eklenti 0.7.0 — statik, OYUN TESTİ GEREKİR)
+
+**Sorun:** oyunun kendi girişinde (`"do": "entrance"`) alttaki isim etiketi Story Mode'da yalnız adı (ya da lakabı)
+gösteriyor; maçtaki girişte adın üstünde unvan satırı ("World Heavyweight Champion" gibi) çıkıyor.
+
+### 2.9.1 Oyunun mekanizması (KAYNAK: lifted.cpp, salt okunur)
+
+- Etiketi `draw_entrance_caption_texts` (func_80107D84, lifted.cpp:118904) çizer; çağıran `draw_entrance_caption`
+  (119350), o da `draw_scene_front_layer`'dan. Etiket, giriş sayacı (`entrant_word` 0x80106260, düşük bayt) sıfır
+  değilken görünür.
+- Önce ad çizilir. Sonra:
+  - `title_on_the_line` (0x8055072C) ≥ 0 ise unvan satırı: `entrance_caption_belt_texts[carried_belt(güreşçi, kostüm)]`
+    metni, adın 0x10 üstünde. `carried_belt` < 0 ise satır yok.
+  - Aksi hâlde lakap (kadro kaydı +0x20), boş değilse adın 0x0E üstünde.
+  - Konuk hakem bayrağında (0x200) "Guest Referee" (0xF0EF).
+- `carried_belt` (func_80107C08, 118855): `title_on_the_line` ≥ 0 ve `menu_context` (0x800A9578) == 8 (Story) ise sahnenin
+  kemer taşıyıcılarına bakar (Superstar 0x800A9984, kostüm 0x80097EB8, unvan 0x80091CB5; 4 giriş): eşleşen girişin
+  unvanını döndürür. Taşıyıcı yoksa yalnız unvanın gerçek sahibi için (unvan kaydı 0x800A3EB0 + t × 0x34) döndürür.
+- **Story Mode'da neden yok:** sahnelerde `title_on_the_line` = −1 (kullanıcının 0.87.0 RAM dökümleri, LOG). Bu yüzden
+  `carried_belt`'e hiç gelinmez, lakap ya da yalnız ad çizilir. Kemer (BELT, `story_cast_belts` 0x800BD5A2 →
+  `set_belt_carrier`) modeli ve taşıyıcıyı kurar, unvan satırını açmaz.
+- Maç girişi ile farkı: maçta `title_on_the_line` maçın unvanıdır (≥ 0), hikâye sahnesinde değildir. Hikâyenin bir
+  unvan maçı olması (`"title"`) bunu sahnede değiştirmez; yalnız maç kurulurken kullanılır.
+- `set_belt_carrier` (8010CF04): kemer 0'ı Steve Austin (Superstar 2) için 7'ye, bir yeteneği olan güreşçide 8'e çevirir.
+  Etiket tablosunun 7. girişi 0, 8. girişi 0xF5E7: bu iki değer unvan satırında yanlış metin verir (oyunun kendi
+  tuhaflığı). M4.6 bunu taşıyıcının unvanını ödünç vererek aşar (aşağıda).
+
+### 2.9.2 Unvan ↔ metin tablosu
+
+`entrance_caption_belt_texts` 0x801254F0 (kullanıcının 0.87.0 RAM dökümü, LOG; metinler oyunun metin tablosundan,
+0xF12D = "Beginner" ve 0xF0EF = "Guest Referee" ile çapraz denetlendi):
+
+| Unvan değeri (BELT 3. değer) | Metin no | Etikette çıkan metin (LOG) | `championship` / maç `"title"` adı |
+|---|---|---|---|
+| 0 | 0xF11B | World Heavyweight Champion | `world` |
+| 1 | 0xF11C | Tag Team Champion | `tag` |
+| 2 | 0xF11D | Intercontinental Champion | `ic` |
+| 3 | 0xF11E | European Champion | `european` |
+| 4 | 0xF11F | Hardcore Champion | `hardcore` |
+| 5 | 0xF120 | Light Heavyweight Champion | `lightheavy` |
+| 6 | 0xF121 | Women's Champion | `womens` |
+
+- Unvan sırası `mod/src/save.c` `title_name[7]` ve derleyicinin `BELTS` listesiyle aynı (KAYNAK).
+- **Kemer modeli ≠ unvan varsayılmadı.** Oyunun kendi kuralı: hikâye kadrosunda unvan sahibi `title + 1` ile işaretlenir
+  ve bu bayt kemer olarak okunur (`set_up_story_match`, `start_scene_entrance`; KAYNAK); yani 0–6 için kemer değeri =
+  unvan değeri. Kemer 0'ın görüntüsü M4R/M4R2'de görüldü; **kemer 1–6'nın görüntüsü oyunda doğrulanmadı.** Bu yüzden
+  BELT'te kemer ve unvan ayrı değerlerdir; biri diğerini değiştirmez.
+
+### 2.9.3 Komut: BELT'in üçüncü değeri
+
+```
+7E000E00  güreşçi (0–3)  kemer (0–8, −1)  [unvan (0–6, −1)]
+```
+
+- **Unvan verilmezse** (2 değer): eskisi gibi, etiket oyunun kendisi (geriye uyumlu; 0.6.3 hikâyeleri aynen oynar).
+- **0–6:** o güreşçinin bu sahnedeki girişinde etiketin üstünde o unvanın metni.
+- **−1:** unvan satırı yok (oyunun etiketi; lakap varsa lakap).
+- 0–6 dışı (ör. 7): yok sayılır, oyunun etiketi.
+- Sahne başına geçerli; her sahne başında sıfırlanır. Aynı güreşçiye sahnede ikinci BELT son değeri koyar.
+- Ek güreşçiler (4–7) için yok (BELT 4–7'yi zaten almaz).
+- 0.6.3 ve önceki eklentiler üçüncü değeri okumaz; o adım oyunun gözünde zaten bir "seçim testi"dir, yok sayılır.
+
+| Durum | Yazım | Sonuç (statik) |
+|---|---|---|
+| a) Normal giriş | BELT yok ya da 2 değer | Oyunun etiketi: ad (+ lakap) |
+| b) Kemerli şampiyon | `BELT g 0 0` | Kemer 0 + "World Heavyweight Champion" |
+| c) Kemersiz şampiyon | `BELT g −1 0` | Kemer yok + "World Heavyweight Champion" (taşıyıcı yalnız etiket süresince ödünç verilir) |
+| d) Kemerli, unvansız | `BELT g 0` ya da `BELT g 0 −1` | Kemer 0, etiket oyunun kendisi (M4R2 davranışı) |
+
+### 2.9.4 Uygulama ve güvenlik (KAYNAK: `src/nmu_directing.c`, "championship captions" bölümü)
+
+- Yeni kanca ya da import yok. Etiketi çizen fonksiyonun derlenmiş kanca yeri yok; bu yüzden eklenti değeri
+  **çizimin olduğu karenin içinde ödünç verir**: sahne kancasında (giriş adımı 0x2B, `run_entrance_step`'ten hemen önce),
+  yalnız şu koşulların hepsi doğruysa:
+  - giriş sayacı sıfır değil ve `menu_context` == 8;
+  - beyaz kapanış başlamamış (`save_screen_kind` tek değil; kapanış 0xDF'ye yaklaşmamış);
+  - girişteki güreşçi/kostüm, BELT'te unvan verilen sahne güreşçisi.
+- Ödünç: `title_on_the_line` = unvan; taşıyıcı tablosu o güreşçi için o unvanı vermiyorsa (kemersiz şampiyon ya da
+  Austin'in 0 → 7 çevrimi) taşıyıcı girişi 0 = {güreşçi, kostüm, unvan}.
+- **Geri verme:** bir sonraki karenin ilk kancasında (`func_80106AB0` girişi) ve sahne kancasının başında; ayrıca sahne
+  kurulumunda, kapanışta (0x2E) ve sahne dışında sıfırlanır. Böylece değer başka bir karede, başka bir güreşçide ya da
+  maçta hiç görülmez (statik: "BAD title or carriers still lent at a frame's start" denetimi; bu geri verme kaldırılınca
+  104 hata, mutasyon testi).
+- Kayda, unvan kayıtlarına (0x800A3EB0), şampiyonlara ve `story_cast_belts`'e **yazılmaz**. `title_on_the_line`'ı okuyan
+  diğer oyun kodu (maç sonu, unvan verme, menüler, `set_actor_belt`) bu pencerede çalışmaz (KAYNAK).
+- Log: ilk ödünçte, sahne başına güreşçi başına bir kez kontrol noktası **45600 + güreşçi** (45600–45603).
+
+### 2.9.5 Örnekler
+
+Kemerli WWF şampiyonu (kemer 0, unvan 0); BELT girişten önce, arada 2 kare (R44e):
+
+```json
+{"place": "stage"},
+{"raw": "5B000000"}, {"raw": "7E000E00"}, {"raw": "7C000000"}, {"raw": "7C000000"}, {"raw": "7C000000"},
+{"raw": "5B020000"},
+{"who": "hhh", "do": "entrance", "wait": true}
+```
+
+Kemersiz Hardcore şampiyonu (güreşçi 3, kemer −1, unvan 4):
+
+```json
+{"raw": "5B000000"}, {"raw": "7E000E00"}, {"raw": "7C000003"}, {"raw": "7D000001"}, {"raw": "7C000004"},
+{"raw": "5B020000"},
+{"who": "holly", "do": "entrance", "wait": true}
+```
+
+Test hikâyesi: `stories/nmu_m46_title_captions.json` (menü **NMU M46 TITLE CAPTIONS**, canon dışı): Triple H (kemer 0 +
+World Heavyweight), Chris Jericho (kemer 2 + Intercontinental), Kurt Angle (BELT yok: oyunun etiketi), Hardcore Holly
+(kemersiz + Hardcore); sonra boş ring 2 sn ve normal tekli maç (sonuç ayarlı değil, unvan maçı değil).
+
+### 2.9.6 Sınırlar ve kalan riskler (OYUN TESTİ GEREKİR)
+
+- Etiketin ilk görünen karesi (saydamlık ≈ %3) ve beyaz kapanışın son ≈ 2 karesi oyunun kendi satırını (lakap ya da
+  yok) gösterir: ödünç o karelerde güvenli değil. Pratikte görülmemesi beklenir; kayıtta bakılacak.
+- Kemer 1–6'nın görüntüsü doğrulanmadı (unvan metinleri LOG ile doğrulandı).
+- Etiket süresince oyun girişteki güreşçinin modelini yeniden kurarsa kemer ödünç verilen taşıyıcıyı izleyebilir
+  (`set_actor_belt`, yalnız `venue_mode` 3'te; beklenmiyor).
+- Lakabı olan bir güreşçide unvan verilince lakap yerine unvan çıkar (oyunun maçtaki davranışı).
+- Yönetilen girişte (`tron` balonu) ve ek güreşçilerde etiket yok (değişmedi).
 
 ## 3. Koordinat sistemi
 
@@ -1524,7 +1649,7 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
 Aynı anda birden çok yürüyüş; yükseklik değişen yollar (zemin → apron, rampa ve sahne zemini: yükseklik verisi sahnede
 yok, §2.3); kesintisiz sahne → rampa → ring yürüyüşü; köşeye çıkma ve köşede taunt (yatay kayma ve yükseklik, §2.5); oyunun
 girişinde isim etiketini kapatma ve yönetilen girişte etiket (etiket oyunun giriş kodunda, §2.3); tema
-dosyasının ses düzeyi; seyirci tepkilerinin kesin türleri (yalnız 79 kesin, §2.6); oyunun kendi girişinde özel kamera;
+dosyasının ses düzeyi (M4.6: giriş etiketine unvan satırı eklendi, §2.9; etiketi kapatmak hâlâ yok); seyirci tepkilerinin kesin türleri (yalnız 79 kesin, §2.6); oyunun kendi girişinde özel kamera;
 4'ten fazla kişinin dinamik kullanımı ve 6–8 (M4.5: beş kişilik statik sahne R2'de oyunda doğrulandı, §2.8; ek
 güreşçiye kemer, oyunun girişi ve kendi balonu yok); yeni mekânlar; yeni animasyon dosyaları. M4.1: kemeri elde tutma ve havaya kaldırma, sandalye ve diğer
 objeler (güvenli bir obje kataloğu testiyle), Chokeslam gibi dosyası bilinmeyen hareketler. Duygusal tepki animasyonları

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check.py: static checks of the NMU Directing add-on (milestone 4.5, revision 3). Nothing here runs the game.
+"""check.py: static checks of the NMU Directing add-on (milestone 4.6). Nothing here runs the game.
 
     python3 nmu-lab/directing/tools/check.py [--nrm build/nmu_directing.nrm] [--out DIR] [--report FILE]
 
@@ -30,6 +30,12 @@
    (on the host test's frames); a held animation stays held through the scene's fade-out (sequence 0x2E); the game's
    own entrance of a wrestler finds his BELT in the cast belt byte, and the bytes are the set-up's again after the
    scene. The crowd-cue test story: both compilers, the same bytes, every CROWD once at its delay.
+   M4.6: BELT's optional third value, the title (-1 to 6); each entrance's caption on the host test's model of the game's
+   (start_scene_entrance's carriers, the caption's timer and white-out, draw_entrance_caption_texts / carried_belt): with
+   a BELT title for him earlier in the scene, the game's title text over his name on every frame it is up (till the
+   white-out nears its end); without one, the game's own caption (his nickname line); title_on_the_line and the carriers
+   never lent at a frame's start nor when an entrance is set up, -1 after the scene; the M4.6 demo and a unit scene
+   (Steve Austin, Superstar 2, whose belt 0 the game carries as 7: the title text still the World Heavyweight one).
 4. The same over every other story the compilers accept here (the Phase 2 labs, mod/stories): the add-on must change
    nothing (no directing blocks in them).
 5. The built .nrm (with --nrm): exactly the two hooks (ovl_b func_80106AB0 entry, func_8010DD38 entry), no replaced
@@ -46,6 +52,7 @@ sys.path.insert(0, os.path.join(REPO, "nmu-lab", "phase2", "tools"))
 import storylib  # noqa: E402
 
 DEMO = os.path.join(DIR, "stories", "nmu_m1_directing_demo.json")
+M46_DEMO = os.path.join(DIR, "stories", "nmu_m46_title_captions.json")   # (M4.6) the championship captions test
 STAGED = [(os.path.join(DIR, "stories", n), t) for n, t in   # (M4.5 revision 1) the staged diagnostic tests 1-5
           (("nmu_m45r1_t1_four_native.json", 1), ("nmu_m45r1_t2_extra_check.json", 2), ("nmu_m45r1_t3_extra_hidden.json", 3),
            ("nmu_m45r1_t4_one_plus_extra.json", 4), ("nmu_m45r1_t5_five_static.json", 5),
@@ -68,6 +75,9 @@ TOWARD = 1000                                    # a facing 1000-1003: toward wr
 MIN_APART, CAM_NEAR, HEAD_MAX = 100.0, 100.0, 0.36   # units, units, the head top's height in the picture (1 = its top)
 LINE_APART = 65.0     # (M4.5 R4) two in a row, shoulder to shoulder, facing one way (the DX line-up, approved in the game)
 PASS_APART = 75.0     # (M4.5 R4) one walking past another (the DX aisle and apron, approved in the game)
+TITLE_TEXTS = [0xF11B + t for t in range(7)]   # (M4.6) 0x801254F0 in 0.87.0 (the user's RAM dumps): World Heavyweight,
+NICK = -2                                        #   Tag Team, Intercontinental, European, Hardcore, Light Heavyweight,
+N_TITLES = 7                                     #   Women's Champion; NICK: the caption's own line (his nickname)
 TV = math.tan(math.radians(16.5))                # the scene lens: 33 degrees high, 4:3
 TH = TV * 4 / 3
 
@@ -110,6 +120,8 @@ def block(ws, i):
     vals = [value(w) for w in ws[i + 1:i + 1 + n]]
     if len(vals) != n or None in vals:
         return None
+    if kind == 14 and i + 1 + n < len(ws) and value(ws[i + 1 + n]) is not None:   # (M4.6) BELT's title
+        vals.append(value(ws[i + 1 + n]))
     return kind, vals
 
 
@@ -152,8 +164,8 @@ def structure(ws):
             if b[0] == 13 and not (0 <= v[0] < N_ACTORS and 0 <= v[1] < N_ACTORS and v[0] != v[1] and FILES[0] <= v[2] <= FILES[1]
                                    and FILES[0] <= v[3] <= FILES[1] and v[4] in (0, 1)):
                 errs.append("command %d: MOVE %s: two different wrestlers 0-7, animations %d-%d, end 0 or 1" % ((i, v) + FILES))
-            if b[0] == 14 and not (0 <= v[0] <= 3 and -1 <= v[1] <= 8):
-                errs.append("command %d: BELT %s: wrestler 0-3, belt -1 to 8" % (i, v))
+            if b[0] == 14 and not (0 <= v[0] <= 3 and -1 <= v[1] <= 8 and (len(v) == 2 or -1 <= v[2] < N_TITLES)):
+                errs.append("command %d: BELT %s: wrestler 0-3, belt -1 to 8, title (M4.6, optional) -1 to 6" % (i, v))
             if b[0] == 9 and (not -1 <= b[1][0] < N_ACTORS or not 0 <= b[1][1] <= 600):
                 errs.append("command %d: MUSIC %s: wrestler -1 to 7, fade 0 to 600 frames" % (i, b[1]))
             if b[0] == 8 and not 0 <= v[0] < N_ACTORS:
@@ -926,7 +938,7 @@ def m4_checks(ws, trace, flags=None):
         fails.append("belt model calls %s, expected %s" % (belts, [w[:3] for w in want_belt if w[4]]))
     for f, a, bt, j, _ in want_belt:
         c = [x for x in costs if x[0] <= f and x[1] == a]    # (the word in force then: a BELT may repeat the bits)
-        if not c or (c[-1][2] >> 8) & 0x1F != (bt + 1 if bt < 9 else 0):
+        if (not c and bt != 9) or (c and (c[-1][2] >> 8) & 0x1F != (bt + 1 if bt < 9 else 0)):   # (M4.6: -1 on bits never set)
             fails.append("BELT at %d: scene_men_costumes[%d] at frame %d: %s" % (j, a, f, c))
     worst = (0.0, None)
     for a in range(N_ACTORS):
@@ -1011,6 +1023,81 @@ def m45_checks(ws, trace, test):
     return fails[:10], notes
 
 
+def title_checks(ws, starts, trace):
+    """Milestone 4.6, against the rules written apart from the C code: each entrance (ENTI: its command) of wrestler a
+    shows, on every frame its caption is up (timer 8 or more, screen_fade under 0xDF), the title text of the last BELT
+    with a title for a before it in its scene (-1: none), else the game's own caption (NICK) on every frame; nothing else
+    ever (no empty line, no other text); no title on the line after the scene."""
+    fails, notes = [], []
+    ents, a = [], None                       # [(frame, command, wrestler, its CAP lines)] in order (a trace may hold
+    for g in trace:                          #  several plays: each entrance's lines end at the next ENTI or TEND)
+        if g.startswith("ENT "):
+            a = int(g.split()[2])
+        elif g.startswith("ENTI "):
+            ents.append((int(g.split()[1]), int(g.split()[2]), a, []))
+        elif g.startswith("TEND "):
+            a = None
+            ents.append(None)
+        elif g.startswith("CAP ") and ents and ents[-1] is not None:
+            ents[-1][3].append(tuple(int(x) for x in g.split()[1:]))
+    for e in ents:
+        if e is None:
+            continue
+        f, i, a, mine = e
+        s0 = max([s for s in starts if s <= i] or [0])
+        want = NICK
+        for j in range(s0 + 1, i):
+            b = block(ws, j)
+            if b and b[0] == 14 and len(b[1]) == 3 and ws[j - 1] >> 28 != 7 and b[1][0] == a and -1 <= b[1][2] < N_TITLES:
+                want = NICK if b[1][2] == -1 else TITLE_TEXTS[b[1][2]]
+        shown = [c for c in mine if c[3] >= 8 and c[4] < 0xDF]
+        bad = [c for c in mine if c[2] not in (want, NICK)] + [c for c in shown if c[2] != want]
+        if not shown:
+            fails.append("entrance at frame %d (wrestler %d): no caption frames" % (f, a))
+        elif bad:
+            fails.append("entrance at frame %d (wrestler %d): caption line(s) %s, expected %s" % (f, a, bad[:3], want))
+        else:
+            notes.append("entrance at frame %d, wrestler %d: %s on all %d caption frames (%d near the white-out end: the "
+                         "game's own)" % (f, a, "title text 0x%X" % want if want != NICK else "the game's own caption, no "
+                         "title line", len(shown), len([c for c in mine if c[4] >= 0xDF])))
+    tend = [g for g in trace if g.startswith("TEND ")]
+    if any(g.split()[1] != "-1" for g in tend):
+        fails.append("title on the line after the scene: %s" % tend)
+    return fails[:6], notes
+
+
+def title_unit_checks(exe, roster, host, out, res, lines):
+    """(M4.6) One scene on the host test's model: Steve Austin (Superstar 2: the game carries his belt 0 as 7) with belt 0
+    and title 0; the same wrestler again with title -1 (none again); another with a belt and no title (the game's own
+    caption); an out-of-range title 7 (ignored); then the scene played twice (nothing kept from the first time)"""
+    def raw(n):
+        return {"raw": ("7D%06d" if n < 0 else "7C%06d") % abs(n)}
+    def blk(vals):
+        return [{"raw": "5B000000"}, {"raw": "7E000E00"}] + [raw(x) for x in vals] + [{"raw": "5B020000"}]
+    steps = [{"place": "stage"}, *blk([0, 0, 0]), {"who": "stv", "do": "entrance", "wait": True},
+             {"place": "stage"}, *blk([1, 2]), {"who": "hhh", "do": "entrance", "wait": True},
+             {"place": "stage"}, *blk([0, 0, -1]), {"who": "stv", "do": "entrance", "wait": True},
+             {"place": "stage"}, *blk([1, 2, 7]), {"who": "hhh", "do": "entrance", "wait": True},
+             {"place": "ring"}, {"raw": "5B1E0000"}]
+    st = {"title": "titles", "menu": "TITLES", "championship": "world",
+          "cast": {"stv": ["steve_austin", "the_rock"], "hhh": ["triple_h", "x_pac"]}, "start": "n",
+          "nodes": {"n": {"scene": steps, "match": {"type": "single", "slots": ["player", ["stv", "big_show"]]},
+                          "requirement": "-"}}}
+    pk = storylib.py_pack(st, "titles.json")
+    ws, starts = words_of(pk), starts_of(pk)
+    tr = run_host(host, ws, starts + starts, flags_for(ws), os.path.join(out, "titles.cmds"), 0, 30, (), "N 0 2\n")
+    fails, notes = title_checks(ws, starts, tr)
+    bads = [g for g in tr if g.startswith("BAD")]
+    lines_got = [n.split(": ", 1)[1].split(" on all")[0] for n in notes]
+    want = ["title text 0xF11B"] + ["the game's own caption, no title line"] * 3
+    ok = not fails and not bads and lines_got == want * 2
+    res(ok, "M4.6 unit scene (played twice): Steve Austin (his belt 0 carried as 7) with title 0 shows the World "
+        "Heavyweight text 0xF11B; a belt without a title, title -1 and title 7 show the game's own caption; nothing lent at "
+        "any frame's start or entrance set-up, nothing kept between the plays%s"
+        % ("" if ok else ": " + "; ".join(fails + bads + [str(lines_got)])[:500]))
+    lines.extend("      " + n for n in notes[:4])
+
+
 def demo_checks(path, test, exe, roster, host, out, res, lines):
     """One demo: both compilers, the blocks' rules, the host test both orders against the rules' model and the frame,
     music, sound, milestone 4 (and for a five-wrestler demo, milestone 4.5) checks"""
@@ -1063,6 +1150,12 @@ def demo_checks(path, test, exe, roster, host, out, res, lines):
             "sets its levels once on each new handle, never on a song fading out; the loop's own level again at the end%s"
             % (when, "" if not sfails else ": " + "; ".join(sfails)))
         lines.extend("      " + n for n in snotes)
+        tfails, tnotes = title_checks(ws, starts, tr)
+        res(not tfails, tag + " (%s): every entrance's caption: the BELT title's text over his name while it is up, else "
+            "the game's own caption; nothing lent at a frame's start; no title on the line after%s"
+            % (when, "" if not tfails else ": " + "; ".join(tfails)))
+        if order == 0:
+            lines.extend("      " + n for n in tnotes)
         afails, anotes = m4_checks(ws, tr, fl)
         res(not afails, tag + " (%s; %s, a facing turning a pose's sides %s): every ANIM / MOVE / BELT acts once, the frame "
             "after its step; no body jumps; the MOVE's bodies start %.1f apart; the held receiver lies still where his move "
@@ -1218,7 +1311,7 @@ def main(argv):
         else:
             raise SystemExit("check.py: unknown argument %r" % k)
     os.makedirs(out, exist_ok=True)
-    lines, bad = ["NMU Directing M4.5 revision 3: static checks (no game run)", ""], 0
+    lines, bad = ["NMU Directing M4.6: static checks (no game run)", ""], 0
 
     def res(ok, text):
         nonlocal bad
@@ -1233,9 +1326,10 @@ def main(argv):
     res(r.returncode == 0, "the add-on's C code builds for the host test" + ("" if r.returncode == 0 else ": " + r.stderr[-2000:]))
     if r.returncode:
         return finish(lines, bad, report)
-    for path, test in [(DEMO, 0)] + STAGED:
+    for path, test in [(DEMO, 0)] + STAGED + [(M46_DEMO, 0)]:
         demo_checks(path, test, exe, roster, host, out, res, lines)
     invalid_checks(exe, roster, host, out, res, lines)
+    title_unit_checks(exe, roster, host, out, res, lines)
 
     cst = json.load(open(CROWD_TEST, encoding="utf-8"))
     cpy, cperr = storylib.py_compile(cst, os.path.basename(CROWD_TEST))
@@ -1271,7 +1365,8 @@ def main(argv):
         others += 1
         if any(" custom " in g or g.startswith(("LEAK", "BAD", "C ", "MUS ", "SONG ", "OV ", "BELT ", "XBUILD", "XF ")) or
                (g.startswith("XHEAP ") and g.split()[2:] != ["1", "0"]) or      # (R1: "add-on active" once a session)
-               (g.startswith("SND ") and g.split()[2] in ("cue", "vol", "music")) for g in og) or \
+               (g.startswith("SND ") and g.split()[2] in ("cue", "vol", "music")) or
+               (g.startswith("CAP ") and g.split()[3] != str(NICK)) for g in og) or \
                 any(g.startswith("PLACE") and not g.endswith(" -> %s" % fake_tail(g)) for g in og):
             changed.append(name)
     res(not changed, "existing stories: the add-on changes nothing in %d of them (%d not compiled here)%s"

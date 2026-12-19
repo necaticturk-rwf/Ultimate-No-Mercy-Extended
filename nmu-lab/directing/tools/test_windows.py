@@ -10,11 +10,12 @@ the player's that has the demo's file name, and work with the package unzipped o
 """
 import hashlib, os, shutil, subprocess, sys, zipfile
 
-TOP = "NMU-Directing-M4.5R3"
+TOP = "NMU-Directing-M4.6"
 NRM, DEMO, TEST = "nmu_directing.nrm", "nmu_m1_directing_demo.json", "nmu_m4_crowd_test.json"
 M45 = ("nmu_m45r1_t1_four_native.json", "nmu_m45r1_t2_extra_check.json", "nmu_m45r1_t3_extra_hidden.json",
        "nmu_m45r1_t4_one_plus_extra.json", "nmu_m45r1_t5_five_static.json",       # (R1: tests 1-5)
-       "nmu_m45_dx_ambush_dynamic.json")                                            # (R3: the DX demo)
+       "nmu_m45_dx_ambush_dynamic.json",                                            # (R3: the DX demo)
+       "nmu_m46_title_captions.json")                                               # (M4.6: the title captions test)
 HOLD = ("nmu_m45_a_visibility.json", "nmu_m45_b_directing.json", "nmu_m45_c_dx_ambush.json")   # (on hold: removed)
 
 
@@ -32,7 +33,7 @@ def tree(*roots):
 
 def main(argv):
     pkg, work, report = argv
-    lines, bad = ["NMU Directing M4.5 revision 3: .bat test on Windows with a stand-in game folder", ""], 0
+    lines, bad = ["NMU Directing M4.6: .bat test on Windows with a stand-in game folder", ""], 0
 
     def ok(cond, text):
         nonlocal bad
@@ -75,7 +76,7 @@ def main(argv):
         ok(rc == 0 and os.path.exists(added) and open(added, "rb").read() == nrm_bytes,
            tag + "install: the add-on is in assets\\mods")
         ok(os.path.exists(story) and os.path.exists(test) and all(map(os.path.exists, five)),
-           tag + "install: the M4R2 demo, the crowd test, tests 1-5 and the DX demo are in stories")
+           tag + "install: the M4R2 demo, the crowd test, tests 1-5, the DX demo and the M4.6 test are in stories")
         after = tree(game, local)
         ok(all(after.get(p) == h for p, h in before.items()) and set(after) - set(before) == {added, story, test, *five},
            tag + "install: no other file added or changed")
@@ -96,7 +97,7 @@ def main(argv):
         rc, out = run("4 - Roll back to M4R2.bat")
         ok(rc == 0 and open(added, "rb").read() == old_bytes and old_bytes != nrm_bytes and not os.path.exists(game_copy)
            and os.path.exists(story) and os.path.exists(test) and not any(map(os.path.exists, five)),
-           tag + "roll back to M4R2: the M4R2 add-on in assets\\mods, the game's copy gone, tests 1-5 gone, the demo and the crowd test kept")
+           tag + "roll back to M4R2: the M4R2 add-on in assets\\mods, the game's copy gone, tests 1-5, the DX demo and the M4.6 test gone, the demo and the crowd test kept")
         ok(set(tree(game, local)) - set(before) == {added, story, test}, tag + "roll back to M4R2: no other file added")
         run("3 - Remove everything.bat")
         ok(tree(game, local) == before, tag + "remove everything after the rollback: the game folder is exactly as before")

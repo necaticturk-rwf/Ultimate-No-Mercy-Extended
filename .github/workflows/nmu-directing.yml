@@ -1,9 +1,9 @@
-# NMU Directing (milestone 4.5 revision 3): builds the Story Mode directing add-on (nmu_directing.nrm)
+# NMU Directing (milestone 4.6): builds the Story Mode directing add-on (nmu_directing.nrm)
 # from source with the repository's own N64Recomp mod tool and zig, checks it statically (both 0.87.0 story compilers, the
 # add-on's code on the tests' compiled commands, existing stories unchanged, its hook table), tests the Windows .bat files
-# with a stand-in game folder, and packages NMU-Directing-M4.5R3.zip (with the approved M4R2 add-on, taken
+# with a stand-in game folder, and packages NMU-Directing-M4.6.zip (with the approved M4R2 add-on, taken
 # from its own release and checked by its hash, for the rollback). On a push to the development branch the ZIP is also
-# published as the pre-release "nmu-directing-m4-5-r3" (never marked "latest"). Nothing here builds or changes the game.
+# published as the pre-release "nmu-directing-m4-6" (never marked "latest"). Nothing here builds or changes the game.
 # No ROM or game data is used.
 name: NMU Directing
 
@@ -46,7 +46,7 @@ jobs:
           nmu-lab/directing/build.sh build
           mkdir -p validation
           {
-            echo "NMU Directing M4.5 revision 3: build"
+            echo "NMU Directing M4.6: build"
             echo "zig $("$NMU_ZIG" version), $(ld.lld --version | head -1), RecompModTool from exe/WWFNoMercyRecomp/lib/N64ModernRuntime/N64Recomp"
             echo "nmu_directing.nrm: $(stat -c %s build/nmu_directing.nrm) bytes, sha256 $(sha256sum build/nmu_directing.nrm | cut -c1-64)"
           } | tee validation/0-build.txt
@@ -100,7 +100,7 @@ jobs:
       - name: The .bat files, end to end, with a stand-in game folder
         run: |
           python nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --rollback build/m4r2/nmu_directing.nrm --out "$RUNNER_TEMP/pkgtest"
-          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M4.5R3.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
+          python nmu-lab/directing/tools/test_windows.py "$RUNNER_TEMP/pkgtest/NMU-Directing-M4.6.zip" "$RUNNER_TEMP/battest" validation/2-bat-test-windows.txt
 
       - name: Package
         run: |
@@ -112,7 +112,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: NMU-Directing-M4.5R3
+          name: NMU-Directing-M4.6
           path: dist/
           retention-days: 30
 
@@ -121,21 +121,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=nmu-directing-m4-5-r3
+          tag=nmu-directing-m4-6
           short=$(echo "$GITHUB_SHA" | cut -c1-7)
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **NMU Directing, milestone 4.5 revision 3** of the Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
-          Revision 2 (0.6.2) passed its tests in the game (T0, T3, T4, T5) and the five-wrestler dynamic demo ran to the end without a crash. This build (add-on 0.6.3) adds one thing: CROWD cue 0 starts the arena's own crowd loop (the game's keep_ambient_sound_playing, the one a match and an entrance start), so a segment never falls silent; 0.6.2 ignores it. The DX demo is rewritten as a four-on-one (entrances of all four, surround, punches, a clothesline, kicks on the mat, the aftermath).
+          **NMU Directing, milestone 4.6** of the Story Mode add-on for Ultimate No Mercy 0.87.0 (Windows), built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          M4.5 (revision 5, add-on 0.6.3) is approved in the game. This build (add-on 0.7.0) adds one thing: BELT takes an optional third value, a title (0-6), and the game's own entrance caption then shows that title's line ("World Heavyweight Champion" and so on) above the wrestler's name during that wrestler's entrance in that scene. Nothing is written to the save or the title records; BELT with two values works as before.
 
-          Download **NMU-Directing-M4.5R3.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then follow \`READ ME.txt\` (Turkish): the M4R2 demo, then "NMU M45 DX ASSAULT", which files to send. "4 - Roll back to M4R2.bat" puts the approved M4R2 add-on back; the R2 pre-release (nmu-directing-m4-5-r2) is left as it was.
+          Download **NMU-Directing-M4.6.zip**, unzip it into your game folder, run \`1 - Install NMU Directing.bat\`, then follow \`READ ME.txt\` (Turkish): the M4R2 demo, then "NMU M46 TITLE CAPTIONS", which files to send. "4 - Roll back to M4R2.bat" puts the approved M4R2 add-on back; the M4.5 revision 3 pre-release (nmu-directing-m4-5-r3, add-on 0.6.3, the approved M4.5 state) is left as it was.
 
-          Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the tests' commands in a simulation of the game's memory, existing stories unchanged, the .bat files with a stand-in game folder). **None of this shows how the punches, kicks, the clothesline or the crowd look or sound in the game: not verified there yet.** M4 revision 2 is the last milestone approved in the game; M4.5's five-wrestler static scene passed there.
+          Built and checked automatically (both 0.87.0 story compilers, the add-on's code on the tests' commands in a simulation of the game's memory, existing stories unchanged, the .bat files with a stand-in game folder). **None of this shows the captions in the game: not verified there yet.** M4.5 is the last milestone approved in the game.
           This is a test build, not a game release: no ROM, no game files.
           EOF
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           for i in 1 2 3 4; do
             if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-                 --title "NMU Directing - milestone 4.5 revision 3 ($short)" \
+                 --title "NMU Directing - milestone 4.6 ($short)" \
                  --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
               exit 0
             fi

@@ -2,11 +2,11 @@
 
 [manifest]
 id = "nmu_directing"
-version = "0.6.3"
+version = "0.7.0"
 display_name = "NMU Directing"
-short_description = "Story Mode directing: wrestler positions, facings, walks and turns, fixed and moving cameras, entrance music cues, crowd reactions, sound levels, wrestling moves and belts from story JSON."
+short_description = "Story Mode directing: wrestler positions, facings, walks and turns, fixed and moving cameras, entrance music cues, crowd reactions, sound levels, wrestling moves, belts and title captions from story JSON."
 description = """
-Directing blocks for Story Mode, written in a story's JSON as "raw" steps after an ordinary step (the fallback): a wrestler at any position and facing, walk paths and turns with the game's own walk, a fixed camera at any eye and look-at point, camera moves (glide, orbit, follow), and a wrestler's entrance theme started or faded out at any step (music), one of the game's crowd reactions at a set time and level (crowd), the levels of the game's song and the crowd's loop (mix), any of the game's animation files on a wrestler (anim), two-man moves such as the Stunner (move) and the game's carried belt (belt). Stories without these blocks play exactly as before. Built for Ultimate No Mercy 0.87.0 by the NMU Cutscene Lab."""
+Directing blocks for Story Mode, written in a story's JSON as "raw" steps after an ordinary step (the fallback): a wrestler at any position and facing, walk paths and turns with the game's own walk, a fixed camera at any eye and look-at point, camera moves (glide, orbit, follow), and a wrestler's entrance theme started or faded out at any step (music), one of the game's crowd reactions at a set time and level (crowd), the levels of the game's song and the crowd's loop (mix), any of the game's animation files on a wrestler (anim), two-man moves such as the Stunner (move) and the game's carried belt, optionally with a title line on the game's own entrance caption (belt). Stories without these blocks play exactly as before. Built for Ultimate No Mercy 0.87.0 by the NMU Cutscene Lab."""
 authors = [ "NMU Cutscene Lab" ]
 game_id = "wwfnomercy"
 minimum_recomp_version = "0.1.0"

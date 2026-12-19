@@ -62,6 +62,17 @@
  *     XEND allocations loaded         after the scene: the heap blocks still out, the slots 4-7 still loaded
  *     XHANDS frame slot               (M4.5R2) set_entry_picture on the slot's first hand entry (step 1b)
  *     BAD ...                         anything a rule of the game's calls forbids
+ * Milestone 4.6: the game's own entrance of a wrestler as start_scene_entrance sets it up (his match slot 0 from the cast
+ * word, the belt carriers from his cast belt byte: set_belt_carrier, belt 0 becoming 7 for Superstar 2), then its
+ * caption (step 5: entrant_word's timer from its 6th frame, 4 a frame up to 0x50; from its 44th frame the white-out,
+ * save_screen_kind 2 and screen_fade 0x10 a frame, the step over (| 1) at 0xFF), each frame after the add-on's stage
+ * hook; the caption's line over the name as draw_entrance_caption_texts / carried_belt pick it (title_on_the_line,
+ * menu context 8, the carriers, the texts 0x801254F0: 0xF11B-0xF121, then 0 and 0xF5E7). Story Mode's state at the
+ * start: no title on the line (-1), no carriers.
+ *     ENTI frame i                    the entrance is command i
+ *     CAP frame a line timer fade     each frame its caption is up: the line (-2 his nickname, the game's own without a
+ *                                     title; -1 nothing; else the text id), its timer, screen_fade
+ *     TEND line t0 t1 t2 t3           after the scene: title_on_the_line and the carriers' titles
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -561,6 +572,76 @@ static void update_wrestlers(void) {                 /* update_story_scene_actor
 enum { W_NONE, W_ACTOR, W_TEXT, W_FRAMES };
 static int wait_kind, wait_actor, wait_count, timer;
 
+/* ---- (milestone 4.6) The game's entrance: its set-up, the caption's timer and white-out, the caption's title line ---- */
+static int ent_on, ent_lo, ent_k;
+static u8 car_snap[16];
+static void carriers_snap(void) {
+    for (u32 i = 0; i < 8; i++) car_snap[i] = MEM(u8, CARRIER_MEN + i);
+    for (u32 i = 0; i < 4; i++) { car_snap[8 + i] = MEM(u8, CARRIER_LOOK + i); car_snap[12 + i] = MEM(u8, CARRIER_TTL + i); }
+}
+static int carriers_same(void) {
+    for (u32 i = 0; i < 8; i++) if (car_snap[i] != MEM(u8, CARRIER_MEN + i)) return 0;
+    for (u32 i = 0; i < 4; i++) if (car_snap[8 + i] != MEM(u8, CARRIER_LOOK + i) || car_snap[12 + i] != MEM(u8, CARRIER_TTL + i)) return 0;
+    return 1;
+}
+static void entrance_start(int lo) {                     /* start_scene_entrance, lifted.cpp:134700 */
+    u16 c = MEM(u16, CAST + 2u * (u32)lo);
+    s32 id = c & 0xFFF, look = (c >> 12) & 3;
+    if (MEM(s32, TITLE_LINE) >= 0 || title_lent) printf("BAD an entrance set up with a title on the line\n");
+    MEM(s32, SLOT_MEN) = id; MEM(s32, SLOT_LOOKS) = look;
+    for (u32 i = 0; i < 4; i++) MEM(s8, CARRIER_TTL + i) = -1;
+    u8 byte = MEM(u8, CAST_BELTS + (u32)lo);
+    if (byte) {                                          /* set_belt_carrier (the ability 0x29 case not modelled) */
+        s32 kind = byte - 1;
+        if (kind == 0 && id == 2) kind = 7;
+        MEM(s16, CARRIER_MEN) = (s16)id; MEM(u8, CARRIER_LOOK) = (u8)look; MEM(s8, CARRIER_TTL) = (s8)kind;
+    }
+    carriers_snap();
+    MEM(s32, ENTRANT_WORD) = 0; MEM(s32, SAVE_KIND) = 0; MEM(s32, SCREEN_FADE) = 0;
+    ent_on = 1; ent_lo = lo; ent_k = 0;
+}
+static void entrance_step(void) {                        /* run_entrance_step, step 5 (after the stage hook) */
+    if (!ent_on || MEM(s32, FE_SEQ) != 0x2B) return;
+    ent_k++;
+    s32 low = ent_k < 6 ? 0 : (ent_k - 5) * 4 > 0x50 ? 0x50 : (ent_k - 5) * 4;
+    MEM(s32, ENTRANT_WORD) = low;                        /* (entrant slot 0) */
+    if (MEM(s32, SAVE_KIND) == 0 && ent_k >= 44) MEM(s32, SAVE_KIND) = 2;
+    else if (MEM(s32, SAVE_KIND) == 2) {
+        s32 fd = MEM(s32, SCREEN_FADE) + 0x10;
+        MEM(s32, SCREEN_FADE) = fd >= 0xFF ? 0xFF : fd;
+        if (fd >= 0xFF) MEM(s32, SAVE_KIND) = 3;
+    }
+}
+static s32 sim_carried_belt(s32 id, s32 look) {         /* carried_belt in menu context 8, lifted.cpp:118855 */
+    if (MEM(s32, TITLE_LINE) < 0) return -1;
+    int not_carrier = 0;
+    for (u32 i = 0; i < 4; i++) {
+        s32 t = MEM(s8, CARRIER_TTL + i);
+        if (t < 0) continue;
+        not_carrier = 1;
+        if (MEM(u16, CARRIER_MEN + 2u * i) == (u16)id && MEM(u8, CARRIER_LOOK + i) == (u8)look) return t;
+    }
+    (void)not_carrier;                                   /* (no title holders here: -1 either way) */
+    return -1;
+}
+static void caption_draw(void) {                         /* draw_entrance_caption_texts' line over the name */
+    s32 ew = MEM(s32, ENTRANT_WORD);
+    if (!ent_on || !(ew & 0xFF) || MEM(s8, MENU_CTX) != 8) return;
+    s32 slot = ew >> 8, id = MEM(s32, SLOT_MEN + 4u * (u32)slot), look = MEM(s32, SLOT_LOOKS + 4u * (u32)slot);
+    s32 line = -2;
+    if (MEM(s32, TITLE_LINE) >= 0) {
+        static const s32 texts[9] = { 0xF11B, 0xF11C, 0xF11D, 0xF11E, 0xF11F, 0xF120, 0xF121, 0, 0xF5E7 };  /* (the dump's) */
+        s32 cb = sim_carried_belt(id, look);
+        line = cb < 0 ? -1 : cb < 9 ? texts[cb] : -3;
+    }
+    printf("CAP %d %d %d %d %d\n", frame_no, ent_lo, line, ew & 0xFF, MEM(s32, SCREEN_FADE));
+}
+static void entrance_end(void) {
+    if (!ent_on) return;
+    ent_on = 0;
+    MEM(s32, ENTRANT_WORD) = 0; MEM(s32, SAVE_KIND) = 0; MEM(s32, SCREEN_FADE) = 0;
+}
+
 static int wait_done(void) {
     if (wait_kind == W_ACTOR) {
         int a = wait_actor;
@@ -605,6 +686,8 @@ static s32 run(s32 pos) {
             kind = W_ACTOR; wait_actor = (int)lo;
             if (flags_of[i] & 1) {                       /* an entrance: the game's own (seq 0x2B), 60 frames here */
                 printf("ENT %d %u %u\n", frame_no, lo, MEM(u8, CAST_BELTS + lo));   /* (start_scene_entrance reads it) */
+                printf("ENTI %d %d\n", frame_no, i);
+                entrance_start((int)lo);                 /* (M4.6) */
                 I32(WALK_STATE, lo) = -1;
                 MEM(s32, FE_SEQ) = 0x2B;
                 waits = 1; kind = W_FRAMES; wt = 60;
@@ -697,6 +780,8 @@ static void play(s32 start) {
     for (frame_no = 0; frame_no < 40000; frame_no++) {
         nmu_on_overlay_frame();
         if (!marks_stock()) printf("LEAK marks still changed at a frame's start\n");
+        if (MEM(s32, TITLE_LINE) != -1 || (ent_on && !carriers_same()))   /* (M4.6) */
+            printf("BAD title or carriers still lent at a frame's start (%d)\n", MEM(s32, TITLE_LINE));
         if (order == 1) update_wrestlers();
         MEM(s16, SCRIPT_POS) = (s16)pos;
         u32 before = MEM(u32, SHOT);
@@ -727,7 +812,9 @@ static void play(s32 start) {
                    (l[1] - e[1]) / 500.0f, (l[2] - e[2]) / 500.0f);
         int go = first || wait_done();
         if (first) { MEM(s32, FE_SEQ) = 0x2A; first = 0; }
+        entrance_step();                                 /* (M4.6) the entrance's step after the stage hook */
         if (go) {
+            if (MEM(s32, FE_SEQ) == 0x2B) entrance_end();
             MEM(s32, FE_SEQ) = 0x2A;                     /* (after an entrance: back to the commands) */
             printf("RUN %d %d\n", frame_no, pos);
             pos = run(pos);
@@ -737,6 +824,7 @@ static void play(s32 start) {
         if (order == 0) update_wrestlers();
         scene_loader();
         draw_wrestlers();
+        caption_draw();                                  /* (M4.6) the frame's drawing, the caption last */
         sentinels_check("a frame");
         for (int a = 0; a < 4; a++)
             if (((MEM(u16, ONSCREEN) >> a) & 1) && I32(WALK_STATE, a) > 0)
@@ -770,6 +858,10 @@ static void play(s32 start) {
     }
     if (!marks_stock()) printf("LEAK marks still changed after the scene\n");
     for (int a = 0; a < 4; a++) printf("CBEND %d %u\n", a, MEM(u8, CAST_BELTS + (u32)a));
+    entrance_end();
+    printf("TEND %d %d %d %d %d\n", MEM(s32, TITLE_LINE), MEM(s8, CARRIER_TTL), MEM(s8, CARRIER_TTL + 1u),
+           MEM(s8, CARRIER_TTL + 2u), MEM(s8, CARRIER_TTL + 3u));
+    for (u32 i = 0; i < 4; i++) MEM(s8, CARRIER_TTL + i) = -1;   /* (the next scene's set-up: none) */
     for (int a = 0; a < N_ACTORS; a++) seen_anim[a] = anims[a];   /* (the reset after the scene: no OV line) */
 }
 
@@ -784,6 +876,8 @@ int main(int argc, char** argv) {
     MEM(u32, HEAP_FREE_LIST) = SIM_FREE_BLOCK;           /* (M4.5) the heap: one free block, 1 MB */
     MEM(u32, SIM_FREE_BLOCK) = SIM_FREE_BLOCK; MEM(u32, SIM_FREE_BLOCK + 4u) = 0x10000u;
     MEM(s16, DRAW_COUNT) = 300; MEM(s16, DRAW_RECORDS) = 600;   /* (the scene's own four built)  */
+    MEM(s32, TITLE_LINE) = -1; MEM(s8, MENU_CTX) = 8;    /* (M4.6) Story Mode, no title on the line, no carriers */
+    for (u32 i = 0; i < 4; i++) MEM(s8, CARRIER_TTL + i) = -1;
     MEM(s32, HANDS_LOADED) = 1;                          /* (M4.5R2) the hand meshes loaded, the four files (the dump's) */
     for (u32 i = 0; i < 4; i++) MEM(u16, HAND_FILES + 2u * i) = 0x2955;
     char kind[4];

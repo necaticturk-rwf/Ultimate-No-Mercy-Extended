@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""package.py: the Windows download for NMU Directing, milestone 4.5 revision 3.
+"""package.py: the Windows download for NMU Directing, milestone 4.6.
 
     python3 nmu-lab/directing/tools/package.py --nrm build/nmu_directing.nrm --rollback M4R2.nrm --out dist [--validation FILE ...]
 
-Writes dist/NMU-Directing-M4.5R3.zip: one folder with the four .bat files, READ ME.txt, the command reference,
+Writes dist/NMU-Directing-M4.6.zip: one folder with the four .bat files, READ ME.txt, the command reference,
 the root cause report and files/ (the add-on, the M4R2 add-on for the rollback, the test stories, the .bat helper, the
 validation logs). Text files get Windows line ends. No game files.
 """
@@ -11,10 +11,10 @@ import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.dirname(HERE)
-TOP = "NMU-Directing-M4.5R3"
+TOP = "NMU-Directing-M4.6"
 STORIES = ("nmu_m1_directing_demo.json", "nmu_m4_crowd_test.json", "nmu_m45r1_t1_four_native.json",
            "nmu_m45r1_t2_extra_check.json", "nmu_m45r1_t3_extra_hidden.json", "nmu_m45r1_t4_one_plus_extra.json",
-           "nmu_m45r1_t5_five_static.json", "nmu_m45_dx_ambush_dynamic.json")
+           "nmu_m45r1_t5_five_static.json", "nmu_m45_dx_ambush_dynamic.json", "nmu_m46_title_captions.json")
 
 
 def crlf(data):

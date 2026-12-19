@@ -1,4 +1,4 @@
-/* NMU Directing 0.6.3 (milestone 4.5 revision 3): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
+/* NMU Directing 0.7.0 (milestone 4.6): an add-on mod for Ultimate No Mercy 0.87.0 Story Mode.
  *
  * Story JSON stays the game's own format. A directing block is a short run of "raw" steps written right after an
  * ordinary step, and that ordinary step is its fallback:
@@ -37,6 +37,11 @@
  *                                             start together, the receiver where the pair's files put him
  *     BELT   7E000E00  wrestler  belt        (milestone 4) the game's own carried belt 0-8 on him; -1 none
  *                                             (M4 revision 2: also in the game's own entrance of his that follows)
+ *     BELT   7E000E00  wrestler  belt  title  (milestone 4.6) the same, and the name caption of his own entrance in
+ *                                             this scene shows the game's title line over his name: title 0-6 (0 World
+ *                                             Heavyweight, 1 Tag Team, 2 Intercontinental, 3 European, 4 Hardcore,
+ *                                             5 Light Heavyweight, 6 Women's: texts 0xF11B-0xF121); -1 none again.
+ *                                             Without the third value his caption is the game's own as before.
  *     EXTRA  7E000F00  wrestler  superstar  costume  x  y  z  facing   (milestone 4.5) wrestler 4-7, a fifth to eighth
  *                                             on screen that no scene step names: Superstar ID 1-4095 (the roster's
  *                                             number) in costume 0-3 at (x, y, z), facing in degrees (or 1000-1007:
@@ -220,6 +225,7 @@ static int block_at(s32 i, Block* b) {
     }
     for (int k = 0; k < n; k++)
         if (!value_of(word(i + 1 + k), &b->v[k])) return 0;
+    if (kind == B_BELT && value_of(word(i + 1 + n), &b->v[n])) n++;   /* (M4.6) BELT's title, when it is there */
     b->kind = kind;
     b->n = n;
     return 1;
@@ -1146,6 +1152,12 @@ static void belts_put_back(void) {
     belt_kept_mask = 0;
 }
 
+/* (M4.6) The title line each scene wrestler's own entrance caption shows (BELT's third value): -1 none, else 0-6 */
+#define N_TITLES 7
+static s8 title_of[4] = { -1, -1, -1, -1 };
+static int title_noted;                                 /* the wrestlers whose caption showed it (a log line each) */
+static void titles_reset(void) { for (int a = 0; a < 4; a++) title_of[a] = -1; title_noted = 0; }
+
 /* BELT: wrestler a carries belt b (0-8; -1 none): the game's own carried belt (set_belt_carrier's bits, lifted.cpp:138505
  * -138513; set_belt_model ties it to his bone, lifted.cpp:177734). The bits stay for the scene (update_story_scene_actor
  * shows them whenever his model is built); the model call shows it now. (M4 revision 2) The cast's belt byte: the game's
@@ -1214,7 +1226,11 @@ static void play_music(s32 pos) {
         if (b.kind == B_CROWD) { crowd(b.v[0], b.v[1], b.v[2]); continue; }
         if (b.kind == B_ANIM) { anim(b.v[0], b.v[1], b.v[2], b.v[3]); continue; }
         if (b.kind == B_MOVE) { move_pair(b.v[0], b.v[1], b.v[2], b.v[3], b.v[4]); continue; }
-        if (b.kind == B_BELT) { belt(b.v[0], b.v[1]); continue; }
+        if (b.kind == B_BELT) {
+            belt(b.v[0], b.v[1]);
+            if (b.n == 3 && b.v[0] >= 0 && b.v[0] <= 3 && b.v[2] >= -1 && b.v[2] < N_TITLES) title_of[b.v[0]] = (s8)b.v[2];
+            continue;
+        }
         if (b.kind == B_MIX) { mix(b.v[0], b.v[1]); continue; }
         if (b.kind == B_EXTRA) { extra_set(&b); continue; }          /* (M4.5) */
         if (b.kind == B_XWALK) { extra_walk(&b); continue; }
@@ -1360,7 +1376,8 @@ enum { CP_ACTIVE = 1, CP_SCENE = 2, CP_SETTLED = 3, CP_RESOURCES = 4, CP_DIAG = 
        CP_NO_STREAM = 16, CP_NEVER_SETTLED = 17, CP_CANCELLED = 18, CP_ABORTED = 19,
        CP_STREAM = 20, CP_SLOT = 22, CP_LOOKS = 24, CP_MOVES = 26, CP_TEX0 = 28, CP_TEX1 = 30, CP_HELD = 32,
        CP_POSE = 33, CP_DRAWN = 35, CP_HIDDEN = 50, CP_FREE = 52, CP_REBUILT = 54,
-       CP_HANDS = 36, CP_HAND_PTRS = 38, CP_NO_HANDS = 39, CP_HANDS_FREE = 56 };   /* (revision 2) */
+       CP_HANDS = 36, CP_HAND_PTRS = 38, CP_NO_HANDS = 39, CP_HANDS_FREE = 56,      /* (revision 2) */
+       CP_TITLE = 60 };                                                              /* (milestone 4.6) */
 
 enum { X_NONE = 0, X_QUEUED = 1, X_BUILDING = 2, X_HELD = 3, X_LIVE = 4, X_HIDDEN = 5 };
 typedef struct { int on, leg, n, phase, run; s32 p[3 * MAX_POINTS], face; } XWalk;
@@ -1856,14 +1873,88 @@ static void extras_lifecycle(s32 seq) {
     }
 }
 
+/* ---- Championship captions (milestone 4.6) ---------------------------------------------------------------------
+ * The game's entrance caption (draw_entrance_caption_texts, lifted.cpp:118904) draws a line over the name only in a
+ * title match (title_on_the_line >= 0): the text 0x801254F0[carried_belt] -- in Story Mode (menu context 8) the entrant's
+ * entry in the belt carriers (carried_belt, lifted.cpp:118855); otherwise his nickname. A story scene has no title on the
+ * line (-1), so the caption shows only the name and the nickname. For a wrestler BELT gave a title, while his caption
+ * is up in his own entrance (front_end_sequence 0x2B, entrant_word & 0xFF: its timer), this hook -- the last game code
+ * before the frame's entrance step (play_scene_script case 43) -- lends the title to title_on_the_line and, when the
+ * carriers would not give it, to the first carrier entry; the next frame's first hook (run_scene_overlay_frame, before
+ * anything else of the game runs) puts both back. In between run only the entrance step, the rest of the frame and its
+ * drawing; of the code that reads the title (lifted.cpp: carried_belt, reset_entrance_sequence, set_entrant_belt_flags,
+ * set_actor_belt and the match / menu code) only carried_belt runs there: the entrance can end only once its white-out
+ * is done (save_screen_kind | 1, lifted.cpp:130634-130640: step_fade_toward(0xFF, 0x10)), and the lending stops before
+ * that (the next scene command, perhaps another entrance and its reset_entrance_sequence, runs in that frame). Nothing
+ * is written to the save, the titles' records or the match. */
+#define TITLE_LINE   0x8055072Cu  /* s32 title_on_the_line: the title at stake, -1 none (set_up_story_match) */
+#define MENU_CTX     0x800A9578u  /* s8 menu_context: 8 Story */
+#define ENTRANT_WORD 0x80106260u  /* s32 entrant_word: >> 8 the caption's entrant slot, & 0xFF its timer */
+#define SAVE_KIND    0x800A10D4u  /* s32 save_screen_kind: the entrance step's end (odd: over) */
+#define SLOT_MEN     0x8053BCA0u  /* s32 match_slot_superstars x 4 (start_scene_entrance: the cast word & 0xFFF) */
+#define SLOT_LOOKS   0x8054B840u  /* s32 match_slot_costumes x 4 (the cast word >> 12 & 3) */
+#define CARRIER_MEN  0x800A9984u  /* s16 belt_carrier_superstars x 4 (set_belt_carrier) */
+#define CARRIER_LOOK 0x80097EB8u  /* u8 belt_carrier_costumes x 4 */
+#define CARRIER_TTL  0x80091CB5u  /* s8 belt_carrier_titles x 4 */
+#define WHITE_NEAR   0xDF         /* screen_fade from here: the white-out may end the entrance this frame or the next */
+static int title_lent;                                  /* 1: title_on_the_line lent; 2: also carrier entry 0 */
+static s32 lent_line;
+static s16 lent_man;
+static u8 lent_look;
+static s8 lent_ttl;
+
+static void title_put_back(void) {
+    if (!title_lent) return;
+    if (title_lent & 2) {
+        MEM(s16, CARRIER_MEN) = lent_man; MEM(u8, CARRIER_LOOK) = lent_look; MEM(s8, CARRIER_TTL) = lent_ttl;
+    }
+    MEM(s32, TITLE_LINE) = lent_line;
+    title_lent = 0;
+}
+
+/* What carried_belt gives (id, look) in Story Mode now: his carrier entry's title, or -1 */
+static s32 carrier_title(s32 id, s32 look) {
+    for (u32 i = 0; i < 4; i++) {
+        s32 t = MEM(s8, CARRIER_TTL + i);
+        if (t >= 0 && MEM(u16, CARRIER_MEN + 2u * i) == (u16)id && MEM(u8, CARRIER_LOOK + i) == (u8)look) return t;
+    }
+    return -1;
+}
+
+static void title_lend(void) {
+    s32 ew = MEM(s32, ENTRANT_WORD), kind = MEM(s32, SAVE_KIND);
+    if (!(ew & 0xFF) || MEM(s8, MENU_CTX) != 8 || (kind & 1) || (kind != 0 && MEM(s32, SCREEN_FADE) >= WHITE_NEAR)) return;
+    s32 slot = ew >> 8;
+    if (slot < 0 || slot > 3) return;
+    s32 id = MEM(s32, SLOT_MEN + 4u * (u32)slot), look = MEM(s32, SLOT_LOOKS + 4u * (u32)slot);
+    if (look < 0 || look > 3) return;
+    for (int a = 0; a < 4; a++) {
+        u16 c = MEM(u16, CAST + 2u * (u32)a);
+        s32 t = title_of[a];
+        if (t < 0 || (s32)(c & 0xFFFu) != id || (s32)((c >> 12) & 3u) != look) continue;
+        lent_line = MEM(s32, TITLE_LINE);
+        MEM(s32, TITLE_LINE) = t;
+        title_lent = 1;
+        if (carrier_title(id, look) != t) {
+            lent_man = MEM(s16, CARRIER_MEN); lent_look = MEM(u8, CARRIER_LOOK); lent_ttl = MEM(s8, CARRIER_TTL);
+            MEM(s16, CARRIER_MEN) = (s16)id; MEM(u8, CARRIER_LOOK) = (u8)look; MEM(s8, CARRIER_TTL) = (s8)t;
+            title_lent = 3;
+        }
+        if (!(title_noted & (1 << a))) { title_noted |= 1 << a; note(CP_TITLE, a); }
+        return;
+    }
+}
+
 RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
     restore_marks();
+    title_put_back();                                   /* (M4.6) before anything else of the frame */
     s32 seq = MEM(s32, FE_SEQ);
     if ((seq == 0x2E || seq == 0x29) && (own_theme || theme_next >= 0))
         stop_player(seq == 0x2E ? 30 : 0);      /* the scene fades out, or a new one: a theme this add-on started stops */
     if (seq == 0x2E || seq == 0x29) sound_reset();
     if (seq != 0x2E && (seq < 0x29 || seq > 0x2B)) anims_reset();   /* (M4 revision 2) no story scene: nothing held */
     extras_lifecycle(seq);                                           /* (M4.5) */
+    if (seq < 0x29 || seq > 0x2E) titles_reset();                    /* (M4.6) no story scene: no titles */
 }
 
 /* update_scene_view, once a frame in a story scene, before frame_scene_shot and before the frame's wait_scene_command
@@ -1871,23 +1962,26 @@ RECOMP_HOOK("func_80106AB0") void nmu_on_overlay_frame(void) {
 RECOMP_HOOK("func_8010DD38") void nmu_on_scene_stage(s32 a0) {
     (void)a0;
     restore_marks();
+    title_put_back();
     s32 seq = MEM(s32, FE_SEQ), was = stage_seq;
     stage_seq = seq;
     if (seq == 0x2E) {                                   /* (M4 revision 2) the scene's fade-out: a held animation */
         keep_anims();                                    /* stays to the end; the cast's belt bytes go back */
         belts_put_back();
+        titles_reset();                                  /* (M4.6) */
         tick_extras(0);                                  /* (M4.5: the extra ones still drawn till they go) */
         return;
     }
     if (seq < 0x29 || seq > 0x2B) return;
     if (MEM(s16, SKIPPED) != 0) { tick_extras(0); return; }
+    if (seq == 0x2B) title_lend();                       /* (M4.6) a caption up in an entrance: its title */
     if (seq == 0x29) {                                   /* a scene's set-up: nothing under way from the last one */
         move.kind = 0;
         for (int a = 0; a < 4; a++) walkers[a].cmd = -1;
         music_seen = -1;
         anims_reset();
         belt_kept_mask = 0;                              /* (the set-up writes the new cast's belt bytes) */
-        if (was != 0x29) extras_new_scene();             /* (M4.5 revision 1) */
+        if (was != 0x29) { extras_new_scene(); titles_reset(); }   /* (M4.5 revision 1; M4.6) */
     }
     tick_crowd();
     keep_mix();

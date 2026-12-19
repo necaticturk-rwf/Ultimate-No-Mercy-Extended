@@ -8,14 +8,15 @@ rem                                          folder; deletes the on-hold M4.5 de
 rem   call nmu_directing_tool.cmd remove all  deletes them again (and the copy the game made in its mods folder)
 rem   call nmu_directing_tool.cmd remove addon  deletes the add-on only: the stories stay and play their fallback
 rem   call nmu_directing_tool.cmd rollback    puts back the M4R2 add-on (files\rollback_m4r2\nmu_directing.nrm, the
-rem                                          approved 0.5.0 file) and deletes tests 1-5, the DX demo and the M4.5 demos; the M4R2
+rem                                          approved 0.5.0 file) and deletes tests 1-5, the DX demo, the M4.6 test and the M4.5 demos; the M4R2
 rem                                          demo and the crowd test stay
 rem
 rem Safety rules:
 rem   * Writes or deletes only nmu_directing.nrm (in the game's assets\mods folder and in the game's own mods folders)
 rem     and nmu_m1_directing_demo.json / nmu_m4_crowd_test.json / nmu_m45r1_t1_four_native.json /
 rem     nmu_m45r1_t2_extra_check.json / nmu_m45r1_t3_extra_hidden.json / nmu_m45r1_t4_one_plus_extra.json /
-rem     nmu_m45r1_t5_five_static.json / nmu_m45_dx_ambush_dynamic.json / nmu_m45_a_visibility.json / nmu_m45_b_directing.json /
+rem     nmu_m45r1_t5_five_static.json / nmu_m45_dx_ambush_dynamic.json / nmu_m46_title_captions.json /
+rem     nmu_m45_a_visibility.json / nmu_m45_b_directing.json /
 rem     nmu_m45_c_dx_ambush.json (in the game's stories folder).
 rem   * A story file of those names that is not this package's (it lacks the text "NMU Directing M", which every demo of this package has) is never replaced
 rem     or deleted.
@@ -36,6 +37,7 @@ set "NMU_T3=nmu_m45r1_t3_extra_hidden.json"
 set "NMU_T4=nmu_m45r1_t4_one_plus_extra.json"
 set "NMU_T5=nmu_m45r1_t5_five_static.json"
 set "NMU_T6=nmu_m45_dx_ambush_dynamic.json"
+set "NMU_T7=nmu_m46_title_captions.json"
 if "%~1"=="" exit /b 2
 goto :cmd_%~1
 
@@ -79,6 +81,7 @@ call :put_story "%NMU_T3%" || exit /b 1
 call :put_story "%NMU_T4%" || exit /b 1
 call :put_story "%NMU_T5%" || exit /b 1
 call :put_story "%NMU_T6%" || exit /b 1
+call :put_story "%NMU_T7%" || exit /b 1
 set /a NMU_GONE=0
 call :drop_story "%NMU_M45A%"
 call :drop_story "%NMU_M45B%"
@@ -87,7 +90,8 @@ echo  Game folder: "%NMUGAME%"
 echo  Add-on:      assets\mods\%NMU_NRM%  (the game copies it into its mods folder when it starts)
 echo  Stories:     stories\%NMU_DEMO%, stories\%NMU_TEST%,
 echo               stories\%NMU_T1%, stories\%NMU_T2%, stories\%NMU_T3%,
-echo               stories\%NMU_T4%, stories\%NMU_T5%, stories\%NMU_T6%
+echo               stories\%NMU_T4%, stories\%NMU_T5%, stories\%NMU_T6%,
+echo               stories\%NMU_T7%
 echo  (The M4.5 demos A, B and C are on hold: not installed, removed if they were there.)
 exit /b 0
 
@@ -108,6 +112,7 @@ call :drop_story "%NMU_T3%"
 call :drop_story "%NMU_T4%"
 call :drop_story "%NMU_T5%"
 call :drop_story "%NMU_T6%"
+call :drop_story "%NMU_T7%"
 call :drop_story "%NMU_M45A%"
 call :drop_story "%NMU_M45B%"
 call :drop_story "%NMU_M45C%"
@@ -146,6 +151,7 @@ call :drop_story "%NMU_T3%"
 call :drop_story "%NMU_T4%"
 call :drop_story "%NMU_T5%"
 call :drop_story "%NMU_T6%"
+call :drop_story "%NMU_T7%"
 call :drop_story "%NMU_M45A%"
 call :drop_story "%NMU_M45B%"
 call :drop_story "%NMU_M45C%"
