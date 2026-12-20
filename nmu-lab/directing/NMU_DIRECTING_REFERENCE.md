@@ -45,8 +45,8 @@ oyun içi diyaloglar özgün dillerinde bırakıldı.
 | **M4.6 (bütün milestone)** | **TAMAMLANDI / ONAYLANDI** (2026-12-19): eklenti 0.7.0 (ön sürüm `nmu-directing-m4-6`, `22a8dfe`) + R1 demosu (`b35e949`) |
 | **Segment kapanışı kamera standardı (§4.2)** | Kalıcı kural; **M4.6 R1 testinde oyunda doğrulandı** (yolun başındaki güreşçi, tek sabit CAM, 60 kare) |
 | 6–8 güreşçi | **Oyunda hiç denenmedi**; hedef değil |
-| **M5.1 — Native Backstage Production (JSON-only, eklenti 0.7.0 aynen; §2.10):** beş backstage mekânı (hall, locker room, boiler room, bar, parking lot) için mark/çekim verisi, beş demo T1–T5, `NMU_BACKSTAGE_LOCATION_LIBRARY.md` | **YALNIZ STATİK (2026-12-19): `check.py` 293 OK / 0 FAIL. Oyunda HİÇBİR ŞEY görülmedi; hiçbir backstage satırı VERIFIED değil.** NMU'nun oyun testi bekleniyor. M5.1, NMU oyunda onaylamadan tamamlanmış sayılmaz |
-| **M5.1 R1 — backstage sesi (yalnız JSON; eklenti 0.7.0 aynen)** | R0 testi (2026-12-19, kullanıcı + 5 kayıt): görsel sorun yok. **Videodan ölçüldü:** T2, T4, T5 dijital sessizdi (48 / 38 / 41 sn); T3'te `CROWD 0` düzey 14 sabit −63 dBFS (çalıyor, duyulmuyor); T5 Stunner sessiz. R1: uğultu düzeyleri 96–128, T1/T2 şarkı kısık, alçak mırıltı 73/74; **statik 293 OK; oyunda denenmedi.** Rapor: `M51_R1_AUDIO_REPORT.md`. Yeni `SOUND` komutu önerisi onay bekliyor |
+| **M5.1 — Native Backstage Production (JSON-only, eklenti 0.7.0 aynen; §2.10)** | **IN-GAME VERIFIED / APPROVED** (2026-12-20, kullanıcı: M5.1 R1 paketi oyunda test edildi, beş demonun görsel prodüksiyonu ve güncel ses düzenlemeleri kabul edildi). Kapsam: T1–T5'in kullandığı konumlar, çekimler, yürüyüşler, Stunner etkileşimi, ses ayarları. T6 (beş kişi backstage) ve 6–8 karakter **doğrulanmadı**. `NMU_BACKSTAGE_LOCATION_LIBRARY.md` v1.0 |
+| **M5.1 R1 — backstage sesi (yalnız JSON; eklenti 0.7.0 aynen)** | **IN-GAME VERIFIED / APPROVED** (2026-12-20). R0 kayıt ölçümü (2026-12-19): T2/T4/T5 dijital sessiz, T3 `CROWD 0` düzey 14 = −63 dBFS (döngü çalışıyor, düzey düşük). R1 ayarları (uğultu 96–128, T1/T2 kısık şarkı, tepki 73/74 mırıltıları) NMU tarafından onaylandı; dBFS R1 kaydından ölçülmedi. Sınırlamalar korunur: mekâna özel ambiyans ve darbe/yürüme sesi yok; döngü tavanı 128. `SOUND` komutu önerisi (onaysız, başlanmadı): `M51_R1_AUDIO_REPORT.md` §5 |
 | ANIM 1–60'ın sahne tablosundan çevrilmesi (0.6.0) | **Geri alındı** (0.6.1): onaylı M4R2 davranışı (0.5.0) aynen |
 | Seyirci tepkileri 69–88 (§2.6) | M4 seyirci testi kaydında ölçüldü (2026-12-18): 16 tepki ses verdi; 75, 83, 84 ve 88 sessiz. **Tür yalnız 79 için kesin** (kullanıcı: sürekli yuhalama); diğerleri ses analizinden tahmin |
 
@@ -1431,7 +1431,7 @@ bu kayıtta görüldü; kemer 2'nin gerçekten Intercontinental kemeri olduğunu
 - Durum: statik denetim geçti (`check.py`: kapanış standardı da). **Oyunda test edildi ve onaylandı (2026-12-19, kullanıcı:
   "testler başarılı"): Triple H ilk girişte, dört etiket doğru, kemersiz Holly, sabit kapanış çekimi, maç normal.**
 
-## 2.10 Backstage mekânları (M5.1; JSON-only, eklenti 0.7.0 aynen — OYUNDA DENENMEDİ)
+## 2.10 Backstage mekânları (M5.1; JSON-only, eklenti 0.7.0 aynen — IN-GAME VERIFIED / APPROVED, 2026-12-20)
 
 Eklenti mekâna bağlı değildir (mark tablosu, yürüyüş hedefi, menü kamerası; ring/stage denetimi yok: KAYNAK). Backstage'de
 M1–M4.6 komutları çalışır; bilinmeyen, duvarlara ve dekora göre nasıl göründükleridir. Ayrıntılı tablo ve kurallar:
@@ -1459,8 +1459,8 @@ T5 Boiler Room (Mankind, Raven; Stunner MOVE 4318/4319, 2171, alıcı bir daha a
 
 **Ses (R1):** uğultu döngüsü (`CROWD 0`) backstage'de çalışır; kanal sesi doğrusaldır (14 → −63 dBFS, 128 ≈ −44 dBFS tahmini); döngü tavanı 128 olduğundan mekâna özel ambiyans mevcut seslerle yapılamaz; sahnede yürüme/darbe sesi yoktur. Ölçümler, mekân kararları ve öneri: `M51_R1_AUDIO_REPORT.md`, kütüphane §12.
 
-**Oyunda sınanacaklar:** duvar/dekor çakışması, kamera dekor arkasında mı, native kapı kamerası, Vince'in başlangıç zemini (T1),
-backstage'de müzik/uğultu davranışı ve sahne sonrası sızma, `drink` animasyonu, FOLLOW ofseti (T4), Stunner düşüş alanı (T5).
+**Onaylandı (2026-12-20, R1):** T1–T5 görsel prodüksiyonu (konumlar, çekimler, yürüyüşler, Vince'in başlangıcı, native kapı, `drink`, FOLLOW, Stunner) ve R1 ses ayarları.
+**Hâlâ doğrulanmamış / yok:** T6 ve 6–8 karakter, kullanılmayan kapılar ve ORBIT, mekâna özel ambiyans ve darbe/yürüme sesi (`SOUND` önerisi, onay bekliyor).
 
 ## 3. Koordinat sistemi
 
@@ -1723,7 +1723,7 @@ sonraki balonun altında sürer. Hiç `{"wait"}` yok.
 
 ### 7.6 Tam demolar
 
-- **M5.1 backstage demoları (eklenti 0.7.0 aynen, canon dışı, bağımsız; OYUNDA DENENMEDİ):** `nmu_m51_t1_hallway.json`
+- **M5.1 backstage demoları (eklenti 0.7.0 aynen, canon dışı, bağımsız; IN-GAME VERIFIED / APPROVED, 2026-12-20, R1 sesiyle):** `nmu_m51_t1_hallway.json`
   ("NMU M51 T1 - HALLWAY"), `nmu_m51_t2_locker_room.json` (T2), `nmu_m51_t3_bar.json` (T3), `nmu_m51_t4_parking_lot.json` (T4),
   `nmu_m51_t5_boiler_room.json` (T5). `tools/gen_m51.py` üretir; §2.10, kütüphane §9 örnekler.
 - **M4.5 R1 tanı testleri** (R1'de yazıldı, R2'de değişmeden 0.6.2 ile oynanır; diyalogsuz, sabit geniş çekim; R1

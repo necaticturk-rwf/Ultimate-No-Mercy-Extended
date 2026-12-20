@@ -1,21 +1,26 @@
-# NMU Backstage Location Library (M5.1 taslağı)
+# NMU Backstage Location Library (M5.1 — IN-GAME VERIFIED / APPROVED kapsamıyla)
 
-**Sürüm:** taslak 1 · **Tarih:** 2026-12-19 · **Eklenti:** NMU Directing 0.7.0 (değişmedi) · **Ana belge:** `NMU_DIRECTING_REFERENCE.md` · **Uyumluluk analizi:** `M51_BACKSTAGE_COMPATIBILITY.md`
+**Sürüm:** 1.0 (M5.1 R1 onayı) · **Tarih:** 2026-12-20 · **Eklenti:** NMU Directing 0.7.0 (değişmedi) · **Ana belge:** `NMU_DIRECTING_REFERENCE.md` · **Uyumluluk analizi:** `M51_BACKSTAGE_COMPATIBILITY.md`
 
 Bu belge, oyunun beş kendi backstage mekânı için NMU Directing prodüksiyon referansıdır. Gelecekte Cutscene Production Studio sohbetinde bütün backstage segmentleri için üretim kaynağı olacaktır.
 
 ## 0. Doğrulama durumu — önce bunu oku
 
-**Bu belgedeki hiçbir satır VERIFIED değildir.** Oyunda henüz hiçbir backstage demosu denenmedi. `VERIFIED` ancak NMU testi oyunda onayladıktan sonra, bir sonraki sürümde yazılır.
+**M5.1 R1 paketi NMU tarafından oyunda test edildi ve onaylandı (2026-12-20):** "beş backstage demosunun görsel prodüksiyonu ve güncel ses düzenlemeleri kabul edildi."
+**VERIFIED yalnız o paketin gerçekten kullandığı şeyleri kapsar** (her mekânın demosunda oynanan konumlar, özel çekimler, yürüyüşler, animasyonlar, ses ayarları). Demolarda
+**kullanılmayan** her şey (aşağıda "kapsam dışı" olarak sayılır) önceki etiketiyle kalır. Beş karakterli backstage (T6) ve 6–8 karakter **doğrulanmış değildir**.
 
 | Etiket | Anlamı |
 |---|---|
-| **EVIDENCE / BELGE** | Oyunun belleğinden okunmuş veri: Snapshot 1 (`marks.csv`, `camera_moves.csv`, 2026-12-15) veya `LOCATION_REFERENCE.md`. Sayı doğru, ama **oyunda görsel sonucu görülmedi** (VERIFIED değil). |
+| **EVIDENCE / BELGE** | (VERIFIED olmayan satırlar için) Oyunun belleğinden okunmuş veri: Snapshot 1 (`marks.csv`, `camera_moves.csv`, 2026-12-15) veya `LOCATION_REFERENCE.md`. Sayı doğru, ama **oyunda görsel sonucu görülmedi** (VERIFIED değil). |
 | **ÇIKARIM / INFERRED** | EVIDENCE sayılarından hesaplanan: iki mark arası düz hat, 35 birimlik uzantı, numarası belgelerde adlandırılmamış çekim. |
 | **DOĞRULANMAMIŞ / UNVERIFIED** | Veri yok (ör. zeminin var olup olmadığı). |
 | **STATİK** | `check.py` hesap/simülasyon sonucu (add-on ↔ host test). |
 | **OYUN TESTİ GEREKİR** | Yalnız oyunda görülerek çözülebilir. |
-| **VERIFIED** | Oyunda NMU tarafından görülüp onaylandı. **Şu an hiçbiri.** |
+| **VERIFIED** | Oyunda NMU tarafından görülüp onaylandı (M5.1 R1, 2026-12-20): yalnız kullanılan konum/çekim/hareket/etkileşim/ses ayarları. Yeni ayar ya da kullanılmayan öğe VERIFIED sayılmaz |
+
+**Mekân bölümlerindeki "DOĞRULANMAMIŞ / OYUN TESTİ GEREKİR" ifadeleri** demoların kullandığı öğeler için onayla aşılmıştır (her mekânın "Doğrulama durumu" satırı); kullanılmayan öğeler için geçerli kalır. "Bilinen sınırlamalar" listeleri korunmuştur: onay, o sınırlamaların yeni demolarda da aşılacağı anlamına gelmez
+(yeni konum, çekim veya hareket yine bu belgenin B1–B17 kurallarıyla ve yeni testle doğrulanır).
 
 Koordinat kaynağı: Snapshot 1 mark tablosu (kullanıcı çıktısı, bu depoda yeniden dağıtılmadı) — beş mekânın 42 mark'ı ve 44 çekim gözü `data/backstage_geometry.json` dosyasına yalnız gereken kadarıyla alındı.
 
@@ -33,7 +38,7 @@ Koordinat kaynağı: Snapshot 1 mark tablosu (kullanıcı çıktısı, bu depoda
 | B8 | Kapanış: kadroda ikisinin de olduğu `camera` adımı + sabit CAM + ≥ 60 kare (demolarda 120); sonrasında kamera değiştiren adım yok; kadrosuz `place` yok | K1–K7, R58 |
 | B9 | Seyirci sesi zorunlu değil; mekâna uygun ses OYUN TESTİ GEREKİR | M5.1 kararı |
 | B10 | Aynı karede çalışan adımlar için R44d: kamera adımı → `5B010000` → POS (kesmede yer değiştirme) | R44d |
-| B11 | `CROWD 0` backstage'de çalışır (T3 kaydı: −63 dBFS sabit); `{"music":"on"}` T1'de çaldı (−18 dBFS). R1 düzeyleri DENENMEDİ | §12 |
+| B11 | `CROWD 0` backstage'de çalışır (T3 kaydı: −63 dBFS sabit); `{"music":"on"}` T1'de çaldı (−18 dBFS). R1 düzeyleri IN-GAME VERIFIED (kulakla onaylandı) | §12 |
 
 ## 2. Komut uyumluluğu (özet; ayrıntı: `M51_BACKSTAGE_COMPATIBILITY.md` §2)
 
@@ -69,8 +74,8 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 | Place ID / Stage ID | 1 / 20 (EVIDENCE: `LOCATION_REFERENCE.md`) |
 | JSON alias | `hall`, `hallway` |
 | Demo | T1 — menü adı "NMU M51 T1 - HALLWAY", dosya `stories/nmu_m51_t1_hallway.json`, kadro: Triple H, Vince McMahon |
-| Maksimum doğrulanmış karakter | **0 doğrulanmış.** Planlanan: 2 (T1). Native sahne sınırı 4. |
-| Doğrulama durumu | **OYUNDA GÖRÜLMEDİ.** Mark sayıları EVIDENCE; yerleşim/yürüyüş/kamera STATİK; kalan her şey OYUN TESTİ GEREKİR. VERIFIED: yok |
+| Maksimum doğrulanmış karakter | **2 (T1: Triple H, Vince McMahon)** — IN-GAME VERIFIED. |
+| Doğrulama durumu | **IN-GAME VERIFIED / APPROVED (2026-12-20, T1 R1):** T1'in konumları (Vince başlangıcı (0, 170) dahil), özel çekimleri (genel, yakın, iki kişilik, kapanış; göz noktaları: eski 106, 79 yeri, 81 yeri, 82 başı), native kapı 1 girişi (55→56, çekim 77), Vince'in 59→60 yürüyüşü, Triple H'nin kapı 2 hattında çıkışı, konuşma animasyonları ve R1 sesi (uğultu 128, şarkı MIX 28, tepki 74/73). Kullanılmayan öğeler (aşağıdaki tablolarda VERIFIED olarak işaretlenmeyenler) kapsam dışıdır. |
 
 **Koordinat sistemi.** Mark uzayı. Koridor ekseni z: kapı mark'ları z = −650…−50, uç mark'lar z = +360…+440; x yalnız −150…0 aralığında mark'larla biliniyor (EVIDENCE: Snapshot 1 `marks.csv`). x = 0 hattı birinci kapının hattı, x = −75 hattı ikinci kapının hattı. Yön 0° = +z, 180° = −z. Kamera x'i aynalı (kamera x = −mark x; K0, referans §3).
 
@@ -134,8 +139,8 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 | Place ID / Stage ID | 2 / 24 (EVIDENCE: `LOCATION_REFERENCE.md`) |
 | JSON alias | `locker room`, `dressing room` |
 | Demo | T2 — menü adı "NMU M51 T2 - LOCKER ROOM", dosya `stories/nmu_m51_t2_locker_room.json`, kadro: Triple H, X-Pac, Road Dogg, Mr. Ass |
-| Maksimum doğrulanmış karakter | **0 doğrulanmış.** Planlanan: 4 (T2). Beş kişi = T6 (ertelendi). |
-| Doğrulama durumu | **OYUNDA GÖRÜLMEDİ.** Mark sayıları EVIDENCE; yerleşim/yürüyüş/kamera STATİK; kalan her şey OYUN TESTİ GEREKİR. VERIFIED: yok |
+| Maksimum doğrulanmış karakter | **4 (T2: Triple H, X-Pac, Road Dogg, Mr. Ass)** — IN-GAME VERIFIED. Beş kişi (T6) doğrulanmadı. |
+| Doğrulama durumu | **IN-GAME VERIFIED / APPROVED (2026-12-20, T2 R1):** T2'nin dört karakterlik yerleşimi (47, 48 uzantısı, 46 uzantısı), mark 44→45 yürüyüşü (kesmede beliren Mr. Ass), konuşana özel çekimler (88-son, 91-son), grup geniş (94), iki kişilik (96 yeri), kapanış ve R1 sesi (uğultu 100, şarkı MIX 10). Kullanılmayan öğeler (aşağıdaki tablolarda VERIFIED olarak işaretlenmeyenler) kapsam dışıdır. |
 
 **Koordinat sistemi.** Mark uzayı. Oda x = 0…350, z = −180…+225 aralığında mark'larla biliniyor. Dikkat: 38 ve 45 aynı yerde (235, −90), 39 ve 47 aynı yerde (155, −180), 40 ve 48 aynı yerde (85, −180): spot çiftleri iki farklı `at` ile aynı noktaya çağrılır, **iki karakter aynı mark'a konmaz** (R14). Yön 0° = +z, 90° = +x.
 
@@ -199,8 +204,8 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 | Place ID / Stage ID | 4 / 21 (EVIDENCE: `LOCATION_REFERENCE.md`) |
 | JSON alias | `pool hall`, `sports lounge`, `bar` |
 | Demo | T3 — menü adı "NMU M51 T3 - BAR", dosya `stories/nmu_m51_t3_bar.json`, kadro: Bradshaw, Faarooq |
-| Maksimum doğrulanmış karakter | **0 doğrulanmış.** Planlanan: 2 (T3). |
-| Doğrulama durumu | **OYUNDA GÖRÜLMEDİ.** Mark sayıları EVIDENCE; yerleşim/yürüyüş/kamera STATİK; kalan her şey OYUN TESTİ GEREKİR. VERIFIED: yok |
+| Maksimum doğrulanmış karakter | **2 (T3: Bradshaw, Faarooq)** — IN-GAME VERIFIED. |
+| Doğrulama durumu | **IN-GAME VERIFIED / APPROVED (2026-12-20, T3 R1):** T3'ün konumları (51, 52), genel kayan çekim (97), yakın çekimler (99, 101, 103 yeri), 53→54 yürüyüşü, `drink` kapanışı ve R1 sesi (uğultu 112, tepki 74). Kullanılmayan öğeler (aşağıdaki tablolarda VERIFIED olarak işaretlenmeyenler) kapsam dışıdır. |
 
 **Koordinat sistemi.** Mark uzayı. Bar mark'ları x = −125…300, z = −40…+200 aralığında. Mark 52 ve 50 aynı nokta (50, 200), 51 (−30, 135) ve 53 (−20, 135) birbirine 10 birim. Yön 0° = +z, 90° = +x.
 
@@ -256,8 +261,8 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 | Place ID / Stage ID | 5 / 22 (EVIDENCE: `LOCATION_REFERENCE.md`) |
 | JSON alias | `parking lot`, `garage` |
 | Demo | T4 — menü adı "NMU M51 T4 - PARKING LOT", dosya `stories/nmu_m51_t4_parking_lot.json`, kadro: Steve Austin, The Rock |
-| Maksimum doğrulanmış karakter | **0 doğrulanmış.** Planlanan: 2 (T4). |
-| Doğrulama durumu | **OYUNDA GÖRÜLMEDİ.** Mark sayıları EVIDENCE; yerleşim/yürüyüş/kamera STATİK; kalan her şey OYUN TESTİ GEREKİR. VERIFIED: yok |
+| Maksimum doğrulanmış karakter | **2 (T4: Steve Austin, The Rock)** — IN-GAME VERIFIED. |
+| Doğrulama durumu | **IN-GAME VERIFIED / APPROVED (2026-12-20, T4 R1):** T4'ün konumları (67; mark 70 başlangıcı), genel çekim (108), FOLLOW kamerası, diyalog çekimleri, mark 70 yürüyüşü, kapı 3 çıkışı (74→75, çekim 113) ve kapanış (109 yeri), R1 sesi (uğultu 96). Kullanılmayan öğeler (aşağıdaki tablolarda VERIFIED olarak işaretlenmeyenler) kapsam dışıdır. |
 
 **Koordinat sistemi.** Mark uzayı. Otopark mark'ları x = −380…+500, z = −200…+250 aralığında (en geniş mekân). Kapı hatları x ekseni boyunca: 70→71 (−300 → 0), 72→73 (−380 → −80), 74→75 (0 → −300). Yön 0° = +z, 90° = +x.
 
@@ -318,8 +323,8 @@ Not: `place` adımı için `"place": "<alias>"`; `hall`, `locker room`, `boiler 
 | Place ID / Stage ID | 3 / 23 (EVIDENCE: `LOCATION_REFERENCE.md`) |
 | JSON alias | `boiler room` |
 | Demo | T5 — menü adı "NMU M51 T5 - BOILER ROOM", dosya `stories/nmu_m51_t5_boiler_room.json`, kadro: Mankind, Raven |
-| Maksimum doğrulanmış karakter | **0 doğrulanmış.** Planlanan: 2 (T5). |
-| Doğrulama durumu | **OYUNDA GÖRÜLMEDİ.** Mark sayıları EVIDENCE; yerleşim/yürüyüş/kamera STATİK; kalan her şey OYUN TESTİ GEREKİR. VERIFIED: yok |
+| Maksimum doğrulanmış karakter | **2 (T5: Mankind, Raven)** — IN-GAME VERIFIED (fiziksel etkileşim dahil). |
+| Doğrulama durumu | **IN-GAME VERIFIED / APPROVED (2026-12-20, T5 R1):** T5'in konumları (76, 77), genel kayan çekim (120→118), diyalog çekimleri, kontrollü yaklaşma, Stunner (MOVE 4318/4319), düşen karakterin yerde kalması, ANIM 2171, sabit kapanış ve R1 sesi (uğultu 128). Kullanılmayan öğeler (aşağıdaki tablolarda VERIFIED olarak işaretlenmeyenler) kapsam dışıdır. |
 
 **Koordinat sistemi.** Mark uzayı. Oda küçük: mark'lar x = −150…−50, z = −75…+35 aralığında. Yön 0° = +z, 90° = +x.
 
@@ -418,27 +423,31 @@ Tam dosyalar: `nmu-lab/directing/stories/nmu_m51_t1_hallway.json` … `t5_boiler
 
 | Mekân | Demo | Statik denetim (`check.py`) | Oyun içi |
 |---|---|---|---|
-| Hallway | T1 | geçti (iki derleyici aynı bayt, eklenti modeli = C host testi, ≥ 100 uzaklık, balon, kapanış, kamera bölgesi) | **TEST EDİLMEDİ** |
-| Locker Room | T2 | geçti | **TEST EDİLMEDİ** |
-| Bar | T3 | geçti | **TEST EDİLMEDİ** |
-| Parking Lot | T4 | geçti | **TEST EDİLMEDİ** |
-| Boiler Room | T5 | geçti | **TEST EDİLMEDİ** |
+| Hallway | T1 | geçti | **IN-GAME VERIFIED / APPROVED** (M5.1 R1, 2026-12-20) |
+| Locker Room | T2 | geçti | **IN-GAME VERIFIED / APPROVED** (dört karakter) |
+| Bar | T3 | geçti | **IN-GAME VERIFIED / APPROVED** |
+| Parking Lot | T4 | geçti | **IN-GAME VERIFIED / APPROVED** |
+| Boiler Room | T5 | geçti | **IN-GAME VERIFIED / APPROVED** (Stunner dahil) |
+| Beş karakterli backstage (T6) | yok | — | **DOĞRULANMADI** (başlanmadı) |
+| 6–8 karakter | yok | — | **DOĞRULANMADI** (hedef değil) |
 
-M5.1 NMU oyunda onaylamadan tamamlanmış sayılmaz. Onaydan sonra bu belgede yalnız NMU'nun onayladığı satırlar VERIFIED yapılır, gerisi etiketiyle kalır.
+M5.1 **R1 paketi** (beş JSON, eklenti 0.7.0) NMU tarafından oyunda onaylandı: görsel prodüksiyon ve R1 ses düzenlemesi. Onay yalnız o JSON'ların kullandıklarını kapsar;
+JSON'lara ve eklentiye bu onaydan sonra dokunulmadı.
 
-## 11. Bilinen açık sorular (T1–T5 testleriyle yanıtlanacak)
+**Kapsam dışı kalanlar (VERIFIED değil, önceki etiketleriyle):** demolarda kullanılmayan mark'lar ve çekim numaraları; ORBIT; hall kapı 2 (57→58) ve native kapı çıkışı; parking lot kapı 1–2 native girişi (T4 mark'lı yürüyüş kullandı) ve 72→73 hattı;
+locker room ve bar'ın kullanılmayan yürüyüş hatları; backstage'de başka fiziksel hareketler (yalnız Stunner çifti onaylı); `MIX` ile başka ses düzeyleri.
 
-1. Vince (0, 170) koridorda zemin mi? Native kapı kamerası (77) kapıdan giren Triple H'yi nasıl kadrajlıyor?
-2. Locker Room: dört karakter bank/dolapla çakışıyor mu; Mr. Ass kesmede (0, 225)'te belirince görünüyor mu?
-3. Bar: `CROWD 0` düzey 14 backstage'de çalar mı, sahne sonrası sürer mi; `drink` animasyonu görünür mü; masa/taburelerle çakışma var mı?
-4. Parking Lot: FOLLOW ofseti araç/duvara giriyor mu; kapı 3 çıkışı (74 → 75) çalışıyor mu?
-5. Boiler Room: Stunner düşüşü dekora giriyor mu; Raven yerde kalıyor mu; sabit kamera 120 yeterli mi?
-6. Hangi mekânda kamera duvar/dekor arkasına geçiyor?
+## 11. Açık sorular (R1 sonrası)
+
+T1–T5 R1 testinde NMU belirgin sorun bildirmedi; R0'daki görsel sorular (zemin, çakışma, kamera, kapanış, yeni sesler) onayla kapandı. Kalanlar yeni geliştirme gerektirir ve kapsam dışıdır:
+1. Mekâna özel ambiyans (makine, rüzgâr, araç, bar) ve darbe/yürüyüş/düşme sesleri mevcut komutlarla yapılamıyor: **`SOUND` komutu önerisi** (§12.4).
+2. Beş karakter backstage'de (T6): hangi mekânda, hangi yerleşimle? Doğrulanmadı.
+3. Kullanılmayan kapılar, ORBIT ve başka fiziksel hareketler backstage'de denenmedi.
 
 ## 12. Mekân bazlı ses prodüksiyon standartları (M5.1 R1)
 
 Ayrıntılı analiz: `M51_R1_AUDIO_REPORT.md`. Doğrulama sınıfları bu bölümde ayrı tutulur:
-**KULLANICI TESTİ** (NMU oynadı), **VİDEODAN ÖLÇÜLDÜ** (ekran kaydı, dBFS), **KAYNAK** (kod), **DENENMEDİ** (R1 yeni ayar; kimse duymadı). Hiçbiri VERIFIED değil.
+**IN-GAME VERIFIED** (NMU oynadı ve onayladı: M5.1 R1, 2026-12-20), **VİDEODAN ÖLÇÜLDÜ** (R0 ekran kaydı, dBFS), **KAYNAK** (kod), **TAHMİN** (hesap). R1 ayarları onaylandı; dBFS değerleri R1 kaydından **ölçülmedi** (tahmin olarak kalır).
 
 ### 12.1 Ortak bulgular
 
@@ -446,24 +455,24 @@ Ayrıntılı analiz: `M51_R1_AUDIO_REPORT.md`. Doğrulama sınıfları bu bölü
 |---|---|
 | Sahne kendiliğinden hiçbir ses başlatmaz: T2, T4, T5 kayıtlarında 38–48 sn **dijital sessizlik** | VİDEODAN ÖLÇÜLDÜ (R0 kayıtları) |
 | `CROWD 0` backstage'de uğultu döngüsünü başlatır (bar: sabit, 500–2000 Hz ağırlıklı) | VİDEODAN ÖLÇÜLDÜ |
-| Düzey 14 → −63 dBFS (duyulmaz, kullanıcı: "çok sessiz"). Düzey doğrusal; 128 ≈ −44 dBFS | −63: VİDEODAN ÖLÇÜLDÜ · diğer düzeyler: KAYNAK + TAHMİN, DENENMEDİ |
+| Düzey 14 → −63 dBFS (duyulmaz, kullanıcı: "çok sessiz"). Düzey doğrusal; 128 ≈ −44 dBFS | −63: VİDEODAN ÖLÇÜLDÜ · diğer düzeyler: dBFS KAYNAK + TAHMİN; R1 ayarları IN-GAME VERIFIED (kulakla onaylandı) |
 | Döngü her mekânda aynı örnek; tavan 128. Mekâna özel ortam (makine, rüzgâr, araç) sesi yok | KAYNAK + VİDEODAN ÖLÇÜLDÜ |
 | Stunner/düşüş/yürüme sesleri sahnede çalmıyor (T5 sessiz) | VİDEODAN ÖLÇÜLDÜ |
 | Oyunun kendi ambiyans düzeyi: alan < 20 → 128, = 20 → 112, > 20 → 80 | KAYNAK |
 | Backstage şarkısı (`music on`): ≈ −18 dBFS, bas ağırlıklı, `music off` ≈ 2 sn'de kısar | VİDEODAN ÖLÇÜLDÜ (T1) |
-| Tepki 73/74 alçak "mırıltı": tür kulakla doğrulanmadı | DENENMEDİ (§2.6 tahmin) |
+| Tepki 73/74 alçak mırıltı olarak T1/T3'te (düzey 26–36) kullanıldı | IN-GAME VERIFIED (kabul edildi; türün kendisi ayrıca sınıflandırılmadı) |
 
 Ses standartları (B12–B17): **B12** `{"wait"}` yok. **B13** yüksek seyirci tepkileri (71, 79, 81, 85–87, 82…) backstage'de kullanılmaz. **B14** ortam her sahnede ilk adımlarda `CROWD 0 <düzey> 0` ile başlar (dijital sessizlik olmaz). **B15** tepki 73/74 yalnız düzey ≤ 36 ve sahne başına ≤ 2 kez. **B16** `MIX` ile şarkı ≤ 28/128. **B17** kapanışta düzey değiştirilmez (sahne sonunda oyun düzeyi geri verir; sıçrama riski).
 
-### 12.2 Mekân tablosu (hepsi R1 ayarı: DENENMEDİ)
+### 12.2 Mekân tablosu (R1 ayarları: IN-GAME VERIFIED / APPROVED, 2026-12-20)
 
 | Mekân | Kullanılabilir sesler | Önerilen düzey (tahmini dBFS) | Başlatma / sonlandırma | Fiziksel etkileşim sesi | Sınırlama | Durum |
 |---|---|---|---|---|---|---|
-| Hallway | uğultu, şarkı 7, tepki 73/74 | uğultu 128 (≈ −44), şarkı MIX 28 (≈ −31), tepki 30–36 | `CROWD 0 128 0`; `{"music":"on"}` + `MIX 28 −1`; `{"music":"off"}` (2 sn kısılma); uğultuyu sahne sonu kapatır | yok | gerçek "uzak arena" örneği yok; kapı/adım sesi yok | T1 R0: şarkı VİDEODAN ÖLÇÜLDÜ; R1: DENENMEDİ |
-| Locker Room | uğultu, şarkı 7 | uğultu 100 (≈ −46), şarkı MIX 10 (≈ −40) | `CROWD 0 100 0`; `music on` + `MIX 10 −1`; kapanışta `music off` | yok | R0'da tamamen sessizdi; şarkı bu kadar kısıkken nasıl duyulur bilinmiyor | DENENMEDİ |
-| Bar | uğultu, tepki 74 | uğultu 112 (≈ −45), tepki 30 | `CROWD 0 112 0`; `CROWD 74 30 <gecikme>` | yok | jukebox/bar sesi yok; tepki türü doğrulanmadı | R0 (14): VİDEODAN ÖLÇÜLDÜ; 112: DENENMEDİ |
-| Parking Lot | uğultu | uğultu 96 (≈ −46) | `CROWD 0 96 0` | yok | rüzgâr/araç yok; "uzak arena" olarak kalır | DENENMEDİ |
-| Boiler Room | uğultu | uğultu 128 (≈ −44) | `CROWD 0 128 0` | **Stunner sessiz** (SOUND komutu önerisi: report §5, onay bekliyor) | mekanik ambiyans yok; uğultu makine sesi değil | DENENMEDİ |
+| Hallway | uğultu, şarkı 7, tepki 73/74 | uğultu 128 (≈ −44), şarkı MIX 28 (≈ −31), tepki 30–36 | `CROWD 0 128 0`; `{"music":"on"}` + `MIX 28 −1`; `{"music":"off"}` (2 sn kısılma); uğultuyu sahne sonu kapatır | yok | gerçek "uzak arena" örneği yok; kapı/adım sesi yok | IN-GAME VERIFIED (R1) |
+| Locker Room | uğultu, şarkı 7 | uğultu 100 (≈ −46), şarkı MIX 10 (≈ −40) | `CROWD 0 100 0`; `music on` + `MIX 10 −1`; kapanışta `music off` | yok | R0'da tamamen sessizdi; şarkı bu kadar kısıkken nasıl duyulur bilinmiyor | IN-GAME VERIFIED (R1) |
+| Bar | uğultu, tepki 74 | uğultu 112 (≈ −45), tepki 30 | `CROWD 0 112 0`; `CROWD 74 30 <gecikme>` | yok | jukebox/bar sesi yok; tepki türü doğrulanmadı | IN-GAME VERIFIED (R1; R0 düzey 14 duyulmadı) |
+| Parking Lot | uğultu | uğultu 96 (≈ −46) | `CROWD 0 96 0` | yok | rüzgâr/araç yok; "uzak arena" olarak kalır | IN-GAME VERIFIED (R1) |
+| Boiler Room | uğultu | uğultu 128 (≈ −44) | `CROWD 0 128 0` | **Stunner sessiz kalır** (mevcut sınırlama; Stunner görsel olarak onaylı; `SOUND` önerisi §12.4) | mekanik ambiyans yok; uğultu makine sesi değil | IN-GAME VERIFIED (R1) |
 
 ### 12.3 JSON örnekleri (R1; hiçbiri oyunda duyulmadı)
 
@@ -487,4 +496,10 @@ Kısık backstage şarkısı (`music on`, sonra MIX: şarkı 10, uğultuya dokun
 {"raw": "5B000000"}, {"raw": "7E000B00"}, {"raw": "7C000010"}, {"raw": "7D000001"}
 ```
 
-Doğrulama özeti (ses): R0 kayıtları ölçüldü; R1 ayarları **yalnız statik** (`check.py`: CROWD/MIX çağrıları iki modelle denetlendi). R1 oyunda test edilene kadar §12.2'deki hiçbir düzey onaylı sayılmaz.
+### 12.4 Kayıtlı sonraki geliştirme: `SOUND` komutu (önerildi, ONAYLANMADI, başlanmadı)
+
+Mevcut sınırlamalar korunur: mekâna özel ambiyans (makine/rüzgâr/araç/bar) ve darbe/yürüyüş/düşme sesleri yok; uğultu döngüsü tavanı 128 (≈ −44 dBFS tahmini) ve her mekânda aynı örnek.
+Öneri (ayrıntı `M51_R1_AUDIO_REPORT.md` §5): `SOUND` komutu (eklenti değişikliği, aday sürüm 0.8.0) oyunun kendi ses tablosundan seçilen bir sesi başlatır. Önkoşul: ses kimliği kataloğu testi
+(her kimlik tek tek; M4 seyirci testi gibi). Riskler: yanlış kimlik/bozulma, sahne sonunda sesin durdurulması (sızma), 0.7.0 onaylı davranışlarının korunması. **NMU onayı ve yeni milestone talimatı gelmeden başlanmaz.**
+
+Doğrulama özeti (ses): R0 kayıtları ölçüldü; R1 ayarları NMU tarafından oyunda dinlenip onaylandı (dBFS ölçülmedi). `SOUND` ve mekâna özel sesler doğrulanmış değildir (yok).

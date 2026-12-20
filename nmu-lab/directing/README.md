@@ -17,12 +17,12 @@ DURUM
                              dinamik DX demosu (R5, eklenti 0.6.3). Demo değiştirilmeyecek.
   M4.6 (0.7.0) + R1 ........ ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-19): unvan satırı, R1 demosu ve kapanış
                              kamerası standardı.
-  M5.1 backstage (JSON) .... YALNIZ STATİK DENETİM; OYUNDA DENENMEDİ (aşağıya bak). Eklenti 0.7.0 aynen.
+  M5.1 backstage (JSON) .... ONAYLANDI / OYUNDA DOĞRULANDI (2026-12-20, R1 paketi: görsel + ses). Eklenti 0.7.0 aynen.
   6-8 güreşçi, M4.7 ........ BEKLEMEDE
 
 GitHub'daki derleme ve statik denetimlerin geçmesi, etiketin oyunda doğru göründüğü anlamına GELMEZ.
 
-M5.1 - BACKSTAGE TESTLERİ (yalnız JSON; yeni eklenti veya ZIP YOK)
+M5.1 - BACKSTAGE TESTLERİ (yalnız JSON; yeni eklenti veya ZIP YOK) — ONAYLANDI 2026-12-20; aşağıdaki R1 sürümü onaylı sürümdür
 ------------------------------------------------------------------
 Eklenti 0.7.0 kurulu kalır, hiçbir şey kaldırılmaz. Yalnız beş hikâye dosyasını GitHub'daki
 nmu-lab/directing/stories/ klasöründen oyunun `stories\` klasörüne kopyala:
@@ -46,7 +46,7 @@ Her testte şunlara bak ve not et (kayıt alırsan en iyisi):
   T4: FOLLOW kamerası Austin'i araca/duvara girmeden izliyor mu? Çıkış yürüyüşü (kapı 3) çalışıyor mu?
   T5: Stunner'da düşüş dekorun içine giriyor mu? Raven yerde kalıyor mu ve son çekimde görünüyor mu?
 
-Bu demolardaki mark, kamera ve yürüyüş değerleri oyunun belleğinden okunan verilerden hesaplandı (Snapshot 1); oyunda hiç
+Bu demolardaki mark, kamera ve yürüyüş değerleri oyunun belleğinden okunan verilerden hesaplandı (Snapshot 1) ve R1 paketiyle oyunda onaylandı; eski R0 notu:
 görülmedi. Sorun bildirirken hangi test ve yaklaşık hangi saniye olduğunu yaz; sayıları ben düzeltirim. Ayrıntı:
 NMU_BACKSTAGE_LOCATION_LIBRARY.md ve M51_BACKSTAGE_COMPATIBILITY.md.
 

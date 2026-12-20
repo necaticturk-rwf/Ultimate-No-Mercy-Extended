@@ -119,7 +119,7 @@ from NMU's re-uploaded Snapshot 1 CSVs (not redistributed; the 42 marks and 44 s
 `check.py` (293 OK, 0 FAIL) checks them (both compilers byte-equal, add-on model vs C host test with the real marks, endings,
 **backstage camera-region check**: every fixed eye is a native eye, near one, or on a native sight line). Read
 `directing/NMU_BACKSTAGE_LOCATION_LIBRARY.md` (per-place data, rules B1–B11, JSON examples, **nothing VERIFIED**) and
-`directing/M51_BACKSTAGE_COMPATIBILITY.md`. **Status: static only; NOT tested in the game; not complete until NMU approves.**
+`directing/M51_BACKSTAGE_COMPATIBILITY.md`. **Status: see the M5.1 R1 paragraph below: IN-GAME VERIFIED / APPROVED (2026-12-20).**
 Next step: NMU plays T1–T5 (instructions in `directing/README.md`) and reports; fix the story values (JSON/generator),
 then mark only what NMU approved as VERIFIED in the library. Known risks: Vince's start (0, 170) in the hall is an inferred
 floor; X-Pac/Road Dogg offsets are 35-unit extensions; walls/decor are unknowable statically; `CROWD 0` and `{"music":"on"}`
