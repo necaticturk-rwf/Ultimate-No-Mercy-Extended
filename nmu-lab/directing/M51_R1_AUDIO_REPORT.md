@@ -1,6 +1,6 @@
 # M5.1 R1 — Backstage ses analizi ve revizyonu
 
-Tarih: 2026-12-19 · Eklenti 0.7.0 (değişmedi, yeni ZIP yok) · Yalnız JSON/üretici değişti · **R1 sesleri oyunda denenmedi.**
+Tarih: 2026-12-19 · Eklenti 0.7.0 (değişmedi, yeni ZIP yok) · Yalnız JSON/üretici değişti · **R1 oyunda test edildi ve NMU tarafından onaylandı (2026-12-20); dBFS değerleri R1 kaydından ölçülmedi (tahmin).** §5 öneri kayıtlıdır, onaylanmadı.
 
 Etiketler: **KAYIT** = NMU'nun beş ekran kaydından ölçüldü (T1–T5.mp4, 48 kHz AAC; ölçüm dBFS RMS). **KAYNAK** = oyun kodu okundu
 (`lifted.cpp`). **TAHMİN** = KAYIT + KAYNAK'tan hesap, oyunda doğrulanmadı. **DENENMEDİ** = R1'de yeni, kimse duymadı.

@@ -1,6 +1,6 @@
 # M5.1 — Native Backstage Production: uyumluluk analizi (statik; oyunda doğrulanmadı)
 
-Durum (2026-12-19): **taslak, 2. aşama (veri geldi; demolar ve kütüphane yazıldı; oyunda denenmedi).** Bu belge yalnız repodaki kaynak koddan, derleyicilerden ve onaylı belgelerden
+Durum (2026-12-20): **M5.1 IN-GAME VERIFIED / APPROVED** (R1 paketi). Bu belge statik uyumluluk analizidir; onaylanan kapsam ve doğrulama durumu: `NMU_BACKSTAGE_LOCATION_LIBRARY.md` v1.0. Bu belge yalnız repodaki kaynak koddan, derleyicilerden ve onaylı belgelerden
 çıkarılanları içerir. **Hiçbir satırı oyunda görülmedi.** Etiketler: KAYNAK (kod okundu), BELGE (repodaki belge),
 STATİK (hesap/simülasyon), OYUN TESTİ GEREKİR, BİLİNMİYOR. "VERIFIED" yalnız NMU oyunda onaylayınca yazılır.
 

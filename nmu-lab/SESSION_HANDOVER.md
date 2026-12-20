@@ -120,8 +120,7 @@ from NMU's re-uploaded Snapshot 1 CSVs (not redistributed; the 42 marks and 44 s
 **backstage camera-region check**: every fixed eye is a native eye, near one, or on a native sight line). Read
 `directing/NMU_BACKSTAGE_LOCATION_LIBRARY.md` (per-place data, rules B1–B11, JSON examples, **nothing VERIFIED**) and
 `directing/M51_BACKSTAGE_COMPATIBILITY.md`. **Status: see the M5.1 R1 paragraph below: IN-GAME VERIFIED / APPROVED (2026-12-20).**
-Next step: NMU plays T1–T5 (instructions in `directing/README.md`) and reports; fix the story values (JSON/generator),
-then mark only what NMU approved as VERIFIED in the library. Known risks: Vince's start (0, 170) in the hall is an inferred
+(R0 text; superseded by the R1 approval below.) Known risks at R0: Vince's start (0, 170) in the hall is an inferred
 floor; X-Pac/Road Dogg offsets are 35-unit extensions; walls/decor are unknowable statically; `CROWD 0` and `{"music":"on"}`
 backstage and the `drink` animation are untried; T4 FOLLOW offset and the door-3 exit; T5 Stunner fall area.
 
@@ -130,9 +129,8 @@ not in the repo): no visual problem; sound too quiet in T3–T5. Measured (`dire
 (48/38/41 s), T3 `CROWD 0` at level 14 = steady −63 dBFS (the loop **works** backstage; the level was the fault: channel volume is linear,
 128 ≈ −44 dBFS, the loop cap), T1 backstage song −18 dBFS, T5 Stunner silent (scene ANIM/MOVE play no impact sound). R1 JSON (`gen_m51.py`):
 loop 128/100/112/96/128 (T1–T5), T1 song MIX 28, T2 very faint song MIX 10, cues 73/74 as soft murmurs in T1 and T3 (type unverified);
-no closing taper (the game restores its own level at scene end). `check.py` 293 OK. **Not heard in the game.** Open, awaiting NMU's approval:
-a `SOUND` command (add-on change, needs a sound-ID catalogue test first) for impact/walk/ambience sounds. Next: NMU tests R1 and reports; tune levels
-from his recordings; mark only what he approves.
+no closing taper (the game restores its own level at scene end). `check.py` 293 OK. 
+**NMU TESTED R1 IN THE GAME AND APPROVED IT (2026-12-20): M5.1 is IN-GAME VERIFIED / APPROVED** (visuals of the five demos and the R1 audio). The library was updated to v1.0: what the five demos used is VERIFIED; unused items (other doors, ORBIT, marks/shots no demo used, other physical moves) keep their old tiers; the known limitations are kept. NOT verified: T6 / five wrestlers backstage, 6–8 wrestlers. The R1 dBFS figures stay estimates (the R1 recordings were not measured). **Recorded for a later milestone, not approved, not started:** the `SOUND` command (add-on change, candidate 0.8.0; sound-ID catalogue test first; `directing/M51_R1_AUDIO_REPORT.md` §5, library §12.4). The approved JSON files and add-on 0.7.0 are not to be touched. **Next: wait for NMU's instruction for the next milestone** (nothing started: no M5.2, no T6, no SOUND).
 
 **Milestone 4.5 Revision 1 (2026-12-18), add-on 0.6.1: diagnostic build.** NMU tested M4.5: all three demos went to
 a white screen and the game crashed (log: the add-on's note 60014 "before" the spawn, no 60024 "after"; the game
