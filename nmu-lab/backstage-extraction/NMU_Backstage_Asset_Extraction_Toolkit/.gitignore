@@ -1,0 +1,8 @@
+# never commit game data: ROMs, RAM snapshots and everything the extractor writes
+NMU_Backstage_Reference_Assets/
+roms/
+*.z64
+*.n64
+*.v64
+*.rdram.bin
+__pycache__/

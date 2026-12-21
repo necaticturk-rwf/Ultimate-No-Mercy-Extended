@@ -1,0 +1,33 @@
+NMU BACKSTAGE ASSET EXTRACTION TOOLKIT  (M5.2.0)         [Turkce ozet asagida]
+=============================================================================
+What it does: reads YOUR OWN WWF No Mercy (USA) Rev 1 ROM and writes reference assets of the backstage sets
+(OBJ + MTL + PNG per piece, the original binaries, previews, a manifest). Nothing is changed in the game, the ROM or
+your saves. The output is for your private reference (for example, to show ChatGPT); do not publish or commit it.
+
+WHAT YOU NEED
+  1. Python 3.8+ (https://www.python.org/downloads/ -- tick "Add python.exe to PATH"). No extra packages.
+  2. Your ROM: the same file the game already uses -- WWF No Mercy (USA) (Rev 1): .z64/.n64/.v64 or a .zip holding it.
+     Unzip this toolkit INTO your "Ultimate No Mercy" folder (next to "Ultimate No Mercy.exe") and it finds the ROM in
+     the game's "roms" folder by itself. Otherwise copy the ROM into this toolkit's "roms" folder, or drag the ROM onto
+     the .bat file. The ROM is found by fingerprint, so its file name does not matter.
+  3. Nothing else. A RAM snapshot is needed ONLY if the report says "tables are not readable from the ROM"
+     (then run the NMU Cutscene Lab's "1 - Take a snapshot.bat" once and drag the *.rdram.bin onto the .bat).
+
+STEPS
+  1. Double-click  "1 - Extract Locker Room.bat".  Wait (about a minute). The result folder opens:
+       NMU_Backstage_Reference_Assets\Locker_Room\previews\   <- look at asset_sheet.png, perspective.png, texture_sheet.png
+  2. Tell Claude what you see (or send back run_log.txt and asset_manifest.json -- never the .bin/.obj/.png game files).
+  3. Only when the Locker Room looks right: double-click "2 - Extract Pool Hall and Hallway.bat".
+  4. Optional: name pieces you have recognised in Locker_Room\semantic_names.json ({"0x04A2": "locker"}) and run the
+     .bat again: named copies appear in models\semantic\. Pieces are never renamed or split automatically.
+
+WHAT TO SEND TO CHATGPT (privately, as reference only): the room folders' models\, textures\, previews\, asset_manifest.json,
+scene_layout.json and documentation\NMU_NATIVE_ASSET_REFERENCE.md. Do not upload or publish them anywhere public, and do not
+commit them to GitHub: they are the original game's data.
+
+TURKCE OZET
+  Bu arac KENDI WWF No Mercy (USA) Rev 1 ROM'unuzdan backstage mekanlarinin parcalarini OBJ/MTL/PNG olarak cikarir.
+  1) Python 3.8+ kurun (PATH'e eklensin). 2) Araci "Ultimate No Mercy" klasorunun icine acin (ROM, oyunun "roms"
+  klasorunden parmak iziyle bulunur) ya da ROM'u .bat'in uzerine surukleyin. 3) "1 - Extract Locker Room.bat" calistirin,
+  previews\ klasorundeki resimlere bakin. 4) Locker Room dogruysa "2 - ..." calistirin. Cikti yalnizca sizin ozel
+  referansinizdir: GitHub'a koymayin, herkese acik yayimlamayin. Oyunu, ROM'u ve save dosyalarinizi degistirmez.
