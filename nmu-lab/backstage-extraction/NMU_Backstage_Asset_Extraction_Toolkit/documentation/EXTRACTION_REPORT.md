@@ -1,26 +1,33 @@
 # M5.2.0 extraction report: Native Backstage Asset Extraction
 
-Status (v0.1.1): **Locker Room extraction verified on a real WWF No Mercy (USA) Rev 1 ROM (PASS, section 0).** Pool Hall and Hallway use the same code
-and are not yet verified on the real ROM; Parking Lot and Boiler Room are out of scope. Sections 1-8 below describe the method and the pre-run risk list as written
-before the first real run; section 0 says what the real run settled.
+Status: **M5.2.0 Native Backstage Asset Extraction: REAL-ROM VERIFIED / APPROVED by NMU (2026-12-21)** for the three in-scope rooms: Locker Room, Pool Hall, Hallway
+(toolkit v0.1.1, release `nmu-backstage-extraction-v0.1.1`). Parking Lot and Boiler Room were out of scope and are not extracted. Sections 1-8 below describe the method and the pre-run
+risk list as written before the first real run; section 0 says what the real runs settled.
 
-## 0. Real-ROM verification: Locker Room (PASS)
+## 0. Real-ROM verification (PASS: all three rooms)
 
-Run by the player with toolkit v0.1 on their own Rev 1 ROM (results as reported by the player; the files themselves are private and are not in the repository):
+Runs by the player on their own WWF No Mercy (USA) Rev 1 ROM (toolkit v0.1 for the Locker Room, v0.1.1 for Pool Hall and Hallway). Results as reported by the player; the extracted files
+are private and are not in the repository.
 
-| Item | Result |
-|---|---|
-| Unique mesh files | 92 |
-| Vertices | 1,122 |
-| Triangles | 1,079 |
-| Unique texture/palette pairs | 30 |
-| Extraction warnings | 0 |
-| Independent check | ChatGPT inspected the OBJ, MTL, PNG, manifest and geometry data separately and found them consistent |
+| Room | Stage / index | Unique mesh files | Vertices | Triangles | Texture/palette pairs | Warnings |
+|---|---|---|---|---|---|---|
+| Locker Room | 24 / 14 | 92 | 1,122 | 1,079 | 30 | 0 |
+| Pool Hall (Bar) | 21 / 11 | 90 | 1,319 | 1,545 | not reported | 0 |
+| Hallway | 20 / 10 | 67 | 700 | 576 | not reported | 0 |
+| **Total** | | **249** | **3,141** | **3,200** | | **0** |
 
-What this settles from the risk table (section 5): R2 (the Rev 1 file table and the file reading) and R3/R7 for the Locker Room (the piece lists and textures decode without
-warnings). Not recorded in the report given to this study, so **not claimed**: which table source was used (ROM or snapshot, R1), what the single / break / animated groups
-contained and which reading fitted (R4), and the observed values of the unknown flags (R6). They are in the player's `run_log.txt`, `scene_layout.json` and `MEASURED_SUMMARY.md`.
-Still unverified: the in-game look of the pieces, the meaning of vertex bytes 5-7 (R5), and Pool Hall / Hallway on the real ROM.
+(Totals are the sums of the three reported rows; mesh counts are unique mesh files per room, equal to the 249 OBJ files checked below.)
+
+Verification evidence:
+
+* **Table source:** the scene tables were read directly from the real Rev 1 ROM (the ROM's main segment, RAM = ROM − `0x1000` + `0x80000400`); **no RAM snapshot was needed.** This settles risk R1.
+* **Independent check:** ChatGPT inspected the 249 OBJ files separately: vertex and face counts, indices, MTL links and the PNG files were consistent.
+* **Preservation:** after the Pool Hall + Hallway run, all 529 files of the earlier Locker Room folder were confirmed byte-identical (nothing overwritten).
+* **Combined records:** the appended `run_log.txt` and the rebuilt `MEASURED_SUMMARY.md` hold all three rooms.
+
+Risks settled by these runs: R1 (table source: ROM), R2 (Rev 1 file table and file reading), R3 and R7 (piece lists and textures decode without warnings) for all three rooms.
+Not recorded in the results given to this study, so **not claimed**: what the single / break / animated groups contained and which reading fitted (R4), and the observed values of the unknown
+flags (R6); both are in the player's `scene_layout.json`, `asset_manifest.json` and `MEASURED_SUMMARY.md`. Still unverified: the in-game look of the pieces, and the meaning of vertex bytes 5-7 (R5).
 
 ## 0.1 v0.1.1: the Pool Hall + Hallway launcher fix
 
@@ -101,10 +108,12 @@ lighting, the camera paths (already in `backstage_geometry.json`), character hei
 
 Toolkit (in the repository, no game data): `nmu-lab/backstage-extraction/NMU_Backstage_Asset_Extraction_Toolkit/`. Locally generated on the player's computer (git-ignored):
 `NMU_Backstage_Reference_Assets/` in the layout requested (room folders with `original_meshes/ models/ textures/ palettes/ vertex_colors/ assembled/ previews/`,
-`asset_manifest.json`, `scene_layout.json`; `documentation/`; `tools/`; `README.md`). Pool Hall and Hallway use the same code; their `.bat` refuses to run before Locker Room has a result.
+`asset_manifest.json`, `scene_layout.json`; `documentation/`; `tools/`; `README.md`). Pool Hall and Hallway were extracted with the same code (their `.bat` refuses to run before Locker Room has a result); all three are real-ROM verified (section 0).
 
 ## 8. Scope check
 
 No loader work, no new venue, no change to the game's models, the 0.7.0 add-on, the approved story JSONs, saves, SOUND, or the manager entrance work; the 93 original stories are untouched
 (only new files under `nmu-lab/backstage-extraction/`). Parking Lot and Boiler Room are out of scope (the tables are readable by the code, but the `.bat` files do not run them).
-**Waiting for approval after the Locker Room run; the Custom Environment Loader (M5.2) has not been started.**
+
+Note: the copy of this file inside the v0.1.1 ZIP was built before the approval and shows the earlier status; this repository copy is the record.
+**M5.2.0 is approved. No converter and no Custom Environment Loader work has been started; a new milestone waits for NMU's approval.** The original-set models and textures are being prepared outside this repository (with ChatGPT) from the private reference extraction; they are the later loader milestone's input. Nothing extracted is, or may be, committed or published.

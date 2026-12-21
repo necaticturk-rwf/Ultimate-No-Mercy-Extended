@@ -5,6 +5,8 @@ Bar / Pool Hall, Hallway) as per-piece OBJ / MTL / PNG, the original binaries, p
 (standard library only), Windows `.bat` launchers. **No game data is in this repository**, and the output folder
 (`NMU_Backstage_Reference_Assets/`) is git-ignored.
 
+**Status: M5.2.0 REAL-ROM VERIFIED / APPROVED (2026-12-21)** for Locker Room, Pool Hall and Hallway (249 meshes, 0 warnings; see [`documentation/EXTRACTION_REPORT.md`](documentation/EXTRACTION_REPORT.md) section 0). Release: `nmu-backstage-extraction-v0.1.1`.
+
 User instructions: [`START HERE.txt`](START%20HERE.txt). Technical documents: [`documentation/`](documentation/).
 Self-test (synthetic ROM, no game data): `python -I tests/test_synthetic.py`.
 

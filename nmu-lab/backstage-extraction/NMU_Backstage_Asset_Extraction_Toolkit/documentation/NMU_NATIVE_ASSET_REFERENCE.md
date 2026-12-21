@@ -1,6 +1,6 @@
 # NMU native asset reference: technical facts for making original backstage sets
 
-For preparing **original** 3D sets (not copies) that match WWF No Mercy's modelling and graphics standard. The Locker Room extraction has since passed on a real Rev 1 ROM
+For preparing **original** 3D sets (not copies) that match WWF No Mercy's modelling and graphics standard. All three extractions (Locker Room, Pool Hall, Hallway) have since passed on a real Rev 1 ROM and are approved
 (EXTRACTION_REPORT.md section 0); the real numbers are in `MEASURED_SUMMARY.md` of the player's output. This text was written before the
 first run on real files: it separates **engine facts** (from the project's source), **values observed in the game's memory**
 (snapshot 1) and **numbers that only the real extraction can give** (these are filled in `MEASURED_SUMMARY.md`, which the
