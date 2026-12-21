@@ -5,7 +5,7 @@ What it does: reads YOUR OWN WWF No Mercy (USA) Rev 1 ROM and writes reference a
 your saves. The output is for your private reference (for example, to show ChatGPT); do not publish or commit it.
 
 WHAT YOU NEED
-  1. Nothing to install: the release ZIP (NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip) carries its own Python 3.12.10 in
+  1. Nothing to install: the release ZIP (NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip) carries its own Python 3.12.10 in
      the "runtime" folder (official CPython for Windows 64-bit, PSF licence). Only a source checkout of the repository needs
      Python 3.8+ installed (python.org, "Add python.exe to PATH"). Windows 10/11, 64-bit.
   2. Your ROM: the same file the game already uses -- WWF No Mercy (USA) (Rev 1): .z64/.n64/.v64 or a .zip holding it.

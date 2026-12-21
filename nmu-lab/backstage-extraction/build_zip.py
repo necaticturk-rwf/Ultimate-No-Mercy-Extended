@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip: the toolkit folder + the official CPython 3.12.10 (NuGet package
+"""Builds NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip: the toolkit folder + the official CPython 3.12.10 (NuGet package
 "python", published by the Python Software Foundation) as runtime\\ so the .bat files need no installed Python.
 No ROM and no game data go in. Usage: python build_zip.py <output dir> [<already downloaded python.nupkg>]"""
 import hashlib, io, os, shutil, sys, tempfile, urllib.request, zipfile
@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "NMU_Backstage_Asset_Extraction_Toolkit")
 PYV = "3.12.10"
 TOP = "NMU Backstage Asset Extraction Toolkit"
-NAME = "NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip"
+NAME = "NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip"
 SKIP_RT = ("include/", "libs/", "Lib/ensurepip/", "Lib/lib2to3/")      # not needed to run the toolkit
 SKIP_SRC = ("__pycache__", ".gitignore", "tests/")                      # (the self-test is in the repository, not in the player's package)
 

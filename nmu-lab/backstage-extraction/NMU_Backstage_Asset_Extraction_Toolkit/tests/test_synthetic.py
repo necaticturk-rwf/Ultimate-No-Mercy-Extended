@@ -113,6 +113,21 @@ def check(c, msg):
     print("  ok:", msg)
 
 
+def regression_two_runs(rom):
+    """v0.1 bug: step 2 ran with rooms 'Pool_Hall,Hallway' and a second run must keep the first run's results"""
+    with tempfile.TemporaryDirectory() as d:
+        rp = os.path.join(d, "fake.z64"); open(rp, "wb").write(rom); out = os.path.join(d, "out")
+        base = ["--rom", rp, "--force", "--out", out, "--file-table", ",".join(hex(x) for x in FT)]
+        check(extract.main(base + ["--rooms", "Locker_Room"]) == 0, "[two runs] run 1: Locker_Room")
+        mp = os.path.join(out, "Locker_Room", "asset_manifest.json"); before = open(mp, "rb").read()
+        check(extract.main(base + ["--rooms", "Pool_Hall,Hallway"]) == 0, "[two runs] run 2: the room list 'Pool_Hall,Hallway' is two rooms")
+        check(open(mp, "rb").read() == before and os.path.isdir(os.path.join(out, "Locker_Room", "models")), "[two runs] Locker_Room files untouched by run 2")
+        ms = open(os.path.join(out, "documentation", "MEASURED_SUMMARY.md"), encoding="utf-8").read()
+        check(all("## " + r in ms for r in ("Locker_Room (from an earlier run)", "Pool_Hall", "Hallway")), "[two runs] MEASURED_SUMMARY keeps all three rooms")
+        lg = open(os.path.join(out, "run_log.txt"), encoding="utf-8").read()
+        check("rooms: Locker_Room" in lg and "rooms: Pool_Hall,Hallway" in lg, "[two runs] run_log.txt keeps both runs")
+
+
 def main():
     rom, snap, files = build_world()
     # LZSS round trip with back-references
@@ -161,6 +176,7 @@ def main():
             check(any(g["name"] == "animated_a" and g["reading"] and g["reading"].startswith("H1") for g in lay["scene"]["groups"]), "[%s] animated list resolved by reading H1" % label)
             for room, n in (("Pool_Hall", 2), ("Hallway", 3)): check(json.load(open(os.path.join(out, room, "asset_manifest.json")))["piece_count"] == n, "[%s] %s has %d pieces" % (label, room, n))
             check(os.path.exists(os.path.join(out, "documentation", "MEASURED_SUMMARY.md")) and os.path.exists(os.path.join(out, "tools", "nmu_bse", "extract.py")), "[%s] documentation + tools copied into the output" % label)
+    regression_two_runs(rom)
     print("ALL OK")
 
 

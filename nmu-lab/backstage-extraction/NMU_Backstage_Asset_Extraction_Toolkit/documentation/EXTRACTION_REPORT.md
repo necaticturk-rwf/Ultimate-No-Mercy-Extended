@@ -1,8 +1,37 @@
 # M5.2.0 extraction report: Native Backstage Asset Extraction
 
-Status: **toolkit built and self-tested on synthetic files; NOT yet run on the real No Mercy ROM.** No game data was available
-to this study (the repository holds none, by design), so no real mesh, texture or number has been extracted yet. The first real
-run is the Locker Room step on the player's computer. Nothing below claims a real-game result.
+Status (v0.1.1): **Locker Room extraction verified on a real WWF No Mercy (USA) Rev 1 ROM (PASS, section 0).** Pool Hall and Hallway use the same code
+and are not yet verified on the real ROM; Parking Lot and Boiler Room are out of scope. Sections 1-8 below describe the method and the pre-run risk list as written
+before the first real run; section 0 says what the real run settled.
+
+## 0. Real-ROM verification: Locker Room (PASS)
+
+Run by the player with toolkit v0.1 on their own Rev 1 ROM (results as reported by the player; the files themselves are private and are not in the repository):
+
+| Item | Result |
+|---|---|
+| Unique mesh files | 92 |
+| Vertices | 1,122 |
+| Triangles | 1,079 |
+| Unique texture/palette pairs | 30 |
+| Extraction warnings | 0 |
+| Independent check | ChatGPT inspected the OBJ, MTL, PNG, manifest and geometry data separately and found them consistent |
+
+What this settles from the risk table (section 5): R2 (the Rev 1 file table and the file reading) and R3/R7 for the Locker Room (the piece lists and textures decode without
+warnings). Not recorded in the report given to this study, so **not claimed**: which table source was used (ROM or snapshot, R1), what the single / break / animated groups
+contained and which reading fitted (R4), and the observed values of the unknown flags (R6). They are in the player's `run_log.txt`, `scene_layout.json` and `MEASURED_SUMMARY.md`.
+Still unverified: the in-game look of the pieces, the meaning of vertex bytes 5-7 (R5), and Pool Hall / Hallway on the real ROM.
+
+## 0.1 v0.1.1: the Pool Hall + Hallway launcher fix
+
+* **Bug:** `2 - Extract Pool Hall and Hallway.bat` called `bse.cmd Pool_Hall,Hallway "%~1"`. cmd.exe treats an unquoted comma as an argument separator, so `%~1` was
+  `Pool_Hall` and `%~2` (the "dropped file") was `Hallway`, which became `--rom Hallway` (`FileNotFoundError: 'Hallway'`, banner `rooms: Pool_Hall`).
+* **Fix:** the room list is quoted in the launcher and passed quoted to the extractor (`--rooms "%ROOMS%"`).
+* **Second defect found while checking this:** the second run overwrote `run_log.txt` and `documentation/MEASURED_SUMMARY.md` with only its own rooms, which would have
+  dropped the Locker Room record. The log is now appended and the summary is rebuilt from every room folder's manifest. Room folders, manifests and model files were never touched by the second run.
+* **Regression tests:** `tests/test_synthetic.py` (two runs keep Locker_Room; the comma list is two rooms) and the Windows CI step "Regression - both rooms through the .bat files":
+  step 2 must refuse before step 1, then step 1 and step 2 run from a stand-in game folder on a synthetic ROM, the banner must name both rooms, Locker_Room's manifest must be byte-identical,
+  and the summary and log must keep all three rooms. (`NMU_BSE_EXTRA` is a test hook that appends extractor options; unset in normal use.)
 
 ## 1. Existing material used (not repeated)
 

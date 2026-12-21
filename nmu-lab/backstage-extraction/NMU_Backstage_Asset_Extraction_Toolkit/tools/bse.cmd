@@ -1,6 +1,6 @@
 @echo off
 rem NMU Backstage Asset Extraction Toolkit - shared helper. Not meant to be opened by itself.
-rem   call bse.cmd <rooms> [file to drop: a ROM (.z64 .n64 .v64 .zip) or a RAM snapshot (.bin)]
+rem   call bse.cmd "<room>[,<room>]" (quoted: a comma splits arguments in cmd.exe)  <rooms> [file to drop: a ROM (.z64 .n64 .v64 .zip) or a RAM snapshot (.bin)]
 rem Reads only. Writes only into "NMU_Backstage_Reference_Assets" next to the toolkit. Never touches the game, the saves or the ROM.
 setlocal
 for %%I in ("%~dp0..") do set "TK=%%~fI"
@@ -34,7 +34,7 @@ if defined ROMARG goto :run
 rem No ROM given: it is searched by its fingerprint in these folders (any file name, .z64 .n64 .v64 or .zip).
 set ROMDIRS=--roms-dir "%TK%\roms" --roms-dir "%TK%\.." --roms-dir "%TK%\..\roms" --roms-dir "%TK%\..\..\roms"
 :run
-%PY% -I "%TK%\tools\run_extract.py" %ROMARG% %SNAPARG% %ROMDIRS% --out "%OUT%" --rooms %ROOMS% --names "%OUT%\names_all.json"
+%PY% -I "%TK%\tools\run_extract.py" %ROMARG% %SNAPARG% %ROMDIRS% --out "%OUT%" --rooms "%ROOMS%" --names "%OUT%\names_all.json" %NMU_BSE_EXTRA%
 set "RC=%errorlevel%"
 echo.
 if "%RC%"=="0" goto :ok

@@ -1,8 +1,8 @@
-# NMU Backstage Asset Extraction Toolkit (M5.2.0): packages NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip on a Windows
+# NMU Backstage Asset Extraction Toolkit (M5.2.0): packages NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip on a Windows
 # runner (the toolkit + the official CPython 3.12.10 as runtime\, from the NuGet package "python"), checks it on Windows
 # (the bundled Python runs the toolkit's self-test on a SYNTHETIC ROM; the .bat launcher is run from a stand-in game folder
 # with a path that has spaces and, with no ROM there, must stop with the extractor's own 'no ROM' message), and on a push to the development
-# branch publishes it as the pre-release "nmu-backstage-extraction-v0.1" (never marked "latest").
+# branch publishes it as the pre-release "nmu-backstage-extraction-v0.1.1" (never marked "latest").
 # No ROM or game data is used or published. It does not run the real extraction: that needs the player's own ROM.
 name: NMU Backstage Extraction
 
@@ -44,7 +44,7 @@ jobs:
         run: |
           python - <<'PY' | tee validation/1-contents.txt
           import zipfile, sys
-          z = zipfile.ZipFile("dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip")
+          z = zipfile.ZipFile("dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip")
           n = z.namelist()
           bad = [x for x in n if x.lower().endswith((".z64", ".n64", ".v64", ".obj", ".pyc")) or "rdram.bin" in x.lower() or "NMU_Backstage_Reference_Assets" in x]
           need = ["runtime/python.exe", "runtime/python312.dll", "tools/bse.cmd", "1 - Extract Locker Room.bat", "START HERE.txt"]
@@ -61,7 +61,7 @@ jobs:
           {
             game="$RUNNER_TEMP/Stand In Game (Ultimate No Mercy)"
             mkdir -p "$game"; touch "$game/Ultimate No Mercy.exe"
-            powershell -NoProfile -Command "Expand-Archive -LiteralPath 'dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip' -DestinationPath '$(cygpath -w "$game")'"
+            powershell -NoProfile -Command "Expand-Archive -LiteralPath 'dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip' -DestinationPath '$(cygpath -w "$game")'"
             tk="$game/NMU Backstage Asset Extraction Toolkit"
             echo "== bundled Python:"; "$tk/runtime/python.exe" -I -c "import sys, json, csv, zlib, hashlib, zipfile, struct, argparse, shutil; print(sys.version)"
             echo "== self-test (synthetic ROM, the bundled Python on Windows):"
@@ -80,9 +80,48 @@ jobs:
           } 2>&1 | tee validation/2-windows-check.txt
           test "${PIPESTATUS[0]}" = "0"
 
+      - name: Regression - both rooms through the .bat files (Locker Room, then Pool Hall + Hallway)
+        env:
+          NMU_BSE_NO_PAUSE: "1"
+          NMU_BSE_NO_EXPLORER: "1"
+          NMU_BSE_EXTRA: "--force --file-table 0x300000,40,0x310000"
+        run: |
+          {
+            game="$RUNNER_TEMP/Stand In Game (Ultimate No Mercy)"
+            tk="$game/NMU Backstage Asset Extraction Toolkit"; tkw=$(cygpath -w "$tk")
+            py="$tk/runtime/python.exe"; src=nmu-lab/backstage-extraction/NMU_Backstage_Asset_Extraction_Toolkit
+            rom="$RUNNER_TEMP/synthetic.z64"
+            "$py" -I -c "import sys; sys.path[:0] = [sys.argv[1] + '/tests', sys.argv[1] + '/tools']; import test_synthetic as T; open(sys.argv[2], 'wb').write(T.build_world()[0])" "$src" "$(cygpath -w "$rom")"
+            romw=$(cygpath -w "$rom"); out="$tk/NMU_Backstage_Reference_Assets"
+            echo "== step 2 before step 1 must refuse:"
+            o=$(powershell -NoProfile -Command "& '$tkw\\2 - Extract Pool Hall and Hallway.bat' '$romw'" < /dev/null 2>&1) || true; echo "$o"
+            echo "$o" | grep -q 'Run "1 - Extract Locker Room.bat" first' || { echo "step 2 did not refuse"; exit 1; }
+            echo "== step 1 (Locker Room):"
+            powershell -NoProfile -Command "& '$tkw\\1 - Extract Locker Room.bat' '$romw'" < /dev/null 2>&1 | tail -4
+            before=$(sha256sum "$out/Locker_Room/asset_manifest.json" | cut -d' ' -f1)
+            echo "== step 2 (Pool Hall + Hallway):"
+            o=$(powershell -NoProfile -Command "& '$tkw\\2 - Extract Pool Hall and Hallway.bat' '$romw'" < /dev/null 2>&1) || true; echo "$o"
+            echo "$o" | grep -q "rooms: Pool_Hall,Hallway" || { echo "banner does not name both rooms"; exit 1; }
+            if echo "$o" | grep -qE "FileNotFoundError|Traceback"; then echo "the room list was taken for a file path again"; exit 1; fi
+            "$py" -I - "$(cygpath -w "$out")" "$before" <<'PY'
+          import hashlib, json, os, sys
+          out, before = sys.argv[1], sys.argv[2]
+          n = lambda r: json.load(open(os.path.join(out, r, "asset_manifest.json")))["piece_count"]
+          assert (n("Locker_Room"), n("Pool_Hall"), n("Hallway")) == (6, 2, 3), "piece counts"
+          assert hashlib.sha256(open(os.path.join(out, "Locker_Room", "asset_manifest.json"), "rb").read()).hexdigest() == before, "Locker_Room manifest changed"
+          assert os.path.isdir(os.path.join(out, "Locker_Room", "models")) and os.path.isdir(os.path.join(out, "Locker_Room", "previews")), "Locker_Room files lost"
+          ms = open(os.path.join(out, "documentation", "MEASURED_SUMMARY.md"), encoding="utf-8").read()
+          assert all(("## " + r) in ms for r in ("Locker_Room", "Pool_Hall", "Hallway")), "MEASURED_SUMMARY lost a room"
+          lg = open(os.path.join(out, "run_log.txt"), encoding="utf-8").read()
+          assert "rooms: Locker_Room" in lg and "rooms: Pool_Hall,Hallway" in lg, "run_log lost the first run"
+          print("OK: Locker_Room 6 / Pool_Hall 2 / Hallway 3 pieces; Locker_Room untouched; summary and log keep all runs")
+          PY
+          } 2>&1 | tee validation/3-both-rooms-windows.txt
+          test "${PIPESTATUS[0]}" = "0"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: NMU-Backstage-Asset-Extraction-Toolkit-v0.1
+          name: NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1
           path: |
             dist/*.zip
             validation/*.txt
@@ -93,23 +132,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=nmu-backstage-extraction-v0.1
+          tag=nmu-backstage-extraction-v0.1.1
           short=$(echo "$GITHUB_SHA" | cut -c1-7)
           cp validation/*.txt dist/
-          (cd dist && sha256sum NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip > SHA256.txt)
+          (cd dist && sha256sum NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip > SHA256.txt)
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **NMU Backstage Asset Extraction Toolkit v0.1 (M5.2.0), Windows x64**, built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          **NMU Backstage Asset Extraction Toolkit v0.1.1 (M5.2.0), Windows x64**, built from \`$short\` on \`$GITHUB_REF_NAME\`.
 
-          Download **NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip**, unzip it into your *Ultimate No Mercy* folder (next to \`Ultimate No Mercy.exe\`), then double-click \`1 - Extract Locker Room.bat\` and read \`START HERE.txt\`. Nothing to install: it carries its own Python 3.12.10 in \`runtime\`.
+          Download **NMU-Backstage-Asset-Extraction-Toolkit-v0.1.1.zip**, unzip it into your *Ultimate No Mercy* folder (next to \`Ultimate No Mercy.exe\`), then double-click \`1 - Extract Locker Room.bat\` and read \`START HERE.txt\`. Nothing to install: it carries its own Python 3.12.10 in \`runtime\`.
 
           It reads *your own* WWF No Mercy (USA) Rev 1 ROM and writes reference assets of the backstage sets (Locker Room first) as OBJ/MTL/PNG plus previews and manifests, on your computer only. **No ROM and no game assets are in the ZIP.**
 
-          Checked automatically on Windows: the bundled Python runs the toolkit's self-test on a made-up ROM, and the launcher starts from a stand-in game folder. **Not yet run on a real ROM.**
+          **Fixes the \`2 - Extract Pool Hall and Hallway.bat\` argument error of v0.1** (cmd.exe split the room list at the comma, so \`Hallway\` was read as a ROM path); a second run now also keeps the first run's log and summary. The Locker Room extraction was verified on a real No Mercy Rev 1 ROM with v0.1.
+
+          Checked automatically on Windows: the bundled Python runs the toolkit's self-test on a made-up ROM; both .bat steps (Locker Room, then Pool Hall + Hallway) run end to end on that made-up ROM from a stand-in game folder.
           EOF
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           for i in 1 2 3 4; do
             if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-                 --title "NMU Backstage Asset Extraction Toolkit v0.1 (M5.2.0) - Windows ($short)" \
+                 --title "NMU Backstage Asset Extraction Toolkit v0.1.1 (M5.2.0) - Windows ($short)" \
                  --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
               exit 0
             fi
