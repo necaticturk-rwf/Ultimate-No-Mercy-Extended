@@ -1,0 +1,113 @@
+# NMU Backstage Asset Extraction Toolkit (M5.2.0): packages NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip on a Windows
+# runner (the toolkit + the official CPython 3.12.10 as runtime\, from the NuGet package "python"), checks it on Windows
+# (the bundled Python runs the toolkit's self-test on a SYNTHETIC ROM; the .bat launcher is run from a stand-in game folder
+# with a path that has spaces and, with no ROM there, must stop with the extractor's own 'no ROM' message), and on a push to the development
+# branch publishes it as the pre-release "nmu-backstage-extraction-v0.1" (never marked "latest").
+# No ROM or game data is used or published. It does not run the real extraction: that needs the player's own ROM.
+name: NMU Backstage Extraction
+
+on:
+  push:
+    branches: [claude/quirky-bohr-9nsxch]
+    paths: ["nmu-lab/backstage-extraction/**", ".github/workflows/nmu-backstage-extraction.yml"]
+  pull_request:
+    paths: ["nmu-lab/backstage-extraction/**", ".github/workflows/nmu-backstage-extraction.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nmu-backstage-extraction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package, Windows check and pre-release
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Package
+        run: |
+          mkdir -p dist validation
+          python nmu-lab/backstage-extraction/build_zip.py dist | tee validation/0-build.txt
+          ls -l dist
+
+      - name: The ZIP holds no ROM or game data
+        run: |
+          python - <<'PY' | tee validation/1-contents.txt
+          import zipfile, sys
+          z = zipfile.ZipFile("dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip")
+          n = z.namelist()
+          bad = [x for x in n if x.lower().endswith((".z64", ".n64", ".v64", ".obj", ".pyc")) or "rdram.bin" in x.lower() or "NMU_Backstage_Reference_Assets" in x]
+          need = ["runtime/python.exe", "runtime/python312.dll", "tools/bse.cmd", "1 - Extract Locker Room.bat", "START HERE.txt"]
+          missing = [m for m in need if not any(x.endswith(m) for x in n)]
+          print(len(n), "entries; forbidden files:", bad, "; missing:", missing)
+          sys.exit(1 if bad or missing else 0)
+          PY
+
+      - name: Windows check with a stand-in game folder
+        env:
+          NMU_BSE_NO_PAUSE: "1"
+          NMU_BSE_NO_EXPLORER: "1"
+        run: |
+          {
+            game="$RUNNER_TEMP/Stand In Game (Ultimate No Mercy)"
+            mkdir -p "$game"; touch "$game/Ultimate No Mercy.exe"
+            powershell -NoProfile -Command "Expand-Archive -LiteralPath 'dist/NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip' -DestinationPath '$(cygpath -w "$game")'"
+            tk="$game/NMU Backstage Asset Extraction Toolkit"
+            echo "== bundled Python:"; "$tk/runtime/python.exe" -I -c "import sys, json, csv, zlib, hashlib, zipfile, struct, argparse, shutil; print(sys.version)"
+            echo "== self-test (synthetic ROM, the bundled Python on Windows):"
+            "$tk/runtime/python.exe" -I nmu-lab/backstage-extraction/NMU_Backstage_Asset_Extraction_Toolkit/tests/test_synthetic.py | tail -3
+            echo "== .bat launcher, no ROM present: it must find the bundled Python and stop with the extractor's 'no ROM' message:"
+            set +e
+            out=$(cmd //c "\"$(cygpath -w "$tk")\\1 - Extract Locker Room.bat\"" < /dev/null 2>&1); rc=$?
+            set -e
+            echo "$out"; echo "exit code: $rc"
+            echo "$out" | grep -q "no WWF No Mercy (USA) (Rev 1) ROM" || { echo "launcher did not reach the extractor's own message"; exit 1; }
+          } 2>&1 | tee validation/2-windows-check.txt
+          test "${PIPESTATUS[0]}" = "0"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: NMU-Backstage-Asset-Extraction-Toolkit-v0.1
+          path: |
+            dist/*.zip
+            validation/*.txt
+          retention-days: 30
+
+      - name: Publish the pre-release (push to the development branch only)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=nmu-backstage-extraction-v0.1
+          short=$(echo "$GITHUB_SHA" | cut -c1-7)
+          cp validation/*.txt dist/
+          (cd dist && sha256sum NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip > SHA256.txt)
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          **NMU Backstage Asset Extraction Toolkit v0.1 (M5.2.0), Windows x64**, built from \`$short\` on \`$GITHUB_REF_NAME\`.
+
+          Download **NMU-Backstage-Asset-Extraction-Toolkit-v0.1.zip**, unzip it into your *Ultimate No Mercy* folder (next to \`Ultimate No Mercy.exe\`), then double-click \`1 - Extract Locker Room.bat\` and read \`START HERE.txt\`. Nothing to install: it carries its own Python 3.12.10 in \`runtime\`.
+
+          It reads *your own* WWF No Mercy (USA) Rev 1 ROM and writes reference assets of the backstage sets (Locker Room first) as OBJ/MTL/PNG plus previews and manifests, on your computer only. **No ROM and no game assets are in the ZIP.**
+
+          Checked automatically on Windows: the bundled Python runs the toolkit's self-test on a made-up ROM, and the launcher starts from a stand-in game folder. **Not yet run on a real ROM.**
+          EOF
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          for i in 1 2 3 4; do
+            if gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+                 --title "NMU Backstage Asset Extraction Toolkit v0.1 (M5.2.0) - Windows ($short)" \
+                 --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false; then
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          exit 1
