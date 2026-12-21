@@ -1,0 +1,18 @@
+# M5.2.2 Original Asset Converter: static tests only (synthetic data; the supplied desk package and every game file are outside the repo).
+name: nmu-original-asset-converter
+on:
+  push:
+    branches: ["claude/quirky-bohr-9nsxch"]
+    paths: ["nmu-lab/original-asset-converter/**", "nmu-lab/backstage-extraction/NMU_Backstage_Asset_Extraction_Toolkit/tools/nmu_bse/aki.py", ".github/workflows/nmu-original-asset-converter.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Converter tests (synthetic; static, not a game test)
+        run: python -I nmu-lab/original-asset-converter/tests/test_converter.py

@@ -175,3 +175,6 @@ __pycache__/
 /commentary/moves.txt
 /commentary/lines.tsv
 /exe/WWFNoMercyRecomp/assets/commentary/*/moves.tsv
+
+# M5.2.2 original asset converter: converted native files (mesh/texture/palette binaries) stay local
+/nmu-lab/original-asset-converter/out/
