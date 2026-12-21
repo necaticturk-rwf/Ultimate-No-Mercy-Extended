@@ -68,7 +68,7 @@ jobs:
             "$tk/runtime/python.exe" -I nmu-lab/backstage-extraction/NMU_Backstage_Asset_Extraction_Toolkit/tests/test_synthetic.py | tail -3
             echo "== .bat launcher, no ROM present: it must find the bundled Python and stop with the extractor's 'no ROM' message:"
             set +e
-            out=$(cmd //c "\"$(cygpath -w "$tk")\\1 - Extract Locker Room.bat\"" < /dev/null 2>&1); rc=$?
+            out=$(powershell -NoProfile -Command "& '$(cygpath -w "$tk")\\1 - Extract Locker Room.bat'" < /dev/null 2>&1); rc=$?
             set -e
             echo "$out"; echo "exit code: $rc"
             echo "$out" | grep -q "no WWF No Mercy (USA) (Rev 1) ROM" || { echo "launcher did not reach the extractor's own message"; exit 1; }
