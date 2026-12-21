@@ -1,0 +1,31 @@
+newmtl desk_top
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+illum 1
+d 1.0
+map_Kd ../textures/desk_top.png
+
+newmtl desk_pedestal
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+illum 1
+d 1.0
+map_Kd ../textures/desk_pedestal.png
+
+newmtl desk_panel
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+illum 1
+d 1.0
+map_Kd ../textures/desk_panel.png
+
+newmtl desk_trim
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+illum 1
+d 1.0
+map_Kd ../textures/desk_trim.png

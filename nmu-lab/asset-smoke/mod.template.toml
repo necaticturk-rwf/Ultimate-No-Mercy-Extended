@@ -1,0 +1,23 @@
+# NMU Asset Smoke Test add-on manifest. build.sh fills in @SYMS@, @LABEL@ and @DESC@ and writes build/<label>/mod.toml.
+# The id and the file name are the same in every mode: only one of the seven files is installed at a time.
+
+[manifest]
+id = "nmu_asset_smoke"
+version = "0.1.0"
+display_name = "NMU Asset Smoke Test (@LABEL@)"
+short_description = "EXPERIMENTAL, off unless installed: shows the original NMU Executive Desk Pilot in the stock Locker Room (@LABEL@)."
+description = """
+M5.2.3A native asset loader smoke test. @DESC@ It builds its own models on the game's heap, never writes any of the game's tables, and takes them away when the Locker Room goes away. Not the Custom Environment Loader. Built for Ultimate No Mercy 0.87.0 by the NMU Cutscene Lab. Experimental: not verified in the game."""
+authors = [ "NMU Cutscene Lab" ]
+game_id = "wwfnomercy"
+minimum_recomp_version = "0.1.0"
+dependencies = []
+optional_dependencies = []
+native_libraries = []
+
+[inputs]
+elf_path = "mod.elf"
+mod_filename = "nmu_asset_smoke"
+func_reference_syms_file = "@SYMS@"
+data_reference_syms_files = []
+additional_files = []

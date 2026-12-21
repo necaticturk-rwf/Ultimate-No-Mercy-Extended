@@ -1,0 +1,95 @@
+SOURCE ASSET VALIDATION — PASS
+PASS desk_top: 64x64 both files
+PASS desk_top: indexed PNG bit depth 4, color type 3
+PASS desk_top: 16-entry opaque palette
+PASS desk_top: RGB and indexed pixels exactly match
+PASS desk_top: palette RGB555 exact
+PASS desk_top: RGBA5551 reference values exact
+PASS desk_pedestal: 64x64 both files
+PASS desk_pedestal: indexed PNG bit depth 4, color type 3
+PASS desk_pedestal: 16-entry opaque palette
+PASS desk_pedestal: RGB and indexed pixels exactly match
+PASS desk_pedestal: palette RGB555 exact
+PASS desk_pedestal: RGBA5551 reference values exact
+PASS desk_panel: 64x64 both files
+PASS desk_panel: indexed PNG bit depth 4, color type 3
+PASS desk_panel: 16-entry opaque palette
+PASS desk_panel: RGB and indexed pixels exactly match
+PASS desk_panel: palette RGB555 exact
+PASS desk_panel: RGBA5551 reference values exact
+PASS desk_trim: 64x64 both files
+PASS desk_trim: indexed PNG bit depth 4, color type 3
+PASS desk_trim: 16-entry opaque palette
+PASS desk_trim: RGB and indexed pixels exactly match
+PASS desk_trim: palette RGB555 exact
+PASS desk_trim: RGBA5551 reference values exact
+PASS desk_desktop: mesh counts and one UV per vertex
+PASS desk_desktop: documented mesh limits
+PASS desk_desktop: one material
+PASS desk_desktop: texture path resolves
+PASS desk_desktop: triangulation and matching vertex/UV indices
+PASS desk_desktop: bbox exact
+PASS desk_desktop: no degenerate triangles and outward winding
+PASS desk_desktop: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_desktop: normalized UVs and exact integer texels (page 0)
+PASS desk_apron: mesh counts and one UV per vertex
+PASS desk_apron: documented mesh limits
+PASS desk_apron: one material
+PASS desk_apron: texture path resolves
+PASS desk_apron: triangulation and matching vertex/UV indices
+PASS desk_apron: bbox exact
+PASS desk_apron: no degenerate triangles and outward winding
+PASS desk_apron: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_apron: normalized UVs and exact integer texels (page 0)
+PASS desk_left_pedestal: mesh counts and one UV per vertex
+PASS desk_left_pedestal: documented mesh limits
+PASS desk_left_pedestal: one material
+PASS desk_left_pedestal: texture path resolves
+PASS desk_left_pedestal: triangulation and matching vertex/UV indices
+PASS desk_left_pedestal: bbox exact
+PASS desk_left_pedestal: no degenerate triangles and outward winding
+PASS desk_left_pedestal: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_left_pedestal: normalized UVs and exact integer texels (page 0)
+PASS desk_right_pedestal: mesh counts and one UV per vertex
+PASS desk_right_pedestal: documented mesh limits
+PASS desk_right_pedestal: one material
+PASS desk_right_pedestal: texture path resolves
+PASS desk_right_pedestal: triangulation and matching vertex/UV indices
+PASS desk_right_pedestal: bbox exact
+PASS desk_right_pedestal: no degenerate triangles and outward winding
+PASS desk_right_pedestal: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_right_pedestal: normalized UVs and exact integer texels (page 0)
+PASS desk_modesty_panel: mesh counts and one UV per vertex
+PASS desk_modesty_panel: documented mesh limits
+PASS desk_modesty_panel: one material
+PASS desk_modesty_panel: texture path resolves
+PASS desk_modesty_panel: triangulation and matching vertex/UV indices
+PASS desk_modesty_panel: bbox exact
+PASS desk_modesty_panel: no degenerate triangles and outward winding
+PASS desk_modesty_panel: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_modesty_panel: normalized UVs and exact integer texels (page 0)
+PASS desk_left_plinth: mesh counts and one UV per vertex
+PASS desk_left_plinth: documented mesh limits
+PASS desk_left_plinth: one material
+PASS desk_left_plinth: texture path resolves
+PASS desk_left_plinth: triangulation and matching vertex/UV indices
+PASS desk_left_plinth: bbox exact
+PASS desk_left_plinth: no degenerate triangles and outward winding
+PASS desk_left_plinth: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_left_plinth: normalized UVs and exact integer texels (page 0)
+PASS desk_right_plinth: mesh counts and one UV per vertex
+PASS desk_right_plinth: documented mesh limits
+PASS desk_right_plinth: one material
+PASS desk_right_plinth: texture path resolves
+PASS desk_right_plinth: triangulation and matching vertex/UV indices
+PASS desk_right_plinth: bbox exact
+PASS desk_right_plinth: no degenerate triangles and outward winding
+PASS desk_right_plinth: integer position encoding candidate, exact reconstruction with scale 6
+PASS desk_right_plinth: normalized UVs and exact integer texels (page 0)
+PASS assembled OBJ equals concatenated independent geometry and UVs
+PASS total counts correct
+PASS assembled material names match
+PASS assembled bounds correct
+PASS full asset uses signed byte candidate with scale 6, zero offsets
+
+92 checks passed. No AKI encoder, engine, display-list, collision, or in-game checks performed.

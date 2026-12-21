@@ -1,0 +1,284 @@
+{
+  "asset_id": "nmu_executive_desk_pilot",
+  "status": "PROPOSED; NOT native marks or collision",
+  "coordinate_system": {
+    "unit": "game unit (proposed dimensions, character scale not verified)",
+    "up": "+Y",
+    "visitor_side": "+Z",
+    "owner_side": "-Z",
+    "ground_y": 0,
+    "grid": 6,
+    "origin": "center of desk footprint at floor",
+    "asset_local_to_scene": "Apply one shared translation/rotation to entire asset; do not apply part transforms a second time"
+  },
+  "asset_origin": [
+    0,
+    0,
+    0
+  ],
+  "part_order": [
+    "desk_desktop",
+    "desk_apron",
+    "desk_left_pedestal",
+    "desk_right_pedestal",
+    "desk_modesty_panel",
+    "desk_left_plinth",
+    "desk_right_plinth"
+  ],
+  "parts": [
+    {
+      "part_id": "desk_desktop",
+      "asset_local_bounds": [
+        [
+          -132,
+          84,
+          -72
+        ],
+        [
+          132,
+          96,
+          72
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_apron",
+      "asset_local_bounds": [
+        [
+          -126,
+          78,
+          -66
+        ],
+        [
+          126,
+          84,
+          66
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_left_pedestal",
+      "asset_local_bounds": [
+        [
+          -120,
+          6,
+          -54
+        ],
+        [
+          -66,
+          78,
+          54
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_right_pedestal",
+      "asset_local_bounds": [
+        [
+          66,
+          6,
+          -54
+        ],
+        [
+          120,
+          78,
+          54
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_modesty_panel",
+      "asset_local_bounds": [
+        [
+          -66,
+          18,
+          42
+        ],
+        [
+          66,
+          78,
+          48
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_left_plinth",
+      "asset_local_bounds": [
+        [
+          -126,
+          0,
+          -60
+        ],
+        [
+          -60,
+          6,
+          60
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    },
+    {
+      "part_id": "desk_right_plinth",
+      "asset_local_bounds": [
+        [
+          60,
+          0,
+          -60
+        ],
+        [
+          126,
+          6,
+          60
+        ]
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "suggested_group": "static; native draw group to be determined"
+    }
+  ],
+  "placement": "Carrier Locker Room candidate only; no in-game placement or camera IDs provided. Use existing verified scene marks and choose location after collision check.",
+  "clearance_proposal": {
+    "owner_access_from": "-Z",
+    "visitor_access_from": "+Z",
+    "do_not_walk_through_bounds": {
+      "min": [
+        -132,
+        0,
+        -72
+      ],
+      "max": [
+        132,
+        96,
+        72
+      ],
+      "size_xyz": [
+        264,
+        96,
+        144
+      ]
+    },
+    "collision": "not implemented"
+  }
+}

@@ -1,0 +1,203 @@
+{
+ "$comment": "NMU Directing M5.2.3A asset smoke test (add-on 0.7.0 unchanged), non-canon, S3 scale. Made by nmu-lab/asset-smoke/tools/make_stories.py: fixed cameras and glides around the Executive Desk Pilot placed at 150, 0, 60 in the Locker Room. STATIC checks only: nothing here has been seen in the game.",
+ "title": "NMU Directing M5.2.3A S3: the desk with a wrestler on each side",
+ "menu": "NMU M523A S3 SCALE",
+ "championship": "world",
+ "cast": {
+  "hhh": "triple_h",
+  "xpc": "x_pac"
+ },
+ "start": "demo",
+ "nodes": {
+  "demo": {
+   "scene": [
+    {
+     "place": "locker room"
+    },
+    {
+     "who": "hhh",
+     "do": "stand",
+     "at": 7
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7C000190"
+    },
+    {
+     "raw": "7C000180"
+    },
+    {
+     "who": "xpc",
+     "do": "stand",
+     "at": 6
+    },
+    {
+     "raw": "7E000100"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "raw": "7D000060"
+    },
+    {
+     "raw": "7C000000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000409"
+    },
+    {
+     "raw": "7C000140"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000072"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5BFE0000"
+    },
+    {
+     "raw": "5B2E0000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7D000119"
+    },
+    {
+     "raw": "7C000140"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000072"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5BFE0000"
+    },
+    {
+     "raw": "5B2E0000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000268"
+    },
+    {
+     "raw": "7C000445"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000086"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5BFE0000"
+    },
+    {
+     "raw": "5B2E0000"
+    },
+    {
+     "camera": "wide",
+     "on": [
+      "hhh"
+     ]
+    },
+    {
+     "raw": "7E000200"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7D000379"
+    },
+    {
+     "raw": "7C000150"
+    },
+    {
+     "raw": "7C000084"
+    },
+    {
+     "raw": "7C000060"
+    },
+    {
+     "raw": "5BFE0000"
+    },
+    {
+     "raw": "5B2E0000"
+    }
+   ],
+   "match": {
+    "type": "single",
+    "slots": [
+     "player",
+     [
+      "big_show",
+      "kane"
+     ]
+    ]
+   },
+   "requirement": "Desk test finished. The match is a normal\nmatch; you can quit the game here."
+  }
+ }
+}

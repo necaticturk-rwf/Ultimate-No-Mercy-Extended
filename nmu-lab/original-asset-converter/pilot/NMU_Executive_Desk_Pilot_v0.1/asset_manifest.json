@@ -1,0 +1,1005 @@
+{
+  "asset_id": "nmu_executive_desk_pilot",
+  "version": "0.1",
+  "milestone": "M5.2.1",
+  "source": "Original design generated for NMU; no native asset geometry/textures reused",
+  "status": "SOURCE ASSET VALIDATED; NATIVE CONVERSION AND IN-GAME TEST PENDING",
+  "coordinate_system": {
+    "unit": "game unit (proposed dimensions, character scale not verified)",
+    "up": "+Y",
+    "visitor_side": "+Z",
+    "owner_side": "-Z",
+    "ground_y": 0,
+    "grid": 6,
+    "origin": "center of desk footprint at floor",
+    "asset_local_to_scene": "Apply one shared translation/rotation to entire asset; do not apply part transforms a second time"
+  },
+  "bounds": {
+    "min": [
+      -132,
+      0,
+      -72
+    ],
+    "max": [
+      132,
+      96,
+      72
+    ],
+    "size_xyz": [
+      264,
+      96,
+      144
+    ]
+  },
+  "total_vertices": 168,
+  "total_triangles": 84,
+  "part_count": 7,
+  "unique_textures": 4,
+  "textures": {
+    "desk_top": {
+      "texture_path": "textures/desk_top.png",
+      "indexed_texture_path": "textures/indexed/desk_top_indexed.png",
+      "size": [
+        64,
+        64
+      ],
+      "palette_rgb5": [
+        [
+          4,
+          2,
+          1
+        ],
+        [
+          6,
+          3,
+          2
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          10,
+          5,
+          3
+        ],
+        [
+          12,
+          6,
+          3
+        ],
+        [
+          14,
+          7,
+          4
+        ],
+        [
+          16,
+          8,
+          4
+        ],
+        [
+          18,
+          10,
+          5
+        ],
+        [
+          20,
+          12,
+          7
+        ],
+        [
+          23,
+          14,
+          8
+        ],
+        [
+          26,
+          17,
+          10
+        ],
+        [
+          29,
+          20,
+          12
+        ],
+        [
+          12,
+          8,
+          3
+        ],
+        [
+          18,
+          13,
+          5
+        ],
+        [
+          25,
+          19,
+          9
+        ],
+        [
+          30,
+          25,
+          15
+        ]
+      ],
+      "palette_rgba5551_hex": [
+        "2083",
+        "30C5",
+        "4105",
+        "5147",
+        "6187",
+        "71C9",
+        "8209",
+        "928B",
+        "A30F",
+        "BB91",
+        "D455",
+        "ED19",
+        "6207",
+        "934B",
+        "CCD3",
+        "F65F"
+      ],
+      "palette_size": 16,
+      "used_palette_entries": 9,
+      "opacity": "opaque",
+      "wrap_intent": "clamp/clamp",
+      "tile_legend": {
+        "0": "upper left",
+        "1": "upper right",
+        "2": "lower left",
+        "3": "lower right"
+      }
+    },
+    "desk_pedestal": {
+      "texture_path": "textures/desk_pedestal.png",
+      "indexed_texture_path": "textures/indexed/desk_pedestal_indexed.png",
+      "size": [
+        64,
+        64
+      ],
+      "palette_rgb5": [
+        [
+          4,
+          2,
+          1
+        ],
+        [
+          6,
+          3,
+          2
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          10,
+          5,
+          3
+        ],
+        [
+          12,
+          6,
+          3
+        ],
+        [
+          14,
+          7,
+          4
+        ],
+        [
+          16,
+          8,
+          4
+        ],
+        [
+          18,
+          10,
+          5
+        ],
+        [
+          20,
+          12,
+          7
+        ],
+        [
+          23,
+          14,
+          8
+        ],
+        [
+          26,
+          17,
+          10
+        ],
+        [
+          29,
+          20,
+          12
+        ],
+        [
+          12,
+          8,
+          3
+        ],
+        [
+          18,
+          13,
+          5
+        ],
+        [
+          25,
+          19,
+          9
+        ],
+        [
+          30,
+          25,
+          15
+        ]
+      ],
+      "palette_rgba5551_hex": [
+        "2083",
+        "30C5",
+        "4105",
+        "5147",
+        "6187",
+        "71C9",
+        "8209",
+        "928B",
+        "A30F",
+        "BB91",
+        "D455",
+        "ED19",
+        "6207",
+        "934B",
+        "CCD3",
+        "F65F"
+      ],
+      "palette_size": 16,
+      "used_palette_entries": 11,
+      "opacity": "opaque",
+      "wrap_intent": "clamp/clamp",
+      "tile_legend": {
+        "0": "upper left",
+        "1": "upper right",
+        "2": "lower left",
+        "3": "lower right"
+      }
+    },
+    "desk_panel": {
+      "texture_path": "textures/desk_panel.png",
+      "indexed_texture_path": "textures/indexed/desk_panel_indexed.png",
+      "size": [
+        64,
+        64
+      ],
+      "palette_rgb5": [
+        [
+          4,
+          2,
+          1
+        ],
+        [
+          6,
+          3,
+          2
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          10,
+          5,
+          3
+        ],
+        [
+          12,
+          6,
+          3
+        ],
+        [
+          14,
+          7,
+          4
+        ],
+        [
+          16,
+          8,
+          4
+        ],
+        [
+          18,
+          10,
+          5
+        ],
+        [
+          20,
+          12,
+          7
+        ],
+        [
+          23,
+          14,
+          8
+        ],
+        [
+          26,
+          17,
+          10
+        ],
+        [
+          29,
+          20,
+          12
+        ],
+        [
+          12,
+          8,
+          3
+        ],
+        [
+          18,
+          13,
+          5
+        ],
+        [
+          25,
+          19,
+          9
+        ],
+        [
+          30,
+          25,
+          15
+        ]
+      ],
+      "palette_rgba5551_hex": [
+        "2083",
+        "30C5",
+        "4105",
+        "5147",
+        "6187",
+        "71C9",
+        "8209",
+        "928B",
+        "A30F",
+        "BB91",
+        "D455",
+        "ED19",
+        "6207",
+        "934B",
+        "CCD3",
+        "F65F"
+      ],
+      "palette_size": 16,
+      "used_palette_entries": 10,
+      "opacity": "opaque",
+      "wrap_intent": "clamp/clamp",
+      "tile_legend": {
+        "0": "upper left",
+        "1": "upper right",
+        "2": "lower left",
+        "3": "lower right"
+      }
+    },
+    "desk_trim": {
+      "texture_path": "textures/desk_trim.png",
+      "indexed_texture_path": "textures/indexed/desk_trim_indexed.png",
+      "size": [
+        64,
+        64
+      ],
+      "palette_rgb5": [
+        [
+          4,
+          2,
+          1
+        ],
+        [
+          6,
+          3,
+          2
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          10,
+          5,
+          3
+        ],
+        [
+          12,
+          6,
+          3
+        ],
+        [
+          14,
+          7,
+          4
+        ],
+        [
+          16,
+          8,
+          4
+        ],
+        [
+          18,
+          10,
+          5
+        ],
+        [
+          20,
+          12,
+          7
+        ],
+        [
+          23,
+          14,
+          8
+        ],
+        [
+          26,
+          17,
+          10
+        ],
+        [
+          29,
+          20,
+          12
+        ],
+        [
+          12,
+          8,
+          3
+        ],
+        [
+          18,
+          13,
+          5
+        ],
+        [
+          25,
+          19,
+          9
+        ],
+        [
+          30,
+          25,
+          15
+        ]
+      ],
+      "palette_rgba5551_hex": [
+        "2083",
+        "30C5",
+        "4105",
+        "5147",
+        "6187",
+        "71C9",
+        "8209",
+        "928B",
+        "A30F",
+        "BB91",
+        "D455",
+        "ED19",
+        "6207",
+        "934B",
+        "CCD3",
+        "F65F"
+      ],
+      "palette_size": 16,
+      "used_palette_entries": 8,
+      "opacity": "opaque",
+      "wrap_intent": "clamp/clamp",
+      "tile_legend": {
+        "0": "upper left",
+        "1": "upper right",
+        "2": "lower left",
+        "3": "lower right"
+      }
+    }
+  },
+  "uv_convention": "OBJ normalized bottom-up V; target texels u*64, (1-v)*64 exact integers; borders padded; engine bias to be handled by converter",
+  "parts": [
+    {
+      "part_id": "desk_desktop",
+      "description": "Desktop slab with inlaid walnut perimeter",
+      "model_path": "models/desk_desktop.obj",
+      "material_path": "models/desk_desktop.mtl",
+      "material": "desk_top",
+      "texture_path": "textures/desk_top.png",
+      "indexed_texture_path": "textures/indexed/desk_top_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        -132,
+        84,
+        -72
+      ],
+      "bbox_max": [
+        132,
+        96,
+        72
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 1,
+        "rear": 1,
+        "left": 1,
+        "right": 1,
+        "top": 0,
+        "bottom": 2
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_apron",
+      "description": "Stepped edge molding",
+      "model_path": "models/desk_apron.obj",
+      "material_path": "models/desk_apron.mtl",
+      "material": "desk_trim",
+      "texture_path": "textures/desk_trim.png",
+      "indexed_texture_path": "textures/indexed/desk_trim_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        -126,
+        78,
+        -66
+      ],
+      "bbox_max": [
+        126,
+        84,
+        66
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 0,
+        "rear": 0,
+        "left": 1,
+        "right": 1,
+        "top": 2,
+        "bottom": 3
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_left_pedestal",
+      "description": "Drawer unit, rear-facing brass pulls",
+      "model_path": "models/desk_left_pedestal.obj",
+      "material_path": "models/desk_left_pedestal.mtl",
+      "material": "desk_pedestal",
+      "texture_path": "textures/desk_pedestal.png",
+      "indexed_texture_path": "textures/indexed/desk_pedestal_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        -120,
+        6,
+        -54
+      ],
+      "bbox_max": [
+        -66,
+        78,
+        54
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 3,
+        "rear": 0,
+        "left": 1,
+        "right": 2,
+        "top": 2,
+        "bottom": 2
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_right_pedestal",
+      "description": "Drawer unit, rear-facing brass pulls",
+      "model_path": "models/desk_right_pedestal.obj",
+      "material_path": "models/desk_right_pedestal.mtl",
+      "material": "desk_pedestal",
+      "texture_path": "textures/desk_pedestal.png",
+      "indexed_texture_path": "textures/indexed/desk_pedestal_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        66,
+        6,
+        -54
+      ],
+      "bbox_max": [
+        120,
+        78,
+        54
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 3,
+        "rear": 0,
+        "left": 2,
+        "right": 1,
+        "top": 2,
+        "bottom": 2
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_modesty_panel",
+      "description": "Visitor-side decorative modesty panel",
+      "model_path": "models/desk_modesty_panel.obj",
+      "material_path": "models/desk_modesty_panel.mtl",
+      "material": "desk_panel",
+      "texture_path": "textures/desk_panel.png",
+      "indexed_texture_path": "textures/indexed/desk_panel_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        -66,
+        18,
+        42
+      ],
+      "bbox_max": [
+        66,
+        78,
+        48
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 0,
+        "rear": 1,
+        "left": 2,
+        "right": 2,
+        "top": 2,
+        "bottom": 3
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_left_plinth",
+      "description": "Grounded plinth",
+      "model_path": "models/desk_left_plinth.obj",
+      "material_path": "models/desk_left_plinth.mtl",
+      "material": "desk_trim",
+      "texture_path": "textures/desk_trim.png",
+      "indexed_texture_path": "textures/indexed/desk_trim_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        -126,
+        0,
+        -60
+      ],
+      "bbox_max": [
+        -60,
+        6,
+        60
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 0,
+        "rear": 0,
+        "left": 1,
+        "right": 1,
+        "top": 2,
+        "bottom": 3
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    },
+    {
+      "part_id": "desk_right_plinth",
+      "description": "Grounded plinth",
+      "model_path": "models/desk_right_plinth.obj",
+      "material_path": "models/desk_right_plinth.mtl",
+      "material": "desk_trim",
+      "texture_path": "textures/desk_trim.png",
+      "indexed_texture_path": "textures/indexed/desk_trim_indexed.png",
+      "vertices": 24,
+      "triangles": 12,
+      "bbox_min": [
+        60,
+        0,
+        -60
+      ],
+      "bbox_max": [
+        126,
+        6,
+        60
+      ],
+      "coordinates": "asset_local_assembled",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "uv_face_tiles": {
+        "front": 0,
+        "rear": 0,
+        "left": 1,
+        "right": 1,
+        "top": 2,
+        "bottom": 3
+      },
+      "texture_size": [
+        64,
+        64
+      ],
+      "palette_size": 16,
+      "opaque": true,
+      "encoding_candidate": {
+        "scale": 6,
+        "offset_units_of_16": [
+          0,
+          0,
+          0
+        ],
+        "texture_page_u": 0,
+        "texture_page_v": 0,
+        "position_error_game_units": 0,
+        "vertex_attribute_bytes": "UNRESOLVED_ENGINE_MODE"
+      }
+    }
+  ]
+}

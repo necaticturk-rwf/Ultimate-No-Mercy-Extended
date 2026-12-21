@@ -178,3 +178,4 @@ __pycache__/
 
 # M5.2.2 original asset converter: converted native files (mesh/texture/palette binaries) stay local
 /nmu-lab/original-asset-converter/out/
+/nmu-lab/asset-smoke/build/
