@@ -71,7 +71,12 @@ jobs:
             out=$(powershell -NoProfile -Command "& '$(cygpath -w "$tk")\\1 - Extract Locker Room.bat'" < /dev/null 2>&1); rc=$?
             set -e
             echo "$out"; echo "exit code: $rc"
-            echo "$out" | grep -q "no WWF No Mercy (USA) (Rev 1) ROM" || { echo "launcher did not reach the extractor's own message"; exit 1; }
+            if ! echo "$out" | grep -q "no WWF No Mercy (USA) (Rev 1) ROM"; then
+              echo "launcher did not reach the extractor's own message; trace of tools\\bse.cmd (echo on):"
+              sed 's/^@echo off/@echo on/' "$tk/tools/bse.cmd" > "$tk/tools/bse_trace.cmd"
+              powershell -NoProfile -Command "& '$(cygpath -w "$tk")\\tools\\bse_trace.cmd' Locker_Room ''" < /dev/null 2>&1 || true
+              exit 1
+            fi
           } 2>&1 | tee validation/2-windows-check.txt
           test "${PIPESTATUS[0]}" = "0"
 
