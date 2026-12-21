@@ -98,7 +98,7 @@ jobs:
             echo "$o" | grep -q 'Run "1 - Extract Locker Room.bat" first' || { echo "step 2 did not refuse"; exit 1; }
             echo "== step 1 (Locker Room):"
             powershell -NoProfile -Command "& '$tkw\\1 - Extract Locker Room.bat' '$romw'" < /dev/null 2>&1 | tail -4
-            before=$(sha256sum "$out/Locker_Room/asset_manifest.json" | cut -d' ' -f1)
+            before=$(sha256sum "$out/Locker_Room/asset_manifest.json" | cut -d' ' -f1 | tr -d '\\')   # (sha256sum prefixes a backslash when the path has backslashes)
             echo "== step 2 (Pool Hall + Hallway):"
             o=$(powershell -NoProfile -Command "& '$tkw\\2 - Extract Pool Hall and Hallway.bat' '$romw'" < /dev/null 2>&1) || true; echo "$o"
             echo "$o" | grep -q "rooms: Pool_Hall,Hallway" || { echo "banner does not name both rooms"; exit 1; }
