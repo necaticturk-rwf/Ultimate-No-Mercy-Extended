@@ -7,12 +7,15 @@ for %%I in ("%~dp0..") do set "TK=%%~fI"
 set "ROOMS=%~1"
 set "DROP=%~2"
 set "PY="
+rem The release ZIP carries its own Python in "runtime\" (no install needed); a source checkout falls back to the system's Python 3.8+.
+if exist "%TK%\runtime\python.exe" set PY="%TK%\runtime\python.exe"
+if defined PY goto :havepy
 py -3 -c "import sys;sys.exit(0 if sys.version_info>=(3,8) else 1)" >nul 2>&1
 if not errorlevel 1 set "PY=py -3"
 if not defined PY python -c "import sys;sys.exit(0 if sys.version_info>=(3,8) else 1)" >nul 2>&1
 if not defined PY if not errorlevel 1 set "PY=python"
 if not defined PY goto :nopython
-
+:havepy
 set "ROMARG="
 set "SNAPARG="
 if defined DROP if /i "%DROP:~-4%"==".bin" set SNAPARG=--snapshot "%DROP%"
@@ -42,7 +45,8 @@ if not defined NMU_BSE_NO_EXPLORER start "" explorer "%OUT%"
 goto :end
 :nopython
 echo.
-echo  Python 3.8 or newer was not found. This toolkit is plain Python (no extra packages).
+echo  Python was not found. The release ZIP carries its own in the "runtime" folder - was it unzipped completely?
+echo  (A source checkout needs Python 3.8 or newer, plain Python, no extra packages.)
 echo  Install it once: https://www.python.org/downloads/  (tick "Add python.exe to PATH"),
 echo  or in a terminal:  winget install Python.Python.3.12
 echo  then double-click this file again.
