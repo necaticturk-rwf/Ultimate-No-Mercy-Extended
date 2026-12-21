@@ -18,8 +18,11 @@ if not defined PY goto :nopython
 :havepy
 set "ROMARG="
 set "SNAPARG="
-if defined DROP if /i "%DROP:~-4%"==".bin" set SNAPARG=--snapshot "%DROP%"
-if defined DROP if not defined SNAPARG set ROMARG=--rom "%DROP%"
+rem (the extension comes from "for %%~x": a %VAR:~-4% on an unset variable expands to garbage in a batch file)
+set "DROPEXT="
+if defined DROP for %%F in ("%DROP%") do set "DROPEXT=%%~xF"
+if /i "%DROPEXT%"==".bin" set SNAPARG=--snapshot "%DROP%"
+if defined DROP if /i not "%DROPEXT%"==".bin" set ROMARG=--rom "%DROP%"
 
 set "OUT=%TK%\NMU_Backstage_Reference_Assets"
 echo.
