@@ -24,7 +24,7 @@
 
 ## Next steps (in order)
 
-1. The user runs the CI package on Windows. Check:
+1. Done 2026-12-22: the user ran the CI package (arena-only selection, nothing installed, ECW unaffected). Remaining: a wrestler-selection run and a fresh earlier-source import. Originally: the user runs the CI package on Windows. Check:
    - the scan works;
    - the tabs, filters and review appear;
    - the earlier sources still list and import.

@@ -18,6 +18,22 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-22 — User test of the Hulkamania catalog prerelease
+
+- **Branch:** `claude/nice-galileo-hjfu67`. Tested build b519d87, prerelease `hulkamania64-beta2-importer-b519d8744417`.
+- **Commit:** memory-only update (this entry).
+- **Change:** none in code. The user test result was recorded.
+- **Files:** `project-memory/*`.
+- **Test results:** User tested on Windows.
+  - Two arenas were selected and reported as `unsupported`. Nothing was added to the game.
+  - The existing ECW content and the installation behaved as before.
+- **Open issues:**
+  - The report's `test_status` wording is misleading when nothing was converted (see KNOWN_ISSUES).
+  - Install is still Blocked.
+- **Last working version:** importer prerelease b519d8744417. The ECW release is still the last full-install release.
+- **Release link:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-b519d8744417
+- **Next task:** reconstruct the Expansion Pak hook 0x800F6460 → 0x8041E9D0 (CURRENT_TASK step 2).
+
 ## 2026-12-13 — Hulkamania 64 Beta 2 selective catalog (preview)
 
 - **Branch:** `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` @ 67828f5.

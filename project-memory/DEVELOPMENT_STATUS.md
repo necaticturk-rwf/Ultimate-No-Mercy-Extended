@@ -49,7 +49,7 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | **Hulkamania: arena conversion** | Blocked | ROM_ANALYSIS.md §6 |
 | **Hulkamania: wrestler/arena installation** | Blocked (deliberately refused; no placeholders) | `HulkamaniaSource::write` |
 | GUI rollback of a finished import session | Planned | — |
-| Windows run of the new GUI | Pending user test | — |
+| Windows run of the new GUI | User tested 2026-12-22: arena-only selection gave a report and wrote nothing; existing ECW content unaffected | TEST_HISTORY |
 | In-game test of Hulkamania content | Not possible yet | — |
 
 ## Acceptance criteria of the Hulkamania task (handover section 27, 22 items)

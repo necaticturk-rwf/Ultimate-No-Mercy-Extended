@@ -16,6 +16,7 @@ Status labels as in CLAUDE.md. Mark an issue resolved with date and commit inste
 | Arena preview images | Not available | The GUI shows "Önizleme yok". No fake previews. |
 | GUI rollback of a completed import session | Planned | Staging and atomic publish protect failed imports. Undoing a finished import is not in the GUI yet. Hulkamania currently writes nothing. |
 | Windows runtime test of the new GUI | Pending | Cross-compiled in the cloud. CI build result is in TEST_HISTORY. Not run on Windows by the user. |
+| Report `test_status` text | Open (fix with the next code change) | The report says "conversion verified by the importer's own checks" even when every item is `unsupported` and nothing was converted. It should say that nothing was converted. Found in the user's 2026-12-22 report. |
 | Disk usage estimate | Estimate | Average of existing imported folders. Hulkamania writes no folders. |
 
 ## Earlier sources (from previous reports; not re-verified in this session)
