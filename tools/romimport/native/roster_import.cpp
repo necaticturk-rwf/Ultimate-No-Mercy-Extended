@@ -4,6 +4,7 @@
 #include "roster_import.h"
 #include "importer_install.h"
 #include "ecw_house_party_rom.h"
+#include "hulkamania_rom.h"
 #include "monday_night_raw_rom.h"
 #include "ri_place.h"
 #include "ri_saturdaynight.h"
@@ -35,7 +36,7 @@ Adapters find_sources(Roms& roms, const fs::path& importer_data, const fs::path&
     for (const auto& make : registry)
         if (auto source = make(roms, importer_data)) active.push_back(std::move(source));
     // A ROM chosen outside the roms folder replaces the folder's copy of the same versioned source.
-    if (!extra_rom.empty()) active.push_back(hulkamania_beta2_source_file(extra_rom));
+    if (!extra_rom.empty()) active.push_back(hulkamania_beta2_source_file(roms, importer_data, extra_rom));
     else if (auto source = hulkamania_beta2_source(roms, importer_data)) active.push_back(std::move(source));
     return active;
 }
@@ -470,6 +471,8 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
                 auto profile = profiles.monday;
                 if (wrestler.source == SATURDAY_NIGHT_TITLE) profile = profiles.saturday;
                 if (wrestler.source == ECW_HOUSE_PARTY_TITLE) profile = profiles.ecw;
+                // Hulkamania has one verified move profile.
+                if (wrestler.source == HULKAMANIA_BETA2_TITLE) profile = PolishProfile::original;
                 const auto report = adapter->write(wrestler.id, stage.path(), profile);
                 stage.publish(output);
                 if (wrestler.source == SATURDAY_NIGHT_TITLE) imported_saturday_night = true;
@@ -549,10 +552,18 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
         auto profile = adapter->profile();
         sources.push_back({ { "title", adapter->title() }, { "profile", profile } });
     }
+    size_t converted = 0;
+    for (const auto& row : results) {
+        const auto status = row.value("status", "");
+        if (status == "success" || status == "partial") ++converted;
+    }
+    const char* test_status = converted
+        ? "conversion verified by the importer's own checks; in-game behaviour not tested by this run"
+        : "nothing was converted or installed by this run";
     return { { "importer", "Ultimate No Mercy Importer" }, { "importer_build", __DATE__ },
         { "sources", std::move(sources) }, { "wrestlers", std::move(results) }, { "arenas", std::move(arena_results) },
         { "select_pages", page_result }, { "relationships", std::move(rivalry) }, { "cancelled", cancelled },
-        { "test_status", "conversion verified by the importer's own checks; in-game behaviour not tested by this run" } };
+        { "test_status", test_status } };
 }
 
 ri::ojson review_import(const ri::fs::path& game, const Scan& scan, const std::vector<std::string>& wrestlers,

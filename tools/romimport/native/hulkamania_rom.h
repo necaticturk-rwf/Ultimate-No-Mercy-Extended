@@ -8,10 +8,15 @@
 #include "ri_json.h"
 #include "ri_roms.h"
 #include "ri_wmhack.h"
+#include <array>
+#include <map>
+#include <memory>
 #include <optional>
 #include <set>
 
 namespace ri {
+
+class Emu;
 
 inline constexpr char HULKAMANIA_BETA2_TITLE[] = "Hulkamania 64 - Beta 2 Release";
 
@@ -66,6 +71,11 @@ private:
     std::span<const uint8_t> mapped(uint32_t address) const;
     std::vector<HulkamaniaArena> read_arenas() const;
     void read_expansion();
+    // Files the hack's own Expansion Pak route code locates (IDs 0x43D4..0x43F4 and 0x4689..0x49BD): the descriptor
+    // {ROM start, ROM end, decoded size, packed read length} its file-info routine 0x80003DD4 writes.
+    std::optional<std::array<uint32_t, 4>> runtime_descriptor(uint32_t id) const;
+    mutable std::shared_ptr<Emu> route_emu_;
+    mutable std::map<uint32_t, std::optional<std::array<uint32_t, 4>>> runtime_files_;
     std::span<const uint8_t> rom_;
     std::vector<uint32_t> table_;
     std::vector<WmRecord> records_;

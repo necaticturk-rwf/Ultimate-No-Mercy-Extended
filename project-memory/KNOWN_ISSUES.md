@@ -6,7 +6,10 @@ Status labels as in CLAUDE.md. Mark an issue resolved with date and commit inste
 
 | Issue | Status | Detail |
 | --- | --- | --- |
-| Wrestler install not possible | Blocked | Model, costume, face and portrait capture runs through Expansion Pak hook code (257 hooks). Only the move-unpacker hook body (RAM 0x8041F408 ← ROM 0x325C1D0) is reconstructed. The select costume path stops at hook 0x800F6460 → 0x8041E9D0. |
+| Wrestler install not possible | **Resolved 2026-12-22** (commit: see DEVELOPMENT_HISTORY) for 79/82 | Expansion Pak image rebuilt; the earlier statement that only 0x8041F408 was known (and its ROM 0x325C1D0 mapping) is superseded. Not in-game verified. |
+| Road Warrior Animal (0x0106), Brian Blair (0x0D0D) | Blocked | Match loader hook 0x80019020 → `jal 0x8045F190` (body 0x8045FF80) returns an index outside RAM for these two. Listed as unsupported. |
+| Hulkamania entrance music | Open | "no music bank known for hulkamania64_beta2": folders keep stock music 0, report shows `music_status: failed`, wrestler is `partial`. |
+| Hulkamania entrance video | Unknown | 50 records have a video slot but no source frame list; 29 have no video. |
 | Arena install not possible | Blocked | Venue geometry, texture, collision and camera references are not resolved. 11 of the 16 arenas depend on runtime data. |
 | Sherri moveset | Blocked | Source stance 6 has no verified mapping. The pilot fails with "unexpected stance 6". |
 | 361 table files do not decode with the AKI rule | Unknown | Examples: files 48–56 and 513–927 in runs. They are reported, not guessed. |
@@ -14,10 +17,10 @@ Status labels as in CLAUDE.md. Mark an issue resolved with date and commit inste
 | 84 expansion placeholders, 16 ORIGINAL edit slots, 2 dummies | By design | Excluded from the catalog. |
 | Runtime roster entries 0–0x4B | Inferred | Assumed to equal the static WrestleMania 2000 table. The writer code at 0x8043E6BC is not reconstructed. |
 | Arena preview images | Not available | The GUI shows "Önizleme yok". No fake previews. |
-| GUI rollback of a completed import session | Planned | Staging and atomic publish protect failed imports. Undoing a finished import is not in the GUI yet. Hulkamania currently writes nothing. |
+| GUI rollback of a completed import session | Planned | Staging and atomic publish protect failed imports. Undoing a finished import is not in the GUI yet. Hulkamania wrestler folders can be removed by hand (`wrestlers/Other/Hulkamania 64/hulkamania64_beta2_*`). |
 | Windows runtime test of the new GUI | Pending | Cross-compiled in the cloud. CI build result is in TEST_HISTORY. Not run on Windows by the user. |
-| Report `test_status` text | Open (fix with the next code change) | The report says "conversion verified by the importer's own checks" even when every item is `unsupported` and nothing was converted. It should say that nothing was converted. Found in the user's 2026-12-22 report. |
-| Disk usage estimate | Estimate | Average of existing imported folders. Hulkamania writes no folders. |
+| Report `test_status` text | **Resolved 2026-12-22** (says "nothing was converted or installed by this run" when no wrestler converted) | The report says "conversion verified by the importer's own checks" even when every item is `unsupported` and nothing was converted. It should say that nothing was converted. Found in the user's 2026-12-22 report. |
+| Disk usage estimate | Estimate | Average of existing imported folders. |
 
 ## Earlier sources (from previous reports; not re-verified in this session)
 

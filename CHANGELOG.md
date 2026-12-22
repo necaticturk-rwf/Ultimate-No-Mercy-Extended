@@ -1,5 +1,13 @@
 # Ultimate No Mercy Extended changelog
 
+## Hulkamania 64 Beta 2 wrestler import
+
+- Rebuilt Hulkamania's Expansion Pak RAM image from the hack's own copy loops and resolved its runtime file routes.
+- 79 of the 82 named Hulkamania wrestlers can now be selected and imported with their source model, costumes,
+  portraits and moveset (reported as partial: entrance music is not converted yet). Road Warrior Animal, Brian Blair
+  and Sherri remain unsupported. Arenas remain catalog-only. Not yet tested in game.
+- Import reports no longer claim a verified conversion when nothing was converted.
+
 ## Hulkamania 64 Beta 2 selective catalog (preview)
 
 - Added a versioned Hulkamania 64 - Beta 2 Release source adapter (`hulkamania_rom.cpp`, `hulkamania_source.cpp`).

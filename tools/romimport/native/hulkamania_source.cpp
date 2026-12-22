@@ -1,9 +1,9 @@
 // Hulkamania 64 - Beta 2: the selective importer's catalog adapter.
 //
-// The wrestlers and arenas are read from the exact ROM and listed one by one, but none of them is converted yet: the
-// hack loads its models, costumes and arena scenes through Expansion Pak code that is not reconstructed (see
-// importer-research/hulkamania-beta2/ROM_ANALYSIS.md). Each entry is therefore reported as unsupported and nothing is
-// written for it; the catalog never takes part in "import everything" runs.
+// The wrestlers and arenas are read from the exact ROM and listed one by one. Selected wrestlers are converted by the
+// shared WrestleMania 2000-family writer, running the hack's own select and match code on its reconstructed Expansion
+// Pak image (see importer-research/hulkamania-beta2/ROM_ANALYSIS.md). Arenas stay catalog-only. The catalog never
+// takes part in "import everything" runs.
 #include "roster_import.h"
 #include "hulkamania_rom.h"
 #include "ri_saturdaynight.h"
@@ -14,8 +14,22 @@ using namespace ri;
 namespace {
 
 constexpr char WRESTLER_NOTE[] =
-    "Model ve kostümler Hulkamania'nın henüz çözülmemiş Expansion Pak koduyla yükleniyor; tam güreşçi klasörü "
-    "üretilemediği için aktarım engellendi. Moveset dönüşümü yalnızca test klasöründe pilot olarak doğrulandı.";
+    "Model, kostümler, portreler ve hareket seti kaynak ROM'dan dönüştürülür. Kısmi: bazı kaynak hareket yuvalarının "
+    "stok karşılığı yok ve giriş müziği bu kaynak için henüz dönüştürülmüyor (stok müzik kullanılır).";
+// Named records whose conversion failed in the full-roster run with the verified ROM; they are listed, never written.
+struct Blocked { uint16_t id; const char* note; };
+constexpr Blocked BLOCKED[] = {
+    { 0x0106, "Maç yükleyicisinde Hulkamania'nın giriş müziği yaması RAM dışına okuma yapıyor; model güvenle "
+              "yakalanamadığı için aktarılmıyor." },
+    { 0x0D0D, "Maç yükleyicisinde Hulkamania'nın giriş müziği yaması RAM dışına okuma yapıyor; model güvenle "
+              "yakalanamadığı için aktarılmıyor." },
+    { 0x0A08, "Kaynak duruş kodu 6 için doğrulanmış bir hedef karşılığı yok; hareket seti dönüştürülemediği için "
+              "aktarılmıyor." },
+};
+const char* blocked_note(uint16_t id) {
+    for (const auto& b : BLOCKED) if (b.id == id) return b.note;
+    return nullptr;
+}
 constexpr char WM_VENUE_NOTE[] =
     "WrestleMania 2000'in statik arena tablosunu kullanıyor; geometri, texture, collision ve kamera dosyaları "
     "henüz doğrulanmadığı için aktarılmıyor.";
@@ -24,8 +38,8 @@ constexpr char RUNTIME_VENUE_NOTE[] =
 
 class HulkamaniaSource final : public importer::SourceAdapter {
 public:
-    explicit HulkamaniaSource(std::shared_ptr<const Bytes> image)
-        : image_(std::move(image)), rom_(std::make_unique<HulkamaniaBeta2Rom>(*image_)) {}
+    HulkamaniaSource(Roms& roms, const fs::path& data, std::shared_ptr<const Bytes> image)
+        : roms_(roms), data_(data), image_(std::move(image)), rom_(std::make_unique<HulkamaniaBeta2Rom>(*image_)) {}
 
     const char* title() const override { return HULKAMANIA_BETA2_TITLE; }
     const char* page_name() const override { return "HULKAMANIA 64"; }
@@ -44,9 +58,14 @@ public:
             w.source_id = strf("0x%04X", record.id);
             w.slot = record.k;
             w.attires = rom_->distinct_attires(record);
-            w.compatibility = "unsupported";
-            w.importable = false;
-            w.note = WRESTLER_NOTE;
+            if (const char* note = blocked_note(record.id)) {
+                w.compatibility = "unsupported";
+                w.importable = false;
+                w.note = note;
+            } else {
+                w.compatibility = "partial";
+                w.note = WRESTLER_NOTE;
+            }
             out.push_back(std::move(w));
         }
         return out;
@@ -71,15 +90,26 @@ public:
         return out;
     }
 
-    ojson write(const std::string& id, const fs::path&, importer::PolishProfile) override {
-        fail("%s: %s is listed for selection only; its model conversion is blocked.", title(), id.c_str());
+    std::string directory(const importer::Wrestler& wrestler) const override { return wrestler.id; }
+
+    ojson write(const std::string& id, const fs::path& stage, importer::PolishProfile profile) override {
+        for (const auto& record : rom_->roster()) {
+            if (rom_->id(record) != id || !installable(rom_->role(record))) continue;
+            if (blocked_note(record.id)) fail("%s: %s cannot be converted (see its note).", title(), id.c_str());
+            if (!writer_) writer_ = importer::hulkamania_beta2_writer(roms_, data_, image_);
+            return writer_->write(id, stage, profile);
+        }
+        fail("%s: unknown or excluded wrestler ID", title());
     }
 
     const HulkamaniaBeta2Rom& rom() const { return *rom_; }
 
 private:
+    Roms& roms_;
+    fs::path data_;
     std::shared_ptr<const Bytes> image_;
     std::unique_ptr<HulkamaniaBeta2Rom> rom_;
+    std::unique_ptr<importer::SourceAdapter> writer_;
 };
 
 std::shared_ptr<const Bytes> verified(Bytes bytes) {
@@ -89,18 +119,19 @@ std::shared_ptr<const Bytes> verified(Bytes bytes) {
 }
 }  // namespace
 
-std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_source(Roms& roms, const fs::path&) {
+std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_source(Roms& roms, const fs::path& importer_data) {
     auto image = roms.rom(HULKAMANIA_BETA2_GAME);
     if (!image) return {};
-    return std::make_unique<HulkamaniaSource>(std::move(image));
+    return std::make_unique<HulkamaniaSource>(roms, importer_data, std::move(image));
 }
 
-std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_source_file(const fs::path& rom_file) {
+std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_source_file(Roms& roms, const fs::path& importer_data,
+                                                                             const fs::path& rom_file) {
     Bytes bytes = read_rom_file(rom_file);
     if (bytes.empty()) fail("Seçilen dosya bir N64 ROM'u olarak okunamadı.");
     auto image = verified(std::move(bytes));
     if (!image) fail("Seçilen dosya doğrulanmış Hulkamania 64 - Beta 2 Release ROM'u değil (boyut veya SHA-256 eşleşmiyor).");
-    return std::make_unique<HulkamaniaSource>(std::move(image));
+    return std::make_unique<HulkamaniaSource>(roms, importer_data, std::move(image));
 }
 
 // ri_cli hulkamania-scan <rom file | roms folder>: the full catalog, every runtime roster slot included.
@@ -126,8 +157,8 @@ int hulkamania_scan_command(const fs::path& source) {
     return 0;
 }
 
-// ri_cli hulkamania-pilot <roms folder> <importer data> <slot> <new output folder>: a moveset-only conversion
-// pilot written to a fresh test folder. It is not a wrestler folder (no wrestler.json) and is never installed.
+// ri_cli hulkamania-pilot <roms folder> <importer data> <slot> <new output folder>: converts one wrestler into a fresh
+// test folder with the same writer the importer uses. The folder is never installed into a game.
 int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out) {
     Roms roms(roms_dir);
     auto image = roms.rom(HULKAMANIA_BETA2_GAME);
@@ -136,27 +167,13 @@ int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_
     const WmRecord* record = nullptr;
     for (const auto& r : rom.roster()) if (r.k == slot && installable(rom.role(r))) record = &r;
     if (!record) fail("Roster slot %d is not a named Hulkamania wrestler.", slot);
+    if (const char* note = blocked_note(record->id)) fail("Roster slot %d is not convertible: %s", slot, note);
     const fs::path target = fs::absolute(out).lexically_normal();
     if (fs::exists(target)) fail("Choose a new output folder.");
-    std::string name, short_name;
-    wm_names(record->raw_name, name, short_name);
-    ojson pilot = { { "status", "moveset_only_pilot" }, { "installable", false },
-                    { "reason", "model and costume capture are blocked by unreconstructed Expansion Pak code" },
-                    { "source", rom.profile().at("sha256") }, { "id", rom.id(*record) }, { "slot", record->k },
-                    { "name", name }, { "role", hulkamania_role_name(rom.role(*record)) },
-                    { "slot_kind", hulkamania_slot_name(rom.slot_kind(*record)) } };
-    try {
-        WmHackMoveConverter converter(roms, importer_data, rom);
-        const auto moves = converter.convert(*record, SN_ALL_FIXES | WM_HACK_POLISH_V2);
-        pilot["moveset"] = { { "status", "converted" }, { "packed_hex", moves.packed_hex }, { "slots", moves.slots },
-                             { "own_moves", moves.own_moves.size() }, { "animations", moves.animations.size() },
-                             { "report", moves.report } };
-    } catch (const Error& e) {
-        pilot["moveset"] = { { "status", "failed" }, { "message", e.what() } };
-    }
     fs::create_directory(target);
-    write_new_file(target / "moveset_pilot.json", pilot.dump(2) + "\n");
-    printf("%s: moveset %s. See %s.\n", name.c_str(), pilot["moveset"]["status"].get<std::string>().c_str(),
-           (target / "moveset_pilot.json").string().c_str());
+    auto writer = importer::hulkamania_beta2_writer(roms, importer_data, image);
+    const ojson report = writer->write(rom.id(*record), target, importer::PolishProfile::original);
+    printf("%s: %s. See %s.\n", rom.id(*record).c_str(), report.value("status", "").c_str(),
+           (target / "conversion.json").string().c_str());
     return 0;
 }

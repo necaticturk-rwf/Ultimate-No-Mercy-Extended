@@ -78,16 +78,44 @@ active was not established (Unknown).
   0x8043E000 (0x60 words); ROM 0x1FCE4A0 copies ROM 0x1FC8D20 → RAM 0x8046D000 (0x250 words). Source verified (code
   read); the moment they run is Inferred.
 * **257 jump/jal hooks** lead from WrestleMania 2000 code into 0x8040_0000–0x807F_FFFF: 160 in the main segment, 88 in
-  the select overlay (ROM 0x4C180 → 0x800E1BB0), 9 in the match overlay (ROM 0xD2730 → 0x800E1BA0). Their bodies are not
-  one contiguous ROM block: neither a linear map (best 21 of 208 checked hooks) nor a vote over all decoded files found
-  a common load address. Each body has to be located individually. Status: **Blocked** (multi-session task).
-* One body is reconstructed with evidence: the move unpacker hook at RAM 0x8000653C → 0x8041F408 is the ROM code at
-  0x0325C1D0 (0x2C bytes): it special-cases move 0xE1, otherwise re-executes the replaced `andi v0,v1,3` and jumps back
-  to 0x80006544. A second copy is at ROM 0x036B0690.
+  the select overlay (ROM 0x4C180 → 0x800E1BB0), 9 in the match overlay (ROM 0xD2730 → 0x800E1BA0).
+* **Superseded (2026-12-22):** the earlier statement that "each body has to be located individually" and that only the
+  move-unpacker body (0x8041F408 ← ROM 0x325C1D0) was known. ROM 0x325C1D0 is actually RAM 0x8041EB10 (it lies in the
+  0x8041E280 ← 0x325B940 copy below); the true 0x8041F408 body also handles moves 0xE0 and 0xE2.
+* **Expansion Pak image, Source verified (2026-12-22).** The bodies are placed by explicit copy loops and DMA calls,
+  found by scanning the hack code for `lui 0xB0xx`/`lui 0x804x` word-copy loops and `jal 0x80000660` calls. The adapter
+  (`EXPANSION_COPIES` in `hulkamania_rom.cpp`) rebuilds RAM from these copies, each with its evidence:
 
-The adapter's RAM image (`HulkamaniaBeta2Rom::ram_image`) holds the main segment, the traced boot copies, this one hook
-body and the runtime roster table; every other Expansion Pak word is a MIPS `break`, so any source routine that would
-execute unreconstructed code stops instead of producing data.
+  | RAM | ROM | Size | Placed by |
+  | --- | --- | --- | --- |
+  | 0x80402000 | 0x01F00000 | 0x9158 | loader 0x8043E2B8 (roster block) |
+  | 0x8040B200 | 0x01FB8000 | 0x03D0 | loader 0x8043E6BC |
+  | 0x8040C000 | 0x02010000 | 0x4000 | boot stage, main 0x8004A3C0 |
+  | 0x80410000 | 0x0004EE80 | 0x3520 | main 0x80020844, DMA 0x80000660 during game init |
+  | 0x80416800 | 0x01F09158 | 0x5F10 | loader 0x8043ECBC |
+  | 0x8041E280 | 0x0325B940 | 0x152C | loader 0x8043EC50 (select and move hook bodies) |
+  | 0x80420000 | 0x01F10000 | 0xA000 | loader 0x8043E614 |
+  | 0x8042A000 | 0x020A8A90 | 0x0800 | copy loop at ROM 0x1F123C4 |
+  | 0x8043E000 | 0x01F04EAC | 0x0180 | copy loop at ROM 0x1F05200 |
+  | 0x8043E180 | 0x01FD0000 | 0x0C90 | main 0x800335D0 (hook library / loader) |
+  | 0x8045E000 | 0x01FC0000 | 0xEA40 | main 0x8004A1AC |
+  | 0x8046D000 | 0x01FC8D20 | 0x0940 | copy loop at ROM 0x1FCE4A4 |
+  | 0x80520000 | 0x02014000 | 0x0B00 | boot stage 0x8040CF70 |
+  | 0x80614000 | 0x0016E000 | 0x0A00 | boot stage |
+  | 0x80614A00 | 0x0034DB00 | 0x0500 | boot stage 0x8040FF34 |
+
+  Of 208 checked hooks, 196 now land inside these regions (161 on plausible code); before, 1 was resolved.
+* **Runtime file routes.** Files whose descriptor the hack computes at runtime (IDs ≥ 0x4689 and the 0x43D4–0x43F4
+  override) are resolved by running the game's own file-info routine 0x80003DD4 on this image with the cartridge mapped
+  read-only and the game DMA 0x80000660 served from the ROM with bounds checks. The resulting descriptor
+  {start, end, size, packed length} is accepted only if it lies inside the ROM and the sizes agree. Examples: 18390 →
+  ROM 0x020C6276–0x020C6320, 0xB8 bytes from 0xAA packed; 17366 → ROM 0x01223528–0x01223548, 0x20 bytes unpacked.
+* **Other relocations found.** The costume workspace moved from 0x80090320 to 0x80450000 (`lui 0x8045` at RAM
+  0x8000A5F4, 0x8000A6C0, 0x8000ADB4, 0x8000AFC8). Hack code at 0x80614000–0x80614F00 overlaps the importer's emulated
+  heap, so Hulkamania captures start the heap at 0x80615000.
+
+Words outside the copies stay MIPS `break`, so a source routine that reaches unreconstructed code still stops instead
+of producing data.
 
 ## 5. Roster
 
@@ -155,6 +183,32 @@ is produced (the GUI says "Önizleme yok").
 
 ## 7. Conversion pilots
 
+### Wrestlers (Phase 3/5) — Implemented, staging verified, not in-game verified (2026-12-22)
+
+With the image above, the shared WrestleMania 2000-family writer (`WmHackSource` in `saturday_night_model.cpp`, the
+same one used for Monday Night Raw and ECW) runs the hack's own select and match code and writes complete wrestler
+folders. Full run over the 82 named wrestlers in a cloud staging folder:
+
+* **79 converted**: model (20 body parts), face texture and palette, 4 costume descriptors, 4 portraits (64×64 CI4),
+  `moves.json` + own source animations, `wrestler.json`, `conversion.json`. Portraits were rendered and inspected: each
+  shows the expected wrestler, no portrait repeats across wrestlers, and costumes differ where the source differs
+  (distinct portraits per wrestler: 4 → 23, 3 → 11, 2 → 26, 1 → 19).
+* **Moveset**: 14,293 of 14,993 occupied source slots converted (≈ 95.3 %; was 90.6 % with the wrong 0x8041F408 body).
+* **Entrance**: music is not converted (no music bank known for this source; the folder keeps stock music 0); video:
+  50 records have a video slot without a source frame list, 29 have none.
+* **3 blocked** and listed as unsupported:
+  * 0x0106 Road Warrior Animal and 0x0D0D Brian Blair: in the match loader at 0x80019020 Hulkamania replaced
+    WrestleMania 2000's `sll/sra` of the music index with `jal 0x8045F190`. That body returns
+    `lbu 0x22(s4)`-derived data (0x8045FF80) which for these two is 0x4A / 0x64 shifted left 16 bits and is then used as
+    a byte index (`lb -0x59F0(0x80410000 + v0)`), reading outside RAM. The capture is refused rather than guessed.
+  * 0x0A08 Sherri: stance 6, as before.
+
+Moveset stance mapping reuses the Monday Night Raw (WrestleMania 2000 family) table: Experimental, not in-game verified.
+
+### Moveset pilot (superseded 2026-12-22)
+
+The earlier moveset-only pilot below used the wrong 0x8041F408 body and is kept for the record.
+
 ### Moveset (Phase 3, partial) — Implemented, staging only
 
 With the one reconstructed hook body, the existing `WmHackMoveConverter` (source unpacker 0x80004D0C, No Mercy Rev 1
@@ -165,7 +219,7 @@ verified mapping for this source (the WrestleMania 2000-family table covers 0–
 `moveset_pilot.json` into a new test folder, never a wrestler folder. Stance mapping reuses the Monday Night Raw
 (WrestleMania 2000 family) table: Experimental, not in-game verified.
 
-### Model and costumes (Phase 3) — Blocked
+### Model and costumes (Phase 3) — superseded 2026-12-22 (see "Wrestlers" above)
 
 The source select emulation (`0x800F6180`) runs to completion with the RAM image, and the record lookup works once the
 runtime roster table is present, but the costume/model path executes the select hook at 0x800F6460 → 0x8041E9D0, whose
@@ -178,6 +232,14 @@ importer does not create wrestler folders (no placeholder models or movesets).
 No arena component was converted (see section 6).
 
 ## 8. What is needed next
+
+1. In-game test of a few imported wrestlers by the user (select screen, appearance, costumes, match, moves, Edit Mode).
+2. Music: locate Hulkamania's music bank so entrance themes can be converted.
+3. Road Warrior Animal / Brian Blair: find what state 0x8045FF80 expects in `s4` + 0x22 at match load.
+4. Sherri: verify a stance-6 mapping.
+5. Arenas: resolve the venue tables (2–6 against WrestleMania 2000; the runtime arenas through the image above).
+
+Earlier plan (superseded 2026-12-22):
 
 1. Locate the hook bodies reached by the select costume path (0x8041E9D0 first, then the match loader's nine): list
    the hooks by scanning the three segments for `j`/`jal` targets in 0x80400000–0x807FFFFF, find each body's code by

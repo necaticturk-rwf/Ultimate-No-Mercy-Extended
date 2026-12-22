@@ -18,6 +18,29 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-22 — Hulkamania Expansion Pak image and wrestler import
+
+- **Branch:** `claude/nice-galileo-hjfu67`.
+- **Commit:** pending (recorded in the follow-up commit / PR).
+- **Change:**
+  - `hulkamania_rom.*`: the Expansion Pak RAM image is rebuilt from 15 copy loops and DMA calls found in the hack
+    (`EXPANSION_COPIES`; replaces `BOOT_COPIES`/`HOOK_BODIES`, whose 0x8041F408 ← ROM 0x325C1D0 mapping was wrong).
+    Runtime file routes are resolved by emulating 0x80003DD4 with bounds checks (`runtime_descriptor`).
+  - `saturday_night_model.cpp`: Hulkamania-only branches (RAM image, runtime roster 0x80400000, costumes 0x80450000,
+    cartridge window, heap 0x80615000); `hulkamania_beta2_writer` factory. SN/MNR/ECW paths unchanged.
+  - `hulkamania_source.cpp`: 79 wrestlers importable (`partial`), 3 unsupported with reasons; `write` delegates to the
+    shared writer; `hulkamania-pilot` now writes a full staging folder.
+  - `roster_import.cpp`: report `test_status` reflects whether anything was converted; Hulkamania uses the Original
+    profile.
+  - Workflow release title; docs/HULKAMANIA_64_BETA2.md; ROM_ANALYSIS.md §4, §7, §8.
+- **Files:** the above plus `roster_import.h`, `project-memory/*`.
+- **Test results:** see TEST_HISTORY 2026-12-22 (79/82 staging folders, cross-compile OK). Not run on Windows, not in
+  game.
+- **Open issues:** entrance music, 0x0106/0x0D0D, Sherri, arenas, GUI rollback.
+- **Last working version:** prerelease `hulkamania64-beta2-importer-b519d8744417` (catalog only, user tested).
+- **Release link:** the CI run of this push publishes `hulkamania64-beta2-importer-<sha12>`.
+- **Next task:** user imports 1–3 Hulkamania wrestlers and tests them in game.
+
 ## 2026-12-22 — User test of the Hulkamania catalog prerelease
 
 - **Branch:** `claude/nice-galileo-hjfu67`. Tested build b519d87, prerelease `hulkamania64-beta2-importer-b519d8744417`.

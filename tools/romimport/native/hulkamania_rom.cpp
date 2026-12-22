@@ -22,8 +22,9 @@ constexpr uint32_t ROSTER_RAM = 0x80402000, ROSTER_ROM = 0x1F00000, ROSTER_SIZE 
 constexpr uint32_t RUNTIME_ROSTER = 0x80400000, RUNTIME_COUNT = 0xD9, BASE_COUNT = 0x4C;
 constexpr uint32_t EXPANSION_RAM = 0x80402004, EXPANSION_STRIDE = 0x40;
 constexpr uint32_t STATIC_ROSTER = 0x800411B0;
-// Arena names: the pointer table at 0x80422260 resolves into the hack's data block (ROM 0x1F00000 at 0x80410000) and,
-// for the five WrestleMania 2000 venue names, into the select overlay (ROM 0x4C180 at 0x800E1BB0).
+// Arena names: the pointer table at 0x80422260 resolves into the hack's data block and, for the five WrestleMania 2000
+// venue names, into the select overlay (ROM 0x4C180 at 0x800E1BB0). The data-block window keeps the delta of the
+// verified 0x80420000 <- ROM 0x1F10000 copy (EXPANSION_COPIES), which reaches back to 0x80410000 <- ROM 0x1F00000.
 constexpr uint32_t ARENA_DATA_RAM = 0x80410000, ARENA_DATA_ROM = 0x1F00000, ARENA_DATA_SIZE = 0x13000;
 constexpr uint32_t SELECT_RAM = 0x800E1BB0, SELECT_ROM = 0x4C180, SELECT_SIZE = 0x27210;
 constexpr uint32_t ARENA_NAMES = 0x80422260;
@@ -36,17 +37,24 @@ constexpr uint32_t RELOC_B = 0x036B00E0, RELOC_B_FIRST = 0x2831, RELOC_B_LAST = 
 constexpr uint32_t OVERRIDE_FIRST = 0x43D4, OVERRIDE_LAST = 0x43F4;           // j 0x8046C500 (not reconstructed)
 
 struct Copy { uint32_t ram, rom, size; };
-// Boot-time copies whose source and destination were traced instruction by instruction (boot stage at 0x8040C4D8).
-constexpr Copy BOOT_COPIES[] = {
-    { 0x8040C000, 0x02010000, 0x4000 },
-    { 0x80614000, 0x0016E000, 0x0A00 },
-    { 0x80520000, 0x02014000, 0x0B00 },
-    { ROSTER_RAM, ROSTER_ROM, ROSTER_SIZE },
-};
-// Expansion Pak hook bodies reconstructed one by one: each is the only ROM code that starts where its main-segment jump
-// lands, re-executes the instruction that jump replaced and jumps back to the instruction after it.
-constexpr Copy HOOK_BODIES[] = {
-    { 0x8041F408, 0x0325C1D0, 0x2C },   // move unpacker, RAM 0x8000653C: special case for move 0xE1, else andi v0,v1,3
+// Expansion Pak memory the hack fills from the cartridge with word-copy loops. Each source, destination and length is
+// the immediate operands of the copy loop named in the comment (RAM address of the loop, or ROM address of loader code).
+constexpr Copy EXPANSION_COPIES[] = {
+    { ROSTER_RAM, ROSTER_ROM, ROSTER_SIZE },   // roster block, loader 0x8043E2B8
+    { 0x8040B200, 0x01FB8000, 0x03D0 },        // loader 0x8043E6BC
+    { 0x8040C000, 0x02010000, 0x4000 },        // boot stage, main 0x8004A3C0
+    { 0x80410000, 0x0004EE80, 0x3520 },        // main 0x80020844: DMA (jal 0x80000660) during game init
+    { 0x80416800, 0x01F09158, 0x5F10 },        // loader 0x8043ECBC (0x17C4 words)
+    { 0x8041E280, 0x0325B940, 0x152C },        // loader 0x8043EC50: select and move hook bodies
+    { 0x80420000, 0x01F10000, 0xA000 },        // loader 0x8043E614 (0x2800 words)
+    { 0x8042A000, 0x020A8A90, 0x0800 },        // copy loop at ROM 0x1F123C4 (0x200 words)
+    { 0x8043E000, 0x01F04EAC, 0x0180 },        // copy loop at ROM 0x1F05200 (0x60 words)
+    { 0x8043E180, 0x01FD0000, 0x0C90 },        // hook library (loader), main 0x800335D0
+    { 0x8045E000, 0x01FC0000, 0xEA40 },        // main 0x8004A1AC
+    { 0x8046D000, 0x01FC8D20, 0x0940 },        // copy loop at ROM 0x1FCE4A4 (0x250 words)
+    { 0x80520000, 0x02014000, 0x0B00 },        // boot stage 0x8040CF70
+    { 0x80614000, 0x0016E000, 0x0A00 },        // boot stage
+    { 0x80614A00, 0x0034DB00, 0x0500 },        // boot stage 0x8040FF34 (0x140 words, copy loop 0x8040CF84)
 };
 
 struct Expected { uint32_t rom; uint32_t word; const char* what; };
@@ -154,7 +162,8 @@ std::optional<std::string> HulkamaniaBeta2Rom::file_problem(uint32_t id) const {
     switch (route(id)) {
     case HulkamaniaRoute::invalid: return strf("file %u is outside the loader's range", id);
     case HulkamaniaRoute::runtime_override:
-        return strf("file %u is resolved by Expansion Pak code that is not reconstructed yet", id);
+        if (!runtime_descriptor(id)) return strf("the hack's route code gives no valid ROM location for file %u", id);
+        return std::nullopt;
     case HulkamaniaRoute::relocation_a:
     case HulkamaniaRoute::relocation_b: {
         const bool a = route(id) == HulkamaniaRoute::relocation_a;
@@ -181,6 +190,11 @@ Bytes HulkamaniaBeta2Rom::file(uint32_t id) const {
         const auto data = rom_.subspan(be32(rom_.data() + at), be32(rom_.data() + at + 4));
         return Bytes(data.begin(), data.end());
     }
+    if (r == HulkamaniaRoute::runtime_override) {
+        const auto d = *runtime_descriptor(id);
+        if (!d[3]) return Bytes(rom_.begin() + d[0], rom_.begin() + d[0] + d[2]);
+        return aki_lzss(rom_.data() + d[0], d[3], d[2], true);
+    }
     const uint32_t start = table_[id - 1], end = table_[id] & ~1u;
     const auto data = rom_.subspan(BASE + (start & ~1u), end - (start & ~1u));
     if (!(start & 1)) return Bytes(data.begin(), data.end());
@@ -192,12 +206,44 @@ Bytes HulkamaniaBeta2Rom::file(uint32_t id) const {
     return aki_lzss(data.data(), packed, size, true);
 }
 
+std::optional<std::array<uint32_t, 4>> HulkamaniaBeta2Rom::runtime_descriptor(uint32_t id) const {
+    if (auto it = runtime_files_.find(id); it != runtime_files_.end()) return it->second;
+    // Runs the hack's file-info routine on the reconstructed RAM image, reading the cartridge directly as the hack
+    // does. The result is used only if it describes bytes inside the ROM within the loader's own limits.
+    constexpr uint32_t DESCRIPTOR = 0x807F0000;
+    std::optional<std::array<uint32_t, 4>> out;
+    try {
+        if (!route_emu_) {
+            route_emu_ = std::make_shared<Emu>(ram_image(), true);
+            route_emu_->map_cartridge_words(0xB0000000, rom_);
+            // The route for IDs 0x483E.. reads its 16-byte descriptor with the game's PI DMA routine
+            // (0x80000660: a0 = ROM offset, a1 = RAM, a2 = length); serve it from the ROM with bounds checks.
+            route_emu_->hooks[0x80000660] = [this](Emu& e) {
+                const uint32_t from = e.r[4], to = e.r[5], n = e.r[6];
+                if (n > 0x1000 || from > rom_.size() || n > rom_.size() - from) fail("Hulkamania 64 Beta 2: DMA outside the ROM");
+                e.wbytes(to, rom_.data() + from, n);
+                return true;
+            };
+        }
+        Emu& e = *route_emu_;
+        e.wbytes(DESCRIPTOR, Bytes(16));
+        e.call(0x80003DD4, { DESCRIPTOR, id }, {}, 0x807FF000, 20'000);
+        std::array<uint32_t, 4> d{};
+        for (int k = 0; k < 4; ++k) d[k] = e.r32(DESCRIPTOR + 4 * k);
+        const bool inside = d[0] < d[1] && d[1] <= rom_.size() && d[2] > 0 && d[2] <= FILE_LIMIT;
+        const bool fits = d[3] ? d[3] <= d[1] - d[0] : d[2] <= d[1] - d[0];
+        if (inside && fits) out = d;
+    } catch (const Error&) {
+    }
+    runtime_files_[id] = out;
+    return out;
+}
+
 Bytes HulkamaniaBeta2Rom::ram_image() const {
     Bytes ram(Emu::SIZE);
     for (uint32_t a = 0x400000; a < Emu::SIZE; a += 4) put_be32(ram.data() + a, 0x0000000D);   // MIPS break
     std::memcpy(ram.data() + Emu::ix(MAIN_RAM), rom_.data() + MAIN_ROM, MAIN_SIZE);
-    for (const auto& c : BOOT_COPIES) std::memcpy(ram.data() + Emu::ix(c.ram), rom_.data() + c.rom, c.size);
-    for (const auto& c : HOOK_BODIES) std::memcpy(ram.data() + Emu::ix(c.ram), rom_.data() + c.rom, c.size);
+    for (const auto& c : EXPANSION_COPIES) std::memcpy(ram.data() + Emu::ix(c.ram), rom_.data() + c.rom, c.size);
     // Runtime roster table: the expansion half is written by the traced loop; the first 0x4C entries are the static
     // table's records, in the order their ordinals (0 .. 0x4B, then 0x4C .. 0xD8 for the expansion) give.
     for (uint32_t k = 0; k < RUNTIME_COUNT; ++k) {

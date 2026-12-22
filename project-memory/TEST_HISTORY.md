@@ -22,6 +22,18 @@ Each entry records: date, branch/commit, test kind, environment, result.
 - `--arena` without a ROM fails.
 - No wrestlers, arenas, `select_pages.json` or `import-reports` are created.
 
+## 2026-12-22 — Hulkamania wrestler conversion (branch `claude/nice-galileo-hjfu67`)
+
+| Test | Environment | Result |
+| --- | --- | --- |
+| Model capture probe, all 82 named | Cloud, real ROM, native Linux build | 80 captured; 0x0106 and 0x0D0D fail at pc 0x8001903C (index outside RAM via hook 0x8045F190). |
+| Full wrestler conversion with the repository code (`hulkamania-pilot`, same writer as the importer) over all 82 | Cloud, real ROM + No Mercy Rev 1, staging folders | **79 stock_wrestler_folder**, 3 refused as unsupported. Every folder has wrestler.json, moves.json, conversion.json, model/model.json and 4 portraits. No portrait repeats across wrestlers. Moveset 14,293/14,993 occupied slots (≈ 95.3 %). Music failed for all (no bank known); video: 50 no frame list, 29 none. |
+| Portrait inspection | Cloud, rendered 64×64 CI4 to PNG | Pass: each portrait shows a distinct wrestler; Hulk Hogan's 4 costumes and Owen Hart's 4 singlets differ as expected. Visual check only. |
+| Cross-compile `Ultimate No Mercy Importer.exe` + `ri_cli.exe` | Cloud, llvm-mingw | Build verified, no errors. Not run (no Wine). |
+| Native `-Wall` compile of hulkamania_rom.cpp / hulkamania_source.cpp | Cloud | No warnings. |
+| Install into a real game folder through `import_game` | — | **Pending** (Windows-only code path; needs CI package + user). |
+| In-game test of imported Hulkamania wrestlers | — | **Pending** (user). |
+
 ## 2026-12-13 — Hulkamania 64 Beta 2 (branch `claude/nice-galileo-hjfu67`)
 
 | Test | Environment | Result |
@@ -31,12 +43,12 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | WrestleMania 2000 ROM fed to the Hulkamania file factory | Cloud | Refused (correct). |
 | `hulkamania-scan` JSON | Cloud, real ROM | Valid JSON after label sanitising. |
 | Moveset pilot over all 82 named records | Cloud, real ROM + No Mercy Rev 1 | 81 converted. Sherri fails on stance 6. 11,075 occupied slots, 1,042 unmapped (≈ 90.6 % mapped). Experimental, staging only. |
-| Model capture probe | Cloud, real ROM | Blocked. Stops at hook 0x8041E9D0. |
+| Model capture probe | Cloud, real ROM | Blocked. Stops at hook 0x8041E9D0. (Superseded 2026-12-22, see above.) |
 | Cross-compile `Ultimate No Mercy Importer.exe` and `ri_cli.exe` (llvm-mingw, x86_64-w64-mingw32) | Cloud | Build verified. The EXEs were not run (wine unavailable in the sandbox). |
 | Native `-Wall` compile of the new adapter files | Cloud | No warnings. |
 | Windows CI run (build + four test scripts + package), commit b519d87 | GitHub Actions windows-2022 | **Pass.** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/49142129156 — test_saturday_night, test_polish_recovery, test_roster_scan and test_hulkamania passed; the ZIP was published. The ZIP was listed: 13 files, no ROM data. |
 | GUI on Windows (prerelease b519d8744417) | User's Windows installation, 2026-12-22 | **User tested: pass.** Hulkamania was scanned. Two arenas were selected (SNME, In Your House). The report has both as `unsupported`, and nothing was added to the game (expected). `select_pages` was skipped. The ECW content and the rest of the existing installation behaved as before. |
-| In-game test | — | Not applicable yet (nothing installable). |
+| In-game test | — | Not applicable yet (nothing installable). (Superseded 2026-12-22.) |
 | Regression of SN / MNR / ECW on a real installation | User, 2026-12-22 | Partially user tested. The user reports that the ECW content and the existing installation work as before. A fresh SN/MNR/ECW import with the new EXE was not run. |
 
 ## Earlier sessions (from repository reports)

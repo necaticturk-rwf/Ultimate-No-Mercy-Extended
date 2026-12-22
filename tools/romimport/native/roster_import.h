@@ -84,7 +84,11 @@ std::unique_ptr<SourceAdapter> monday_night_raw_source(ri::Roms& roms, const ri:
 std::unique_ptr<SourceAdapter> ecw_house_party_source(ri::Roms& roms, const ri::fs::path& importer_data);
 // Hulkamania 64 - Beta 2: from the game's roms folder, or from a ROM file the player chose elsewhere.
 std::unique_ptr<SourceAdapter> hulkamania_beta2_source(ri::Roms& roms, const ri::fs::path& importer_data);
-std::unique_ptr<SourceAdapter> hulkamania_beta2_source_file(const ri::fs::path& rom_file);
+std::unique_ptr<SourceAdapter> hulkamania_beta2_source_file(ri::Roms& roms, const ri::fs::path& importer_data,
+                                                            const ri::fs::path& rom_file);
+// The wrestler writer behind the Hulkamania catalog (saturday_night_model.cpp).
+std::unique_ptr<SourceAdapter> hulkamania_beta2_writer(ri::Roms& roms, const ri::fs::path& importer_data,
+                                                       std::shared_ptr<const ri::Bytes> image);
 
 // extra_rom: an optional source ROM outside the game's roms folder (only versioned selective adapters accept one).
 Scan scan_game(const ri::fs::path& game, const ri::fs::path& extra_rom = {});

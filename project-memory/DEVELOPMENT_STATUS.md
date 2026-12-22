@@ -44,10 +44,11 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | **Hulkamania: GUI tabs, search, filters, selection preservation, ROM browse** | Implemented, Build verified | `importer_window.cpp` |
 | **Import review before writing; per-import JSON/TXT reports** | Implemented, Build verified | `review_import`, `save_import_report` |
 | **Explicit-selection-only sources (no bulk import of Hulkamania)** | Implemented, Build verified | `import_game` |
-| **Hulkamania: moveset conversion** | Experimental (81/82 in staging pilot) | `hulkamania-pilot` |
-| **Hulkamania: model, face, textures, costumes, portraits** | Blocked (Expansion Pak hooks) | ROM_ANALYSIS.md §4, §7 |
+| **Hulkamania: moveset conversion** | Implemented; staging: 79 wrestlers, 14,293/14,993 slots (≈95.3 %); not in-game verified | `WmHackSource` |
+| **Hulkamania: model, face, textures, costumes, portraits** | Implemented; staging: 79/82, portraits visually inspected; not in-game verified | `EXPANSION_COPIES`, ROM_ANALYSIS.md §4, §7 |
 | **Hulkamania: arena conversion** | Blocked | ROM_ANALYSIS.md §6 |
-| **Hulkamania: wrestler/arena installation** | Blocked (deliberately refused; no placeholders) | `HulkamaniaSource::write` |
+| **Hulkamania: wrestler installation** | Implemented, Build verified (79 importable; 3 unsupported) | `HulkamaniaSource::write` → `hulkamania_beta2_writer` |
+| **Hulkamania: arena installation** | Blocked (refused; catalog only) | `HulkamaniaSource` |
 | GUI rollback of a finished import session | Planned | — |
 | Windows run of the new GUI | User tested 2026-12-22: arena-only selection gave a report and wrote nothing; existing ECW content unaffected | TEST_HISTORY |
 | In-game test of Hulkamania content | Not possible yet | — |
@@ -63,20 +64,20 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | 5 | Arenas listed from real ROM data | Met (names) |
 | 6 | Wrestlers selectable individually | Met (GUI; Windows run pending) |
 | 7 | Arenas selectable individually | Met (GUI; Windows run pending) |
-| 8 | Import wrestlers only | Not met: Blocked (no real models) |
+| 8 | Import wrestlers only | Implemented, Build verified (79/82); in-game Pending |
 | 9 | Import arenas only | Not met: Blocked |
-| 10 | Mixed import | Flow implemented; nothing installable: Blocked |
+| 10 | Mixed import | Flow implemented; wrestlers install, arenas are reported unsupported |
 | 11 | Unselected content not registered | Met (nothing is registered; bulk skip) |
 | 12 | Existing wrestlers/arenas preserved | Met (no writes; CI checks) |
 | 13 | Duplicate import prevented | Implemented (installed detection); not exercisable for Hulkamania yet |
 | 14 | User edits preserved | Met (no writes) |
 | 15 | Failed import causes no data loss | Existing staging + Hulkamania refuses before writing |
 | 16 | Reports reflect the real state | Met (unsupported status, notes) |
-| 17 | Model and moveset compatibility verified | Partial: moveset pilot only; model Blocked |
+| 17 | Model and moveset compatibility verified | Partial: staging conversion of 79 wrestlers; in-game Pending |
 | 18 | Real arena scope stated | Met (Unsupported Arena for all 16, with reasons) |
 | 19 | Windows x64 portable importer | Met: Build verified. Prerelease `hulkamania64-beta2-importer-b519d8744417`. Windows run pending. |
 | 20 | No dev tools for the user | Met |
 | 21 | Project memory updated | Met |
 | 22 | Real vs pending tests separated | Met (TEST_HISTORY) |
 
-The task is **not complete**: criteria 8–10 and 17 are blocked by the Expansion Pak hook reconstruction.
+The task is **not complete**: criterion 9 (arenas) is blocked, and wrestler imports (8, 10, 17) still need the user's in-game test.

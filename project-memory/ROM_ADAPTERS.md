@@ -9,7 +9,7 @@ authorised WWF No Mercy (USA) (Rev 1) ROM as the target and packer reference.
 | WCW Saturday Night Remastered USA v1.0 | `ri_saturdaynight.cpp`, `saturday_night_model.cpp`, `roster_import.cpp` | `saturday_night_usa_1_0` | `53e9f548…063d` | In-game verified (2026-12-08 reports, Wine headless) — 58 named records |
 | Monday Night Raw 1.1 | `monday_night_raw_rom.*` | `monday_night_raw_1_1` | `89bb8a56…89db` | In-game verified per earlier reports (Wine headless) — 67/67, partial per wrestler |
 | ECW House Party Mixtape SK Edition USA v1.2 | `ecw_house_party_rom.*` | `ecw_house_party_sk_1_2` | `817bbb62…b901` | In-game verified per earlier reports (Wine headless) — 64 of 76 records, partial per wrestler |
-| Hulkamania 64 - Beta 2 Release | `hulkamania_rom.*`, `hulkamania_source.cpp` | `hulkamania64_beta2` | `5b6eeb41579640f02ed43c0d6445a5a6049ee96b6631737a76e659d9f16bf720` | Catalog Implemented + Source verified; install Blocked |
+| Hulkamania 64 - Beta 2 Release | `hulkamania_rom.*`, `hulkamania_source.cpp` | `hulkamania64_beta2` | `5b6eeb41579640f02ed43c0d6445a5a6049ee96b6631737a76e659d9f16bf720` | Catalog Source verified; wrestler install Implemented (79/82, not in-game verified); arena install Blocked |
 | VPW2 Freem Edition | `importer-research/legacy-freem/` | — | — | Experimental research only |
 | Stock AKI sources (WM2000 etc.) used by the game's own first-run importer | `exe/.../romimport/` | various | `ri_roms.cpp` | Upstream feature, unchanged |
 
@@ -36,7 +36,8 @@ Full details are in `importer-research/hulkamania-beta2/ROM_ANALYSIS.md`.
   - primary table at ROM 0x03FA0000, base 0x144AA0, 0x4689 boundaries;
   - relocation table A at 0x03F60000 (IDs 0x1DF3–0x281B);
   - relocation table B at 0x036B00E0 (IDs 0x2831–0x2833);
-  - runtime routes are refused.
+  - runtime routes (IDs ≥ 0x4689, override 0x43D4–0x43F4) are resolved by emulating the hack's file-info routine
+    0x80003DD4 on the rebuilt image, with bounds-checked results (2026-12-22).
 - Roster: a runtime table at 0x80400000 with 0xD9 entries.
   - 76 static entries plus 141 expansion entries.
   - Expansion records are at ROM 0x1F00004 + 0x40·i.
@@ -44,8 +45,13 @@ Full details are in `importer-research/hulkamania-beta2/ROM_ANALYSIS.md`.
 - IDs:
   - wrestlers: `hulkamania64_beta2_<source id hex4>`;
   - arenas: `hulkamania64_beta2_arena_<slot hex2>`.
-- Moveset: Experimental. A staging pilot converts 81 of 82; Sherri is blocked on stance 6.
-- Models, costumes and arenas: Blocked. 257 Expansion Pak hooks; only the move unpacker hook body is reconstructed.
+- Expansion Pak image: 15 verified copies (`EXPANSION_COPIES`); 196 of 208 checked hooks land in them.
+- Wrestlers (2026-12-22): written by the shared `WmHackSource` writer (`hulkamania_beta2_writer`); runtime roster
+  0x80400000, costume workspace 0x80450000, heap 0x80615000, cartridge mapped at 0xB0000000. 79/82 convert in
+  staging; 0x0106, 0x0D0D (match-loader hook 0x8045F190) and 0x0A08 Sherri (stance 6) are unsupported. Profile:
+  Original only. Not in-game verified.
+- Moveset (superseded figure): the old pilot's 81/82 and 90.6 % used a wrong 0x8041F408 body; now ≈ 95.3 %.
+- Arenas: Blocked (catalog only).
 
 ## Adding a new source
 

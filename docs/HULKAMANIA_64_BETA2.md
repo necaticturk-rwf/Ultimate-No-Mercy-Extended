@@ -4,10 +4,11 @@ Bu sürüm, mevcut **Ultimate No Mercy Importer.exe** programına Hulkamania 64 
 ROM'u tanır, gerçek ROM verilerinden güreşçi ve arena kataloğunu çıkarır. İçerikleri tek tek seçip inceleyebilir ve
 aktarım öncesi özeti görebilirsiniz.
 
-**Önemli sınır:** Bu sürümde Hulkamania güreşçileri ve arenaları **yalnız kataloglanır, oyuna kurulmaz**. Model,
-kostüm ve arena verileri Expansion Pak üzerinde çalışan hack koduna bağlıdır. Bu kodun tamamı henüz çözülmedi.
-Importer yer tutucu model veya başka bir karakterin hareketlerini kullanmaz. Bu yüzden içerikler "Desteklenmiyor"
-olarak listelenir ve hiçbir dosya yazılmaz. Ayrıntılar aşağıda ve
+**Güncel durum (2026-12-22):** Hulkamania **güreşçileri seçilerek oyuna aktarılabilir**. 82 adlandırılmış güreşçinin
+79'u gerçek kaynak modeli, kostümleri, portreleri ve hareket setiyle dönüştürülür. Bunlar "Kısmi başarı" olarak
+listelenir, çünkü bazı hareket yuvalarının stok karşılığı yok ve giriş müziği henüz dönüştürülmüyor. 3 güreşçi
+(Road Warrior Animal, Brian Blair, Sherri) "Desteklenmiyor" olarak kalır. **Arenalar hâlâ yalnız kataloglanır**, oyuna
+kurulmaz. Oyun içi test henüz yapılmadı. Ayrıntılar aşağıda ve
 [ROM analizinde](../importer-research/hulkamania-beta2/ROM_ANALYSIS.md).
 
 ## Desteklenen ROM
@@ -39,7 +40,10 @@ desteklenmiş sayılmaz. Importer bu durumda "doğrulanmış Beta 2 Release parm
    Seçimler sekme değiştirince korunur ve başlangıçta boştur.
 7. **İçe aktar** önce bir inceleme özeti gösterir. Bu özet seçilen güreşçileri ve arenaları, yeni ve önceden kurulu
    içeriği, olası çakışmaları, desteklenmeyen bileşenleri ve tahmini disk kullanımını içerir. Onay vermeden hiçbir
-   işlem yapılmaz. Hulkamania seçimlerinde yazılacak dosya olmadığı için yalnız rapor kaydedilir.
+   işlem yapılmaz. Onaydan sonra yalnız seçtiğiniz güreşçiler
+   `wrestlers/Other/Hulkamania 64/hulkamania64_beta2_<kimlik>/` klasörlerine kurulur. Arena seçimleri yalnız rapora
+   yazılır. "Seçim grubu ekle" işaretliyse `select_pages.json` dosyasının sonuna "HULKAMANIA 64" sayfası eklenir (önce yedek alınır);
+   mevcut sayfalarınız silinmez ve sıraları değişmez.
 8. Raporlar oyun klasöründe `import-reports/import-<tarih>.json` ve `.txt` olarak saklanır. **Raporu aç** son raporu
    açar.
 
@@ -67,11 +71,14 @@ desteklenmiş sayılmaz. Importer bu durumda "doğrulanmış Beta 2 Release parm
 
 | Bileşen | Durum |
 | --- | --- |
-| ROM tanıma ve parmak izi | Kaynakta doğrulandı, Windows'ta kullanıcı testi bekliyor |
+| ROM tanıma ve parmak izi | Kaynakta doğrulandı; Windows'ta kullanıcı testi yapıldı (katalog) |
 | Güreşçi ve arena kataloğu | Kaynakta doğrulandı |
-| Hareket seti dönüşümü | Deneysel pilot: 82 güreşçinin 81'i test klasöründe dönüştürüldü, ≈ %90,6 hareket eşleşti, oyuna kurulmaz |
-| Sherri hareket seti | Engelli (duruş 6 eşlemesi doğrulanmadı) |
-| Model, yüz, doku, kostüm, portre | Engelli (Expansion Pak kancaları) |
+| Model, yüz, doku, kostümler, portreler | Uygulandı: 79/82 güreşçi bulut test klasöründe dönüştürüldü; oyun içi test bekliyor |
+| Hareket seti dönüşümü | Uygulandı: 79 güreşçide 14.993 dolu kaynak yuvasının 14.293'ü (≈ %95,3) dönüştürüldü |
+| Giriş müziği | Henüz dönüştürülmüyor (stok müzik kullanılır); raporda "failed" olarak yazılır |
+| Giriş videosu | Kaynakta kare listesi yok (50) veya video yok (29) |
+| Road Warrior Animal, Brian Blair | Engelli: hack'in giriş müziği yaması maç yükleyicisinde RAM dışına okuyor |
+| Sherri | Engelli: duruş 6 eşlemesi doğrulanmadı |
 | Arena geometri, doku, çarpışma, kamera | Engelli (Desteklenmeyen arena) |
 | Oyun içi test | Yapılmadı |
 
@@ -80,15 +87,18 @@ desteklenmiş sayılmaz. Importer bu durumda "doğrulanmış Beta 2 Release parm
 * `ri_cli.exe hulkamania-scan <rom>`: ROM profili, tüm roster ve arena kataloğunu JSON olarak yazar.
 * `ri_cli.exe roster-scan <oyun-klasörü>`: desteklenen kaynakları, güreşçileri ve arenaları listeler.
 * `ri_cli.exe roster-import <oyun-klasörü> --rom <dosya> --arena <kimlik> <güreşçi-kimliği>`: seçmeli aktarım.
-  Hulkamania içerikleri için yalnız rapor üretir.
-* `ri_cli.exe hulkamania-pilot <roms> <importer_data> <slot> <yeni-klasör>`: hareket seti pilotunu
-  `moveset_pilot.json` olarak yeni bir test klasörüne yazar. No Mercy Rev 1 ROM'u ve `loadmaps` gerekir.
+  Güreşçiler kurulur, arenalar yalnız rapora yazılır.
+* `ri_cli.exe hulkamania-pilot <roms> <importer_data> <slot> <yeni-klasör>`: tek bir güreşçiyi, importer'ın kullandığı
+  aynı yazıcıyla yeni bir test klasörüne dönüştürür; oyuna kurmaz. No Mercy Rev 1 ROM'u ve `loadmaps` gerekir.
 
 Kimlik verilmeyen toplu `roster-import` çalıştırmaları Hulkamania'yı atlar. Bu kaynak yalnız açık seçimle işlenir.
 
 ## Bilinen sorunlar
 
-* Güreşçi ve arena kurulumu bu sürümde mümkün değil. Bunun için Expansion Pak hack kodunun çözülmesi gerekiyor.
-* Arena önizlemesi üretilmez ("Önizleme yok").
-* Tahmini disk kullanımı, mevcut aktarılmış klasörlerin ortalamasıdır. Hulkamania için yazılacak dosya yoktur.
-* Uygulama Windows'ta henüz çalıştırılarak test edilmedi. Yalnız derleme ve otomatik CI testleri doğrulandı.
+* Aktarılan Hulkamania güreşçileri oyunda henüz test edilmedi (seçim ekranı, görünüm, maç, Edit Mode).
+* Giriş müziği dönüştürülmüyor; 3 güreşçi aktarılamıyor (yukarıdaki tablo).
+* Arena kurulumu mümkün değil. Arena önizlemesi üretilmez ("Önizleme yok").
+* Kaynak hareketlerin bir kısmı maçta çalışsa da Edit Mode hareket listesinde stok taşıyıcı hareket olarak görünebilir
+  (önceki kaynaklarla aynı sınırlama).
+* Tamamlanmış bir aktarımı arayüzden geri alma özelliği yok. Gerekirse ilgili `hulkamania64_beta2_*` klasörünü elle
+  silebilirsiniz; importer başka klasöre dokunmaz.
