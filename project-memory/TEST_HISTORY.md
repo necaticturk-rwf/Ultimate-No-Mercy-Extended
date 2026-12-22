@@ -31,7 +31,8 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | Portrait inspection | Cloud, rendered 64×64 CI4 to PNG | Pass: each portrait shows a distinct wrestler; Hulk Hogan's 4 costumes and Owen Hart's 4 singlets differ as expected. Visual check only. |
 | Cross-compile `Ultimate No Mercy Importer.exe` + `ri_cli.exe` | Cloud, llvm-mingw | Build verified, no errors. Not run (no Wine). |
 | Native `-Wall` compile of hulkamania_rom.cpp / hulkamania_source.cpp | Cloud | No warnings. |
-| Install into a real game folder through `import_game` | — | **Pending** (Windows-only code path; needs CI package + user). |
+| Windows CI run (build + four ROM-free test scripts + package), commit 0e96970 | GitHub Actions | **Pass.** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/51077378905 — ZIP listed: 13 files, no ROM data. |
+| Install into a real game folder through `import_game` | — | **Pending** (Windows-only code path; needs the user). |
 | In-game test of imported Hulkamania wrestlers | — | **Pending** (user). |
 
 ## 2026-12-13 — Hulkamania 64 Beta 2 (branch `claude/nice-galileo-hjfu67`)

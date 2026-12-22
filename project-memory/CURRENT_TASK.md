@@ -20,7 +20,7 @@
 | 3 Wrestler pilot | Implemented 2026-12-22: 79/82 full wrestler folders in cloud staging (model, costumes, portraits, moveset). Not in-game verified. |
 | 4 Arena pilot | Blocked |
 | 5 Selective multi-import | Wrestlers: Implemented, Build verified (79 importable, 3 unsupported). Arenas: refused (catalog only). |
-| 6 Windows build and release | Build verified. CI run success; prerelease https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-b519d8744417 |
+| 6 Windows build and release | Build verified. Latest prerelease https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-0e96970ad2f3 (CI run 51077378905) |
 
 ## Next steps (in order)
 

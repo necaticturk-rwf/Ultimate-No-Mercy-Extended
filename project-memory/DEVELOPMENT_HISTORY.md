@@ -21,7 +21,7 @@ of the other branches are all contained in the ECW branch history.
 ## 2026-12-22 — Hulkamania Expansion Pak image and wrestler import
 
 - **Branch:** `claude/nice-galileo-hjfu67`.
-- **Commit:** pending (recorded in the follow-up commit / PR).
+- **Commit:** 0e96970.
 - **Change:**
   - `hulkamania_rom.*`: the Expansion Pak RAM image is rebuilt from 15 copy loops and DMA calls found in the hack
     (`EXPANSION_COPIES`; replaces `BOOT_COPIES`/`HOOK_BODIES`, whose 0x8041F408 ← ROM 0x325C1D0 mapping was wrong).
@@ -38,7 +38,7 @@ of the other branches are all contained in the ECW branch history.
   game.
 - **Open issues:** entrance music, 0x0106/0x0D0D, Sherri, arenas, GUI rollback.
 - **Last working version:** prerelease `hulkamania64-beta2-importer-b519d8744417` (catalog only, user tested).
-- **Release link:** the CI run of this push publishes `hulkamania64-beta2-importer-<sha12>`.
+- **Release link:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-0e96970ad2f3 (CI run 51077378905 success; ZIP SHA-256 c1bdc0f915b2d3bed583ccf48821d9fb1a189471c37429eef78994db5f303351).
 - **Next task:** user imports 1–3 Hulkamania wrestlers and tests them in game.
 
 ## 2026-12-22 — User test of the Hulkamania catalog prerelease
