@@ -22,6 +22,7 @@ constexpr uint32_t ROSTER_RAM = 0x80402000, ROSTER_ROM = 0x1F00000, ROSTER_SIZE 
 constexpr uint32_t RUNTIME_ROSTER = 0x80400000, RUNTIME_COUNT = 0xD9, BASE_COUNT = 0x4C;
 constexpr uint32_t EXPANSION_RAM = 0x80402004, EXPANSION_STRIDE = 0x40;
 constexpr uint32_t STATIC_ROSTER = 0x800411B0;
+constexpr uint32_t EXPANSION_FLAG = 0x8004A050;   // set to 1 by the boot routine at main 0x8004A190
 // Arena names: the pointer table at 0x80422260 resolves into the hack's data block and, for the five WrestleMania 2000
 // venue names, into the select overlay (ROM 0x4C180 at 0x800E1BB0). The data-block window keeps the delta of the
 // verified 0x80420000 <- ROM 0x1F10000 copy (EXPANSION_COPIES), which reaches back to 0x80410000 <- ROM 0x1F00000.
@@ -251,6 +252,12 @@ Bytes HulkamaniaBeta2Rom::ram_image() const {
                                                : EXPANSION_RAM + EXPANSION_STRIDE * (k - BASE_COUNT);
         put_be32(ram.data() + Emu::ix(RUNTIME_ROSTER + 4 * k), record);
     }
+    // The boot routine that copies the 0x8045E000 block (main 0x8004A190) ends with addiu t1,zero,1 / sw t1,-0x5FB0(t0)
+    // (0x8004A1F4..0x8004A1FC). Every costume packer and unpacker hook tests this word (lw t9,-0x5FB0(t9) at 0x80049FA4,
+    // 0x8004A094, 0x8004A0B8 and 0x8004A224). With it clear, the select packer still spreads skin, hair and face fields
+    // into the hack's base-7 code (0x8043ED68) but the match unpacker skips the decoder at 0x8045EE00, so every
+    // wrestler is captured with skin = code & 7 (clamped to 0, the lightest ramp) and scrambled hair and face fields.
+    if (!legacy_image_) put_be32(ram.data() + Emu::ix(EXPANSION_FLAG), 1);
     return ram;
 }
 

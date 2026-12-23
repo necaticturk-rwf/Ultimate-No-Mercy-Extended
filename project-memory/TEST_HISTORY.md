@@ -22,6 +22,24 @@ Each entry records: date, branch/commit, test kind, environment, result.
 - `--arena` without a ROM fails.
 - No wrestlers, arenas, `select_pages.json` or `import-reports` are created.
 
+## 2026-12-22/23 — Hulkamania accuracy overhaul (branch `claude/nice-galileo-hjfu67`)
+
+| Test | Environment | Result |
+| --- | --- | --- |
+| Appearance audit, 79 wrestlers × 4 attires, per-part palettes old vs new | Cloud, real ROMs, `DUMP_PAL` capture | 316 audited, 231 corrected, 0 wrestlers with mixed skin sets after (16 before) |
+| JYD / Atlas / Rocky / Adonis portraits | Cloud, rendered montage | dark ×3; Adonis light, blond 1–3, black hair 4 |
+| Taunt statistics 79 × slots 227–235 | Cloud staging reports | 679 filled: 444 exact, 235 closest (min 58 %, median 100 %), 0 fallback; Angle 01 272 → 0 |
+| `--legacy` regeneration vs 0e96970 output | Cloud | byte-identical (3 wrestlers) |
+| Repair scenarios (`scen.py`) | Linux build with POSIX Win32 shim | 27/27 pass (select-all, repeat, rollback, partial, user edits kept, overwrite + rollback, duplicate ID, interrupted recovery, fresh import) |
+| SN 58×2 and ECW 64×2 conversions, HEAD vs working tree | Cloud | 0 differing files |
+| MNR regression | — | Not run (ROM not available) |
+| Cross-compile ri_cli.exe + GUI (llvm-mingw) | Cloud | Build verified |
+| Wine GUI run | Cloud | Not possible (wineboot segfaults on this kernel) |
+| In game | — | Awaiting physical Windows gameplay validation |
+
+New CI check in `test_hulkamania.ps1`: the repair without the verified ROM, or with a wrong `--rom` file, is refused
+and writes no file and no backup.
+
 ## 2026-12-22 — Hulkamania wrestler conversion (branch `claude/nice-galileo-hjfu67`)
 
 | Test | Environment | Result |

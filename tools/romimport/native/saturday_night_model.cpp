@@ -241,6 +241,7 @@ public:
           hulkamania_(is_hulkamania(*source_)) {}
 
     const char* title() const override { return source_->title(); }
+    void set_extra_fixes(unsigned fixes) { extra_fixes_ = fixes; }
     const char* page_name() const override {
         if (hulkamania_) return "HULKAMANIA 64";
         if (ecw_) return "ECW HOUSE PARTY";
@@ -314,7 +315,7 @@ public:
         report["status"] = "model_component";
         if (full) {
             if (!moves_) moves_ = std::make_unique<WmHackMoveConverter>(roms_, data_, *source_);
-            const auto moves = moves_->convert(wrestler, importer::move_fixes(profile));
+            const auto moves = moves_->convert(wrestler, importer::move_fixes(profile) | extra_fixes_);
             write_moves(stage, moves);
 
             ojson looks = ojson::array();
@@ -427,6 +428,7 @@ private:
     std::unique_ptr<WmHackMoveConverter> moves_;
     Bytes music_ram_;
     std::map<int, FolderTheme> themes_;
+    unsigned extra_fixes_ = 0;
 };
 } // namespace
 
@@ -498,7 +500,10 @@ int saturday_night_install_command(const ri::fs::path& game) {
 
 // The Hulkamania 64 Beta 2 catalog adapter (hulkamania_source.cpp) writes its selected wrestlers through this.
 std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_writer(Roms& roms, const fs::path& importer_data,
-                                                                        std::shared_ptr<const Bytes> image) {
+                                                                        std::shared_ptr<const Bytes> image, bool legacy) {
     auto source = std::make_unique<HulkamaniaBeta2Rom>(*image);
-    return std::make_unique<WmHackSource>(roms, importer_data, std::move(image), std::move(source));
+    source->set_legacy_image(legacy);
+    auto writer = std::make_unique<WmHackSource>(roms, importer_data, std::move(image), std::move(source));
+    if (legacy) writer->set_extra_fixes(WM_HACK_LEGACY_TAUNTS);
+    return writer;
 }

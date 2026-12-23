@@ -58,7 +58,8 @@ using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
 int saturday_night_install_command(const fs::path& game);
 int hulkamania_scan_command(const fs::path& source);
-int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out);
+int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out,
+                             bool legacy);
 #include "ri_selftest_redux.inc"
 #include "ri_cli_wmmedia.inc"     // ri_cli wmmedia <roms> <load maps> <wm2000 fixes folder> <out> [sid,...] [--steps <dir>]
 #include "ri_cli_wmmoves.inc"     // ri_cli wmmoves <roms> <ri data> <wm2000 fixes folder> <out> [sid,...]
@@ -99,11 +100,13 @@ int main(int argc, char** argv) {
              "    Without IDs every wrestler of Saturday Night, Monday Night Raw and ECW is imported; Hulkamania\n"
              "    entries are imported only when named.\n"
              "  ri_cli hulkamania-scan <rom-file | rom-directory>\n"
-             "  ri_cli hulkamania-pilot <rom-directory> <importer-data> <roster-slot> <new-output-directory>\n"
+             "  ri_cli hulkamania-pilot <rom-directory> <importer-data> <roster-slot> <new-output-directory> [--legacy]\n"
              "  ri_cli roster-polish-preview <game-directory> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-apply <game-directory> <preview-id> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-rollback-preview <game-directory>\n"
              "  ri_cli roster-polish-rollback-apply <game-directory> <preview-id>\n"
+             "  ri_cli hulkamania-repair-preview <game-directory> [--overwrite] [--rom file] [wrestler-id ...]\n"
+             "  ri_cli hulkamania-repair-apply <game-directory> <preview-id> [--overwrite] [--rom file] [wrestler-id ...]\n"
              "  Profiles: original (default), enhanced. Omitting both polish flags selects Saturday Night.\n"
              "  ri_cli saturday-night-install-pilot <game-directory>\n"
              "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
@@ -178,8 +181,9 @@ int main(int argc, char** argv) {
             return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
         }
         if (cmd == "hulkamania-scan" && argc == 3) return hulkamania_scan_command(fs::u8path(argv[2]));
-        if (cmd == "hulkamania-pilot" && argc == 6)
-            return hulkamania_pilot_command(fs::u8path(argv[2]), fs::u8path(argv[3]), std::stoi(argv[4]), fs::u8path(argv[5]));
+        if (cmd == "hulkamania-pilot" && (argc == 6 || (argc == 7 && std::string_view(argv[6]) == "--legacy")))
+            return hulkamania_pilot_command(fs::u8path(argv[2]), fs::u8path(argv[3]), std::stoi(argv[4]), fs::u8path(argv[5]),
+                                            argc == 7);
         if (cmd == "roster-polish-preview" || cmd == "roster-polish-apply" ||
             cmd == "roster-polish-rollback-preview" || cmd == "roster-polish-rollback-apply") {
             const bool apply = cmd.ends_with("-apply");
@@ -189,6 +193,29 @@ int main(int argc, char** argv) {
             const auto root = fs::u8path(argv[2]);
             const auto preview = rollback ? importer::preview_polish_rollback(root) :
                 importer::preview_roster_polish(root, polish_options(first_option, argc, argv));
+            if (!apply) {
+                puts(preview.report.dump(2).c_str());
+                return 0;
+            }
+            if (!preview.report.contains("preview_id") || preview.report.at("preview_id") != argv[3])
+                fail("Preview expired. Review a new preview before applying.");
+            const auto result = importer::apply_roster_polish(preview);
+            puts(result.dump(2).c_str());
+            return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
+        }
+        if ((cmd == "hulkamania-repair-preview" || cmd == "hulkamania-repair-apply") && argc >= 3) {
+            const bool apply = cmd.ends_with("-apply");
+            if (apply && argc < 4) fail("Missing preview ID.");
+            bool overwrite = false;
+            fs::path rom;
+            std::vector<std::string> ids;
+            for (int i = apply ? 4 : 3; i < argc; ++i) {
+                const std::string_view a = argv[i];
+                if (a == "--overwrite") overwrite = true;
+                else if (a == "--rom" && i + 1 < argc) rom = fs::u8path(argv[++i]);
+                else ids.emplace_back(a);
+            }
+            const auto preview = importer::preview_hulkamania_repair(fs::u8path(argv[2]), ids, overwrite, rom);
             if (!apply) {
                 puts(preview.report.dump(2).c_str());
                 return 0;

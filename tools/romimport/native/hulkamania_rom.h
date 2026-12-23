@@ -52,6 +52,9 @@ public:
     // Main segment and the boot-time copies verified so far. Every other Expansion Pak word holds a MIPS break
     // instruction, so source code that would run unreconstructed hack code stops instead of producing data.
     Bytes ram_image() const override;
+    // Rebuild the image as importer builds before 2026-12-22 did (the boot flag at 0x8004A050 left clear). Only the
+    // existing-installation repair uses it, to regenerate what those builds wrote; never an import.
+    void set_legacy_image(bool legacy) { legacy_image_ = legacy; }
     const std::vector<WmRecord>& roster() const override { return records_; }
     WmHackRole role(const WmRecord& record) const override;
     std::string id(const WmRecord& record) const override;
@@ -82,6 +85,7 @@ private:
     std::vector<HulkamaniaSlot> kinds_;
     std::vector<HulkamaniaArena> arenas_;
     std::set<int> shared_moves_;
+    bool legacy_image_ = false;
 };
 
 const char* hulkamania_role_name(WmHackRole role);

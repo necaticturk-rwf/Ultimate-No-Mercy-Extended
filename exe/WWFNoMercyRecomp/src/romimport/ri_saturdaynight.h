@@ -61,6 +61,10 @@ enum SaturdayNightFix : unsigned {
     SN_ALL_FIXES = SN_STANCE | SN_SIGNATURE_MOVES | SN_CPU,
     WM_HACK_POLISH_V2 = 8,
     WM_HACK_ENHANCED = 16,
+    // Hulkamania 64 only: the taunt choice of importer builds before 2026-12-22 (source animations on stock carriers).
+    // Never used for an import: the repair regenerates that earlier output with it, to tell importer-written values
+    // from the player's own edits.
+    WM_HACK_LEGACY_TAUNTS = 32,
 };
 
 // Reuse the ROM animation indices, move records and packing state for a whole conversion session.

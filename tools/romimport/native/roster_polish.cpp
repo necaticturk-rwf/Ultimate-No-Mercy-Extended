@@ -2,6 +2,7 @@
 #include "importer_install.h"
 #include "ecw_house_party_rom.h"
 #include "monday_night_raw_rom.h"
+#include "hulkamania_rom.h"
 #include <tlhelp32.h>
 
 #include "ri_saturdaynight.h"
@@ -188,6 +189,7 @@ ojson generated_pair(const Pair& pair, const char* game) {
 struct Change {
     fs::path path;
     Bytes bytes;
+    bool remove = false;     // (2026-12-22, Hulkamania repair) delete the file: a model part the conversion no longer has
 };
 } // namespace
 
@@ -199,6 +201,7 @@ struct PolishFiles {
     ojson profiles = ojson::object();
     std::map<fs::path, Snapshot> seen;
     std::vector<Change> changes;
+    std::string kind = "polish";   // the backup journal's kind ("hulkamania_repair" for the Hulkamania repair)
 
     const Snapshot& observe(const fs::path& p) {
         const auto it = seen.find(p);
@@ -215,6 +218,12 @@ struct PolishFiles {
     }
     void stage_json(const fs::path& p, const ojson& value, const ojson& original) {
         if (!same_json(value, original)) stage(p, json_bytes(value));
+    }
+    void erase(const fs::path& p) {
+        if (!observe(p)) return;
+        if (std::any_of(changes.begin(), changes.end(), [&](const Change& c) { return c.path == p; }))
+            fail("Dosya aynı işlemde iki kez değiştirilemez: %s", utf8(p).c_str());
+        changes.push_back({p, {}, true});
     }
 };
 
@@ -239,9 +248,13 @@ fs::path tx_scratch(const fs::path& tx) {
 }
 
 fs::path change_group(const fs::path& path) {
-    auto parent = path.parent_path();
-    return parent.filename() == "moves" ? parent.parent_path() : parent;
+    // (a wrestler's model and moves folders belong to his folder: one unit when a later edit blocks a rollback)
+    for (auto at = path.parent_path(); !at.empty() && at.has_filename(); at = at.parent_path())
+        if (at.filename() == "moves" || at.filename() == "model") return at.parent_path();
+    return path.parent_path();
 }
+
+bool guarded_kind(const ojson& kind) { return kind == "polish" || kind == "hulkamania_repair"; }
 
 ojson journal_status(const Snapshot& bytes, const ojson& row) {
     const auto actual = bytes ? ojson(sha256_hex(*bytes)) : ojson(nullptr);
@@ -262,7 +275,7 @@ ojson rollback(const fs::path& root, const fs::path& relative) {
     const auto& entries = journal.at("files");
     std::set<fs::path> blocked;
     const auto kind = journal.find("kind");
-    if (kind != journal.end() && *kind == "polish") {
+    if (kind != journal.end() && guarded_kind(*kind)) {
         // A later edit to any file of a wrestler protects that wrestler's
         // packed, match and animation files as a unit.
         for (const auto& row : entries) {
@@ -293,7 +306,7 @@ ojson rollback(const fs::path& root, const fs::path& relative) {
             if (current != after) fail("Dosya güncellemeden sonra düzenlenmiş.");
             publish_file(root, path, tx_scratch(tx), after, before);
         } catch (const std::exception& e) {
-            if (kind != journal.end() && *kind == "polish") blocked.insert(change_group(path));
+            if (kind != journal.end() && guarded_kind(*kind)) blocked.insert(change_group(path));
             conflicts.push_back({ {"path", utf8(path)}, {"message", e.what()} });
         }
     }
@@ -318,18 +331,19 @@ ojson write_transaction(const PolishFiles& plan, const char* kind) {
         const auto& change = plan.changes[i];
         const auto& before = plan.seen.at(change.path);
         if (before) durable_new(tx / (std::to_string(i) + ".before"), *before);
-        durable_new(tx / (std::to_string(i) + ".after"), change.bytes);
+        if (!change.remove) durable_new(tx / (std::to_string(i) + ".after"), change.bytes);
         entries.push_back({{"path", utf8(change.path)}, {"before", before ? ojson(sha256_hex(*before)) : ojson(nullptr)},
-            {"after", sha256_hex(change.bytes)}});
+            {"after", change.remove ? ojson(nullptr) : ojson(sha256_hex(change.bytes))}});
     }
     durable_new(tx / "journal.tmp", json_bytes({{"version", 1}, {"kind", kind}, {"files", entries}}));
     if (!MoveFileExW((tx / "journal.tmp").c_str(), (tx / "journal.json").c_str(), MOVEFILE_WRITE_THROUGH))
         fail("Yedek günlüğü etkinleştirilemedi.");
     try {
+        const auto next = [](const Change& change) { return change.remove ? Snapshot() : Snapshot(change.bytes); };
         for (const auto& change : plan.changes)
-            publish_file(plan.root, change.path, tx_scratch(tx), plan.seen.at(change.path), change.bytes);
+            publish_file(plan.root, change.path, tx_scratch(tx), plan.seen.at(change.path), next(change));
         for (const auto& change : plan.changes)
-            if (read_snapshot(plan.root, change.path) != Snapshot(change.bytes))
+            if (read_snapshot(plan.root, change.path) != next(change))
                 fail("Güncelleme yeniden okunamadı: %s", utf8(change.path).c_str());
         durable_new(tx / "complete.tmp", Bytes{'1'});
         if (!MoveFileExW((tx / "complete.tmp").c_str(), (tx / "complete").c_str(), MOVEFILE_WRITE_THROUGH))
@@ -751,7 +765,8 @@ std::string preview_hash(const PolishFiles& plan) {
     if (!plan.recovery) {
         for (const auto& [path, bytes] : plan.seen)
             items.push_back({utf8(path), bytes ? ojson(sha256_hex(*bytes)) : ojson(nullptr)});
-        for (const auto& change : plan.changes) items.push_back({utf8(change.path), sha256_hex(change.bytes)});
+        for (const auto& change : plan.changes)
+            items.push_back({utf8(change.path), change.remove ? ojson("remove") : ojson(sha256_hex(change.bytes))});
     }
     return sha256_hex(json_bytes(items));
 }
@@ -817,7 +832,7 @@ std::optional<fs::path> last_completed(const fs::path& root) {
     for (const auto& folder : journals(root, backups)) {
         if (!read_snapshot(root, folder / "complete")) continue;
         const auto journal = json_of(read_snapshot(root, folder / "journal.json"), folder / "journal.json");
-        if (value_at(journal, "kind") == "polish" && (!latest || folder > *latest)) latest = folder;
+        if (guarded_kind(value_at(journal, "kind")) && (!latest || folder > *latest)) latest = folder;
     }
     return latest;
 }
@@ -878,6 +893,258 @@ PolishPreview preview_polish_rollback(const fs::path& game) {
         {"preview_id", preview_hash(*plan)}}, plan};
 }
 
+namespace {
+// ---- Hulkamania 64 Beta 2: repair of wrestlers installed by earlier importer builds (2026-12-22) ----------------------
+// What the earlier builds wrote is regenerated byte for byte (HulkamaniaBeta2Rom::set_legacy_image, WM_HACK_LEGACY_TAUNTS)
+// next to what this build writes, and each installed file or field is compared with both: equal to this build's --
+// "already"; equal to the earlier build's -- "change"; anything else is the player's -- "conflict", kept unless the player
+// chose to overwrite it. The wrestler's model folder is one unit (its parts' names follow their contents).
+using FileMap = std::map<fs::path, Bytes>;
+
+FileMap files_under(const fs::path& base) {
+    FileMap out;
+    if (!fs::is_directory(base)) return out;
+    for (const auto& entry : fs::recursive_directory_iterator(base)) {
+        if (!entry.is_regular_file()) continue;
+        Bytes bytes;
+        if (!read_file_if(entry.path(), bytes, FILE_LIMIT)) fail("Onarım için üretilen dosya okunamadı.");
+        out.emplace(entry.path().lexically_relative(base), std::move(bytes));
+    }
+    return out;
+}
+
+FileMap installed_under(PolishFiles& plan, const fs::path& folder, const fs::path& part) {
+    FileMap out;
+    const auto base = plan.root / folder / part;
+    if (!fs::is_directory(base)) return out;
+    for (auto it = fs::recursive_directory_iterator(base), end = fs::recursive_directory_iterator(); it != end; ++it) {
+        const auto relative = it->path().lexically_relative(plan.root);
+        if (it->is_directory()) continue;
+        const auto& bytes = plan.observe(relative);   // (refuses links and oversized files)
+        if (bytes) out.emplace(it->path().lexically_relative(base), *bytes);
+    }
+    return out;
+}
+
+const char* three_state(bool now_new, bool now_old) { return now_new ? "already" : (now_old ? "change" : "conflict"); }
+
+class TempFolder {
+public:
+    TempFolder() : path_(fs::temp_directory_path() / strf("unm-hulkamania-repair-%lld-%lu",
+        static_cast<long long>(std::chrono::steady_clock::now().time_since_epoch().count()), GetCurrentProcessId())) {
+        fs::create_directories(path_);
+    }
+    ~TempFolder() { std::error_code ignored; fs::remove_all(path_, ignored); }
+    const fs::path& path() const { return path_; }
+private:
+    fs::path path_;
+};
+
+void repair_hulkamania_wrestler(PolishFiles& plan, const fs::path& folder, const fs::path& fresh, const fs::path& old,
+                                bool overwrite, ojson& fields) {
+    const auto decide = [&](const char* status) { return std::string_view(status) == "change" ||
+        (overwrite && std::string_view(status) == "conflict"); };
+    const auto row = [&](std::string field, const char* status, const char* note = nullptr) {
+        ojson r = {{"field", std::move(field)}, {"status", status}};
+        if (overwrite && std::string_view(status) == "conflict") r["status"] = "change", r["overwrite"] = true;
+        if (note) r["note"] = note;
+        fields.push_back(std::move(r));
+    };
+    // The model folder: textures, palettes, descriptors -- where the skin, hair and face fix lands.
+    bool model_updated = false;
+    {
+        const auto now = installed_under(plan, folder, "model"), want = files_under(fresh / "model"),
+                   was = files_under(old / "model");
+        const char* status = three_state(now == want, now == was);
+        if (decide(status)) {
+            model_updated = true;
+            for (const auto& [name, bytes] : want) plan.stage(folder / "model" / name, bytes);
+            for (const auto& [name, bytes] : now) if (!want.contains(name)) plan.erase(folder / "model" / name);
+        }
+        row("model (ten, saç, yüz paletleri ve texture'lar)", status,
+            std::string_view(status) == "conflict" ? "Model klasörü bu importer'ın yazdığından farklı (elle değiştirilmiş)." : nullptr);
+    }
+    // The portraits.
+    for (const char* name : {"photo.bin", "photo_c1.bin", "photo_c2.bin", "photo_c3.bin"}) {
+        Bytes want, was;
+        const bool has_want = read_file_if(fresh / name, want, FILE_LIMIT), has_was = read_file_if(old / name, was, FILE_LIMIT);
+        const auto& now = plan.observe(folder / name);
+        if (!has_want) continue;
+        const char* status = three_state(now && *now == want, has_was && now && *now == was);
+        if (decide(status)) plan.stage(folder / name, want);
+        row(name, status, std::string_view(status) == "conflict" ? "Portre değiştirilmiş veya silinmiş (özel portre korunur)." : nullptr);
+    }
+    // moves.json: the taunt slots (227 .. 235) and their record edits; every other slot and key stays as it is.
+    {
+        Bytes want_bytes, was_bytes;
+        if (!read_file_if(fresh / "moves.json", want_bytes, FILE_LIMIT) || !read_file_if(old / "moves.json", was_bytes, FILE_LIMIT))
+            fail("Onarım için hareket seti üretilemedi.");
+        const auto path = folder / "moves.json";
+        const auto& now = plan.observe(path);
+        const auto want = json_of(Snapshot(want_bytes), path), was = json_of(Snapshot(was_bytes), path);
+        if (now && *now == want_bytes) {
+            row("moves.json taunt slotları 227-235", "already");
+        } else if (now && *now == was_bytes) {
+            plan.stage(path, want_bytes);
+            for (int slot = 227; slot <= 235; ++slot)
+                if (!same_json(was["slots"][slot], want["slots"][slot]) ||
+                    !same_json(value_at(was["records"], std::to_string(slot)), value_at(want["records"], std::to_string(slot))))
+                    row(strf("moves.json slot %d", slot), "change");
+        } else if (!now) {
+            row("moves.json", "conflict", "Dosya silinmiş; yeniden oluşturulmaz.");
+        } else {
+            auto current = json_of(now, path), edited = current;
+            const bool canonical = json_bytes(current) == *now;
+            if (!current.contains("slots") || !current["slots"].is_array() || current["slots"].size() != 292)
+                fail("moves.json beklenen 292 slotu içermiyor.");
+            for (int slot = 227; slot <= 235; ++slot) {
+                const auto key = std::to_string(slot);
+                const ojson cur_slot = current["slots"][slot], cur_rec = current.contains("records") ? value_at(current["records"], key) : ojson(nullptr);
+                const ojson want_slot = want["slots"][slot], want_rec = value_at(want["records"], key);
+                const ojson was_slot = was["slots"][slot], was_rec = value_at(was["records"], key);
+                if (same_json(was_slot, want_slot) && same_json(was_rec, want_rec)) continue;
+                const char* status = three_state(same_json(cur_slot, want_slot) && same_json(cur_rec, want_rec),
+                                                 same_json(cur_slot, was_slot) && same_json(cur_rec, was_rec));
+                const char* note = nullptr;
+                if (std::string_view(status) == "change" && !canonical && !overwrite) {
+                    status = "conflict";
+                    note = "moves.json elle biçimlendirilmiş veya yorum içeriyor; otomatik birleştirilmedi.";
+                } else if (std::string_view(status) == "conflict") {
+                    note = "Taunt slotu kullanıcı tarafından değiştirilmiş; korunur.";
+                }
+                if (decide(status)) {
+                    edited["slots"][slot] = want_slot;
+                    if (!edited.contains("records") || !edited["records"].is_object()) edited["records"] = ojson::object();
+                    if (want_rec.is_null()) edited["records"].erase(key); else edited["records"][key] = want_rec;
+                }
+                row(strf("moves.json slot %d", slot), status, note);
+            }
+            plan.stage_json(path, edited, current);
+        }
+    }
+    // wrestler.json: only its packed Edit Mode moveset (the same taunts); names, stats and every other field are the
+    // player's. The packed string is replaced in place, so the file's own layout and comments stay.
+    {
+        Bytes want_bytes, was_bytes;
+        if (!read_file_if(fresh / "wrestler.json", want_bytes, FILE_LIMIT) || !read_file_if(old / "wrestler.json", was_bytes, FILE_LIMIT))
+            fail("Onarım için wrestler.json üretilemedi.");
+        const auto path = folder / "wrestler.json";
+        const auto& now = plan.observe(path);
+        const auto want = json_of(Snapshot(want_bytes), path), was = json_of(Snapshot(was_bytes), path);
+        const auto cur = json_of(now, path);
+        const auto cur_set = value_at(cur, "moveset"), want_set = value_at(want, "moveset"), was_set = value_at(was, "moveset");
+        if (!same_json(was_set, want_set)) {
+            const char* status = three_state(same_json(cur_set, want_set), same_json(cur_set, was_set));
+            const char* note = std::string_view(status) == "conflict" ? "Edit Mode hareket seti değiştirilmiş; korunur." : nullptr;
+            if (decide(status) && cur_set.is_string() && want_set.is_string()) {
+                std::string text(now->begin(), now->end());
+                const std::string from = "\"" + cur_set.get<std::string>() + "\"", to = "\"" + want_set.get<std::string>() + "\"";
+                const auto at = text.find(from);
+                if (at == std::string::npos || text.find(from, at + 1) != std::string::npos) {
+                    status = "conflict";
+                    note = "Paketlenmiş hareket seti dosyada tek ve açık biçimde bulunamadı; korunur.";
+                } else {
+                    text.replace(at, from.size(), to);
+                    plan.stage(path, Bytes(text.begin(), text.end()));
+                    if (std::string_view(status) == "conflict") status = "change", note = "Kullanıcı seçimiyle üzerine yazıldı.";
+                }
+            } else if (decide(status)) {
+                status = "conflict";
+                note = "moveset alanı beklenen biçimde değil; korunur.";
+            }
+            fields.push_back({{"field", "wrestler.json moveset (Edit Mode)"}, {"status", status}});
+            if (note) fields.back()["note"] = note;
+        }
+    }
+    // conversion.json: the importer's own report of the conversion (diagnostics, never read by the game), renewed with the
+    // model it describes while it is still an importer report for this wrestler.
+    {
+        Bytes want;
+        const auto path = folder / "conversion.json";
+        const auto& now = plan.observe(path);
+        if (model_updated && now && read_file_if(fresh / "conversion.json", want, FILE_LIMIT) && *now != want) {
+            const auto mine = json_of(Snapshot(want), path);
+            const auto current = ojson::parse(std::string(now->begin(), now->end()), nullptr, false);
+            if (current.is_object() && current.value("source", "") == mine.value("source", "") &&
+                current.value("id", "") == mine.value("id", "")) plan.stage(path, want);
+        }
+    }
+}
+} // namespace
+
+PolishPreview preview_hulkamania_repair(const fs::path& game, const std::vector<std::string>& ids, bool overwrite,
+                                        const fs::path& rom_file) {
+    auto plan = start_preview(game);
+    if (plan->recovery) return recovery_preview(plan);
+    plan->kind = "hulkamania_repair";
+    plan->profiles[HULKAMANIA_BETA2_GAME] = overwrite ? "repair-overwrite" : "repair";
+    plan->items = inventory(plan->root);
+    const auto roster = discover(*plan);
+    Roms roms(plan->root / "roms");
+    const auto image = hulkamania_beta2_image(roms, rom_file);
+    if (!image) fail("Onarım için doğrulanmış Hulkamania 64 - Beta 2 Release ROM'u gerekli.");
+    if (!roms.rom("nomercy")) fail("Yerel WWF No Mercy USA Rev 1 ROM'u gerekli.");
+    const HulkamaniaBeta2Rom rom(*image);
+    const auto data = plan->root / "firstrun" / "romimport";
+    std::unique_ptr<SourceAdapter> fresh_writer, old_writer;
+    const std::set<std::string> wanted(ids.begin(), ids.end());
+    std::set<std::string> found;
+    ojson rows = ojson::array();
+    size_t installed = 0, reviewed = 0;
+    for (const auto& record : rom.roster()) {
+        if (!installable(rom.role(record))) continue;
+        ++reviewed;
+        const auto id = rom.id(record);
+        const auto location = roster.by_id.find(roster_id(id));
+        if (location == roster.by_id.end()) continue;
+        ++installed;
+        if (!wanted.empty() && !wanted.contains(id)) continue;
+        found.insert(id);
+        std::string name, short_name;
+        wm_names(record.raw_name, name, short_name);
+        ojson row = {{"id", id}, {"name", saturday_night_text(name)}, {"pack", HULKAMANIA_BETA2_GAME},
+            {"profile", "Original ROM Accurate"}, {"fields", ojson::array()}};
+        const auto checkpoint = plan->changes.size();
+        try {
+            if (location->second.size() != 1) fail("Kalıcı güreşçi kimliği birden fazla klasörde var.");
+            const auto& folder = location->second.front();
+            row["path"] = utf8(folder);
+            if (!verified_origin(plan->json(folder / "wrestler.json"), record, HULKAMANIA_BETA2_GAME, HULKAMANIA_BETA2_TITLE))
+                fail("Kaynak ROM ve güreşçi kimliği doğrulanamadı.");
+            if (!fresh_writer) fresh_writer = hulkamania_beta2_writer(roms, data, image, false);
+            if (!old_writer) old_writer = hulkamania_beta2_writer(roms, data, image, true);
+            TempFolder temp;
+            fs::create_directories(temp.path() / "new");
+            fs::create_directories(temp.path() / "old");
+            fresh_writer->write(id, temp.path() / "new", PolishProfile::original);
+            old_writer->write(id, temp.path() / "old", PolishProfile::original);
+            repair_hulkamania_wrestler(*plan, folder, temp.path() / "new", temp.path() / "old", overwrite, row["fields"]);
+        } catch (const std::exception& e) {
+            plan->changes.resize(checkpoint);
+            row["fields"] = ojson::array();
+            row["conflict"] = e.what();
+        }
+        rows.push_back(std::move(row));
+    }
+    for (const auto& id : wanted)
+        if (!found.contains(id)) fail("Seçilen güreşçi kurulu bir Hulkamania 64 güreşçisi değil: %s", id.c_str());
+    size_t conflicts = 0, updates = 0;
+    for (const auto& row : rows) {
+        if (row.contains("conflict")) ++conflicts;
+        for (const auto& field : row.at("fields")) {
+            if (field.at("status") == "conflict") ++conflicts;
+            if (field.at("status") == "change") ++updates;
+        }
+    }
+    ojson files = ojson::array();
+    for (const auto& change : plan->changes) files.push_back(utf8(change.path));
+    return {{{"status", plan->changes.empty() ? "unchanged" : "preview"}, {"kind", "hulkamania_repair"},
+        {"preview_id", preview_hash(*plan)}, {"files", plan->changes.size()}, {"paths", std::move(files)},
+        {"packs", ojson::array({{{"source", HULKAMANIA_BETA2_TITLE}, {"source_roster", reviewed}, {"installed", installed}}})},
+        {"field_updates", updates}, {"conflicts", conflicts}, {"overwrite_conflicts", overwrite},
+        {"wrestlers", std::move(rows)}}, plan};
+}
+
 ojson apply_roster_polish(const PolishPreview& preview) {
     if (!preview.files) fail("Önizleme oluşturulmadı.");
     const auto& plan = *preview.files;
@@ -896,7 +1163,7 @@ ojson apply_roster_polish(const PolishPreview& preview) {
         durable_new(plan.root / *plan.restore / "rollback-requested", Bytes{'1'});
         return rollback(plan.root, *plan.restore);
     }
-    auto result = write_transaction(plan, "polish");
+    auto result = write_transaction(plan, plan.kind.c_str());
     result["preview"] = preview.report;
     if (result.at("status") == "applied") {
         ojson written = ojson::array();

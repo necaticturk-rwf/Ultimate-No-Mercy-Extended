@@ -9,7 +9,7 @@ authorised WWF No Mercy (USA) (Rev 1) ROM as the target and packer reference.
 | WCW Saturday Night Remastered USA v1.0 | `ri_saturdaynight.cpp`, `saturday_night_model.cpp`, `roster_import.cpp` | `saturday_night_usa_1_0` | `53e9f548…063d` | In-game verified (2026-12-08 reports, Wine headless) — 58 named records |
 | Monday Night Raw 1.1 | `monday_night_raw_rom.*` | `monday_night_raw_1_1` | `89bb8a56…89db` | In-game verified per earlier reports (Wine headless) — 67/67, partial per wrestler |
 | ECW House Party Mixtape SK Edition USA v1.2 | `ecw_house_party_rom.*` | `ecw_house_party_sk_1_2` | `817bbb62…b901` | In-game verified per earlier reports (Wine headless) — 64 of 76 records, partial per wrestler |
-| Hulkamania 64 - Beta 2 Release | `hulkamania_rom.*`, `hulkamania_source.cpp` | `hulkamania64_beta2` | `5b6eeb41579640f02ed43c0d6445a5a6049ee96b6631737a76e659d9f16bf720` | Catalog Source verified; wrestler install Implemented (79/82, not in-game verified); arena install Blocked |
+| Hulkamania 64 - Beta 2 Release | `hulkamania_rom.*`, `hulkamania_source.cpp` | `hulkamania64_beta2` | `5b6eeb41579640f02ed43c0d6445a5a6049ee96b6631737a76e659d9f16bf720` | Catalog Source verified; wrestler install Implemented (79/82; 2.0 accuracy fix: boot flag, native taunts, repair; not in-game verified); arena install Blocked |
 | VPW2 Freem Edition | `importer-research/legacy-freem/` | — | — | Experimental research only |
 | Stock AKI sources (WM2000 etc.) used by the game's own first-run importer | `exe/.../romimport/` | various | `ri_roms.cpp` | Upstream feature, unchanged |
 

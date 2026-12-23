@@ -11,6 +11,66 @@ listelenir, çünkü bazı hareket yuvalarının stok karşılığı yok ve giri
 kurulmaz. Oyun içi test henüz yapılmadı. Ayrıntılar aşağıda ve
 [ROM analizinde](../importer-research/hulkamania-beta2/ROM_ANALYSIS.md).
 
+## Doğruluk güncellemesi (2.0, 2026-12-22): ten rengi, taunt'lar, mevcut kurulum onarımı
+
+Bu güncelleme oyun içi testinizde bildirdiğiniz sorunları düzeltir.
+
+* **Ten rengi, saç ve yüz.** Asıl neden bulundu. Hack'in açılış kodu bir bayrak (0x8004A050) koyuyor. Kostüm verisinin
+  ten, saç ve yüz alanları ancak bu bayrak varken doğru çözülüyor. Importer bu bayrağı koymuyordu. Bu yüzden Junkyard
+  Dog, Tony Atlas ve Rocky Johnson açık tenli; Adrian Adonis ise üç kostümde koyu, birinde açık çıkıyordu. Düzeltme
+  genel bir düzeltme: hiçbir güreşçiye özel renk ayarı yapılmadı.
+  * 79 güreşçinin 316 kostümü denetlendi; 231 kostümün modeli düzeldi.
+  * Artık her güreşçinin dört kostümü kaynaktaki tek ten setini kullanıyor.
+  * Adonis'in 4. kostümündeki siyah saç kaynakta da öyle; bu fark korunuyor.
+* **Taunt'lar.** Eski sürüm çoğu taunt'u "Angle 01" (Kurt Angle'ın diz çökme taunt'u) veya "Austin" taşıyıcısı üzerine
+  koyuyordu. Artık her taunt için No Mercy'nin kendi animasyonu kullanılıyor.
+  * 679 dolu taunt yuvasından 444'ü birebir aynı animasyonla, 235'i hareketi en yakın animasyonla eşleşti.
+  * "Angle 01" kullanımı 272'den 0'a indi.
+  * Diğer hareketler, finisher'lar ve yapay zekâ değişmedi.
+* **Arenalar.** Hulkamania arenaları bu sürümde de **oyuna eklenmez**. Arena listesinde bu artık açıkça yazıyor.
+  Neden ve sonraki adımlar: [arena raporu](../reports/hulkamania64-beta2/ARENA_EXTRACTION_REPORT.md).
+
+### Daha önce aktardığınız güreşçileri onarma
+
+Güreşçileri silip yeniden aktarmanıza gerek yok.
+
+1. Ultimate No Mercy'yi kapatın. Yeni ZIP'teki `Ultimate No Mercy Importer.exe`'yi açın ve oyun klasörünüzü seçin.
+2. İsterseniz listeden onarılacak kurulu Hulkamania güreşçilerini işaretleyin. Hiçbirini işaretlemezseniz kurulu
+   Hulkamania güreşçilerinin tamamı taranır.
+3. **"Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle"** düğmesine basın. Önce yalnızca bir önizleme hazırlanır;
+   bu birkaç dakika sürebilir ve hiçbir dosyaya dokunulmaz.
+4. Rapor alanında hangi güreşçide neyin güncelleneceği görünür: model ve paletler, portreler, taunt yuvaları ve Edit
+   Mode hareket seti. Sizin değiştirdiğiniz bir alan bulunursa importer size sorar. **Hayır** (önerilen) derseniz
+   düzenlemeniz korunur ve yalnız importer'ın eski değerleri güncellenir.
+5. **Önizlemeyi uygula** ile onaylayın. Önce yedek alınır, sonra dosyalar yazılır ve tekrar okunarak doğrulanır.
+   Sorun çıkarsa değişiklik otomatik geri alınır.
+6. Geri dönmek isterseniz **Son rötuşu geri al** son onarımı yedekten geri yükler.
+
+Onarımın **dokunmadığı** şeyler:
+
+* güreşçi adları, istatistikleri ve yetenekleri; yapay zekâ ayarları;
+* `wrestler.override.json` dosyaları;
+* giriş müzikleri (`theme.mp3` vb.) ve Titantron videoları;
+* save dosyaları, Story Mode, ayarlar ve kontroller;
+* `select_pages.json`;
+* diğer kaynakların güreşçileri ve orijinal kadro / CAW yerleri.
+
+Onarımı ikinci kez çalıştırmak bir şey değiştirmez. Bu sürümle yeni aktarılan güreşçiler onarım gerektirmez.
+
+### Oyun içi test listesi
+
+1. Junkyard Dog, Tony Atlas, Rocky Johnson: dört kostümde de yüz, boyun, gövde, kollar, eller ve bacaklar koyu tenli mi?
+   Saçları ve kostümleri doğru mu?
+2. Adrian Adonis: kostüm 1–3'te sarışın ve açık tenli, kostüm 4'te siyah saçlı ve açık tenli mi?
+3. 3–4 farklı Hulkamania güreşçisiyle maç yapın ve taunt düğmelerini deneyin. Kurt Angle'ın diz çökme taunt'u hâlâ
+   çok sayıda güreşçide görünüyor mu?
+4. Edit Mode'da onarılan bir güreşçinin hareket listesi açılıyor mu, kaydedilebiliyor mu?
+5. Seçim ekranında bütün güreşçiler (önceki kaynaklar ve Hulkamania, MORE sayfaları dahil) erişilebilir mi?
+6. Önceden düzenlediğiniz bir güreşçinin değişiklikleri ve özel müzik/videoları duruyor mu?
+7. Saturday Night, Monday Night Raw ve ECW güreşçileri, Story Mode ve save'ler eskisi gibi mi?
+
+Sonuçları ve mümkünse oyun klasöründeki logdaki `[moves]` satırlarını paylaşın.
+
 ## Desteklenen ROM
 
 | Alan | Değer |
@@ -88,7 +148,9 @@ desteklenmiş sayılmaz. Importer bu durumda "doğrulanmış Beta 2 Release parm
 * `ri_cli.exe roster-scan <oyun-klasörü>`: desteklenen kaynakları, güreşçileri ve arenaları listeler.
 * `ri_cli.exe roster-import <oyun-klasörü> --rom <dosya> --arena <kimlik> <güreşçi-kimliği>`: seçmeli aktarım.
   Güreşçiler kurulur, arenalar yalnız rapora yazılır.
-* `ri_cli.exe hulkamania-pilot <roms> <importer_data> <slot> <yeni-klasör>`: tek bir güreşçiyi, importer'ın kullandığı
+* `ri_cli.exe hulkamania-repair-preview <oyun-klasörü> [--overwrite] [--rom <dosya>] [kimlik...]` ve
+  `hulkamania-repair-apply <oyun-klasörü> <önizleme-kimliği> ...`: arayüzdeki onarımın komut satırı karşılığı.
+* `ri_cli.exe hulkamania-pilot <roms> <importer_data> <slot> <yeni-klasör> [--legacy]`: tek bir güreşçiyi, importer'ın kullandığı
   aynı yazıcıyla yeni bir test klasörüne dönüştürür; oyuna kurmaz. No Mercy Rev 1 ROM'u ve `loadmaps` gerekir.
 
 Kimlik verilmeyen toplu `roster-import` çalıştırmaları Hulkamania'yı atlar. Bu kaynak yalnız açık seçimle işlenir.
@@ -101,4 +163,7 @@ Kimlik verilmeyen toplu `roster-import` çalıştırmaları Hulkamania'yı atlar
 * Kaynak hareketlerin bir kısmı maçta çalışsa da Edit Mode hareket listesinde stok taşıyıcı hareket olarak görünebilir
   (önceki kaynaklarla aynı sınırlama).
 * Tamamlanmış bir aktarımı arayüzden geri alma özelliği yok. Gerekirse ilgili `hulkamania64_beta2_*` klasörünü elle
-  silebilirsiniz; importer başka klasöre dokunmaz.
+  silebilirsiniz; importer başka klasöre dokunmaz. (Onarım ise "Son rötuşu geri al" ile geri alınabilir.)
+* Onarım, eski taunt animasyon dosyalarını (`moves/` klasörü) silmez. Artık kullanılmıyorlar ve zararsızlar.
+* Kadro 32 adlandırılmış sayfayı aşarsa fazla gruplar MORE sayfalarına geçer. `select_pages.json` içinde
+  `"unlisted": "hide"` ayarlıysa bunlar gizlenebilir (importer bu durumda uyarır).

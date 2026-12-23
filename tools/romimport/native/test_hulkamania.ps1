@@ -69,6 +69,20 @@ try {
     $import = Invoke-Cli @('roster-import', $fixture, '--arena', 'hulkamania64_beta2_arena_05') 'import-arena'
     if ($import.Code -eq 0) { throw 'An arena import without its source ROM succeeded.' }
     Assert-Untouched
+
+    # (2026-12-22) The existing-installation repair needs the verified ROM: without it, or with a wrong external file, it
+    # is refused before any backup or wrestler file is written, and an installed folder is left as it was.
+    $installed = Join-Path $fixture 'wrestlers/Other/Hulkamania 64/hulkamania64_beta2_0d14'
+    New-Item -ItemType Directory -Path $installed | Out-Null
+    $record = '{"id": "hulkamania64_beta2_0d14", "name": "JUNK YARD DOG", "moveset": "00", "source": {"game": "Hulkamania 64 - Beta 2 Release", "code": "0x0D14"}}'
+    [IO.File]::WriteAllText((Join-Path $installed 'wrestler.json'), $record)
+    $before = (Get-FileHash -LiteralPath (Join-Path $installed 'wrestler.json')).Hash
+    foreach ($case in @(@('hulkamania-repair-preview', $fixture), @('hulkamania-repair-preview', $fixture, '--rom', $wrong))) {
+        $repair = Invoke-Cli $case ('repair-' + $case.Count)
+        if ($repair.Code -eq 0 -or $repair.Err -notlike '*Hulkamania 64*') { throw 'The Hulkamania repair ran without the verified ROM.' }
+    }
+    if ((Get-FileHash -LiteralPath (Join-Path $installed 'wrestler.json')).Hash -ne $before -or
+        (Test-Path (Join-Path $fixture '.unm-roster-polish-backups'))) { throw 'A refused Hulkamania repair wrote files.' }
     'Hulkamania 64 Beta 2: wrong fingerprints, byte orders, truncation and external paths were refused without writes.'
 } finally {
     Remove-Item -LiteralPath $fixture -Recurse -Force

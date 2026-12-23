@@ -1,5 +1,22 @@
 # Ultimate No Mercy Extended changelog
 
+## Hulkamania 64 Beta 2 importer 2.0 — accuracy update
+
+- Skin, hair and face fields: the Expansion Pak RAM image now sets the boot flag at 0x8004A050 that the hack's costume
+  unpacker tests. Without it the base-7 appearance fields were read raw: dark-skinned wrestlers came out light,
+  attires mixed skin sets, hand meshes were wrong in 10 attires. 231 of 316 attires corrected. General fix, no
+  per-wrestler override. [Root cause](reports/hulkamania64-beta2/SKIN_PALETTE_ROOT_CAUSE.md).
+- Taunts (slots 227–235): native No Mercy animations first, exact (444) then closest motion (235). The source animation
+  on a stock carrier ("Angle 01" in 272 slots) is gone. Other moves unchanged.
+  [Audit](reports/hulkamania64-beta2/TAUNT_MAPPING_AUDIT.md).
+- New "Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle". Earlier imports are updated field by field: user edits
+  are kept unless the user chooses to overwrite them. Every change is backed up, read back and can be rolled back.
+  Also available as CLI `hulkamania-repair-preview` / `-apply`.
+  [Repair](reports/hulkamania64-beta2/EXISTING_INSTALLATION_REPAIR.md).
+- Arena notes now say plainly that Hulkamania arenas are not added in this version.
+  [Blocker](reports/hulkamania64-beta2/ARENA_EXTRACTION_REPORT.md).
+- Saturday Night and ECW conversions are byte-identical to the previous build.
+
 ## Hulkamania 64 Beta 2 wrestler import
 
 - Rebuilt Hulkamania's Expansion Pak RAM image from the hack's own copy loops and resolved its runtime file routes.

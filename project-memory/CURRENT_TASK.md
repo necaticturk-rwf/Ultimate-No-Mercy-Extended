@@ -1,5 +1,23 @@
 # Current task
 
+**Hulkamania 64 Beta 2 — Wrestler Accuracy & Arena Overhaul (importer 2.0)** (2026-12-22/23). Its parent task, the
+selective importer, is below.
+
+| Phase | Status |
+| --- | --- |
+| A Appearance audit (79 wrestlers, 316 attires) | Done, Asset-verified: `reports/hulkamania64-beta2/WRESTLER_APPEARANCE_AUDIT.md` |
+| B Skin root cause and fix | Source verified (boot flag 0x8004A050); Implemented; Asset-verified |
+| C Taunts | Implemented: native exact/closest; 0 manual needed; `TAUNT_MAPPING_AUDIT.md` |
+| D Arenas | Blocked, evidence in `ARENA_EXTRACTION_REPORT.md`; GUI notes say "oyuna eklenmez" |
+| E Existing-install repair | Implemented; 27/27 scenarios (Linux shim); Build verified |
+| F Capacity | Source verified: nothing silently dropped with "append"; no change |
+| G Tests, reports, release | Reports done; CI/release: see RELEASE_HISTORY |
+
+Awaiting the user's physical Windows gameplay validation (checklist in docs/HULKAMANIA_64_BETA2.md). Do not start the
+Universal Wrestler Accuracy Audit (ROADMAP) until asked.
+
+---
+
 **Hulkamania 64 - Beta 2 Release: selective wrestler and arena importer**
 
 | Field | Value |

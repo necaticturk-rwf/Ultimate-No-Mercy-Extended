@@ -2,6 +2,26 @@
 
 Each entry: date, decision, reason, consequences.
 
+## 2026-12-22 — Hulkamania repair by regenerating the earlier build's output
+
+**Decision.** User edits are told apart from importer values by regenerating, per wrestler, both this build's output
+and the earlier build's output (legacy switches `set_legacy_image`, `WM_HACK_LEGACY_TAUNTS`). Then each installed
+file or field is compared with both: new → current, old → update, other → conflict (kept unless overwrite). The
+roster polish transaction is reused (journal kind `hulkamania_repair`). No separate repair engine.
+
+**Reason.** Model files have content-hash names and wrestler.json carries no per-field provenance. Regeneration is the
+only exact way to know what the importer wrote. The polish transaction already provides backups, read-back,
+automatic rollback, recovery and the GUI rollback.
+
+## 2026-12-22 — Hulkamania taunts: native No Mercy animations first
+
+**Decision.** For slots 227–235, an exact native animation, else the closest native motion of the same kind. Own source
+animations on a stock carrier are only the last fallback. Character-specific manual picks are reserved for slots where
+both fail; none did.
+
+**Reason.** The carrier ("Angle 01") is what players see whenever own animations do not play. Native animations play
+regardless of the move library state.
+
 ## 2026-12-13 — Hulkamania 64 Beta 2 is a separate, versioned adapter
 
 **Decision.** `HulkamaniaBeta2Rom` implements `WmHackRom` from verified Hulkamania offsets. It is not a WrestleMania 2000

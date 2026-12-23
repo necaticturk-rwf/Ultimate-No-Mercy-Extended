@@ -14,6 +14,23 @@ rebuild what the 0.87.0 baseline already has. Each new source needs its own tech
 5. **Planned.** Add GUI rollback of a whole import session from its report (only files that session created).
 6. **Planned.** Run Windows user tests and in-game tests of the selective importer.
 
+## Next phase after the Hulkamania accuracy overhaul: UNIVERSAL WRESTLER ACCURACY AUDIT
+
+**Planned** (requested by the user on 2026-12-22; do not start before the current Hulkamania Wrestler Accuracy & Arena
+Overhaul is delivered, and no extra build for it).
+
+- Scope: every wrestler and every attire imported so far from Saturday Night Remastered, Monday Night Raw, ECW House
+  Party and Hulkamania 64 Beta 2.
+- Check: skin tone, face, hair, model, textures and palettes, costumes, portraits, taunts, movesets, finishers, AI and
+  entrance animations, source ROM versus final converted assets.
+- Carry over the general conversion faults found in the Hulkamania research and record, per adapter, whether each one
+  affects it (see `reports/hulkamania64-beta2/SKIN_PALETTE_ROOT_CAUSE.md`, "Other adapters").
+- Keep the validation tools reusable across adapters (portrait/palette montage, per-attire skin-palette check, taunt
+  duplication statistics).
+- Then: a universal repair mechanism in `Ultimate No Mercy Importer.exe` that updates every already-installed wrestler
+  while preserving user edits, custom media, save files, Story Mode and IDs (generalise the Hulkamania repair, do not
+  build a parallel engine).
+
 ## Content import
 
 Planned / ideas:

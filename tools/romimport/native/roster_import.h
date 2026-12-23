@@ -84,11 +84,13 @@ std::unique_ptr<SourceAdapter> monday_night_raw_source(ri::Roms& roms, const ri:
 std::unique_ptr<SourceAdapter> ecw_house_party_source(ri::Roms& roms, const ri::fs::path& importer_data);
 // Hulkamania 64 - Beta 2: from the game's roms folder, or from a ROM file the player chose elsewhere.
 std::unique_ptr<SourceAdapter> hulkamania_beta2_source(ri::Roms& roms, const ri::fs::path& importer_data);
+// The verified Hulkamania 64 Beta 2 ROM: rom_file if given (null if it is not that ROM), else the roms folder's.
+std::shared_ptr<const ri::Bytes> hulkamania_beta2_image(ri::Roms& roms, const ri::fs::path& rom_file = {});
 std::unique_ptr<SourceAdapter> hulkamania_beta2_source_file(ri::Roms& roms, const ri::fs::path& importer_data,
                                                             const ri::fs::path& rom_file);
 // The wrestler writer behind the Hulkamania catalog (saturday_night_model.cpp).
 std::unique_ptr<SourceAdapter> hulkamania_beta2_writer(ri::Roms& roms, const ri::fs::path& importer_data,
-                                                       std::shared_ptr<const ri::Bytes> image);
+                                                       std::shared_ptr<const ri::Bytes> image, bool legacy = false);
 
 // extra_rom: an optional source ROM outside the game's roms folder (only versioned selective adapters accept one).
 Scan scan_game(const ri::fs::path& game, const ri::fs::path& extra_rom = {});
@@ -114,5 +116,12 @@ struct PolishPreview {
 PolishPreview preview_roster_polish(const ri::fs::path& game, const PolishOptions& options = {});
 PolishPreview preview_polish_rollback(const ri::fs::path& game);
 ri::ojson apply_roster_polish(const PolishPreview& preview);
+// Hulkamania 64 Beta 2: bring wrestlers installed by earlier importer builds up to the current conversion (skin, hair and
+// face fields, portraits, taunts). ids: the permanent IDs to repair (empty: every installed one). Each file and field is
+// compared three ways -- as installed, as the earlier build wrote it (regenerated), as this build writes it -- and only
+// what still holds the earlier build's value is changed; a player's edit is a conflict, kept unless overwrite is set.
+// Applied with apply_roster_polish (a backup journal; "Son rötuşu geri al" restores it).
+PolishPreview preview_hulkamania_repair(const ri::fs::path& game, const std::vector<std::string>& ids = {},
+                                        bool overwrite_conflicts = false, const ri::fs::path& rom_file = {});
 
 } // namespace importer

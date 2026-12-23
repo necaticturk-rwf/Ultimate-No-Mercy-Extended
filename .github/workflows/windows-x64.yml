@@ -112,7 +112,7 @@ jobs:
           }
           if ($hulkamania) {
             $tag = "hulkamania64-beta2-importer-$($env:GITHUB_SHA.Substring(0,12))"
-            $title = 'Hulkamania 64 Beta 2 Selective Importer (wrestlers: partial, arenas: catalog only)'
+            $title = 'Hulkamania 64 Beta 2 Importer 2.0 - accuracy update (skin, taunts, repair; arenas not added)'
           }
           $notes = "Ultimate No Mercy 0.87.0 için Windows x64 bağımsız importer. SHA-256: $hash"
           gh release create $tag $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `

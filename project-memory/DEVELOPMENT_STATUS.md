@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` (67828f5).
+Last updated: 2026-12-23 (Hulkamania accuracy overhaul; see CURRENT_TASK). Previously 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` (67828f5).
 
 ## Status vocabulary
 
@@ -37,6 +37,10 @@ Last updated: 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature
 | Combined polish preview/apply | In-game verified per reports | `roster_polish.cpp`, `reports/combined-polish-v2/` |
 | Persistent source IDs, already-imported detection | Implemented | `read_roster`, `conversion.json` |
 | Select page group append with backup | Implemented; tested in reports | `add_select_pages` |
+| Hulkamania skin/hair/face decoding (boot flag 0x8004A050) | Source verified; Implemented; Asset-verified (316 attires) | `hulkamania_rom.cpp`, reports/hulkamania64-beta2/ |
+| Hulkamania native-first taunts (exact 444 / closest 235) | Implemented; Asset-verified | `ri_wmmoves.cpp` |
+| Hulkamania existing-install repair (GUI + CLI) | Implemented; Build verified; scenario-tested on Linux | `roster_polish.cpp` `preview_hulkamania_repair` |
+| Hulkamania arenas | Blocked | `ARENA_EXTRACTION_REPORT.md` |
 | Portable Windows x64 ZIP via Actions | Build verified (releases exist; Hulkamania run 49142129156 success) | `windows-x64.yml` |
 | **Hulkamania 64 Beta 2: ROM fingerprint profile** | Source verified (real ROM) | `hulkamania_rom.cpp`, ROM_ANALYSIS.md |
 | **Hulkamania: wrestler catalog (82 named of 217)** | Source verified | `hulkamania-scan` |

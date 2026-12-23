@@ -30,11 +30,14 @@ const char* blocked_note(uint16_t id) {
     for (const auto& b : BLOCKED) if (b.id == id) return b.note;
     return nullptr;
 }
+// (2026-12-22) The user selected two arenas and found nothing in the game: the notes say so plainly. Evidence and the
+// blocker: reports/hulkamania64-beta2/ARENA_EXTRACTION_REPORT.md.
 constexpr char WM_VENUE_NOTE[] =
-    "WrestleMania 2000'in statik arena tablosunu kullanıyor; geometri, texture, collision ve kamera dosyaları "
-    "henüz doğrulanmadığı için aktarılmıyor.";
+    "Bu sürümde oyuna EKLENMEZ. WrestleMania 2000'in statik arena tablosunu kullanıyor; No Mercy arena paketlerine "
+    "dönüştürücü (geometri, texture, collision, kamera, seçim önizlemesi) henüz yok.";
 constexpr char RUNTIME_VENUE_NOTE[] =
-    "Arena verisi Expansion Pak çalışma zamanı kodunda tutuluyor ve henüz çözülmedi; aktarılmıyor.";
+    "Bu sürümde oyuna EKLENMEZ. Arena verisi Expansion Pak çalışma zamanı kodunda tutuluyor; No Mercy arena paketlerine "
+    "dönüştürücü henüz yok.";
 
 class HulkamaniaSource final : public importer::SourceAdapter {
 public:
@@ -134,6 +137,11 @@ std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_source_file(
     return std::make_unique<HulkamaniaSource>(roms, importer_data, std::move(image));
 }
 
+std::shared_ptr<const Bytes> importer::hulkamania_beta2_image(Roms& roms, const fs::path& rom_file) {
+    if (rom_file.empty()) return roms.rom(HULKAMANIA_BETA2_GAME);
+    return verified(read_rom_file(rom_file));
+}
+
 // ri_cli hulkamania-scan <rom file | roms folder>: the full catalog, every runtime roster slot included.
 int hulkamania_scan_command(const fs::path& source) {
     std::shared_ptr<const Bytes> image;
@@ -159,7 +167,8 @@ int hulkamania_scan_command(const fs::path& source) {
 
 // ri_cli hulkamania-pilot <roms folder> <importer data> <slot> <new output folder>: converts one wrestler into a fresh
 // test folder with the same writer the importer uses. The folder is never installed into a game.
-int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out) {
+int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_data, int slot, const fs::path& out,
+                             bool legacy) {
     Roms roms(roms_dir);
     auto image = roms.rom(HULKAMANIA_BETA2_GAME);
     if (!image) fail("No Hulkamania 64 - Beta 2 Release ROM was found in the ROM folder.");
@@ -171,7 +180,7 @@ int hulkamania_pilot_command(const fs::path& roms_dir, const fs::path& importer_
     const fs::path target = fs::absolute(out).lexically_normal();
     if (fs::exists(target)) fail("Choose a new output folder.");
     fs::create_directory(target);
-    auto writer = importer::hulkamania_beta2_writer(roms, importer_data, image);
+    auto writer = importer::hulkamania_beta2_writer(roms, importer_data, image, legacy);
     const ojson report = writer->write(rom.id(*record), target, importer::PolishProfile::original);
     printf("%s: %s. See %s.\n", rom.id(*record).c_str(), report.value("status", "").c_str(),
            (target / "conversion.json").string().c_str());

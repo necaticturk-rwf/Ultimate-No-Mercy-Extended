@@ -23,7 +23,7 @@ constexpr int PICK = 100, SCAN = 101, SELECT_ALL = 102, CLEAR = 103, IMPORT = 10
               SOURCE_FILTER = 108, SATURDAY_PROFILE = 109, MONDAY_PROFILE = 110, PREVIEW_SATURDAY = 111,
               PREVIEW_MONDAY = 112, PREVIEW_BOTH = 113, RESTORE = 114, ECW_PROFILE = 115, SELECT_PAGES = 116,
               TABS = 117, SEARCH = 118, VIEW_FILTER = 119, SELECT_COMPATIBLE = 120, BROWSE_ROM = 121, OPEN_OUTPUT = 122,
-              OPEN_REPORT = 123;
+              OPEN_REPORT = 123, HULK_REPAIR = 124;
 constexpr int STATUS_COLUMN = 3;
 constexpr wchar_t CLASS_NAME[] = L"UltimateNoMercyImporter";
 
@@ -274,6 +274,8 @@ private:
         preview_monday_ = control(L"BUTTON", L"MNR rötuşlarını önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_MONDAY);
         preview_both_ = control(L"BUTTON", L"İkisini birlikte önizle", BS_PUSHBUTTON | WS_TABSTOP, PREVIEW_BOTH);
         restore_ = control(L"BUTTON", L"Son rötuşu geri al", BS_PUSHBUTTON | WS_TABSTOP, RESTORE);
+        hulk_repair_ = control(L"BUTTON", L"Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle", BS_PUSHBUTTON | WS_TABSTOP,
+                               HULK_REPAIR);
         report_label_ = control(L"STATIC", L"Aktarım raporu", SS_LEFT);
         save_ = control(L"BUTTON", L"&Raporu kaydet", BS_PUSHBUTTON | WS_TABSTOP, SAVE);
         open_output_ = control(L"BUTTON", L"Çıktı klasörü", BS_PUSHBUTTON | WS_TABSTOP, OPEN_OUTPUT);
@@ -369,11 +371,12 @@ private:
             MoveWindow(labels[i], x, height - 295, profile_width, 24, TRUE);
             MoveWindow(boxes[i], x, height - 274, profile_width, 120, TRUE);
         }
-        const int button = (width - 2 * margin - 24) / 4;
+        const int button = (width - 2 * margin - 32) / 6;
         MoveWindow(preview_saturday_, margin, height - 239, button, 31, TRUE);
         MoveWindow(preview_monday_, margin + button + 8, height - 239, button, 31, TRUE);
         MoveWindow(preview_both_, margin + 2 * (button + 8), height - 239, button, 31, TRUE);
         MoveWindow(restore_, margin + 3 * (button + 8), height - 239, button, 31, TRUE);
+        MoveWindow(hulk_repair_, margin + 4 * (button + 8), height - 239, width - margin - (margin + 4 * (button + 8)), 31, TRUE);
         MoveWindow(report_label_, margin, height - 193, 168, 24, TRUE);
         MoveWindow(polish_, margin + 178, height - 197, 210, 31, TRUE);
         MoveWindow(open_output_, margin + 396, height - 197, 140, 31, TRUE);
@@ -396,7 +399,7 @@ private:
         EnableWindow(open_output_, !busy_ && !game_.empty());
         EnableWindow(open_report_, !busy_ && !last_report_.empty());
         for (auto control : {saturday_profile_, monday_profile_, ecw_profile_, select_pages_,
-            preview_saturday_, preview_monday_, preview_both_, restore_})
+            preview_saturday_, preview_monday_, preview_both_, restore_, hulk_repair_})
             EnableWindow(control, !busy_ && !game_.empty());
         EnableWindow(polish_, !busy_ && bool(preview_.files));
         EnableWindow(save_, !busy_ && !batch_.is_null());
@@ -600,11 +603,14 @@ private:
         SetWindowTextW(polish_, L"Önizlemeyi uygula");
     }
 
-    void run_polish(bool apply, importer::PolishOptions options = {}, bool restore = false) {
+    void run_polish(bool apply, importer::PolishOptions options = {}, bool restore = false, bool repair = false) {
         busy_ = true;
-        SetWindowTextW(status_, apply ? L"Yedekler ve rötuşlar işleniyor…" : L"Kurulu güreşçiler karşılaştırılıyor…");
+        SetWindowTextW(status_, apply ? L"Yedekler ve rötuşlar işleniyor…" : repair ?
+            L"Kurulu Hulkamania 64 güreşçileri eski ve yeni dönüşümle karşılaştırılıyor (birkaç dakika sürebilir)…" :
+            L"Kurulu güreşçiler karşılaştırılıyor…");
         enable();
-        worker_ = std::thread([this, apply, restore, options, game = game_, preview = preview_] {
+        worker_ = std::thread([this, apply, restore, repair, options, game = game_, preview = preview_, ids = repair_ids_,
+                               overwrite = repair_overwrite_, rom = extra_rom_] {
             try {
                 Event event{ apply ? Event::polish_finished : Event::polish_preview };
                 if (apply) {
@@ -612,7 +618,8 @@ private:
                     try { event.scan = importer::scan_game(game); }
                     catch (const std::exception& e) { event.data["scan_message"] = e.what(); }
                 } else {
-                    event.preview = restore ? importer::preview_polish_rollback(game) : importer::preview_roster_polish(game, options);
+                    event.preview = repair ? importer::preview_hulkamania_repair(game, ids, overwrite, rom) :
+                        restore ? importer::preview_polish_rollback(game) : importer::preview_roster_polish(game, options);
                 }
                 post(std::move(event));
             } catch (const std::exception& e) {
@@ -635,11 +642,17 @@ private:
                 log(label(file.at("status").get<std::string>()) + L" · " + wide(file.at("path").get<std::string>()) + L"\r\n");
             return;
         }
-        if (!review.contains("packs")) {
+        if (!review.contains("packs") || !review.contains("wrestlers")) {
             log(L"Geri alınabilecek bir rötuş yedeği bulunamadı.\r\n");
             return;
         }
-        log(L"Rötuş önizlemesi · " + std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
+        const bool repair = review.value("kind", std::string()) == "hulkamania_repair";
+        log(std::wstring(repair ? L"Hulkamania 64 onarım önizlemesi · " : L"Rötuş önizlemesi · ") +
+            std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
+        if (repair)
+            log(std::to_wstring(review.at("field_updates").get<size_t>()) + L" güncelleme · " +
+                std::to_wstring(review.at("conflicts").get<size_t>()) + (review.at("overwrite_conflicts").get<bool>() ?
+                L" kullanıcı düzenlemesinin üzerine yazılacak (yedekli)\r\n" : L" kullanıcı düzenlemesi korunacak\r\n"));
         for (const auto& group : review.at("packs"))
             log(wide(group.at("source").get<std::string>()) + L" · " + wide(group.at("profile").get<std::string>()) +
                 L" · " + std::to_wstring(group.at("installed").get<size_t>()) + L" kurulu güreşçi\r\n");
@@ -650,9 +663,14 @@ private:
             if (wrestler.contains("conflict")) log(L"  Korundu · " + wide(wrestler.at("conflict").get<std::string>()) + L"\r\n");
             if (wrestler.contains("report_conflict"))
                 log(L"  " + wide(wrestler.at("report_conflict").get<std::string>()) + L"\r\n");
-            for (const auto& field : fields)
-                log(L"  " + label(field.at("status").get<std::string>()) + L" · " + wide(field.at("field").get<std::string>()) +
-                    L"  " + wide(field.at("old").dump(-1, ' ', false)) + L" → " + wide(field.at("new").dump(-1, ' ', false)) + L"\r\n");
+            for (const auto& field : fields) {
+                if (repair && field.at("status") == "already") continue;
+                std::wstring line = L"  " + label(field.at("status").get<std::string>()) + L" · " + wide(field.at("field").get<std::string>());
+                if (field.contains("old") && field.contains("new"))
+                    line += L"  " + wide(field.at("old").dump(-1, ' ', false)) + L" → " + wide(field.at("new").dump(-1, ' ', false));
+                if (field.contains("note")) line += L"  (" + wide(field.at("note").get<std::string>()) + L")";
+                log(line + L"\r\n");
+            }
         }
         SendMessageW(report_, EM_SETSEL, 0, 0);
         SendMessageW(report_, EM_SCROLLCARET, 0, 0);
@@ -741,6 +759,16 @@ private:
             if (batch_["status"] == "unchanged") {
                 reset_preview();
                 SetWindowTextW(status_, L"Uygulanabilir değişiklik yok. Ayrıntılar önizlemede.");
+            } else if (batch_.value("kind", std::string()) == "hulkamania_repair" && !repair_overwrite_ &&
+                       batch_.value("conflicts", size_t(0)) > 0 &&
+                       MessageBoxW(hwnd_, (std::to_wstring(batch_.at("conflicts").get<size_t>()) +
+                           L" alanda kullanıcı düzenlemesi veya beklenmeyen içerik bulundu (ayrıntılar raporda).\n\n"
+                           L"Bu alanların ÜZERİNE YAZILSIN MI?\n\nHayır (önerilen): düzenlemeleriniz korunur, yalnız importer'ın "
+                           L"eski değerleri güncellenir.\nEvet: yedek alınarak yeni dönüşüm yazılır.").c_str(),
+                           L"Hulkamania 64 onarımı", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) == IDYES) {
+                repair_overwrite_ = true;
+                run_polish(false, {}, false, true);
+                return;
             } else {
                 preview_ = std::move(event.preview);
                 const bool recover = batch_["status"] == "recovery_required";
@@ -912,6 +940,20 @@ private:
             if (id == PREVIEW_MONDAY || id == PREVIEW_BOTH) options.monday = p.monday;
             reset_preview();
             run_polish(false, options, id == RESTORE);
+        } else if (id == HULK_REPAIR && !game_.empty()) {
+            // The checked, installed Hulkamania wrestlers; none checked -- every installed one ("tümünü onar").
+            repair_ids_.clear();
+            for (const auto& w : roster_)
+                if (w.installed && checked_.count(w.id) && w.id.rfind("hulkamania64_beta2_", 0) == 0) repair_ids_.push_back(w.id);
+            const auto question = repair_ids_.empty()
+                ? std::wstring(L"Kurulu bütün Hulkamania 64 güreşçileri ten/saç/yüz, portre ve taunt düzeltmeleri için "
+                               L"taransın mı?\n\nÖnce yalnızca önizleme hazırlanır; hiçbir dosya değişmez.")
+                : std::to_wstring(repair_ids_.size()) + L" seçili kurulu Hulkamania 64 güreşçisi taransın mı?\n\n"
+                  L"Önce yalnızca önizleme hazırlanır; hiçbir dosya değişmez.";
+            if (MessageBoxW(hwnd_, question.c_str(), L"Hulkamania 64 onarımı", MB_YESNO | MB_ICONQUESTION) != IDYES) return;
+            repair_overwrite_ = false;
+            reset_preview();
+            run_polish(false, {}, false, true);
         } else if (id == POLISH && preview_.files) {
             const bool recover = preview_.report["status"] == "recovery_required" || preview_.report["status"] == "rollback_preview";
             if (MessageBoxW(hwnd_, recover ? L"Önizlemedeki güncelleme yedekten geri alınsın mı?"
@@ -934,7 +976,9 @@ private:
     HWND all_{}, clear_{}, import_{}, bar_{}, report_label_{}, save_{}, polish_{}, report_{};
     HWND saturday_label_{}, monday_label_{}, saturday_profile_{}, monday_profile_{};
     HWND ecw_label_{}, ecw_profile_{}, select_pages_{};
-    HWND preview_saturday_{}, preview_monday_{}, preview_both_{}, restore_{};
+    HWND preview_saturday_{}, preview_monday_{}, preview_both_{}, restore_{}, hulk_repair_{};
+    std::vector<std::string> repair_ids_;      // (the Hulkamania repair's selection: empty -- every installed one)
+    bool repair_overwrite_ = false;
     HWND browse_{}, tabs_{}, search_label_{}, search_{}, view_filter_{}, compatible_{}, open_output_{}, open_report_{};
     HFONT body_font_{}, title_font_{};
     bool busy_ = false, importing_ = false, ready_ = false, closing_ = false, syncing_ = false;

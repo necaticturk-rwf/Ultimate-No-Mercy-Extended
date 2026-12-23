@@ -18,6 +18,55 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-22/23 — Hulkamania accuracy overhaul: skin tones, taunts, existing-install repair (importer 2.0)
+
+- **Branch:** `claude/nice-galileo-hjfu67`.
+- **Commit:** pending (see the follow-up memory commit).
+- **Trigger:** the user's in-game test of 34 imported Hulkamania wrestlers:
+  - JYD, Tony Atlas and Rocky Johnson appeared white;
+  - Adrian Adonis had mixed skin across attires;
+  - many wrestlers showed Kurt Angle's kneeling taunt;
+  - the 2 selected arenas did not appear.
+- **Change:**
+  - `hulkamania_rom.*`: `ram_image()` sets the boot flag word 0x8004A050 = 1. Root cause of the skin, hair, face and
+    hand faults (unpacker skipped the base-7 decoder). `set_legacy_image()` reproduces the earlier image for the
+    repair only.
+  - `ri_wmmoves.cpp`, `ri_saturdaynight.h`: Hulkamania taunt slots 227–235 pick native No Mercy animations first: exact,
+    then closest motion (`taunt_motion_similarity`). `WM_HACK_LEGACY_TAUNTS` (32) reproduces the earlier choice.
+  - `saturday_night_model.cpp`: `hulkamania_beta2_writer(..., legacy)`, `set_extra_fixes`.
+  - `roster_polish.cpp`: `preview_hulkamania_repair` is a three-way merge (installed / earlier-build regeneration /
+    this build) over:
+    - the model folder;
+    - the portraits;
+    - moves.json slots 227–235;
+    - wrestler.json `moveset`.
+    It reuses the polish transaction (journal kind `hulkamania_repair`, deletions supported, rollback via
+    "Son rötuşu geri al").
+  - `importer_window.cpp`: button "Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle" with a conflict overwrite
+    prompt (default keep).
+  - `ri_cli.cpp`: `hulkamania-repair-preview` / `hulkamania-repair-apply`; `hulkamania-pilot --legacy`.
+  - `hulkamania_source.cpp`: arena notes say "Bu sürümde oyuna EKLENMEZ"; new `hulkamania_beta2_image`.
+  - `test_hulkamania.ps1`: the repair is refused without the verified ROM and writes nothing.
+  - Reports `reports/hulkamania64-beta2/*` (6 files); docs/HULKAMANIA_64_BETA2.md (Turkish repair guide and test
+    checklist); CHANGELOG; ROADMAP (Universal Wrestler Accuracy Audit, Planned).
+- **Test results:**
+  - 316/316 attires audited, 231 corrected; skin sets consistent per wrestler.
+  - Taunts: 444 exact + 235 closest, Angle 01 272 → 0.
+  - Repair scenarios 27/27 (Linux, POSIX shim).
+  - SN 116 and ECW 128 conversions byte-identical to HEAD.
+  - Cross-compile OK. CI: see TEST_HISTORY.
+  - Not in game.
+- **Open issues:**
+  - arenas Blocked;
+  - MNR regression not run (no ROM);
+  - Windows GUI flow untested (Wine broken here);
+  - the own-move library check in the user's install is Unknown.
+- **Last working version:** prerelease `hulkamania64-beta2-importer-0e96970ad2f3` (user tested in game, with the
+  appearance and taunt faults above).
+- **Release link:** see RELEASE_HISTORY.
+- **Next task:** the user runs the repair on the 34 installed wrestlers and runs the in-game checklist
+  (docs/HULKAMANIA_64_BETA2.md). After that: the Universal Wrestler Accuracy Audit (ROADMAP).
+
 ## 2026-12-22 — Hulkamania Expansion Pak image and wrestler import
 
 - **Branch:** `claude/nice-galileo-hjfu67`.
