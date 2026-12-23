@@ -62,7 +62,7 @@ by file.
 | Real ROM: hashes the repair writes for the 4 reported wrestlers vs a fresh 2.0 import | Linux shim | all files match (conversion.json excluded) |
 | `test_repair_windows.ps1` on the packaged `ri_cli.exe` | **Windows runner** | see CI run |
 | `test_wndproc_exception.ps1` (2.0 crash mechanism) | **Windows runner** | see CI run |
-| `test_importer_gui.ps1` (UI Automation of the packaged window: repair, conflict question, preview, apply, result) | **Windows runner** | see CI run |
+| `test_importer_gui.ps1` (Win32-message automation of the packaged window: repair, conflict question, preview, apply, result) | **Windows runner** | see CI run |
 | Physical test on the user's PC | user | **awaiting** |
 
 The Linux results are not Windows GUI validation.

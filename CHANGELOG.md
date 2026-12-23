@@ -19,7 +19,7 @@
 - New Windows CI tests on the packaged importer:
   - `test_repair_windows.ps1`: synthetic installation, Unicode path, locked and read-only files, failed and interrupted
     updates, rollback;
-  - `test_importer_gui.ps1`: UI Automation of the repair in the window;
+  - `test_importer_gui.ps1`: the repair driven through the window with Win32 messages;
   - `test_wndproc_exception.ps1`.
 - The skin, hair, face and taunt corrections of 2.0 are unchanged.
 

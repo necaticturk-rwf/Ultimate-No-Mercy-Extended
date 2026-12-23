@@ -51,7 +51,7 @@ of the other branches are all contained in the ECW branch history.
   - `ri_cli.cpp`:
     - `hulkamania-repair-fixture`, `preview-text`, `--fixture`;
     - UTF-8 paths for every `fs::u8path`.
-  - CI: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (UI Automation) run on the
+  - CI: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (window automation) run on the
     packaged importer before upload and release.
 - **Files:**
   - `tools/romimport/native/{diagnostics,preview_text,repair_selftest}.{h,cpp}`;

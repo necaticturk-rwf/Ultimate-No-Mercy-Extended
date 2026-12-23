@@ -115,7 +115,7 @@ Ruled out:
   | Adrian Adonis | 21 | 14 |
   | Junkyard Dog | 24 | 13 |
 
-- Windows runner: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (UI Automation
+- Windows runner: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (window automation
   on the packaged exe). See REGRESSION_TEST_REPORT.md and the CI run.
 
 Status: Implemented. Build verified once CI passes. **Awaiting physical Windows test** by the user. Not In-game verified.

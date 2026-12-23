@@ -14,7 +14,7 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | `tools/romimport/native/test_hulkamania.ps1` | ROM-free Hulkamania checks (list below) |
 | `tools/romimport/native/test_repair_windows.ps1` | (2.0.1) Repair on the packaged `ri_cli.exe`, real Windows file system, synthetic installation in a Unicode path with spaces. Covers read-only preview, hashes, user data, selections, missing or invalid ROM, locked and read-only files, failed and interrupted updates, rollback, repeat. |
 | `tools/romimport/native/test_wndproc_exception.ps1` | (2.0.1) Evidence: an exception escaping a window procedure ends an unguarded window; the guarded one survives |
-| `tools/romimport/native/test_importer_gui.ps1` | (2.0.1) UI Automation of the packaged window. Missing-ROM message (no silent exit); the full repair (confirm, conflict question, preview text, apply, success message); files and diagnostics logs checked |
+| `tools/romimport/native/test_importer_gui.ps1` | (2.0.1) Win32-message automation of the packaged window. Missing-ROM message (no silent exit); the full repair (confirm, conflict question, preview text, apply, success message); files and diagnostics logs checked |
 
 `test_hulkamania.ps1` checks:
 

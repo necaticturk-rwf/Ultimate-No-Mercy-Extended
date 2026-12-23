@@ -11,7 +11,7 @@ after the scan, and nothing changed in the game.
 | Could 2.0 have changed files? | No. The preview writes only to `%TEMP%`; the apply never ran. |
 | Fix, diagnostics, progress, cancel, masking notes, hash report | Implemented (see DEVELOPMENT_HISTORY 2026-12-23) |
 | Linux tests | 27/27 real ROM, 72/72 synthetic (shim, not Windows) |
-| Windows-native tests (packaged exe, UI Automation) | Added to CI; results in TEST_HISTORY |
+| Windows-native tests (packaged exe, window automation) | Added to CI; results in TEST_HISTORY |
 | Physical Windows repair + in-game check | **Awaiting the user** |
 
 Feature work is suspended:
