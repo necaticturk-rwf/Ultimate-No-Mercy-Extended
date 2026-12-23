@@ -4,12 +4,60 @@ Bu sürüm, mevcut **Ultimate No Mercy Importer.exe** programına Hulkamania 64 
 ROM'u tanır, gerçek ROM verilerinden güreşçi ve arena kataloğunu çıkarır. İçerikleri tek tek seçip inceleyebilir ve
 aktarım öncesi özeti görebilirsiniz.
 
-**Güncel durum (2026-12-22):** Hulkamania **güreşçileri seçilerek oyuna aktarılabilir**. 82 adlandırılmış güreşçinin
+**Güncel durum (2026-12-23, importer 2.0.1):** 2.0'daki onarım çökmesi düzeltildi; bkz. aşağıdaki 2.0.1 bölümü.
+Onarımın oyun içi sonucu henüz sizin testinizi bekliyor.
+
+**Önceki durum (2026-12-22):** Hulkamania **güreşçileri seçilerek oyuna aktarılabilir**. 82 adlandırılmış güreşçinin
 79'u gerçek kaynak modeli, kostümleri, portreleri ve hareket setiyle dönüştürülür. Bunlar "Kısmi başarı" olarak
 listelenir, çünkü bazı hareket yuvalarının stok karşılığı yok ve giriş müziği henüz dönüştürülmüyor. 3 güreşçi
 (Road Warrior Animal, Brian Blair, Sherri) "Desteklenmiyor" olarak kalır. **Arenalar hâlâ yalnız kataloglanır**, oyuna
 kurulmaz. Oyun içi test henüz yapılmadı. Ayrıntılar aşağıda ve
 [ROM analizinde](../importer-research/hulkamania-beta2/ROM_ANALYSIS.md).
+
+## Onarım çökme düzeltmesi (2.0.1, 2026-12-23)
+
+2.0'daki onarım düğmesi Windows'ta, tarama bittikten sonra importer'ı **sessizce kapatıyordu**. Neden bulundu ve
+düzeltildi:
+
+* **Neden.** Tarama gerçekten bitiyordu. Önizleme metni yazılırken pencere, onarım raporunda olmayan bir alanı
+  (`profile`) okumaya çalıştı. Oluşan hata pencere kodunda yakalanmadığı için Windows programı mesaj göstermeden
+  kapattı. Ayrıntılar: [çökme raporu](../reports/hulkamania64-beta2/REPAIR_CRASH_2_0_1.md).
+* **Dosyalarınız değişmedi.** Önizleme oyun klasörüne hiçbir şey yazmaz. Dosyalar yalnız siz **Önizlemeyi uygula**'yı
+  onayladıktan sonra yazılır; 2.0 bu noktaya hiç gelmedi. Geçici dönüşüm dosyaları `%TEMP%` altında
+  `unm-hulkamania-repair-…` klasörlerinde kalmış olabilir; bunlar oyunla ilgisizdir ve silinebilir.
+
+2.0.1'de neler değişti:
+
+* Önizleme metni eksik veya beklenmedik alanlarda artık hata vermiyor.
+* Bir hata olursa importer **kapanmaz**. Türkçe bir mesaj gösterir ve tanı dosyasının yerini söyler.
+* Her onarım denemesi bir **tanı dosyası** yazar: `<oyun klasörü>\import-reports\diagnostics\repair-preview-….log`
+  (tarama) ve `repair-apply-….log` (uygulama). Program beklenmedik biçimde kapansa bile dosya o ana kadarki adımları
+  içerir. Dosyada ROM verisi veya kişisel bilgi bulunmaz.
+* Tarama sırasında durum satırında `3/34 · JUNK YARD DOG · … · %35` gibi **ilerleme** görünür.
+* Onarım düğmesi tarama sırasında **"Onarım taramasını durdur"** olur. Durdurduğunuzda hiçbir dosya değişmez.
+* Önizleme, değişecek her dosyayı ve eski/yeni SHA-256 özetini listeler.
+* Bir `wrestler.override.json` veya `hd.bin` dosyası düzeltmenin oyunda görünmesini engelleyebilecekse önizleme sizi
+  uyarır. Bu dosyalar değiştirilmez.
+
+### 2.0.1 ile onarım testi (sırayla)
+
+1. Ultimate No Mercy'yi kapatın.
+2. Yeni ZIP'i **yeni bir klasöre** açın ve `Ultimate No Mercy Importer.exe`'yi çalıştırın. Pencere başlığında
+   "2.0.1" yazmalı.
+3. Oyun klasörünüzü seçin ve tarama bitene kadar bekleyin.
+4. Güreşçi işaretlemeden **"Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle"** düğmesine basın ve **Evet** deyin.
+   İlk denemede yalnız dört güreşçiyi işaretlemek de mümkündür.
+5. Durum satırında ilerlemenin `1/34 … 34/34` diye ilerlediğini izleyin. 34 güreşçi için birkaç dakika sürebilir.
+6. Düzenlemeleriniz için soru gelirse **Hayır** deyin (önerilen).
+7. Rapor alanında önizleme görünmeli. "Önizleme hazır" yazınca **Önizlemeyi uygula** → **Evet**.
+8. "Hulkamania 64 onarımı uygulandı" mesajını görmelisiniz.
+9. Oyunu açın ve aşağıdaki oyun içi test listesini deneyin.
+
+Bir sorun olursa:
+
+* `import-reports\diagnostics` klasöründeki en yeni `.log` dosyalarını paylaşın.
+* Importer'ın klasöründe `importer-crash.log` oluştuysa onu da paylaşın.
+* Görünen hata mesajının ekran görüntüsünü de ekleyin.
 
 ## Doğruluk güncellemesi (2.0, 2026-12-22): ten rengi, taunt'lar, mevcut kurulum onarımı
 

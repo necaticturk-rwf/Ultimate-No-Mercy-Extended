@@ -68,3 +68,24 @@ is refused and writes no file and no backup.
 - The old own-animation files in `moves/` stay on disk. They are not referenced by the repaired taunt slots and are
   harmless. They are not deleted, because nothing is deleted without the user's approval.
 - Runtime: **Awaiting physical Windows gameplay validation**.
+
+## 2.0.1 update (2026-12-23): the user's Windows test of 2.0 FAILED
+
+- **2.0 result.** The repair closed the importer silently after the scan. Cause: the window's preview text read a
+  missing `profile` field ([REPAIR_CRASH_2_0_1.md](REPAIR_CRASH_2_0_1.md)). No file of the installation was changed.
+- **Preview is read-only.**
+  - Regenerated outputs go to `%TEMP%\unm-hulkamania-repair-*`, one wrestler at a time.
+  - The only file written in the game folder before confirmation is the diagnostics log in
+    `import-reports\diagnostics`.
+  - Wrestler folders, saves, `select_pages.json`, stories and settings are untouched. The tests check this by hash.
+- **Apply is unchanged from 2.0:** backup, journal, write, read back, mark complete; rolled back on any error.
+- **Interrupted updates.** A journal without `complete` makes the next preview `recovery_required`. The user must roll
+  back before new work; an interrupted repair is never taken as a success.
+- **New in the preview report:**
+  - `file_changes[]`: path, action, installed SHA-256 and corrected SHA-256;
+  - `override_masks` and `override_note` per wrestler;
+  - `profile` in `packs`.
+- **Progress hook.** `RepairHooks::progress` receives phases `convert`, `convert_earlier`, `compare` and `done`.
+  Returning false stops the scan before any write.
+- **Test mode** (`RepairHooks::fixture`, CI only): the regenerated outputs are read from a synthetic fixture instead of
+  the ROM.

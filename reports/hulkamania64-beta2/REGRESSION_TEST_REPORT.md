@@ -51,3 +51,18 @@ by file.
 - Windows GUI flow (button, dialogs). Wine does not start on this cloud kernel (`wineboot` segfaults).
 - In game: skin tones, taunts, select pages, Edit Mode, Story Mode, saves. **Awaiting physical Windows gameplay
   validation.**
+
+## 2.0.1 hotfix tests (2026-12-23)
+
+| Suite | Where | Result |
+| --- | --- | --- |
+| 2.0 real-ROM repair scenarios (27) | Linux, POSIX Win32 shim | 27/27 |
+| Synthetic installation (58 SN, 67 MNR, 64 ECW, 34 Hulkamania; edits, media, overrides, broken/missing JSON; 72 checks) | Linux shim | 72/72 |
+| `test_repair_windows.ps1` against a Linux stand-in (script check) | Linux | 69/72; the 3 failures need Windows (file locks, "Windows" version line) |
+| Real ROM: hashes the repair writes for the 4 reported wrestlers vs a fresh 2.0 import | Linux shim | all files match (conversion.json excluded) |
+| `test_repair_windows.ps1` on the packaged `ri_cli.exe` | **Windows runner** | see CI run |
+| `test_wndproc_exception.ps1` (2.0 crash mechanism) | **Windows runner** | see CI run |
+| `test_importer_gui.ps1` (UI Automation of the packaged window: repair, conflict question, preview, apply, result) | **Windows runner** | see CI run |
+| Physical test on the user's PC | user | **awaiting** |
+
+The Linux results are not Windows GUI validation.

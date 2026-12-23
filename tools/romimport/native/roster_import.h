@@ -121,7 +121,15 @@ ri::ojson apply_roster_polish(const PolishPreview& preview);
 // compared three ways -- as installed, as the earlier build wrote it (regenerated), as this build writes it -- and only
 // what still holds the earlier build's value is changed; a player's edit is a conflict, kept unless overwrite is set.
 // Applied with apply_roster_polish (a backup journal; "Son rötuşu geri al" restores it).
+// (2.0.1) progress: called before each phase of each wrestler ({"phase", "id", "name", "done", "total"}); returning false
+// stops the preview, which has written nothing. fixture: tests only -- the regenerated outputs are read from
+// <fixture>/<id>/new and /old instead of converting from the ROM, so Windows CI can run the whole path without ROM data.
+struct RepairHooks {
+    std::function<bool(const ri::ojson&)> progress;
+    ri::fs::path fixture;
+};
 PolishPreview preview_hulkamania_repair(const ri::fs::path& game, const std::vector<std::string>& ids = {},
-                                        bool overwrite_conflicts = false, const ri::fs::path& rom_file = {});
+                                        bool overwrite_conflicts = false, const ri::fs::path& rom_file = {},
+                                        const RepairHooks& hooks = {});
 
 } // namespace importer

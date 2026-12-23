@@ -98,3 +98,19 @@ as an estimate.
   - Original ROM Accurate (default);
   - Enhanced Wrestler Authenticity (opt-in, with confirmation).
 - The combined polish preview applies only previewed changes, with backups.
+
+## 2026-12-23 — Importer 2.0.1: test hooks in the product, diagnostics location
+
+- **Decision:** the shipped importer contains test-only switches, so the Windows CI can drive the real packaged exe
+  without ROM data. They are never set in normal use. Each is documented in REPAIR_CRASH_2_0_1.md.
+  - `--fixture` (CLI) and `UNM_IMPORTER_TEST_REPAIR_FIXTURE` (window) read regenerated outputs from a synthetic folder.
+  - `UNM_IMPORTER_TEST_FAIL_AFTER_FILES` and `UNM_IMPORTER_TEST_EXIT_AFTER_FILES` fail the apply, or end the process,
+    in the middle of an update.
+  - Alternative considered: a separate test exe. Rejected: it would not test the packaged files, which is what failed.
+- **Decision:** diagnostics go to `<game>\import-reports\diagnostics\<kind>-<timestamp>.log`.
+  - Each line is flushed with `fflush`, so the log survives the process ending.
+  - With no game folder known, the crash note goes to `importer-crash.log` beside the exe.
+  - Logs hold no ROM bytes, credentials or personal data beyond the user's own game path.
+- **Decision:** the window's preview text is built by a pure function (`preview_text.cpp`) with non-throwing reads, and
+  `dispatch()` catches every exception. A report shape the text does not expect must never end the process again.
+

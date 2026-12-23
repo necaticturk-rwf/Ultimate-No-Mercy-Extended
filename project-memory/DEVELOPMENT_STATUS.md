@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-23 (Hulkamania accuracy overhaul; see CURRENT_TASK). Previously 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` (67828f5).
+Last updated: 2026-12-23 (importer 2.0.1 repair crash hotfix; the 2.0 physical Windows test FAILED; see CURRENT_TASK). Before that, 2026-12-23: the Hulkamania accuracy overhaul. Previously 2026-12-13. Branch `claude/nice-galileo-hjfu67`, based on `feature/ecw-house-party-sk-v1-2-roster` (67828f5).
 
 ## Status vocabulary
 

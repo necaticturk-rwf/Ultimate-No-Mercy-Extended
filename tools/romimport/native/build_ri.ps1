@@ -19,6 +19,8 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $ri = "$src\exe\WWFNoMercyRecomp\src\romimport"
 $tp = "$src\exe\WWFNoMercyRecomp\lib\N64ModernRuntime\thirdparty"
 $opt = @(if ($Debug) { '-O0'; '-g' } else { '-O2' })
+# (2.0.1) the build's commit in the diagnostics log; Actions sets GITHUB_SHA
+$commitDefine = @(if ($env:GITHUB_SHA) { "-DUNM_IMPORTER_COMMIT=\`"$($env:GITHUB_SHA.Substring(0, 12))\`"" })
 $objs = @()
 # miniz (C), once; its export header is made by CMake in the game's build: a plain one here
 Set-Content -Encoding ascii (Join-Path $Out 'miniz_export.h') "#pragma once`n#define MINIZ_EXPORT"
@@ -45,16 +47,17 @@ $cpps = @(Get-ChildItem "$ri\*.cpp" | ForEach-Object { $_.FullName }) +
     @("$src\exe\WWFNoMercyRecomp\src\main\arcade_firstrun_stages.cpp", "$PSScriptRoot\ri_cli.cpp",
       "$PSScriptRoot\saturday_night_model.cpp", "$PSScriptRoot\monday_night_raw_rom.cpp", "$PSScriptRoot\ecw_house_party_rom.cpp",
       "$PSScriptRoot\hulkamania_rom.cpp", "$PSScriptRoot\hulkamania_source.cpp",
-      "$PSScriptRoot\roster_import.cpp", "$PSScriptRoot\roster_polish.cpp")
+      "$PSScriptRoot\roster_import.cpp", "$PSScriptRoot\roster_polish.cpp", "$PSScriptRoot\diagnostics.cpp", "$PSScriptRoot\preview_text.cpp",
+      "$PSScriptRoot\repair_selftest.cpp")
 foreach ($c in $cpps) {
     $o = Join-Path $Out ([IO.Path]::GetFileNameWithoutExtension($c) + '.o')
     if ((Test-Path $o) -and (Get-Item $o).LastWriteTime -gt (Get-Item $c).LastWriteTime -and
         -not (@(Get-ChildItem "$ri\*.h") + @(Get-ChildItem "$ri\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.inc") + @(Get-ChildItem "$PSScriptRoot\*.h") | Where-Object { $_.LastWriteTime -gt (Get-Item $o).LastWriteTime })) { $objs += $o; continue }
-    & $cxx -c -std=c++20 @opt -ffp-contract=off "-I$ri" "-I$tp" "-I$tp\miniz" "-I$Out" $c -o $o
+    & $cxx -c -std=c++20 @opt -ffp-contract=off "-I$ri" "-I$tp" "-I$tp\miniz" "-I$Out" @commitDefine $c -o $o
     if ($LASTEXITCODE) { throw "compile failed: $c" }
     $objs += $o
 }
-& $cxx @opt @linkFlags @objs -o (Join-Path $Out 'ri_cli.exe')
+& $cxx @opt @linkFlags @objs -lshell32 -o (Join-Path $Out 'ri_cli.exe')
 if ($LASTEXITCODE) { throw 'link failed' }
 "built $(Join-Path $Out 'ri_cli.exe')"
 if ($WindowsPortable) {

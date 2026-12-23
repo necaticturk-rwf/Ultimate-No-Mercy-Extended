@@ -1,5 +1,28 @@
 # Ultimate No Mercy Extended changelog
 
+## Hulkamania 64 Beta 2 importer 2.0.1 — repair crash hotfix
+
+- Fixed: "Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle" closed the importer without a message after the scan.
+  - Cause: the repair report had no `profile` in its pack rows. The window read it with `at()`; the exception left the
+    window procedure and ended the process.
+  - No file was changed: the preview writes nothing to the game folder.
+  - [Root cause](reports/hulkamania64-beta2/REPAIR_CRASH_2_0_1.md).
+- The preview text is now built by `preview_text.cpp`, which tolerates missing fields. The window procedure, the worker
+  threads and the process catch every exception and show a Turkish message; the importer no longer closes silently.
+- Diagnostics: one timestamped log per repair attempt in `import-reports\diagnostics`. Every line is flushed as written.
+  A crash handler writes `importer-crash.log` when no log is open.
+- The repair scan shows progress (n/total, wrestler, phase, %) and can be stopped before anything is written.
+- The preview lists every file with its installed and corrected SHA-256, and warns about `wrestler.override.json` or
+  `hd.bin` that could hide the corrected values.
+- Safer reads of the generated move sets (no `const operator[]` on a missing key or index).
+- `ri_cli` reads paths given to `fs::u8path` as UTF-8, so Turkish and other letters in paths work.
+- New Windows CI tests on the packaged importer:
+  - `test_repair_windows.ps1`: synthetic installation, Unicode path, locked and read-only files, failed and interrupted
+    updates, rollback;
+  - `test_importer_gui.ps1`: UI Automation of the repair in the window;
+  - `test_wndproc_exception.ps1`.
+- The skin, hair, face and taunt corrections of 2.0 are unchanged.
+
 ## Hulkamania 64 Beta 2 importer 2.0 — accuracy update
 
 - Skin, hair and face fields: the Expansion Pak RAM image now sets the boot flag at 0x8004A050 that the hack's costume

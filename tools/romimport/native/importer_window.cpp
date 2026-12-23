@@ -8,6 +8,8 @@
 #include <uxtheme.h>
 
 #include "roster_import.h"
+#include "diagnostics.h"
+#include "preview_text.h"
 #include <algorithm>
 #include <atomic>
 #include <memory>
@@ -36,26 +38,7 @@ std::wstring wide(const std::string& value) {
     return result;
 }
 
-std::wstring label(const std::string& value) {
-    if (value == "wrestler") return L"Güreşçi";
-    if (value == "woman") return L"Kadın güreşçi";
-    if (value == "manager") return L"Menajer";
-    if (value == "valet") return L"Refakatçi";
-    if (value == "partial") return L"Kısmi başarı";
-    if (value == "success") return L"Aktarıldı";
-    if (value == "existing") return L"Önceden kurulu";
-    if (value == "failed") return L"Başarısız";
-    if (value == "conflict") return L"Korundu";
-    if (value == "change") return L"Önerilen";
-    if (value == "already") return L"Zaten uygulanmış";
-    if (value == "unsupported") return L"Desteklenmiyor";
-    if (value == "supported") return L"Uyumlu";
-    if (value == "full") return L"Tam arena";
-    if (value == "geometry_texture") return L"Geometri ve texture";
-    if (value == "texture_only") return L"Yalnız texture";
-    if (value == "edit") return L"Düzenleme slotu";
-    return wide(value);
-}
+std::wstring label(const std::string& value) { return wide(importer::status_label(value)); }
 
 std::wstring lower(std::wstring text) {
     CharLowerBuffW(text.data(), DWORD(text.size()));
@@ -125,7 +108,7 @@ path file_dialog(HWND owner, bool save) {
 }
 
 struct Event {
-    enum Kind { scanned, progress, finished, error, polish_preview, polish_finished, polish_error } kind;
+    enum Kind { scanned, progress, finished, error, polish_preview, polish_finished, polish_error, repair_progress } kind;
     importer::Scan scan;
     importer::PolishPreview preview;
     ojson data;
@@ -146,7 +129,7 @@ public:
         klass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
         klass.lpszClassName = CLASS_NAME;
         if (!RegisterClassExW(&klass)) return 1;
-        hwnd_ = CreateWindowExW(0, CLASS_NAME, L"Ultimate No Mercy Importer", WS_OVERLAPPEDWINDOW,
+        hwnd_ = CreateWindowExW(0, CLASS_NAME, L"Ultimate No Mercy Importer 2.0.1", WS_OVERLAPPEDWINDOW,
             CW_USEDEFAULT, CW_USEDEFAULT, 1060, 820, nullptr, nullptr, instance_, this);
         if (!hwnd_) return 1;
         ShowWindow(hwnd_, show);
@@ -175,8 +158,30 @@ private:
             self->hwnd_ = hwnd;
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
         }
-        if (self) return self->handle(msg, w, l);
-        return DefWindowProcW(hwnd, msg, w, l);
+        if (!self) return DefWindowProcW(hwnd, msg, w, l);
+        // (2.0.1) An exception must never leave the window procedure: in 2.0 one did (the repair preview's text) and
+        // the process ended with no message. Now it is logged, shown in Turkish, and the window stays open.
+        try { return self->handle(msg, w, l); }
+        catch (const std::exception& e) { self->window_error(e.what()); }
+        catch (...) { self->window_error("bilinmeyen hata"); }
+        return msg == WM_COMMAND || msg == WM_NOTIFY || msg == WORK_EVENT ? 0 : DefWindowProcW(hwnd, msg, w, l);
+    }
+
+    void window_error(const std::string& what) {
+        importer::diag::line("ERROR in the window: " + what);
+        const auto where = importer::diag::current();
+        if (worker_.joinable()) {
+            cancel_ = true;      // the worker still runs: it stops at its next step and posts its end as usual
+        } else {
+            importer::diag::finish("failed (window error)");
+            busy_ = importing_ = repairing_ = false;
+            enable();
+        }
+        std::wstring text = L"Beklenmeyen bir hata oluştu, işlem durduruldu. Oyun dosyalarında onaylanmamış hiçbir değişiklik "
+            L"yapılmadı.\n\nHata: " + wide(what);
+        if (!where.empty()) text += L"\n\nTanı dosyası:\n" + where.wstring();
+        SetWindowTextW(status_, L"İşlem tamamlanamadı. Ayrıntılar tanı dosyasında.");
+        MessageBoxW(hwnd_, text.c_str(), L"Ultimate No Mercy Importer", MB_OK | MB_ICONERROR);
     }
 
     LRESULT handle(UINT msg, WPARAM w, LPARAM l) {
@@ -401,6 +406,7 @@ private:
         for (auto control : {saturday_profile_, monday_profile_, ecw_profile_, select_pages_,
             preview_saturday_, preview_monday_, preview_both_, restore_, hulk_repair_})
             EnableWindow(control, !busy_ && !game_.empty());
+        if (repairing_ && busy_ && !cancel_ && !preview_.files) EnableWindow(hulk_repair_, TRUE);   // (2.0.1: "durdur" during the scan)
         EnableWindow(polish_, !busy_ && bool(preview_.files));
         EnableWindow(save_, !busy_ && !batch_.is_null());
     }
@@ -594,6 +600,10 @@ private:
                 Event result{ Event::error };
                 result.message = e.what();
                 post(std::move(result));
+            } catch (...) {
+                Event result{ Event::error };
+                result.message = "Bilinmeyen bir hata oluştu.";
+                post(std::move(result));
             }
         });
     }
@@ -605,78 +615,102 @@ private:
 
     void run_polish(bool apply, importer::PolishOptions options = {}, bool restore = false, bool repair = false) {
         busy_ = true;
+        cancel_ = false;
+        repairing_ = repair || (apply && preview_.report.value("kind", std::string()) == "hulkamania_repair");
+        if (repairing_) {
+            // (2.0.1) one log per repair attempt, in <game>\import-reports\diagnostics
+            const auto log_file = importer::diag::start(game_, apply ? "repair-apply" : "repair-preview");
+            importer::diag::linef("GUI: %s, %zu wrestlers selected (none = all installed), overwrite %s, extra ROM %s",
+                apply ? "apply confirmed by the user" : "repair preview requested", repair_ids_.size(),
+                repair_overwrite_ ? "yes" : "no", extra_rom_.empty() ? "no" : "yes");
+            for (const auto& id : repair_ids_) importer::diag::line("  selected " + id);
+            SendMessageW(bar_, PBM_SETRANGE32, 0, 100);
+            SendMessageW(bar_, PBM_SETPOS, 0, 0);
+            if (!log_file.empty()) log(L"Tanı dosyası · " + log_file.wstring() + L"\r\n");
+        }
         SetWindowTextW(status_, apply ? L"Yedekler ve rötuşlar işleniyor…" : repair ?
-            L"Kurulu Hulkamania 64 güreşçileri eski ve yeni dönüşümle karşılaştırılıyor (birkaç dakika sürebilir)…" :
+            L"Onarım taraması başlıyor: ROM doğrulanıyor ve kurulu Hulkamania 64 güreşçileri bulunuyor…" :
             L"Kurulu güreşçiler karşılaştırılıyor…");
+        if (repair) SetWindowTextW(hulk_repair_, L"Onarım taramasını durdur");
         enable();
         worker_ = std::thread([this, apply, restore, repair, options, game = game_, preview = preview_, ids = repair_ids_,
                                overwrite = repair_overwrite_, rom = extra_rom_] {
+            importer::diag::worker_thread_started();
+            const auto failed = [this](const std::string& message) {
+                importer::diag::line("ERROR " + message);
+                Event event{ Event::polish_error };
+                event.message = message;
+                post(std::move(event));
+            };
             try {
                 Event event{ apply ? Event::polish_finished : Event::polish_preview };
                 if (apply) {
                     event.data = importer::apply_roster_polish(preview);
+                    importer::diag::line("apply: status " + event.data.value("status", std::string()) +
+                                         ", backup " + event.data.value("backup", std::string("-")));
                     try { event.scan = importer::scan_game(game); }
                     catch (const std::exception& e) { event.data["scan_message"] = e.what(); }
+                } else if (repair) {
+                    importer::RepairHooks hooks;
+                    hooks.progress = [this](const ojson& step) {
+                        Event progress{ Event::repair_progress };
+                        progress.data = step;
+                        post(std::move(progress));
+                        return !cancel_.load();
+                    };
+                    // (2.0.1) Windows CI only: the GUI test drives this same path on a synthetic installation
+                    if (const wchar_t* fixture = _wgetenv(L"UNM_IMPORTER_TEST_REPAIR_FIXTURE"); fixture && *fixture)
+                        hooks.fixture = ri::fs::path(fixture);
+                    event.preview = importer::preview_hulkamania_repair(game, ids, overwrite, rom, hooks);
                 } else {
-                    event.preview = repair ? importer::preview_hulkamania_repair(game, ids, overwrite, rom) :
-                        restore ? importer::preview_polish_rollback(game) : importer::preview_roster_polish(game, options);
+                    event.preview = restore ? importer::preview_polish_rollback(game) : importer::preview_roster_polish(game, options);
                 }
                 post(std::move(event));
+            } catch (const std::bad_alloc&) {
+                failed("Bellek yetersiz. Daha az güreşçi seçip yeniden deneyin.");
             } catch (const std::exception& e) {
-                Event event{ Event::polish_error };
-                event.message = e.what();
-                post(std::move(event));
+                failed(e.what());
+            } catch (...) {
+                failed("Bilinmeyen bir hata oluştu.");
             }
         });
     }
 
+    void repair_step(const ojson& step) {
+        const auto done = step.value("done", size_t(0)), total = step.value("total", size_t(0));
+        const auto phase = step.value("phase", std::string());
+        // four steps per wrestler: convert, convert_earlier, compare, done
+        const size_t sub = phase == "convert" ? 0 : phase == "convert_earlier" ? 1 : phase == "compare" ? 2 : 0;
+        const size_t percent = total ? std::min<size_t>(100, (done * 4 + sub) * 100 / (total * 4)) : 100;
+        SendMessageW(bar_, PBM_SETPOS, int(percent), 0);
+        const std::wstring what = phase == "convert" ? L"düzeltilmiş dönüşüm hazırlanıyor" :
+            phase == "convert_earlier" ? L"önceki sürümün çıktısı karşılaştırma için yeniden üretiliyor" :
+            phase == "compare" ? L"kurulu dosyalarla karşılaştırılıyor" : L"tamamlandı";
+        const auto shown = std::min(total, phase == "done" ? done : done + 1);
+        const auto text = L"Onarım taraması · " + std::to_wstring(shown) + L"/" + std::to_wstring(total) + L" · " +
+            wide(step.value("name", std::string())) + L" · " + what + L" · %" + std::to_wstring(percent) +
+            (cancel_ ? L" · durduruluyor…" : L"");
+        SetWindowTextW(status_, text.c_str());
+    }
+
     void show_preview(const ojson& review) const {
-        SetWindowTextW(report_, L"");
-        if (review["status"] == "recovery_required") {
-            log(L"Yarım kalmış güncelleme. Yedek: " + wide(review.at("backup").get<std::string>()) + L"\r\n");
-            return;
+        std::wstring text;
+        for (const auto& line : importer::preview_lines(review)) text += wide(line) + L"\r\n";
+        const auto current = GetWindowTextLengthW(report_);
+        if (current > 0 && repairing_) {
+            // keep the diagnostics line written when the repair started
+            std::wstring head(current + 1, L'\0');
+            GetWindowTextW(report_, head.data(), current + 1);
+            head.resize(current);
+            text = head + L"\r\n" + text;
         }
-        if (review["status"] == "rollback_preview") {
-            log(L"Yedek · " + wide(review.at("backup").get<std::string>()) + L"\r\n");
-            for (const auto& file : review.at("paths"))
-                log(label(file.at("status").get<std::string>()) + L" · " + wide(file.at("path").get<std::string>()) + L"\r\n");
-            return;
-        }
-        if (!review.contains("packs") || !review.contains("wrestlers")) {
-            log(L"Geri alınabilecek bir rötuş yedeği bulunamadı.\r\n");
-            return;
-        }
-        const bool repair = review.value("kind", std::string()) == "hulkamania_repair";
-        log(std::wstring(repair ? L"Hulkamania 64 onarım önizlemesi · " : L"Rötuş önizlemesi · ") +
-            std::to_wstring(review.at("files").get<size_t>()) + L" dosya\r\n");
-        if (repair)
-            log(std::to_wstring(review.at("field_updates").get<size_t>()) + L" güncelleme · " +
-                std::to_wstring(review.at("conflicts").get<size_t>()) + (review.at("overwrite_conflicts").get<bool>() ?
-                L" kullanıcı düzenlemesinin üzerine yazılacak (yedekli)\r\n" : L" kullanıcı düzenlemesi korunacak\r\n"));
-        for (const auto& group : review.at("packs"))
-            log(wide(group.at("source").get<std::string>()) + L" · " + wide(group.at("profile").get<std::string>()) +
-                L" · " + std::to_wstring(group.at("installed").get<size_t>()) + L" kurulu güreşçi\r\n");
-        for (const auto& wrestler : review.at("wrestlers")) {
-            const auto& fields = wrestler.at("fields");
-            if (fields.empty() && !wrestler.contains("conflict") && !wrestler.contains("report_conflict")) continue;
-            log(L"\r\n" + wide(wrestler.at("name").get<std::string>()) + L"\r\n");
-            if (wrestler.contains("conflict")) log(L"  Korundu · " + wide(wrestler.at("conflict").get<std::string>()) + L"\r\n");
-            if (wrestler.contains("report_conflict"))
-                log(L"  " + wide(wrestler.at("report_conflict").get<std::string>()) + L"\r\n");
-            for (const auto& field : fields) {
-                if (repair && field.at("status") == "already") continue;
-                std::wstring line = L"  " + label(field.at("status").get<std::string>()) + L" · " + wide(field.at("field").get<std::string>());
-                if (field.contains("old") && field.contains("new"))
-                    line += L"  " + wide(field.at("old").dump(-1, ' ', false)) + L" → " + wide(field.at("new").dump(-1, ' ', false));
-                if (field.contains("note")) line += L"  (" + wide(field.at("note").get<std::string>()) + L")";
-                log(line + L"\r\n");
-            }
-        }
+        SetWindowTextW(report_, text.c_str());
         SendMessageW(report_, EM_SETSEL, 0, 0);
         SendMessageW(report_, EM_SCROLLCARET, 0, 0);
     }
 
     void receive(Event& event) {
+        if (event.kind == Event::repair_progress) { repair_step(event.data); return; }
         if (event.kind == Event::progress) {
             SendMessageW(bar_, PBM_SETRANGE32, 0, event.total);
             SendMessageW(bar_, PBM_SETPOS, event.done, 0);
@@ -698,7 +732,10 @@ private:
         worker_.join();
         const bool was_importing = importing_;
         busy_ = importing_ = false;
-        if (closing_) { DestroyWindow(hwnd_); return; }
+        const bool was_repairing = repairing_;
+        repairing_ = false;
+        SetWindowTextW(hulk_repair_, L"Hulkamania 64 — Mevcut Güreşçileri Onar / Güncelle");
+        if (closing_) { importer::diag::finish("window closed by the user after the running step ended"); DestroyWindow(hwnd_); return; }
         SetWindowTextW(import_, L"İçe aktar");
         if (event.kind == Event::scanned) {
             ready_ = event.scan.ready;
@@ -755,7 +792,16 @@ private:
             SetWindowTextW(status_, summary.c_str());
         } else if (event.kind == Event::polish_preview) {
             batch_ = event.preview.report;
+            repairing_ = was_repairing;
             show_preview(batch_);
+            repairing_ = false;
+            if (was_repairing) {
+                SendMessageW(bar_, PBM_SETPOS, 100, 0);
+                importer::diag::linef("GUI: preview shown: status %s, %zu files, %zu updates, %zu conflicts",
+                    batch_.value("status", std::string()).c_str(), batch_.value("files", size_t(0)),
+                    batch_.value("field_updates", size_t(0)), batch_.value("conflicts", size_t(0)));
+                importer::diag::finish("preview ready (no file of the game was changed)");
+            }
             if (batch_["status"] == "unchanged") {
                 reset_preview();
                 SetWindowTextW(status_, L"Uygulanabilir değişiklik yok. Ayrıntılar önizlemede.");
@@ -767,6 +813,7 @@ private:
                            L"eski değerleri güncellenir.\nEvet: yedek alınarak yeni dönüşüm yazılır.").c_str(),
                            L"Hulkamania 64 onarımı", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) == IDYES) {
                 repair_overwrite_ = true;
+                importer::diag::line("GUI: the user chose to overwrite the kept fields; a new preview follows");
                 run_polish(false, {}, false, true);
                 return;
             } else {
@@ -794,13 +841,25 @@ private:
             else if (result == "rolled_back") SetWindowTextW(status_, L"Yedekten geri alındı. Yeni önizleme oluşturabilirsiniz.");
             else if (result == "recovery_conflict") SetWindowTextW(status_, L"Bazı dosyalar korunarak atlandı. Yedek ve ayrıntılar raporda.");
             else SetWindowTextW(status_, L"Uygulanabilir değişiklik yok.");
-            if (batch_.contains("backup")) log(L"\r\nYedek · " + wide(batch_.at("backup").get<std::string>()) + L"\r\n");
-            if (batch_.contains("conflicts")) for (const auto& row : batch_["conflicts"])
-                log(wide(row.at("path").get<std::string>()) + L" · " + wide(row.at("message").get<std::string>()) + L"\r\n");
-            if (batch_.contains("error")) log(wide(batch_.at("error").get<std::string>()) + L"\r\n");
+            for (const auto& line : importer::result_lines(batch_)) log(wide(line) + L"\r\n");
+            if (was_repairing) {
+                importer::diag::finish("apply " + batch_.value("status", std::string()));
+                if (result == "applied")
+                    MessageBoxW(hwnd_, L"Hulkamania 64 onarımı uygulandı. Dosyalar yeniden okunarak doğrulandı ve yedek alındı.\n\n"
+                        L"Geri almak için \"Son rötuşu geri al\" düğmesini kullanabilirsiniz.", L"Hulkamania 64 onarımı",
+                        MB_OK | MB_ICONINFORMATION);
+            }
             if (batch_.contains("scan_message")) log(wide(batch_.at("scan_message").get<std::string>()) + L"\r\n");
         } else {
             if (event.kind == Event::polish_error) reset_preview();
+            if (was_repairing) {
+                const auto where = importer::diag::current();
+                importer::diag::finish("failed: " + event.message);
+                std::wstring text = L"Hulkamania 64 onarımı tamamlanamadı. Onaylanmadığı için oyun dosyalarında hiçbir değişiklik "
+                    L"yapılmadı.\n\n" + wide(event.message);
+                if (!where.empty()) text += L"\n\nTanı dosyası:\n" + where.wstring();
+                MessageBoxW(hwnd_, text.c_str(), L"Hulkamania 64 onarımı", MB_OK | MB_ICONWARNING);
+            }
             if (event.kind == Event::error && !was_importing) ready_ = false;
             log(wide(event.message) + L"\r\n");
             SetWindowTextW(status_, L"İşlem tamamlanamadı. Ayrıntılar raporda.");
@@ -863,6 +922,12 @@ private:
                 cancel_ = true;
                 SetWindowTextW(status_, L"Geçerli güreşçi tamamlanınca aktarım duracak.");
                 EnableWindow(import_, FALSE);
+            }
+            if (id == HULK_REPAIR && repairing_ && !preview_.files) {
+                cancel_ = true;
+                importer::diag::line("GUI: the user asked to stop the repair scan");
+                SetWindowTextW(status_, L"Geçerli adım bitince onarım taraması duracak. Hiçbir dosya değiştirilmedi.");
+                EnableWindow(hulk_repair_, FALSE);
             }
             return;
         }
@@ -981,7 +1046,7 @@ private:
     bool repair_overwrite_ = false;
     HWND browse_{}, tabs_{}, search_label_{}, search_{}, view_filter_{}, compatible_{}, open_output_{}, open_report_{};
     HFONT body_font_{}, title_font_{};
-    bool busy_ = false, importing_ = false, ready_ = false, closing_ = false, syncing_ = false;
+    bool busy_ = false, importing_ = false, ready_ = false, closing_ = false, syncing_ = false, repairing_ = false;
     int tab_ = 0;
     path extra_rom_, last_report_;
     std::vector<importer::Arena> arenas_;
@@ -999,6 +1064,7 @@ private:
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
+    importer::diag::install_crash_handlers(true);   // (2.0.1) never close without a word
     const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     if (FAILED(com)) return 1;
     INITCOMMONCONTROLSEX controls{ sizeof(controls), ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS | ICC_TAB_CLASSES };

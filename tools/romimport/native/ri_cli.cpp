@@ -53,6 +53,9 @@
 #include <chrono>
 #include <cstdio>
 #include "roster_import.h"
+#include "diagnostics.h"
+#include "preview_text.h"
+#include "repair_selftest.h"
 
 using namespace ri;
 int saturday_night_model_command(Roms& roms, const fs::path* destination, const fs::path* importer_data = nullptr);
@@ -92,6 +95,13 @@ static importer::PolishOptions polish_options(int first, int argc, char** argv) 
 }
 
 int main(int argc, char** argv) {
+    // (2.0.1) uargv: the same arguments in UTF-8, for every fs::u8path below (Turkish and other letters in paths); argv
+    // stays as the C runtime gives it, for the older commands that read paths in the ANSI code page.
+    int uargc = argc;
+    char** uargv = argv;
+    importer::diag::utf8_arguments(uargc, uargv);
+    if (uargc != argc) uargv = argv;
+    importer::diag::install_crash_handlers(false);
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         puts("Ultimate No Mercy 0.87.0 ROM importer\n"
              "  ri_cli roster-scan <game-directory>\n"
@@ -105,8 +115,9 @@ int main(int argc, char** argv) {
              "  ri_cli roster-polish-apply <game-directory> <preview-id> [--saturday profile] [--monday profile]\n"
              "  ri_cli roster-polish-rollback-preview <game-directory>\n"
              "  ri_cli roster-polish-rollback-apply <game-directory> <preview-id>\n"
-             "  ri_cli hulkamania-repair-preview <game-directory> [--overwrite] [--rom file] [wrestler-id ...]\n"
-             "  ri_cli hulkamania-repair-apply <game-directory> <preview-id> [--overwrite] [--rom file] [wrestler-id ...]\n"
+             "  ri_cli hulkamania-repair-preview <game-directory> [--overwrite] [--rom file] [--fixture dir] [wrestler-id ...]\n"
+             "  ri_cli hulkamania-repair-apply <game-directory> <preview-id> [--overwrite] [--rom file] [--fixture dir] [wrestler-id ...]\n"
+             "  ri_cli hulkamania-repair-fixture <new-directory>   (tests: a synthetic installation without ROM data)\n"
              "  Profiles: original (default), enhanced. Omitting both polish flags selects Saturday Night.\n"
              "  ri_cli saturday-night-install-pilot <game-directory>\n"
              "  ri_cli saturday-night-folder <rom-directory> <importer-data> <new-output-directory>\n"
@@ -158,7 +169,7 @@ int main(int argc, char** argv) {
                 if (!options.insert(flag).second) fail("Specify each import option once.");
                 if (flag == "--rom") {
                     if (first_id == argc) fail("Missing source ROM file.");
-                    extra_rom = fs::u8path(argv[first_id++]);
+                    extra_rom = fs::u8path(uargv[first_id++]);
                     continue;
                 }
                 if (flag == "--no-pages") { update_pages = false; continue; }
@@ -180,9 +191,9 @@ int main(int argc, char** argv) {
                 if (row.at("status") == "failed") return 1;
             return batch.at("select_pages").at("status") == "failed" ? 1 : 0;
         }
-        if (cmd == "hulkamania-scan" && argc == 3) return hulkamania_scan_command(fs::u8path(argv[2]));
+        if (cmd == "hulkamania-scan" && argc == 3) return hulkamania_scan_command(fs::u8path(uargv[2]));
         if (cmd == "hulkamania-pilot" && (argc == 6 || (argc == 7 && std::string_view(argv[6]) == "--legacy")))
-            return hulkamania_pilot_command(fs::u8path(argv[2]), fs::u8path(argv[3]), std::stoi(argv[4]), fs::u8path(argv[5]),
+            return hulkamania_pilot_command(fs::u8path(uargv[2]), fs::u8path(uargv[3]), std::stoi(argv[4]), fs::u8path(uargv[5]),
                                             argc == 7);
         if (cmd == "roster-polish-preview" || cmd == "roster-polish-apply" ||
             cmd == "roster-polish-rollback-preview" || cmd == "roster-polish-rollback-apply") {
@@ -190,7 +201,7 @@ int main(int argc, char** argv) {
             const bool rollback = cmd.starts_with("roster-polish-rollback-");
             const int first_option = apply ? 4 : 3;
             if (argc < first_option || (rollback && argc != first_option)) fail("Missing preview ID or unexpected arguments.");
-            const auto root = fs::u8path(argv[2]);
+            const auto root = fs::u8path(uargv[2]);
             const auto preview = rollback ? importer::preview_polish_rollback(root) :
                 importer::preview_roster_polish(root, polish_options(first_option, argc, argv));
             if (!apply) {
@@ -203,28 +214,57 @@ int main(int argc, char** argv) {
             puts(result.dump(2).c_str());
             return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
         }
+        if (cmd == "hulkamania-repair-fixture" && argc == 3) {
+            importer::write_repair_fixture(fs::u8path(uargv[2]));
+            puts("fixture written (synthetic, no ROM data)");
+            return 0;
+        }
+        if (cmd == "preview-text" && argc == 3) {
+            // (2.0.1) the importer window's text for a saved preview or apply result: exactly what the window shows
+            Bytes bytes;
+            if (!read_file_if(fs::u8path(uargv[2]), bytes, 64u << 20)) fail("Cannot read %s", argv[2]);
+            const auto value = ojson::parse(std::string(bytes.begin(), bytes.end()));
+            const auto status = value.value("status", std::string());
+            const bool result = value.contains("applied_fields") || status == "applied" || status == "rolled_back" ||
+                                status == "recovery_conflict";
+            for (const auto& line : result ? importer::result_lines(value) : importer::preview_lines(value)) puts(line.c_str());
+            return 0;
+        }
         if ((cmd == "hulkamania-repair-preview" || cmd == "hulkamania-repair-apply") && argc >= 3) {
             const bool apply = cmd.ends_with("-apply");
             if (apply && argc < 4) fail("Missing preview ID.");
             bool overwrite = false;
             fs::path rom;
             std::vector<std::string> ids;
+            importer::RepairHooks hooks;
             for (int i = apply ? 4 : 3; i < argc; ++i) {
                 const std::string_view a = argv[i];
                 if (a == "--overwrite") overwrite = true;
-                else if (a == "--rom" && i + 1 < argc) rom = fs::u8path(argv[++i]);
+                else if (a == "--rom" && i + 1 < argc) rom = fs::u8path(uargv[++i]);
+                else if (a == "--fixture" && i + 1 < argc) hooks.fixture = fs::u8path(uargv[++i]);   // (tests only)
                 else ids.emplace_back(a);
             }
-            const auto preview = importer::preview_hulkamania_repair(fs::u8path(argv[2]), ids, overwrite, rom);
-            if (!apply) {
-                puts(preview.report.dump(2).c_str());
-                return 0;
+            const auto game = fs::u8path(uargv[2]);
+            if (fs::is_regular_file(game / "Ultimate No Mercy.exe")) importer::diag::start(game, apply ? "repair-apply" : "repair-preview");
+            try {
+                const auto preview = importer::preview_hulkamania_repair(game, ids, overwrite, rom, hooks);
+                if (!apply) {
+                    puts(preview.report.dump(2, ' ', false, ojson::error_handler_t::replace).c_str());
+                    importer::diag::finish("preview " + preview.report.value("status", std::string()));
+                    return 0;
+                }
+                if (!preview.report.contains("preview_id") || preview.report.at("preview_id") != argv[3])
+                    fail("Preview expired. Review a new preview before applying.");
+                const auto result = importer::apply_roster_polish(preview);
+                importer::diag::line("apply: " + result.value("status", std::string()) + " backup " + result.value("backup", std::string()));
+                importer::diag::finish("apply " + result.value("status", std::string()));
+                puts(result.dump(2, ' ', false, ojson::error_handler_t::replace).c_str());
+                return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
+            } catch (const std::exception& e) {
+                importer::diag::line(std::string("ERROR ") + e.what());
+                importer::diag::finish("failed");
+                throw;
             }
-            if (!preview.report.contains("preview_id") || preview.report.at("preview_id") != argv[3])
-                fail("Preview expired. Review a new preview before applying.");
-            const auto result = importer::apply_roster_polish(preview);
-            puts(result.dump(2).c_str());
-            return result.at("status") == "recovery_conflict" || result.contains("error") ? 1 : 0;
         }
         if (cmd == "hdrfill" && argc >= 5) {
             // (no ROMs: the text and the layouts only)

@@ -18,6 +18,64 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-23 — Importer 2.0.1: Windows repair crash hotfix
+
+- **Branch:** `claude/nice-galileo-hjfu67`.
+- **Commit:** pending (this entry is committed with the code; the CI run and release follow in a memory commit).
+- **Trigger:** the user's physical Windows test of 2.0 **FAILED**:
+  - the repair button ran for a while and the importer closed;
+  - no preview, no message, no log;
+  - skin tones and taunts in the game were unchanged.
+- **Root cause (Source verified; reproduced with 2.0's reads on a real 2.0 report):**
+  - the repair report's `packs` row lacked `profile`;
+  - `show_preview()` read it with `at()` inside the window procedure;
+  - the `out_of_range` exception escaped `DispatchMessageW` and `wWinMain`, so `std::terminate` ended the process
+    silently.
+- **Change:**
+  - `preview_text.*` (new): preview and result text with no throwing reads; used by the window and `ri_cli preview-text`.
+  - `diagnostics.*` (new):
+    - one log per repair attempt in `import-reports/diagnostics`, flushed per line;
+    - crash handlers (SEH filter, `std::terminate`) and a Turkish message;
+    - UTF-8 argv.
+  - `importer_window.cpp`:
+    - exception guard in `dispatch()`, `catch (...)` in the workers;
+    - repair progress (n/total, name, phase, %) and a stop button for the scan;
+    - diagnostics hooks, a success/failure message box, version 2.0.1 in the title.
+  - `roster_polish.cpp`:
+    - `RepairHooks` (progress, cancel, test fixture); `profile` in `packs`;
+    - `file_changes` with installed and corrected SHA-256; override/hd.bin masking notes;
+    - `slot_at`/`record_at` instead of `const operator[]`;
+    - test-only fault hooks `UNM_IMPORTER_TEST_FAIL_AFTER_FILES` / `UNM_IMPORTER_TEST_EXIT_AFTER_FILES`;
+    - apply logging.
+  - `repair_selftest.*` (new): synthetic installation for tests (filler bytes only).
+  - `ri_cli.cpp`:
+    - `hulkamania-repair-fixture`, `preview-text`, `--fixture`;
+    - UTF-8 paths for every `fs::u8path`.
+  - CI: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (UI Automation) run on the
+    packaged importer before upload and release.
+- **Files:**
+  - `tools/romimport/native/{diagnostics,preview_text,repair_selftest}.{h,cpp}`;
+  - `importer_window.cpp`, `roster_polish.cpp`, `roster_import.{h,cpp}`, `ri_cli.cpp`, `build_ri.ps1`;
+  - the three new `test_*.ps1`;
+  - `.github/workflows/windows-x64.yml`;
+  - `docs/HULKAMANIA_64_BETA2.md`, `CHANGELOG.md`;
+  - `reports/hulkamania64-beta2/REPAIR_CRASH_2_0_1.md` (new), plus `EXISTING_INSTALLATION_REPAIR.md` and
+    `REGRESSION_TEST_REPORT.md` (appended).
+- **Tests:**
+  - Linux shim: 27/27 real-ROM scenarios, 72/72 synthetic-installation checks.
+  - PowerShell Windows test against a Linux stand-in: 69/72; the 3 failures are Windows-only.
+  - Real ROM, four reported wrestlers: repair hashes equal a fresh 2.0 import.
+  - Windows runner results: see TEST_HISTORY.
+- **Open issues:**
+  - physical Windows repair test and in-game verification by the user;
+  - arenas still Blocked;
+  - own-animation playback question (KNOWN_ISSUES).
+- **Last working version:** importer `ecw-house-party-sk-v1.2-67828f5bef2f` for SN/MNR/ECW. Hulkamania import:
+  0e96970/eba7d23 (User tested, import only). The 2.0 repair FAILED.
+- **Release:** pending CI (`hulkamania64-beta2-importer-<sha12>`, titled 2.0.1).
+- **Next task:** the user runs the 2.0.1 repair (steps in docs/HULKAMANIA_64_BETA2.md, "2.0.1 ile onarım testi") and
+  shares the diagnostics logs if anything fails.
+
 ## 2026-12-22/23 — Hulkamania accuracy overhaul: skin tones, taunts, existing-install repair (importer 2.0)
 
 - **Branch:** `claude/nice-galileo-hjfu67`.

@@ -1,5 +1,28 @@
 # Current task
 
+**Hulkamania Importer 2.0.1 — Windows repair crash hotfix** (2026-12-23)
+
+The user's physical Windows acceptance test of importer 2.0 **FAILED**: the repair button closed the importer silently
+after the scan, and nothing changed in the game.
+
+| Item | Status |
+| --- | --- |
+| Root cause | Source verified: `show_preview()` → `packs[].at("profile")`, a field missing from the repair report → uncaught exception in the window procedure → `std::terminate`. Reproduced with 2.0's reads on a real 2.0 report. |
+| Could 2.0 have changed files? | No. The preview writes only to `%TEMP%`; the apply never ran. |
+| Fix, diagnostics, progress, cancel, masking notes, hash report | Implemented (see DEVELOPMENT_HISTORY 2026-12-23) |
+| Linux tests | 27/27 real ROM, 72/72 synthetic (shim, not Windows) |
+| Windows-native tests (packaged exe, UI Automation) | Added to CI; results in TEST_HISTORY |
+| Physical Windows repair + in-game check | **Awaiting the user** |
+
+Feature work is suspended:
+
+- no Universal Wrestler Accuracy Audit;
+- no arena, music or Titantron work.
+
+Keep the 2.0 skin and taunt corrections unchanged.
+
+---
+
 **Hulkamania 64 Beta 2 — Wrestler Accuracy & Arena Overhaul (importer 2.0)** (2026-12-22/23). Its parent task, the
 selective importer, is below.
 

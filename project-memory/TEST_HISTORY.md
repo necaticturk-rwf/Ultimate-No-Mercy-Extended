@@ -12,6 +12,9 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | `tools/romimport/native/test_polish_recovery.ps1` | Polish apply/recovery: backups and user overrides preserved |
 | `tools/romimport/native/test_roster_scan.ps1` | ROM-free roster scan/import: wrong ROMs refused, user folders untouched |
 | `tools/romimport/native/test_hulkamania.ps1` | ROM-free Hulkamania checks (list below) |
+| `tools/romimport/native/test_repair_windows.ps1` | (2.0.1) Repair on the packaged `ri_cli.exe`, real Windows file system, synthetic installation in a Unicode path with spaces. Covers read-only preview, hashes, user data, selections, missing or invalid ROM, locked and read-only files, failed and interrupted updates, rollback, repeat. |
+| `tools/romimport/native/test_wndproc_exception.ps1` | (2.0.1) Evidence: an exception escaping a window procedure ends an unguarded window; the guarded one survives |
+| `tools/romimport/native/test_importer_gui.ps1` | (2.0.1) UI Automation of the packaged window. Missing-ROM message (no silent exit); the full repair (confirm, conflict question, preview text, apply, success message); files and diagnostics logs checked |
 
 `test_hulkamania.ps1` checks:
 
@@ -21,6 +24,20 @@ Each entry records: date, branch/commit, test kind, environment, result.
 - `roster-import --rom` with a wrong file fails on SHA-256.
 - `--arena` without a ROM fails.
 - No wrestlers, arenas, `select_pages.json` or `import-reports` are created.
+
+## 2026-12-23 — Importer 2.0.1 repair crash hotfix (branch `claude/nice-galileo-hjfu67`)
+
+| Test | Environment | Result |
+| --- | --- | --- |
+| **Importer 2.0 repair, user's PC** | Windows (user) | **FAILED**: the window closed after the scan; no preview or message; nothing changed in game |
+| 2.0's preview reads on a real 2.0 repair report | Cloud, real ROM | `out_of_range.403 key 'profile' not found` (the crash) |
+| 27 real-ROM repair scenarios | Linux shim | 27/27 |
+| Synthetic installation, 72 checks (`rt/fx_scen.py`, scratch) | Linux shim | 72/72 |
+| `test_repair_windows.ps1` against a Linux stand-in | Linux pwsh | 69/72 (3 Windows-only checks) |
+| Four reported wrestlers: repair hashes vs a fresh 2.0 import | Cloud, real ROM | all match (conversion.json excluded) |
+| Peak memory, real-ROM preview of 4 wrestlers | Linux | 244 MB |
+| `test_repair_windows.ps1`, `test_wndproc_exception.ps1`, `test_importer_gui.ps1` | Windows CI runner | pending (this commit's CI run) |
+| Physical repair + in-game check | Windows (user) | pending |
 
 ## 2026-12-22/23 — Hulkamania accuracy overhaul (branch `claude/nice-galileo-hjfu67`)
 

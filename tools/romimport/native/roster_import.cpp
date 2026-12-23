@@ -560,7 +560,7 @@ ri::ojson import_game(const ri::fs::path& game, const std::vector<std::string>& 
     const char* test_status = converted
         ? "conversion verified by the importer's own checks; in-game behaviour not tested by this run"
         : "nothing was converted or installed by this run";
-    return { { "importer", "Ultimate No Mercy Importer" }, { "importer_build", __DATE__ },
+    return { { "importer", "Ultimate No Mercy Importer" }, { "importer_version", "2.0.1" }, { "importer_build", __DATE__ },
         { "sources", std::move(sources) }, { "wrestlers", std::move(results) }, { "arenas", std::move(arena_results) },
         { "select_pages", page_result }, { "relationships", std::move(rivalry) }, { "cancelled", cancelled },
         { "test_status", test_status } };
