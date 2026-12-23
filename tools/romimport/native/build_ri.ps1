@@ -20,7 +20,7 @@ $ri = "$src\exe\WWFNoMercyRecomp\src\romimport"
 $tp = "$src\exe\WWFNoMercyRecomp\lib\N64ModernRuntime\thirdparty"
 $opt = @(if ($Debug) { '-O0'; '-g' } else { '-O2' })
 # (2.0.1) the build's commit in the diagnostics log; Actions sets GITHUB_SHA
-$commitDefine = @(if ($env:GITHUB_SHA) { "-DUNM_IMPORTER_COMMIT=\`"$($env:GITHUB_SHA.Substring(0, 12))\`"" })
+$commitDefine = @(if ($env:GITHUB_SHA) { "-DUNM_IMPORTER_COMMIT=$($env:GITHUB_SHA.Substring(0, 12))" })
 $objs = @()
 # miniz (C), once; its export header is made by CMake in the game's build: a plain one here
 Set-Content -Encoding ascii (Join-Path $Out 'miniz_export.h') "#pragma once`n#define MINIZ_EXPORT"

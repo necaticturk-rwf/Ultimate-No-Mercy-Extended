@@ -16,8 +16,14 @@
 #endif
 #include <vector>
 
-#ifndef UNM_IMPORTER_COMMIT
-#define UNM_IMPORTER_COMMIT "local"
+// UNM_IMPORTER_COMMIT: a bare token (-DUNM_IMPORTER_COMMIT=9f9f7cedd4a3), made a string here; quotes do not survive
+// PowerShell's native argument passing.
+#define UNM_TEXT2(x) #x
+#define UNM_TEXT(x) UNM_TEXT2(x)
+#ifdef UNM_IMPORTER_COMMIT
+#define UNM_COMMIT_TEXT UNM_TEXT(UNM_IMPORTER_COMMIT)
+#else
+#define UNM_COMMIT_TEXT "local"
 #endif
 
 namespace fs = std::filesystem;
@@ -133,7 +139,7 @@ LONG WINAPI unhandled(EXCEPTION_POINTERS* info) {
 }
 } // namespace
 
-const char* importer_commit() { return UNM_IMPORTER_COMMIT; }
+const char* importer_commit() { return UNM_COMMIT_TEXT; }
 
 fs::path start(const fs::path& game, const char* kind) {
     std::lock_guard<std::mutex> guard(lock);
