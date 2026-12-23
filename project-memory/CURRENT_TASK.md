@@ -11,7 +11,7 @@ selective importer, is below.
 | D Arenas | Blocked, evidence in `ARENA_EXTRACTION_REPORT.md`; GUI notes say "oyuna eklenmez" |
 | E Existing-install repair | Implemented; 27/27 scenarios (Linux shim); Build verified |
 | F Capacity | Source verified: nothing silently dropped with "append"; no change |
-| G Tests, reports, release | Reports done; CI/release: see RELEASE_HISTORY |
+| G Tests, reports, release | Done: CI run 51204516192 success; prerelease `hulkamania64-beta2-importer-eba7d232626c` |
 
 Awaiting the user's physical Windows gameplay validation (checklist in docs/HULKAMANIA_64_BETA2.md). Do not start the
 Universal Wrestler Accuracy Audit (ROADMAP) until asked.

@@ -44,7 +44,7 @@ by file.
 | Build | Result |
 | --- | --- |
 | llvm-mingw cross-compile: `ri_cli.exe`, `Ultimate No Mercy Importer.exe` | Build verified (no errors) |
-| GitHub Actions Windows x64 (one final run) | see DEVELOPMENT_HISTORY / RELEASE_HISTORY |
+| GitHub Actions Windows x64 (one final run) | Success: run 51204516192, prerelease `hulkamania64-beta2-importer-eba7d232626c` |
 
 ## Not tested here
 

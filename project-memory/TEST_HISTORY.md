@@ -35,6 +35,7 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | MNR regression | — | Not run (ROM not available) |
 | Cross-compile ri_cli.exe + GUI (llvm-mingw) | Cloud | Build verified |
 | Wine GUI run | Cloud | Not possible (wineboot segfaults on this kernel) |
+| GitHub Actions Windows x64 (eba7d23) | Windows CI | Success, run 51204516192 (incl. new repair refusal check) |
 | In game | — | Awaiting physical Windows gameplay validation |
 
 New CI check in `test_hulkamania.ps1`: the repair without the verified ROM, or with a wrong `--rom` file, is refused

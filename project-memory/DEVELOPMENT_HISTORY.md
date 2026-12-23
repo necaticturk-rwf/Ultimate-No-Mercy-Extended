@@ -21,7 +21,7 @@ of the other branches are all contained in the ECW branch history.
 ## 2026-12-22/23 — Hulkamania accuracy overhaul: skin tones, taunts, existing-install repair (importer 2.0)
 
 - **Branch:** `claude/nice-galileo-hjfu67`.
-- **Commit:** pending (see the follow-up memory commit).
+- **Commit:** eba7d23 (memory follow-up commit after it).
 - **Trigger:** the user's in-game test of 34 imported Hulkamania wrestlers:
   - JYD, Tony Atlas and Rocky Johnson appeared white;
   - Adrian Adonis had mixed skin across attires;
@@ -63,7 +63,7 @@ of the other branches are all contained in the ECW branch history.
   - the own-move library check in the user's install is Unknown.
 - **Last working version:** prerelease `hulkamania64-beta2-importer-0e96970ad2f3` (user tested in game, with the
   appearance and taunt faults above).
-- **Release link:** see RELEASE_HISTORY.
+- **Release link:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-eba7d232626c (CI run 51204516192 success; ZIP SHA-256 349f620184a84f8a8805ebf485b1db3db512b317bc5616b3b2f2c8834c79490e).
 - **Next task:** the user runs the repair on the 34 installed wrestlers and runs the in-game checklist
   (docs/HULKAMANIA_64_BETA2.md). After that: the Universal Wrestler Accuracy Audit (ROADMAP).
 
