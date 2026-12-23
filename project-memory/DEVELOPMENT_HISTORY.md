@@ -21,7 +21,7 @@ of the other branches are all contained in the ECW branch history.
 ## 2026-12-23 — Importer 2.0.1: Windows repair crash hotfix
 
 - **Branch:** `claude/nice-galileo-hjfu67`.
-- **Commit:** pending (this entry is committed with the code; the CI run and release follow in a memory commit).
+- **Commits:** 9f9f7ce (hotfix), 2191bb1 (build define fix), 288c65b (window test through Win32 messages); memory follow-up after them.
 - **Trigger:** the user's physical Windows test of 2.0 **FAILED**:
   - the repair button ran for a while and the importer closed;
   - no preview, no message, no log;
@@ -65,14 +65,14 @@ of the other branches are all contained in the ECW branch history.
   - Linux shim: 27/27 real-ROM scenarios, 72/72 synthetic-installation checks.
   - PowerShell Windows test against a Linux stand-in: 69/72; the 3 failures are Windows-only.
   - Real ROM, four reported wrestlers: repair hashes equal a fresh 2.0 import.
-  - Windows runner results: see TEST_HISTORY.
+  - Windows runner (run 51404091705): repair 72/72, window 14/14, WndProc evidence confirmed (unguarded 0xC0000409).
 - **Open issues:**
   - physical Windows repair test and in-game verification by the user;
   - arenas still Blocked;
   - own-animation playback question (KNOWN_ISSUES).
 - **Last working version:** importer `ecw-house-party-sk-v1.2-67828f5bef2f` for SN/MNR/ECW. Hulkamania import:
   0e96970/eba7d23 (User tested, import only). The 2.0 repair FAILED.
-- **Release:** pending CI (`hulkamania64-beta2-importer-<sha12>`, titled 2.0.1).
+- **Release:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-288c65b0118f (CI https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/actions/runs/51404091705).
 - **Next task:** the user runs the 2.0.1 repair (steps in docs/HULKAMANIA_64_BETA2.md, "2.0.1 ile onarım testi") and
   shares the diagnostics logs if anything fails.
 

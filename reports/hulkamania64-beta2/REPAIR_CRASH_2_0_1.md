@@ -31,7 +31,7 @@ Evidence:
 | 2.0 source, `importer_window.cpp` `show_preview` | `group.at("profile")` is unconditional. The repair `packs` row in `roster_polish.cpp` has no `profile`. |
 | 2.0's JSON reads replayed (`old_gui.cpp`, cloud) on a real repair report from 2.0 with the real ROM (`hulkamania-repair-preview` on a 5-wrestler installation) | `[json.exception.out_of_range.403] key 'profile' not found` |
 | The same reads on a 2.0.1 report | no exception |
-| Windows runner: `test_wndproc_exception.ps1` (the importer's compiler and flags; a window that throws this exception from its window procedure) | See the CI run. The unguarded window must end by itself; the guarded one must survive. |
+| Windows runner: `test_wndproc_exception.ps1` (the importer's compiler and flags; a window that throws this exception from its window procedure) | CI run 51404091705: the unguarded window ended by itself with exit code 0xC0000409 (fail-fast after `std::terminate`), no message; the guarded window survived and exited with 42. |
 | Why the Linux tests missed it | The 27 scenarios drove the backend through a CLI-style driver. The window's text code never ran. |
 
 Other risks found and fixed with it. None is shown to have caused this crash.
@@ -118,4 +118,4 @@ Ruled out:
 - Windows runner: `test_repair_windows.ps1`, `test_wndproc_exception.ps1` and `test_importer_gui.ps1` (window automation
   on the packaged exe). See REGRESSION_TEST_REPORT.md and the CI run.
 
-Status: Implemented. Build verified once CI passes. **Awaiting physical Windows test** by the user. Not In-game verified.
+Status: Implemented. Build verified (CI run 51404091705: repair 72/72, window 14/14). **Awaiting physical Windows test** by the user. Not In-game verified.

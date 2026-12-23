@@ -36,7 +36,9 @@ Each entry records: date, branch/commit, test kind, environment, result.
 | `test_repair_windows.ps1` against a Linux stand-in | Linux pwsh | 69/72 (3 Windows-only checks) |
 | Four reported wrestlers: repair hashes vs a fresh 2.0 import | Cloud, real ROM | all match (conversion.json excluded) |
 | Peak memory, real-ROM preview of 4 wrestlers | Linux | 244 MB |
-| `test_repair_windows.ps1`, `test_wndproc_exception.ps1`, `test_importer_gui.ps1` | Windows CI runner | pending (this commit's CI run) |
+| `test_repair_windows.ps1` on the packaged ri_cli.exe | Windows CI runner (run 51404091705, 288c65b) | **72/72** (incl. locked file refused, read-only file rolled back, interrupted update → recovery) |
+| `test_wndproc_exception.ps1` | Windows CI runner | unguarded window ended by itself with 0xC0000409 (the 2.0 silent close); guarded window survived (exit 42) |
+| `test_importer_gui.ps1` (packaged window via Win32 messages) | Windows CI runner | **14/14**: missing-ROM message, no silent exit; full repair through the window; files and logs verified. An earlier UI Automation version could not see the controls on the runner (run 51401914241), replaced. |
 | Physical repair + in-game check | Windows (user) | pending |
 
 ## 2026-12-22/23 — Hulkamania accuracy overhaul (branch `claude/nice-galileo-hjfu67`)

@@ -11,7 +11,8 @@ after the scan, and nothing changed in the game.
 | Could 2.0 have changed files? | No. The preview writes only to `%TEMP%`; the apply never ran. |
 | Fix, diagnostics, progress, cancel, masking notes, hash report | Implemented (see DEVELOPMENT_HISTORY 2026-12-23) |
 | Linux tests | 27/27 real ROM, 72/72 synthetic (shim, not Windows) |
-| Windows-native tests (packaged exe, window automation) | Added to CI; results in TEST_HISTORY |
+| Windows-native tests (packaged exe, window automation) | Build verified, CI run 51404091705: repair 72/72, window 14/14, WndProc evidence confirmed |
+| Release | https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-288c65b0118f |
 | Physical Windows repair + in-game check | **Awaiting the user** |
 
 Feature work is suspended:
