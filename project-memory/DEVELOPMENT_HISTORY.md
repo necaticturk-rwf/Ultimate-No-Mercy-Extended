@@ -22,7 +22,7 @@ of the other branches are all contained in the ECW branch history.
 
 - **Date:** 2026-12-24
 - **Branch:** `feature/universal-moveset-taunt-overhaul` (from 46cb6af)
-- **Commit:** pending (see the follow-up memory entry or `git log`)
+- **Commit:** 9c2189f
 - **What changed:**
   - recorded the user's approval of importer 2.0.1;
   - new read-only `WmHackMoveConverter::move_index()`;
