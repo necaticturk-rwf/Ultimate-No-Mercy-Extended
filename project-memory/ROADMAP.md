@@ -14,6 +14,11 @@ rebuild what the 0.87.0 baseline already has. Each new source needs its own tech
 5. **Planned.** Add GUI rollback of a whole import session from its report (only files that session created).
 6. **Planned.** Run Windows user tests and in-game tests of the selective importer.
 
+## In progress: Universal Moveset & Taunt Accuracy Overhaul (importer 3.0)
+
+Started 2026-12-24 as the moveset and taunt part of the audit below. Phase 1 is done. Phases 2–4 wait for the user's review.
+See CURRENT_TASK. Appearance, AI and entrance parts of the audit below remain Planned.
+
 ## Next phase after the Hulkamania accuracy overhaul: UNIVERSAL WRESTLER ACCURACY AUDIT
 
 **Planned** (requested by the user on 2026-12-22; do not start before the current Hulkamania Wrestler Accuracy & Arena

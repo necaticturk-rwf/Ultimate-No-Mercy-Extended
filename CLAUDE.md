@@ -92,6 +92,7 @@ A successful compile is not an in-game test. Static analysis is not gameplay ver
 | User guides (Turkish) | `docs/SATURDAY_NIGHT.md`, `docs/MONDAY_NIGHT_RAW.md`, `docs/ECW_HOUSE_PARTY.md`, `docs/COMBINED_POLISH.md`, `docs/HULKAMANIA_64_BETA2.md` |
 | Research | `importer-research/` (Saturday Night, legacy Freem, Hulkamania Beta 2) |
 | Validation reports | `reports/` |
+| Moveset audit tool (developer, read-only) and results | `tools/romimport/audit/moveset_audit.py`, `reports/universal-moveset-audit/` |
 
 ## Building in a cloud session (no Windows here)
 

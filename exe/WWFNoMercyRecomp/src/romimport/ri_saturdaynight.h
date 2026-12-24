@@ -76,6 +76,11 @@ public:
     MovesetUnpacked unpack(std::string_view hex);
     // Apply only the bits needed by the requested decoded changes, retaining opaque user data.
     std::string patch(std::string_view hex, const MovesetUnpacked& current, const MovesetUnpacked& desired);
+    // (2026-12-24, universal moveset audit) Read-only: No Mercy's move database as the converter sees it (every move with a
+    // record: name, record type, flags, damage bytes, animation files and their end levels, the slots that may hold it in
+    // both packing layouts) and this source's move names. Nothing in it is guessed: raw record bytes plus the fields the
+    // engine code names (mod/src/movex.c).
+    ojson move_index();
 private:
     struct State;
     std::unique_ptr<State> state_;

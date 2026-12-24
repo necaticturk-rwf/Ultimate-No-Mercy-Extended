@@ -2,11 +2,21 @@
 
 Status labels as in CLAUDE.md. Mark an issue resolved with date and commit instead of deleting it.
 
+## Universal moveset audit (2026-12-24)
+
+| Issue | Status | Detail |
+| --- | --- | --- |
+| Saturday Night and ECW taunts on generic carriers ("Angle 01" in 194 SN / 22 ECW taunt slots) | Open (Source verified) | The 2.0 native-taunt path is gated to Hulkamania. `reports/universal-moveset-audit/TAUNT_MAPPING_AUDIT.md`. |
+| Own-animation carriers are the first legal stock move, not the closest (e.g. Sleeper hold on Blue Thunder Pin) | Open (Source verified) | Affects 3,013 SN / 2,285 ECW / 3,876 Hulkamania primary slots whenever own animations do not run, and always in Edit Mode. |
+| Own animations not playing in the user's game | Unknown | Static trace shows support; three logged failure modes. Needs `NoMercyRecompiled.log`. `RUNTIME_CARRIER_INVESTIGATION.md`. |
+| Monday Night Raw audit | Blocked | MNR 1.1 ROM not in the private repository. |
+| Hulkamania "Arm dragon screw" child (342) unresolved in 28 derived slots; 68 Hulkamania taunt/entrance slots empty | Open | `UNRESOLVED_MOVE_REVIEW.md`. |
+
 ## Hulkamania 64 Beta 2 (2026-12-13)
 
 | Issue | Status | Detail |
 | --- | --- | --- |
-| **Importer 2.0 closes silently on "Mevcut Güreşçileri Onar / Güncelle"** (user's Windows test, 2026-12-23: FAILED) | Fixed in 2.0.1 (Implemented); awaiting the user's Windows test | Root cause: the repair report lacked `packs[].profile`; `show_preview()` used `at()` inside the window procedure, the exception was uncaught and the process ended. No file was changed. `%TEMP%\unm-hulkamania-repair-*` folders may be left behind by the crash; they are safe to delete. `reports/hulkamania64-beta2/REPAIR_CRASH_2_0_1.md`. |
+| **Importer 2.0 closes silently on "Mevcut Güreşçileri Onar / Güncelle"** (user's Windows test, 2026-12-23: FAILED) | **Resolved** in 2.0.1 (User tested, approved 2026-12-24) | Root cause: the repair report lacked `packs[].profile`; `show_preview()` used `at()` inside the window procedure, the exception was uncaught and the process ended. No file was changed. `%TEMP%\unm-hulkamania-repair-*` folders may be left behind by the crash; they are safe to delete. `reports/hulkamania64-beta2/REPAIR_CRASH_2_0_1.md`. |
 | Dark-skinned wrestlers imported light; attires mixing skin sets (JYD, Atlas, Rocky, Adonis and 231 attires in all) | **Resolved 2026-12-22** for new imports (importer 2.0) | Boot flag 0x8004A050 not set in the rebuilt RAM image. Fixed in `ram_image()`. Asset-verified; awaiting in-game test. Existing installs: the 2.0 repair button crashed (above); use 2.0.1. |
 | Many wrestlers show Kurt Angle's kneeling taunt | **Resolved 2026-12-22** (importer 2.0) | Source animations on carrier 14160 "Angle 01" (272 slots). Now native exact/closest. Why the own animations did not play in the user's install: **Unknown** (likely the mod's move-library check, `movex.c` `lib_ok()`); affects own animations of every adapter. Needs the game log `[moves]` lines. |
 | Selected arenas do not appear in game | By design / Blocked | No arena converter exists; the GUI note now says "Bu sürümde oyuna EKLENMEZ". |

@@ -1,0 +1,2066 @@
+{
+ "wrestlers": {
+  "ecw_house_party": 64,
+  "saturday_night": 58,
+  "hulkamania64": 79
+ },
+ "by_source": {
+  "ecw_house_party": {
+   "slots": 12332,
+   "A_EXACT": 9120,
+   "special_slots": 494,
+   "special_A_EXACT": 378,
+   "B_OWN_ON_CARRIER": 2667,
+   "special_B_OWN_ON_CARRIER": 112,
+   "entrance_slots": 192,
+   "entrance_B_OWN_ON_CARRIER": 163,
+   "taunt_slots": 576,
+   "taunt_A_EXACT": 409,
+   "taunt_B_OWN_ON_CARRIER": 167,
+   "E_UNRESOLVED": 501,
+   "D_ENGINE_MOVE": 26,
+   "entrance_A_EXACT": 29,
+   "C_CLOSEST": 18,
+   "special_C_CLOSEST": 3,
+   "special_D_ENGINE_MOVE": 1
+  },
+  "saturday_night": {
+   "slots": 10937,
+   "A_EXACT": 7051,
+   "B_OWN_ON_CARRIER": 3406,
+   "special_slots": 439,
+   "special_A_EXACT": 234,
+   "special_B_OWN_ON_CARRIER": 205,
+   "entrance_slots": 174,
+   "entrance_B_OWN_ON_CARRIER": 162,
+   "taunt_slots": 522,
+   "taunt_B_OWN_ON_CARRIER": 391,
+   "taunt_A_EXACT": 131,
+   "E_UNRESOLVED": 454,
+   "D_ENGINE_MOVE": 26,
+   "entrance_A_EXACT": 12
+  },
+  "hulkamania64": {
+   "slots": 14993,
+   "A_EXACT": 9591,
+   "special_slots": 489,
+   "special_A_EXACT": 283,
+   "B_OWN_ON_CARRIER": 4440,
+   "D_ENGINE_MOVE": 27,
+   "special_B_OWN_ON_CARRIER": 194,
+   "entrance_slots": 237,
+   "entrance_B_OWN_ON_CARRIER": 192,
+   "C_CLOSEST": 235,
+   "taunt_slots": 711,
+   "taunt_C_CLOSEST": 235,
+   "special_C_CLOSEST": 6,
+   "taunt_A_EXACT": 444,
+   "E_UNRESOLVED": 700,
+   "entrance_E_UNRESOLVED": 36,
+   "taunt_E_UNRESOLVED": 32,
+   "special_D_ENGINE_MOVE": 2,
+   "entrance_A_EXACT": 9,
+   "special_E_UNRESOLVED": 4
+  }
+ },
+ "top_carriers": {
+  "ecw_house_party:moves": [
+   [
+    "Stomp",
+    260
+   ],
+   [
+    "Super Back Drop",
+    128
+   ],
+   [
+    "Doomsday Device",
+    128
+   ],
+   [
+    "Austin Punch",
+    98
+   ],
+   [
+    "Elbow Drop 01",
+    76
+   ],
+   [
+    "Brainbuster DDT",
+    62
+   ],
+   [
+    "Capture Suplex Counter",
+    61
+   ],
+   [
+    "Reverse Frankensteiner",
+    58
+   ],
+   [
+    "Blue Thunder Pin",
+    56
+   ],
+   [
+    "Arm Breaker 01",
+    53
+   ],
+   [
+    "Shoulder Block",
+    52
+   ],
+   [
+    "Double Axe Handle",
+    50
+   ]
+  ],
+  "ecw_house_party:entrance": [
+   [
+    "Al",
+    53
+   ],
+   [
+    "NONE",
+    51
+   ],
+   [
+    "GENERIC 01",
+    46
+   ],
+   [
+    "Women",
+    4
+   ],
+   [
+    "Taunt 029",
+    2
+   ],
+   [
+    "Taunt 027",
+    2
+   ],
+   [
+    "Chyna",
+    2
+   ],
+   [
+    "Shamrock",
+    1
+   ],
+   [
+    "Rios",
+    1
+   ],
+   [
+    "Cactus",
+    1
+   ]
+  ],
+  "ecw_house_party:taunt": [
+   [
+    "Austin",
+    86
+   ],
+   [
+    "Taunt 001",
+    47
+   ],
+   [
+    "Angle 01",
+    22
+   ],
+   [
+    "Taunt 005",
+    4
+   ],
+   [
+    "Taunt 006",
+    2
+   ],
+   [
+    "Benoit",
+    1
+   ],
+   [
+    "DX 01",
+    1
+   ],
+   [
+    "Taunt 003",
+    1
+   ],
+   [
+    "Scotty",
+    1
+   ],
+   [
+    "Taunt 008",
+    1
+   ],
+   [
+    "HBK",
+    1
+   ]
+  ],
+  "saturday_night:moves": [
+   [
+    "Austin Punch",
+    315
+   ],
+   [
+    "Stomp",
+    201
+   ],
+   [
+    "Chyna Handspring Elbow",
+    199
+   ],
+   [
+    "Elbow Drop 01",
+    132
+   ],
+   [
+    "Austin Elbow Drop",
+    125
+   ],
+   [
+    "Doomsday Device",
+    116
+   ],
+   [
+    "Super Back Drop",
+    106
+   ],
+   [
+    "Belly to Back Flip Suplex",
+    104
+   ],
+   [
+    "Back Side Slam",
+    102
+   ],
+   [
+    "Reverse Frankensteiner",
+    63
+   ],
+   [
+    "Abdominal Neck Wrench",
+    60
+   ],
+   [
+    "Blue Thunder Pin",
+    59
+   ]
+  ],
+  "saturday_night:entrance": [
+   [
+    "Al",
+    51
+   ],
+   [
+    "NONE",
+    48
+   ],
+   [
+    "GENERIC 01",
+    46
+   ],
+   [
+    "GENERIC 02",
+    6
+   ],
+   [
+    "Women",
+    3
+   ],
+   [
+    "Godfather",
+    2
+   ],
+   [
+    "Taunt 006",
+    1
+   ],
+   [
+    "Shane",
+    1
+   ],
+   [
+    "Taunt 015",
+    1
+   ],
+   [
+    "Too Cool",
+    1
+   ],
+   [
+    "Cactus",
+    1
+   ],
+   [
+    "Gangrel",
+    1
+   ]
+  ],
+  "saturday_night:taunt": [
+   [
+    "Angle 01",
+    194
+   ],
+   [
+    "Austin",
+    100
+   ],
+   [
+    "Taunt 001",
+    50
+   ],
+   [
+    "Taunt 015",
+    8
+   ],
+   [
+    "Taunt 028",
+    8
+   ],
+   [
+    "Jericho 02",
+    7
+   ],
+   [
+    "Taunt 031",
+    7
+   ],
+   [
+    "Women 03",
+    5
+   ],
+   [
+    "Taunt 023",
+    4
+   ],
+   [
+    "HBK",
+    3
+   ],
+   [
+    "Scotty",
+    2
+   ],
+   [
+    "Undertaker",
+    1
+   ]
+  ],
+  "hulkamania64:moves": [
+   [
+    "Austin Punch",
+    421
+   ],
+   [
+    "Stomp",
+    338
+   ],
+   [
+    "Chyna Handspring Elbow",
+    274
+   ],
+   [
+    "Austin Elbow Drop",
+    182
+   ],
+   [
+    "Reverse Frankensteiner",
+    158
+   ],
+   [
+    "Back Side Slam",
+    155
+   ],
+   [
+    "Doomsday Device",
+    152
+   ],
+   [
+    "Belly to Back Flip Suplex",
+    150
+   ],
+   [
+    "Super Back Drop",
+    146
+   ],
+   [
+    "Bearhug",
+    132
+   ],
+   [
+    "Misty Frankensteiner",
+    97
+   ],
+   [
+    "Elbow Drop 01",
+    94
+   ]
+  ],
+  "hulkamania64:entrance": [
+   [
+    "Al",
+    66
+   ],
+   [
+    "NONE",
+    64
+   ],
+   [
+    "GENERIC 01",
+    45
+   ],
+   [
+    "GENERIC 02",
+    7
+   ],
+   [
+    "Mr. Ass",
+    2
+   ],
+   [
+    "Too Cool",
+    2
+   ],
+   [
+    "Taunt 019",
+    1
+   ],
+   [
+    "Chyna",
+    1
+   ],
+   [
+    "Taunt 021",
+    1
+   ],
+   [
+    "Taunt 016",
+    1
+   ],
+   [
+    "Taunt 012",
+    1
+   ],
+   [
+    "X-Pac",
+    1
+   ]
+  ]
+ },
+ "wrestler_list": [
+  {
+   "id": "ecw_house_party_sk_1_2_0001",
+   "name": "\"Franchise\" Shane Douglas",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0002",
+   "name": "Sandman",
+   "source": "ecw_house_party",
+   "own_moves": 38,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0003",
+   "name": "Terry Funk",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0004",
+   "name": "Sandman '93",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0005",
+   "name": "Tazmaniac '93",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 134,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0101",
+   "name": "Little Guido",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0102",
+   "name": "Steve Corino",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0103",
+   "name": "Raven",
+   "source": "ecw_house_party",
+   "own_moves": 37,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0104",
+   "name": "Stevie Richards",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0105",
+   "name": "Pitbull 1",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0106",
+   "name": "Pitbull 2",
+   "source": "ecw_house_party",
+   "own_moves": 30,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0107",
+   "name": "2 Cold Scorpio",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0108",
+   "name": "Psicosis",
+   "source": "ecw_house_party",
+   "own_moves": 37,
+   "occupied_source_slots": 147,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0109",
+   "name": "Masato Tanaka",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_010b",
+   "name": "Tracy Smothers",
+   "source": "ecw_house_party",
+   "own_moves": 28,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0201",
+   "name": "Jerry Lynn",
+   "source": "ecw_house_party",
+   "own_moves": 46,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0202",
+   "name": "Tommy Dreamer",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0203",
+   "name": "Mike Awesome",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0204",
+   "name": "Yoshihiro Tajiri",
+   "source": "ecw_house_party",
+   "own_moves": 38,
+   "occupied_source_slots": 147,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0301",
+   "name": "Lance Storm",
+   "source": "ecw_house_party",
+   "own_moves": 38,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0302",
+   "name": "Justin Credible",
+   "source": "ecw_house_party",
+   "own_moves": 26,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0303",
+   "name": "Chris Candido",
+   "source": "ecw_house_party",
+   "own_moves": 35,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0304",
+   "name": "Sabu",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0401",
+   "name": "Balls Mahoney",
+   "source": "ecw_house_party",
+   "own_moves": 40,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0402",
+   "name": "Axl Rotten",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0403",
+   "name": "Mikey Whipwreck",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0404",
+   "name": "New Jack",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0405",
+   "name": "Mustafa",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0406",
+   "name": "Rob Van Dam",
+   "source": "ecw_house_party",
+   "own_moves": 43,
+   "occupied_source_slots": 147,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0502",
+   "name": "Tony Mamaluke",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0503",
+   "name": "Cactus Jack",
+   "source": "ecw_house_party",
+   "own_moves": 29,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0504",
+   "name": "Super Crazy",
+   "source": "ecw_house_party",
+   "own_moves": 35,
+   "occupied_source_slots": 147,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0505",
+   "name": "Rhino",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0506",
+   "name": "The Blue Meanie",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0507",
+   "name": "Super Nova",
+   "source": "ecw_house_party",
+   "own_moves": 36,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0601",
+   "name": "D-Von Dudley",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0602",
+   "name": "Bubba Ray Dudley",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0603",
+   "name": "Spike Dudley",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0701",
+   "name": "Taz",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0702",
+   "name": "Rey Misterio Jr.",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 149,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0704",
+   "name": "Juventud Guerrera",
+   "source": "ecw_house_party",
+   "own_moves": 37,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0801",
+   "name": "\"Flyboy\" Rocco Rock",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0802",
+   "name": "Johnny Grunge",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0803",
+   "name": "Perry Saturn",
+   "source": "ecw_house_party",
+   "own_moves": 39,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0804",
+   "name": "John Kronus",
+   "source": "ecw_house_party",
+   "own_moves": 34,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0901",
+   "name": "Tony Devito",
+   "source": "ecw_house_party",
+   "own_moves": 37,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0902",
+   "name": "Spanish Angel",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0903",
+   "name": "J.T. Smith",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0904",
+   "name": "Dudley Dudley",
+   "source": "ecw_house_party",
+   "own_moves": 30,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0905",
+   "name": "Big Dick Dudley",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 135,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a01",
+   "name": "HOS",
+   "source": "ecw_house_party",
+   "own_moves": 25,
+   "occupied_source_slots": 128,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a02",
+   "name": "Dawn Marie",
+   "source": "ecw_house_party",
+   "own_moves": 36,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a03",
+   "name": "Francine",
+   "source": "ecw_house_party",
+   "own_moves": 29,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a04",
+   "name": "Paul E. Dangerously",
+   "source": "ecw_house_party",
+   "own_moves": 35,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a05",
+   "name": "Bill Alfonso",
+   "source": "ecw_house_party",
+   "own_moves": 35,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a06",
+   "name": "Beulah McGillicutty",
+   "source": "ecw_house_party",
+   "own_moves": 30,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a07",
+   "name": "Jazz",
+   "source": "ecw_house_party",
+   "own_moves": 33,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0a08",
+   "name": "Mikey Whipwreck '00",
+   "source": "ecw_house_party",
+   "own_moves": 31,
+   "occupied_source_slots": 147,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c01",
+   "name": "Chris Hamrick",
+   "source": "ecw_house_party",
+   "own_moves": 38,
+   "occupied_source_slots": 144,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c02",
+   "name": "Julio Dinero",
+   "source": "ecw_house_party",
+   "own_moves": 37,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c03",
+   "name": "Eddy Guerrero",
+   "source": "ecw_house_party",
+   "own_moves": 43,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c04",
+   "name": "Dean Malenko",
+   "source": "ecw_house_party",
+   "own_moves": 40,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c05",
+   "name": "Al Snow",
+   "source": "ecw_house_party",
+   "own_moves": 32,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "ecw_house_party_sk_1_2_0c06",
+   "name": "Brian Lee",
+   "source": "ecw_house_party",
+   "own_moves": 35,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "saturday_night_usa_1_0_0001",
+   "name": "STING",
+   "source": "saturday_night",
+   "own_moves": 46,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0002",
+   "name": "LEX LUGER",
+   "source": "saturday_night",
+   "own_moves": 41,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0003",
+   "name": "HARLEY RACE",
+   "source": "saturday_night",
+   "own_moves": 46,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0004",
+   "name": "T.FUJINAMI",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0005",
+   "name": "DUSTY RHODES",
+   "source": "saturday_night",
+   "own_moves": 50,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0101",
+   "name": "SID VICIOUS",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0102",
+   "name": "MIKE ROTUNDA",
+   "source": "saturday_night",
+   "own_moves": 46,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0103",
+   "name": "RIC FLAIR",
+   "source": "saturday_night",
+   "own_moves": 48,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0104",
+   "name": "DR. DEATH",
+   "source": "saturday_night",
+   "own_moves": 52,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0105",
+   "name": "RON SIMMONS",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0106",
+   "name": "BUTCH REED",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0107",
+   "name": "NIKITA KOLOFF",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0108",
+   "name": "PAUL ORNDORFF",
+   "source": "saturday_night",
+   "own_moves": 46,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0109",
+   "name": "DAN SPIVEY",
+   "source": "saturday_night",
+   "own_moves": 59,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_010b",
+   "name": "LARRY ZBYSZCO",
+   "source": "saturday_night",
+   "own_moves": 50,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0201",
+   "name": "RICKY STEAMBOAT",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0202",
+   "name": "DUSTIN RHODES",
+   "source": "saturday_night",
+   "own_moves": 48,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0203",
+   "name": "STEVEN REGAL",
+   "source": "saturday_night",
+   "own_moves": 38,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0204",
+   "name": "RICK RUDE",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0301",
+   "name": "ARN ANDERSON",
+   "source": "saturday_night",
+   "own_moves": 52,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0302",
+   "name": "TULLY BLANCHARD",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0303",
+   "name": "BARRY WINDHAM",
+   "source": "saturday_night",
+   "own_moves": 50,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0304",
+   "name": "VADER",
+   "source": "saturday_night",
+   "own_moves": 38,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0401",
+   "name": "BOOKER T",
+   "source": "saturday_night",
+   "own_moves": 51,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0402",
+   "name": "STEVIE RAY",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0403",
+   "name": "MARCUS BAGWELL",
+   "source": "saturday_night",
+   "own_moves": 56,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0404",
+   "name": "SCOTT STEINER",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0405",
+   "name": "RICK STEINER",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0406",
+   "name": "STAN HANSEN",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0502",
+   "name": "GREAT MUTA",
+   "source": "saturday_night",
+   "own_moves": 49,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0503_brian_pillman",
+   "name": "FLYIN' BRIAN",
+   "source": "saturday_night",
+   "own_moves": 50,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0504",
+   "name": "STEVE AUSTIN",
+   "source": "saturday_night",
+   "own_moves": 49,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0505",
+   "name": "ABDULLAH THE BUTCHER",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0506",
+   "name": "ANIMAL",
+   "source": "saturday_night",
+   "own_moves": 42,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0507",
+   "name": "HAWK",
+   "source": "saturday_night",
+   "own_moves": 43,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0601",
+   "name": "MICHAEL HAYES",
+   "source": "saturday_night",
+   "own_moves": 54,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0602",
+   "name": "TERRY GORDY",
+   "source": "saturday_night",
+   "own_moves": 43,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0603",
+   "name": "JIMMY GARVIN",
+   "source": "saturday_night",
+   "own_moves": 51,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0701",
+   "name": "TERRY FUNK",
+   "source": "saturday_night",
+   "own_moves": 46,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0702",
+   "name": "EDDIE GILBERT",
+   "source": "saturday_night",
+   "own_moves": 45,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0704",
+   "name": "JOHNNY B.BADD",
+   "source": "saturday_night",
+   "own_moves": 51,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0801",
+   "name": "BOBBY EATON",
+   "source": "saturday_night",
+   "own_moves": 51,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0802",
+   "name": "STAN LANE",
+   "source": "saturday_night",
+   "own_moves": 50,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0803",
+   "name": "RICKY MORTON",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0804",
+   "name": "ROBERT GIBSON",
+   "source": "saturday_night",
+   "own_moves": 56,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0901",
+   "name": "KEVIN SULLIVAN",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0902",
+   "name": "CACTUS JACK",
+   "source": "saturday_night",
+   "own_moves": 48,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0903",
+   "name": "BUDDY LANDEL",
+   "source": "saturday_night",
+   "own_moves": 47,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0904",
+   "name": "THE ASSASSIN",
+   "source": "saturday_night",
+   "own_moves": 49,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0905",
+   "name": "C.PARKER",
+   "source": "saturday_night",
+   "own_moves": 48,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a01",
+   "name": "PAUL E. DANGEROUSLY",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a02",
+   "name": "PAUL ELLERING",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a03",
+   "name": "TEDDY LONG",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a04",
+   "name": "GARY HART",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a05",
+   "name": "MISSY HYATT",
+   "source": "saturday_night",
+   "own_moves": 51,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a06",
+   "name": "JIM CORNETTE",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a07",
+   "name": "JJ DILLON",
+   "source": "saturday_night",
+   "own_moves": 44,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "saturday_night_usa_1_0_0a08",
+   "name": "MADUSA MICELI",
+   "source": "saturday_night",
+   "own_moves": 48,
+   "occupied_source_slots": null,
+   "stance": null
+  },
+  {
+   "id": "hulkamania64_beta2_0001",
+   "name": "THE ULTIMATE WARRIOR",
+   "source": "hulkamania64",
+   "own_moves": 44,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0105",
+   "name": "ROAD WARRIOR HAWK",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0107",
+   "name": "ROWDY RODDY PIPER",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 136,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0108",
+   "name": "BRIAN KNOBBS",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 141,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0109",
+   "name": "JERRY SAGGS",
+   "source": "hulkamania64",
+   "own_moves": 45,
+   "occupied_source_slots": 142,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_010b",
+   "name": "JIMMY HART",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 132,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0201",
+   "name": "HACKSAW JIM DUGGAN",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 135,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0202",
+   "name": "BRUTUS BEEFCAKE",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0203",
+   "name": "JAKE THE SNAKE ROBERTS",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 135,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0204",
+   "name": "RICKY THE DRAGON STEAMBOAT",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 145,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0002",
+   "name": "HULK HOGAN",
+   "source": "hulkamania64",
+   "own_moves": 56,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0301",
+   "name": "BIG BOSSMAN",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0302",
+   "name": "AKEEM",
+   "source": "hulkamania64",
+   "own_moves": 54,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0303",
+   "name": "TYPHOON",
+   "source": "hulkamania64",
+   "own_moves": 46,
+   "occupied_source_slots": 132,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0304",
+   "name": "MACHO MAN RANDY SAVAGE",
+   "source": "hulkamania64",
+   "own_moves": 46,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0401",
+   "name": "RAVISHING RICK RUDE",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0402",
+   "name": "HONKY TONK MAN",
+   "source": "hulkamania64",
+   "own_moves": 57,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0403",
+   "name": "MR. PERFECT",
+   "source": "hulkamania64",
+   "own_moves": 53,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0404",
+   "name": "TULLY BLANCHARD",
+   "source": "hulkamania64",
+   "own_moves": 46,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0405",
+   "name": "ARN ANDERSON",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0406",
+   "name": "KOKO B. WARE",
+   "source": "hulkamania64",
+   "own_moves": 56,
+   "occupied_source_slots": 149,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0003",
+   "name": "SGT. SLAUGHTER",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 136,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0502",
+   "name": "THE IRON SHEIK",
+   "source": "hulkamania64",
+   "own_moves": 45,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0503",
+   "name": "BUSHWHACKER LUKE",
+   "source": "hulkamania64",
+   "own_moves": 52,
+   "occupied_source_slots": 139,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0504",
+   "name": "BUSHWHACKER BUTCH",
+   "source": "hulkamania64",
+   "own_moves": 58,
+   "occupied_source_slots": 139,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0505",
+   "name": "VIRGIL",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 144,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0506",
+   "name": "JIM NEIDHART",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0507",
+   "name": "BRET HART",
+   "source": "hulkamania64",
+   "own_moves": 56,
+   "occupied_source_slots": 142,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0601",
+   "name": "CRUSH",
+   "source": "hulkamania64",
+   "own_moves": 45,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0602",
+   "name": "AX",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 135,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0603",
+   "name": "SMASH",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 135,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0701",
+   "name": "HAKU",
+   "source": "hulkamania64",
+   "own_moves": 55,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0004",
+   "name": "SID JUSTICE",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0702",
+   "name": "DAVEY BOY SMITH",
+   "source": "hulkamania64",
+   "own_moves": 44,
+   "occupied_source_slots": 144,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0704",
+   "name": "ANDRE THE GIANT",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 130,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0801",
+   "name": "PAUL ROMA",
+   "source": "hulkamania64",
+   "own_moves": 57,
+   "occupied_source_slots": 149,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0802",
+   "name": "HERCULES",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0803",
+   "name": "SHAWN MICHAELS",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 149,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0804",
+   "name": "MARTY JANETTY",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 149,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0901",
+   "name": "BARBARIAN",
+   "source": "hulkamania64",
+   "own_moves": 45,
+   "occupied_source_slots": 144,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0902",
+   "name": "WARLORD",
+   "source": "hulkamania64",
+   "own_moves": 41,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0903",
+   "name": "RAZOR RAMON",
+   "source": "hulkamania64",
+   "own_moves": 40,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0904",
+   "name": "RICK STEINER",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 138,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0005",
+   "name": "RIC FLAIR",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0905",
+   "name": "SCOTT STEINER",
+   "source": "hulkamania64",
+   "own_moves": 41,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0101",
+   "name": "UNDERTAKER",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 136,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a01",
+   "name": "ZEUS",
+   "source": "hulkamania64",
+   "own_moves": 41,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a02",
+   "name": "KAMALA",
+   "source": "hulkamania64",
+   "own_moves": 44,
+   "occupied_source_slots": 135,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a03",
+   "name": "PAPA SHANGO",
+   "source": "hulkamania64",
+   "own_moves": 46,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0102",
+   "name": "EARTHQUAKE",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 132,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a04",
+   "name": "MR. FUJI",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 138,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a05",
+   "name": "THE MOUNTIE",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a06",
+   "name": "BOBBY HEENAN",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 132,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0a07",
+   "name": "GREG VALENTINE",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d01",
+   "name": "OWEN HART",
+   "source": "hulkamania64",
+   "own_moves": 54,
+   "occupied_source_slots": 146,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d02",
+   "name": "TEXAS TORNADO",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d03",
+   "name": "TITO SANTANA",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d04",
+   "name": "RICK MARTEL",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 148,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0103",
+   "name": "TED DIBIASE",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d05",
+   "name": "BAD NEWS BROWN",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 136,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d06",
+   "name": "DUSTY RHODES",
+   "source": "hulkamania64",
+   "own_moves": 51,
+   "occupied_source_slots": 134,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d07",
+   "name": "DINO BRAVO",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d08",
+   "name": "BAM BAM BIGELOW",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d09",
+   "name": "PAUL ORNDORFF",
+   "source": "hulkamania64",
+   "own_moves": 42,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d0a",
+   "name": "JIMMY SNUKA",
+   "source": "hulkamania64",
+   "own_moves": 57,
+   "occupied_source_slots": 144,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d0b",
+   "name": "NIKOLAI VOLKOV",
+   "source": "hulkamania64",
+   "own_moves": 52,
+   "occupied_source_slots": 138,
+   "stance": "stock_default_unrepresentable_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d0c",
+   "name": "JIM BRUNZELL",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d0e",
+   "name": "MR.USA TONY ATLAS",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0104",
+   "name": "IRWIN R. SCHYSTER",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 140,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d0f",
+   "name": "ROCKY JOHNSON",
+   "source": "hulkamania64",
+   "own_moves": 55,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d10",
+   "name": "HILLBILLY JIM",
+   "source": "hulkamania64",
+   "own_moves": 43,
+   "occupied_source_slots": 132,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d11",
+   "name": "AFA",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d12",
+   "name": "SIKA",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 143,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d13",
+   "name": "ADRIAN ADONIS",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 134,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d14",
+   "name": "JUNK YARD DOG",
+   "source": "hulkamania64",
+   "own_moves": 47,
+   "occupied_source_slots": 139,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d15",
+   "name": "DON MURACO",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 133,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d16",
+   "name": "COWBOY BOB ORTON",
+   "source": "hulkamania64",
+   "own_moves": 49,
+   "occupied_source_slots": 131,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d17",
+   "name": "RON BASS",
+   "source": "hulkamania64",
+   "own_moves": 50,
+   "occupied_source_slots": 137,
+   "stance": "same_movement_style"
+  },
+  {
+   "id": "hulkamania64_beta2_0d18",
+   "name": "HARLEY RACE",
+   "source": "hulkamania64",
+   "own_moves": 48,
+   "occupied_source_slots": 141,
+   "stance": "same_movement_style"
+  }
+ ]
+}

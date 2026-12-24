@@ -2304,6 +2304,56 @@ Bytes saturday_night_packed_bytes(std::string_view text) {
 }
 }
 
+ojson WmHackMoveConverter::move_index() {
+    auto& I = state_->index;
+    const auto* target = I.N;
+    ojson slots = ojson::object();
+    for (int layout = 0; layout < 2; ++layout) {
+        I.read_target_slots(*I.EV, layout);
+        for (const auto& [slot, categories] : I.LAYOUT)
+            for (const int move : I.CAN_kind.at(slot)) {
+                auto& row = slots[std::to_string(move)];
+                if (row.is_null()) row = ojson::array({ ojson::array(), ojson::array() });
+                row[layout].push_back(slot);
+            }
+    }
+    I.read_target_slots(*I.EV, state_->layout < 0 ? 0 : state_->layout);
+    ojson moves = ojson::array();
+    for (int m = 1; m < int(I.NM2.size()); ++m) {
+        const uint8_t* rec = I.nm_rec(m);
+        if (!rec) continue;
+        const uint32_t flags = I.nm_flags(m);
+        ojson row = { { "move", m }, { "base", m - m % 10 },
+            { "name", latin1_to_utf8(I.get_name(I.NM_NAMES, m - m % 10)) },
+            { "record_type", rec[3] }, { "flags", flags },
+            { "damage_bytes", ojson::array({ rec[6], rec[7], rec[8] }) },
+            { "record_hex", hex_of(Bytes(rec, rec + 36)) },
+            { "special_mark", (flags & 0x8000u) != 0 },          // (movex.c: "the special, as the game marks it")
+            { "submission", (flags & 0x0400u) != 0 },            // (movex.c qa_fsub: "its record's 0x0400")
+            { "continues", (flags & 0x1E00u) != 0 },             // (movex.c: a continuation entry, flags & 0x1E00)
+            { "slot_flags", flags & MOVE_SLOT_FLAGS } };
+        if (m < int(I.NM1.size()) && I.NM1[m] > 0) {
+            const int file = I.NM1[m] + 0x3322;
+            ojson anims = ojson::array();
+            for (int role = 0; role < 2; ++role) {
+                const Bytes* b = target->get(file + role);
+                if (!b || b->size() < 4 || file + role < int(NM_ANIM0) || file + role >= int(NM_ANIM0 + NM_ANIM_N)) continue;
+                const uint16_t head = uint16_t((*b)[0] << 8 | (*b)[1]);
+                anims.push_back({ { "file", file + role }, { "role", role ? "defender" : "attacker" },
+                    { "frames", int((*b)[2] << 8 | (*b)[3]) }, { "end_pose_kind", head >> 10 },
+                    { "end_level", I.na_rec(file + role)[0] & 15 }, { "sha256", sha256_hex(*b).substr(0, 16) } });
+            }
+            row["animations"] = std::move(anims);
+        }
+        if (const auto it = slots.find(std::to_string(m)); it != slots.end()) row["slots_by_layout"] = *it;
+        moves.push_back(std::move(row));
+    }
+    ojson source_names = ojson::object();
+    for (const auto& [base, name] : I.WM_NAMES) source_names[std::to_string(base)] = latin1_to_utf8(name);
+    return { { "schema", 1 }, { "target", "WWF No Mercy USA Rev 1" }, { "source", state_->source.title() },
+        { "moves", std::move(moves) }, { "source_move_names", std::move(source_names) } };
+}
+
 MovesetUnpacked WmHackMoveConverter::unpack(std::string_view hex) {
     const auto bytes = saturday_night_packed_bytes(hex);
     return state_->index.nm_unpack(bytes.data(), bytes.data() + 0xB8);

@@ -1,5 +1,23 @@
 # Current task
 
+**Universal Moveset & Taunt Accuracy Overhaul** (2026-12-24, branch `feature/universal-moveset-taunt-overhaul`,
+based on 46cb6af). Target release: "Ultimate No Mercy Importer 3.0 — Universal Moveset & Taunt Overhaul".
+
+| Phase | Status |
+| --- | --- |
+| 1. Read-only audit: ROM availability, No Mercy move index, per-slot audit of SN 58 / ECW 64 / Hulkamania 79, runtime carrier trace, reports | **Done** (Source verified; `reports/universal-moveset-audit/`) |
+| Monday Night Raw audit | **Blocked**: the MNR 1.1 ROM (SHA-256 `89bb8a56…89db`) is not in the private repository |
+| Why own animations show their carrier (e.g. "Angle 01") in the user's game | **Unknown**: needs `NoMercyRecompiled.log` `[moves]` lines from the user |
+| 2. Mapping implementation (Tier A protection, closest compatible carriers, native taunts for SN/ECW/MNR, Arm dragon screw child) | **Planned**; paused for the user's review |
+| 3. Repair integration ("Moveset ve Taunt Denetimi / Onarımı") | Planned |
+| 4. Windows validation and 3.0 delivery | Planned |
+
+Hulkamania importer 2.0.1: **User tested and approved** (2026-12-24 report). After applying the preview, the corrections
+appeared in game. The user repaired the remaining Hulkamania wrestlers and confirmed that the skin and appearance problems
+are resolved. Individual moves are not gameplay-verified one by one.
+
+---
+
 **Hulkamania Importer 2.0.1 — Windows repair crash hotfix** (2026-12-23)
 
 The user's physical Windows acceptance test of importer 2.0 **FAILED**: the repair button closed the importer silently
@@ -13,7 +31,7 @@ after the scan, and nothing changed in the game.
 | Linux tests | 27/27 real ROM, 72/72 synthetic (shim, not Windows) |
 | Windows-native tests (packaged exe, window automation) | Build verified, CI run 51404091705: repair 72/72, window 14/14, WndProc evidence confirmed |
 | Release | https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-288c65b0118f |
-| Physical Windows repair + in-game check | **Awaiting the user** |
+| Physical Windows repair + in-game check | **User tested, approved** (reported 2026-12-24) |
 
 Feature work is suspended:
 

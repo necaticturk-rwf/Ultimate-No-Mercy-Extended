@@ -25,6 +25,16 @@ Each entry records: date, branch/commit, test kind, environment, result.
 - `--arena` without a ROM fails.
 - No wrestlers, arenas, `select_pages.json` or `import-reports` are created.
 
+## 2026-12-24 — Universal moveset audit Phase 1 (branch `feature/universal-moveset-taunt-overhaul`)
+
+| Test | Environment | Result |
+| --- | --- | --- |
+| Importer 2.0.1 repair on the user's installation | Windows (user's PC), in-game | **User tested, approved**: corrections visible after applying the preview; remaining Hulkamania wrestlers repaired; appearance problems resolved |
+| `move_index()` dump from real SN, ECW and Hulkamania ROMs | Linux, real ROMs | 2,875 target moves, identical across the three |
+| SN 58 + ECW 64 full import, Hulkamania 79 (2.0 import) audited | Linux, real ROMs | 38,262 slot rows; reports in `reports/universal-moveset-audit/` |
+| Monday Night Raw | — | Blocked (no ROM) |
+| Windows build | — | not run (read-only phase) |
+
 ## 2026-12-23 — Importer 2.0.1 repair crash hotfix (branch `claude/nice-galileo-hjfu67`)
 
 | Test | Environment | Result |

@@ -18,6 +18,31 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-24 — Universal moveset & taunt audit, Phase 1 (read-only)
+
+- **Date:** 2026-12-24
+- **Branch:** `feature/universal-moveset-taunt-overhaul` (from 46cb6af)
+- **Commit:** pending (see the follow-up memory entry or `git log`)
+- **What changed:**
+  - recorded the user's approval of importer 2.0.1;
+  - new read-only `WmHackMoveConverter::move_index()`;
+  - new audit tool `tools/romimport/audit/moveset_audit.py`;
+  - Phase 1 reports and per-slot CSVs.
+- **Files:** `exe/WWFNoMercyRecomp/src/romimport/ri_saturdaynight.h`, `ri_wmmoves.cpp`, `tools/romimport/audit/`,
+  `reports/universal-moveset-audit/`, project-memory, CLAUDE.md.
+- **Findings:**
+  - exact matches: 4,437 SN / 6,255 ECW / 6,185 Hulkamania primary slots;
+  - own animation on a carrier: 3,013 / 2,285 / 3,876;
+  - unresolved: 454 / 501 / 700, mostly structural;
+  - "Angle 01" is the carrier of 194 SN taunt slots;
+  - carriers are the first legal stock move, not the closest;
+  - own-animation runtime state in the user's game: Unknown.
+- **Tests:** Linux, real ROMs (see TEST_HISTORY). No Windows build.
+- **Open issues:** MNR ROM missing; game log needed; Phase 2 approach awaits the user's review.
+- **Last working version:** importer 2.0.1 (288c65b), user-approved.
+- **Release link:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-288c65b0118f
+- **Next task:** Phase 2 mapping implementation after the user's review.
+
 ## 2026-12-23 — Importer 2.0.1: Windows repair crash hotfix
 
 - **Branch:** `claude/nice-galileo-hjfu67`.
