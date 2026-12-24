@@ -22,7 +22,7 @@ of the other branches are all contained in the ECW branch history.
 
 - **Date:** 2026-12-24
 - **Branch:** `feature/universal-moveset-taunt-overhaul`
-- **Commit:** b779b19 (code); reports and memory in the follow-up commit (see `git log`)
+- **Commit:** b779b19 (code), 3ae2835 (reports, log checker, memory)
 - **What changed:**
   - `WM_HACK_MOVESET_V3` (off by default): native exact/closest taunts for SN and ECW (threshold 75, calibrated);
   - closest compatible carriers with Tier A protection, submission guard, name/technique tie-break, keep margin and
