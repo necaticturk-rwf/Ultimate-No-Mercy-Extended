@@ -71,4 +71,32 @@ three-way repair requires.
 4. Character-appropriate stock taunt where several are equally close.
 5. Manual review where nothing compatible exists. The slot is not given a generic taunt silently.
 
-The after-distribution is reported only after Phase 2 runs on the real ROMs. Nothing is claimed in advance.
+## After Phase 2 (implemented, `WM_HACK_MOVESET_V3`, commit b779b19; Source verified, not gameplay-verified)
+
+The threshold was calibrated with `taunt_calibration()`: 436 stock taunt files, 94,822 pairs of different taunts, of
+which 37,865 score above 0. Of those, 95.17% score ≤ 70 and 99.74% score ≤ 75, so **TAUNT_FLOOR = 75**.
+
+| In-match taunt slots | Saturday Night (522) | ECW House Party (576) | Hulkamania 64 Beta 2 (695, 81 records) |
+| --- | ---: | ---: | ---: |
+| Exact native: before → after | 131 → **408** | 409 → 409 | 455 → 455 (2.0, unchanged) |
+| Closest native: before → after | 0 → **114** | 0 → **150** | 240 → 240 (2.0, unchanged) |
+| Own animation on a carrier: before → after | 391 → **0** | 167 → **17** | 0 → 0 |
+| On "Angle 01": before → after | **194 → 0** | 22 → 8 | 0 → 0 |
+| Closest-native confidence: ≥ 80 / 75–79 | 113 / 1 | 143 / 7 | 172 / 68 below 75 (2.0, accepted in game) |
+| Review rows (closest native below 75: source animation kept) | 0 | 15 | — |
+| Distinct taunts seen if own animations fail: before → after | 31 → 94 | 81 → 84 | 122 → 122 |
+| Share of the most frequent: before → after | 37.2% (Angle 01) → 12.5% (Taunt 001) | 14.9% (Austin) → 8.9% (Taunt 008) | 9.6% → 9.6% |
+
+ECW's 17 remaining own-animation taunts:
+- 15 are review rows; their source animation plays when own animations run.
+- 8 of those still have "Angle 01" as their carrier, because no closer encodable stock taunt passes the checks:
+  - "Arms Up" of Raven (227, 228, 229), Lance Storm (230, 235) and Axl Rotten (227, 228, 229);
+  - closest native taunt "Taunt 129" at 73, below the threshold.
+- The other 7 review rows: "House Party" of Rocco Rock and Johnny Grunge (closest "Taunt 010", 67), and "Raven slouch"
+  of Raven and Dudley Dudley (closest "Taunt 011", 74).
+- 2 have no compatible native taunt at all.
+
+These 15 are listed for the user's decision in UNRESOLVED_MOVE_REVIEW.md. "Angle 01" is not banned: it stays only where
+nothing closer qualifies.
+
+Entrance slots (224–226) are unchanged in Phase 2, as planned.

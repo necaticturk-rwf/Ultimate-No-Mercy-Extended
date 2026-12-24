@@ -70,3 +70,25 @@ From the per-slot audit (`UNIVERSAL_MOVESET_AUDIT.md`):
      waits for the log.
 
 No engine change is proposed.
+
+## Log analysis, prepared (Phase 2)
+
+`tools/romimport/audit/movelog_check.py <NoMercyRecompiled.log>` reads the game's own `[moves]` and `[wrestlers]` lines
+(formats from `arcade_wrestlers.cpp` and `movex.c` note 7). It prints one of these verdicts:
+- own animations off everywhere: library mismatch, or no library at all;
+- per-folder `movex.json` rejected;
+- own move names not found;
+- file-number pool exhausted;
+- own animations numbered in a match (they play);
+- no evidence.
+
+It has a self-test (`--selftest`, synthetic lines, passes).
+
+The static trace also found a fourth candidate, besides the three listed above:
+- Without WCW/nWo Revenge content (`content\movelib_revenge.bin`), the exe falls back to the shipped library numbers
+  (`firstrun\romimport\handlers\revenge\library_index.json`).
+- If that fallback also fails, the exe logs `no built-in library moves`, and its library count is 0. The mod's `lib_ok()`
+  then fails as well, and no own move of any wrestler plays.
+
+**Which one applies to the user is still Unknown. No fix is claimed.** The smallest correction for each case is proposed
+only once the log shows it.

@@ -1,4 +1,4 @@
-# Moveset mapping methodology (Phase 1 baseline and Phase 2 plan, 2026-12-24)
+# Moveset mapping methodology (Phase 1 baseline, Phase 2 implementation, 2026-12-24)
 
 ## What the converter does today (Source verified, `ri_wmmoves.cpp` `WmHackMoveConverter::convert`)
 
@@ -57,3 +57,35 @@ The Hulkamania 2.0 taunt scores (61–100) were accepted by the user in game. Th
   established in the data.
 - No similarity score makes a move "exact". Exact means byte-identical.
 - Monday Night Raw cannot be calibrated or audited without its ROM.
+
+## As implemented in Phase 2 (`WM_HACK_MOVESET_V3`, commit b779b19)
+
+The plan above was refined against the real data. **Where the two differ, this section is the record.**
+
+- **Tier A:**
+  - an identical candidate anywhere in the legal list is preferred;
+  - the earlier carrier is kept first whenever it is identical, or whenever one of its derived steps is identical.
+  - Result: 0 exact rows lost in 203 records × 2 profiles. 17 derived rows stay byte-identical but move to another stock
+    move (3 SN, 14 Hulkamania), because their parent was repaired to its own exact match.
+- **Tier B carriers:** ordered by these keys, in order:
+  1. submission bit equal to the source's;
+  2. not weak;
+  3. same name, then a shared technique word (`technique_words`: name words minus numbers and words like
+     "running"/"counter"/"drop"/"body");
+  4. more identical derived steps;
+  5. motion similarity: the mean `taunt_motion_similarity` of both roles, with a 10-point keep margin for the earlier
+     carrier.
+  - Weak means: no shared name or technique word, motion under 70, and no exactness gain.
+  - Why this order: a first version ranked by motion alone. It swapped same-named carriers for unrelated ones (Missile
+    Dropkick → Spinning Wheel Kick, Bearhug → Rolling Leg Lock), and moved holds to non-holds. The guards above remove
+    those cases.
+- **Tier C taunts:**
+  - `taunt_motion_similarity` ≥ **75**, calibrated: 99.74% of unrelated stock taunt pairs score ≤ 75;
+  - one native taunt per source taunt per wrestler.
+  - Hulkamania keeps its 2.0 choice: scores 58–100, accepted in game.
+- **Tier D:** the name and technique-word keys above. No hand-made per-wrestler table was needed for Phase 2. Movesets are
+  not redesigned.
+- **Tier E:** taunts below the floor keep the source animation and are marked `review`. Empty taunt slots get
+  `review_candidates` and are never filled.
+- **Carrier confidence** (per row): `same_name`, `same_technique_word`, `close_motion` (≥ 70) or `low`.
+- **Monday Night Raw:** the code path is shared, but V3 is not enabled for it until real-ROM verification.

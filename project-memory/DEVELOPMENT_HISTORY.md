@@ -18,6 +18,32 @@ of the other branches are all contained in the ECW branch history.
 
 ---
 
+## 2026-12-24 — Universal moveset & taunt overhaul, Phase 2 (mapping implementation)
+
+- **Date:** 2026-12-24
+- **Branch:** `feature/universal-moveset-taunt-overhaul`
+- **Commit:** b779b19 (code); reports and memory in the follow-up commit (see `git log`)
+- **What changed:**
+  - `WM_HACK_MOVESET_V3` (off by default): native exact/closest taunts for SN and ECW (threshold 75, calibrated);
+  - closest compatible carriers with Tier A protection, submission guard, name/technique tie-break, keep margin and
+    weak-change guard;
+  - native reversal children for all sources; review candidates for empty taunt slots; ECW label fix;
+  - `taunt_calibration()`;
+  - developer tools `conv_dump.cpp`, `moveset_regression.py`, `movelog_check.py`;
+  - reports `PHASE2_MAPPING_RESULTS.md` plus Phase 2 sections; data `phase2_changes.csv`, `phase2_summary.json`.
+- **Files:** `ri_wmmoves.cpp`, `ri_saturdaynight.h`, `tools/romimport/audit/*`, `reports/universal-moveset-audit/*`,
+  project-memory.
+- **Tests:** legacy byte-identical; 0 exact rows lost; Windows cross-compile (TEST_HISTORY).
+- **Open issues:**
+  - MNR ROM missing (V3 disabled for MNR);
+  - the own-animation runtime state is Unknown (log needed);
+  - 15 ECW taunt review rows;
+  - 187 low-confidence finisher carriers.
+- **Last working version:** importer 2.0.1 (288c65b), user-approved.
+- **Release link:** https://github.com/necaticturk-rwf/Ultimate-No-Mercy-Extended/releases/tag/hulkamania64-beta2-importer-288c65b0118f
+- **Next task:** Phase 3, repair integration: "Moveset ve Taunt Denetimi / Onarımı", V3 for fresh imports, three-way
+  merge against the legacy outputs.
+
 ## 2026-12-24 — Universal moveset & taunt audit, Phase 1 (read-only)
 
 - **Date:** 2026-12-24

@@ -34,7 +34,32 @@ Signature moves without the flag are covered by UNIVERSAL_MOVESET_AUDIT.md.
 4. **Hulkamania unresolved specials (4):** source moves with no compatible target; the slot keeps a stock default. They are
    listed in UNRESOLVED_MOVE_REVIEW.md.
 
-## Per wrestler
+## After Phase 2 (implemented, commit b779b19; Source verified, not gameplay-verified)
+
+| Special primary slots | Saturday Night (439) | ECW House Party (494) | Hulkamania (489, 81 records) |
+| --- | ---: | ---: | ---: |
+| Exact: before → after | 234 → **267** | 378 → 378 | 284 → **301** |
+| Closest native: before → after | 0 → 2 | 3 → 5 | 6 → 6 |
+| Own animation on a carrier: before → after | 205 → 170 | 112 → 110 | 197 → 180 |
+| Carriers changed (still own animation) | 46 | 35 | 47 |
+| Remaining carriers of low confidence | 70 | 32 | 85 |
+
+- No exact finisher mapping changed.
+- Every carrier change kept the record type, continuation shape, non-slot flags and the source's submission bit. The
+  record values themselves (damage, timing) come from the source as before (`moves.json` "records").
+- AI picks and balancing are untouched (the converter's CPU fields are the same: REGRESSION_TEST_REPORT.md).
+
+**High-risk finisher carriers** (low confidence; seen only if own animations do not play, and in Edit Mode). Examples:
+- Hulk Hogan "Hulk Leg Drop" (slot 236) on Face Stretch;
+- Bret Hart (Hulkamania) and Sting (Saturday Night) "Sharpshooter" on Ankle Lock;
+- Ric Flair "Big chop" on Diamond Dust;
+- Undertaker "walk on the rope" on Diamond Dust.
+
+No better compatible stock move exists for them. They need no architectural change if own animations play, which the
+game log decides (RUNTIME_CARRIER_INVESTIGATION.md). The complete list (187) is in
+UNRESOLVED_MOVE_REVIEW.md.
+
+## Per wrestler (Phase 1 baseline)
 
 Notation: `source = No Mercy` is exact. `source → carrier (own on carrier)` plays the source animation on that carrier.
 `(closest)`, `(engine)` and `(UNRESOLVED)` follow the audit classes. Source names come from each ROM's move name table.

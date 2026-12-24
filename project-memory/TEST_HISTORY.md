@@ -25,6 +25,17 @@ Each entry records: date, branch/commit, test kind, environment, result.
 - `--arena` without a ROM fails.
 - No wrestlers, arenas, `select_pages.json` or `import-reports` are created.
 
+## 2026-12-24 — Universal moveset Phase 2 (branch `feature/universal-moveset-taunt-overhaul`, b779b19)
+
+| Test | Environment | Result |
+| --- | --- | --- |
+| Legacy byte-identity, fix bits 15 / 31 / 47 | Linux, real ROMs | identical (204 / 204 / 82 record files) |
+| V3 Tier A protection, both profiles | Linux, real ROMs | 0 exact rows lost; 17 derived rows moved to another byte-identical move |
+| V3 validity (move IDs, packer round trip, polish items, CPU picks) | Linux, real ROMs | passed |
+| Windows cross-compile of the converter | llvm-mingw | Build verified |
+| movelog_check.py self-test | Linux | passed |
+| Windows CI / GUI / in-game | — | not run (Phase 4) |
+
 ## 2026-12-24 — Universal moveset audit Phase 1 (branch `feature/universal-moveset-taunt-overhaul`)
 
 | Test | Environment | Result |

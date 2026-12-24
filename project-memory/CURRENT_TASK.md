@@ -8,8 +8,8 @@ based on 46cb6af). Target release: "Ultimate No Mercy Importer 3.0 — Universal
 | 1. Read-only audit: ROM availability, No Mercy move index, per-slot audit of SN 58 / ECW 64 / Hulkamania 79, runtime carrier trace, reports | **Done** (Source verified; `reports/universal-moveset-audit/`) |
 | Monday Night Raw audit | **Blocked**: the MNR 1.1 ROM (SHA-256 `89bb8a56…89db`) is not in the private repository |
 | Why own animations show their carrier (e.g. "Angle 01") in the user's game | **Unknown**: needs `NoMercyRecompiled.log` `[moves]` lines from the user |
-| 2. Mapping implementation (Tier A protection, closest compatible carriers, native taunts for SN/ECW/MNR, Arm dragon screw child) | **Planned**; paused for the user's review |
-| 3. Repair integration ("Moveset ve Taunt Denetimi / Onarımı") | Planned |
+| 2. Mapping implementation (Tier A protection, closest compatible carriers, native taunts for SN/ECW, Arm dragon screw child) | **Implemented** (b779b19, `WM_HACK_MOVESET_V3`, off by default), Source verified on real ROMs; `reports/universal-moveset-audit/PHASE2_MAPPING_RESULTS.md`. User approved the approach 2026-12-24 with 12 safeguards. |
+| 3. Repair integration ("Moveset ve Taunt Denetimi / Onarımı"), V3 for fresh imports | Planned (next) |
 | 4. Windows validation and 3.0 delivery | Planned |
 
 Hulkamania importer 2.0.1: **User tested and approved** (2026-12-24 report). After applying the preview, the corrections

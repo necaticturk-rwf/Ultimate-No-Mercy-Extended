@@ -6,11 +6,11 @@ Status labels as in CLAUDE.md. Mark an issue resolved with date and commit inste
 
 | Issue | Status | Detail |
 | --- | --- | --- |
-| Saturday Night and ECW taunts on generic carriers ("Angle 01" in 194 SN / 22 ECW taunt slots) | Open (Source verified) | The 2.0 native-taunt path is gated to Hulkamania. `reports/universal-moveset-audit/TAUNT_MAPPING_AUDIT.md`. |
-| Own-animation carriers are the first legal stock move, not the closest (e.g. Sleeper hold on Blue Thunder Pin) | Open (Source verified) | Affects 3,013 SN / 2,285 ECW / 3,876 Hulkamania primary slots whenever own animations do not run, and always in Edit Mode. |
+| Saturday Night and ECW taunts on generic carriers ("Angle 01" in 194 SN / 22 ECW taunt slots) | Fixed in V3 (Implemented b779b19, off until Phase 3): SN 194 → 0, ECW 22 → 8 (review rows below the 75 threshold) | The 2.0 native-taunt path is gated to Hulkamania. `reports/universal-moveset-audit/TAUNT_MAPPING_AUDIT.md`. |
+| Own-animation carriers are the first legal stock move, not the closest (e.g. Sleeper hold on Blue Thunder Pin) | Improved in V3 (Implemented b779b19): 726 / 434 / 842 carriers closer; 171 SN + 242 Hulkamania missed exact matches found; 70 / 32 / 85 finisher carriers remain low confidence | Affects 3,013 SN / 2,285 ECW / 3,876 Hulkamania primary slots whenever own animations do not run, and always in Edit Mode. |
 | Own animations not playing in the user's game | Unknown | Static trace shows support; three logged failure modes. Needs `NoMercyRecompiled.log`. `RUNTIME_CARRIER_INVESTIGATION.md`. |
 | Monday Night Raw audit | Blocked | MNR 1.1 ROM not in the private repository. |
-| Hulkamania "Arm dragon screw" child (342) unresolved in 28 derived slots; 68 Hulkamania taunt/entrance slots empty | Open | `UNRESOLVED_MOVE_REVIEW.md`. |
+| Hulkamania "Arm dragon screw" child (342) unresolved in 28 derived slots; 68 Hulkamania taunt/entrance slots empty | V3: 25 of 28 resolved; the empty taunt slots have no source animation in the ROM table, kept empty (no evidence) | `UNRESOLVED_MOVE_REVIEW.md`. |
 
 ## Hulkamania 64 Beta 2 (2026-12-13)
 
