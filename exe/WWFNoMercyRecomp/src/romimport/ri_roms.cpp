@@ -23,9 +23,13 @@ static const GameInfo GAMES[] = {
       "89bb8a56a66a2d8baff6436d5ad0783f142007a01f67faa1388e0f8bb66d89db", "Monday Night RAW" },
     { ECW_HOUSE_PARTY_GAME, "e82673e3b792d3868621ac756f171b4e416735b2", 0x0113C6C2, 0x2848, 0x144AA0, 0x023D3F34,
       "817bbb62eefe6030434d3869065e9e110cd7a7f2d13566bddf66c9dd4019b901", "ECW House Party SK" },
+    // Hulkamania 64 - Beta 2 Release (WrestleMania 2000 USA based, 64 MiB): only its versioned adapter reads its tables.
+    { HULKAMANIA_BETA2_GAME, "2cf6cebe8cd9acbccda811e02cfbe4944ae9ead2", 0, 0, 0, 0x4000000,
+      "5b6eeb41579640f02ed43c0d6445a5a6049ee96b6631737a76e659d9f16bf720", "HULKAMANIA 64" },
 };
 const char* const ALL_GAMES[] = { "nomercy", "nomercy10", "nmplus_v3", "revenge", "wm2000", "baddblood", "revenge_redux",
-                                 SATURDAY_NIGHT_GAME, MONDAY_NIGHT_RAW_GAME, ECW_HOUSE_PARTY_GAME, nullptr };
+                                 SATURDAY_NIGHT_GAME, MONDAY_NIGHT_RAW_GAME, ECW_HOUSE_PARTY_GAME,
+                                 HULKAMANIA_BETA2_GAME, nullptr };
 static constexpr size_t ROM_LIMIT = 64u << 20, ZIP_LIMIT = 512u << 20, PATCH_LIMIT = 256u << 20;
 
 // No Mercy Plus V3's patch (over v1.0): found by its name, as roms.py does, or by its own fingerprint

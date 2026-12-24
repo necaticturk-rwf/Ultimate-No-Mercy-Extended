@@ -187,6 +187,34 @@ int near_pose_keys(const Bytes& source, const Bytes& target) {
     return int(100 * equal / (samples * key_size));
 }
 
+// How alike two taunt streams move (2026-12-22, Hulkamania taunt overhaul): 0 .. 100 from nine evenly spaced keys, each
+// key's 49 halfwords compared as angles (the circular distance), with the end pose's kind required to agree (a taunt has
+// to finish where the game expects him) and the frame counts within a factor of two. Unlike near_pose_keys (near twins
+// only) it ranks different motions, so the closest No Mercy taunt can be picked when no identical one exists.
+int taunt_motion_similarity(const Bytes& source, const Bytes& target) {
+    constexpr size_t key_size = 0x62, header_size = 4, samples = 9, halfwords = key_size / 2;
+    if (source.size() <= header_size || target.size() <= header_size ||
+        (source.size() - header_size) % key_size || (target.size() - header_size) % key_size)
+        return 0;
+    if ((be16(source, 0) >> 10) != (be16(target, 0) >> 10)) return 0;
+    const unsigned source_frames = be16(source, 2), target_frames = be16(target, 2);
+    if (!source_frames || !target_frames || 2 * std::min(source_frames, target_frames) < std::max(source_frames, target_frames))
+        return 0;
+    const size_t a = (source.size() - header_size) / key_size;
+    const size_t b = (target.size() - header_size) / key_size;
+    double distance = 0;
+    for (size_t i = 0; i < samples; ++i) {
+        const size_t x = header_size + (i * (a - 1) / (samples - 1)) * key_size;
+        const size_t y = header_size + (i * (b - 1) / (samples - 1)) * key_size;
+        for (size_t j = 0; j < halfwords; ++j) {
+            const unsigned d = uint16_t(be16(source, x + 2 * j) - be16(target, y + 2 * j));
+            distance += std::min(d, 0x10000u - d) / 32768.0;
+        }
+    }
+    const double frames = double(std::min(source_frames, target_frames)) / std::max(source_frames, target_frames);
+    return int(100.0 * (1.0 - distance / (samples * halfwords)) * (0.75 + 0.25 * frames) + 0.5);
+}
+
 std::string technique_label(std::string name) {
     for (size_t at = name.find('@'); at != std::string::npos; at = name.find('@', at))
         name.erase(at, 2);
@@ -1555,6 +1583,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     const auto& source = state_->source;
     const bool saturday = std::string_view(source.game()) == SATURDAY_NIGHT_GAME;
     const bool ecw = std::string_view(source.game()) == ECW_HOUSE_PARTY_GAME;
+    const bool hulkamania = std::string_view(source.game()) == HULKAMANIA_BETA2_GAME;
 
     Emu original(state_->source_ram, true);
     auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(wrestler.moves), I.wfile(wrestler.abilities), 2'000'000);
@@ -1644,6 +1673,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     };
     std::map<std::string, std::string> animation_names;
     bool polishing = false;
+    std::map<int, int> taunt_targets;     // (Hulkamania: No Mercy taunt -> the source taunt it plays, per wrestler)
     const auto animation_data = [&](const std::vector<int>& files) {
         ojson names = ojson::array(), metadata = ojson::array();
         for (const int file : files) {
@@ -1895,6 +1925,60 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 break;
             }
             if (match_bases[dst]) continue;
+        }
+        // Hulkamania 64's in-match and winning taunts (2026-12-22, wrestler accuracy overhaul): No Mercy's own animations,
+        // never a source animation laid on a stock carrier. The source-animation path put 272 of the roster's taunt rows
+        // on one carrier (14160, Kurt Angle's taunt), the taunt the user saw over and over in game. Order: the identical
+        // No Mercy taunt; else the closest one by motion (taunt_motion_similarity), a different one for each source
+        // taunt of his; only when no compatible No Mercy taunt exists, the old path below.
+        if (hulkamania && !(fixes & WM_HACK_LEGACY_TAUNTS) && from == dst && dst >= 227 && dst <= 235) {
+            for (const int on : I.CAN_kind.at(dst)) {
+                if (!native_exact(from, source_slot.m, on)) continue;
+                const Slot choice{on, source_slot.f2, source_slot.f3, source_slot.f4};
+                if (!encodable(on, categories) && !stock_packs(dst, choice)) continue;
+                if (!append_move(from, dst, source_slot, on, "primary", false, 0, NativeFit::exact)) continue;
+                edit = choice;
+                slot_rows.back()["selection"] = "EXACT_NATIVE_MATCH";
+                break;
+            }
+            if (!match_bases[dst] && I.WM1[source_slot.m] > 0 && I.ok(I.WM1[source_slot.m] + 0x19DB)) {
+                const Bytes source_motion = I.wfile(I.WM1[source_slot.m] + 0x19DB);
+                std::vector<std::pair<int, int>> near;
+                for (const int on : I.CAN_kind.at(dst)) {
+                    if (!present(on) || on % 10 != source_slot.m % 10 || !compatible(source_slot.m, on) || I.NM1[on] <= 0 ||
+                        ((I.wm_flags(source_slot.m) ^ I.nm_flags(on)) & ~MOVE_SLOT_FLAGS)) continue;
+                    const Slot choice{on, source_slot.f2, source_slot.f3, source_slot.f4};
+                    if (!encodable(on, categories) && !stock_packs(dst, choice)) continue;
+                    const Bytes* motion = target->get(I.NM1[on] + 0x3322);
+                    const int score = motion ? taunt_motion_similarity(source_motion, *motion) : 0;
+                    if (score > 0) near.emplace_back(score, on);
+                }
+                std::stable_sort(near.begin(), near.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+                // (one No Mercy taunt per source taunt: a second source taunt of his never lands on a taunt already used)
+                const auto taken = [&](int on) {
+                    const auto it = taunt_targets.find(on);
+                    return it != taunt_targets.end() && it->second != source_slot.m;
+                };
+                std::stable_partition(near.begin(), near.end(), [&](const auto& x) { return !taken(x.second); });
+                for (const auto& [score, on] : near) {
+                    if (!append_move(from, dst, source_slot, on, "primary", false, 0, NativeFit::close)) continue;
+                    edit = {on, source_slot.f2, source_slot.f3, source_slot.f4};
+                    auto& row = slot_rows.back();
+                    row["selection"] = "CLOSEST_NATIVE_MATCH";
+                    row["motion_similarity_percent"] = score;
+                    row["alternatives"] = ojson::array();
+                    for (const auto& [other_score, other] : near)
+                        if (other != on && row["alternatives"].size() < 3)
+                            row["alternatives"].push_back({{"target_move", other}, {"score", other_score},
+                                {"target_name", latin1_to_utf8(I.get_name(I.NM_NAMES, other - other % 10))}});
+                    if (taken(on)) row["reason"] = "every compatible No Mercy taunt is already used by another of his taunts";
+                    break;
+                }
+            }
+            if (match_bases[dst]) {
+                taunt_targets.try_emplace(match_bases[dst], source_slot.m);
+                continue;
+            }
         }
         for (const int on : exact_pack)
             if (append_move(from, dst, source_slot, on, "primary")) { edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 }; break; }

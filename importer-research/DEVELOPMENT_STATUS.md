@@ -1,5 +1,13 @@
 # Development status — Ultimate No Mercy Extended
 
+## Hulkamania 64 Beta 2 selective catalog (2026-12-13)
+
+The current status of all importer work is kept in [`project-memory/`](../project-memory/DEVELOPMENT_STATUS.md).
+The Hulkamania 64 - Beta 2 Release findings are in [hulkamania-beta2/ROM_ANALYSIS.md](hulkamania-beta2/ROM_ANALYSIS.md).
+
+- Catalog of 82 named wrestlers and 16 arenas: Source verified.
+- Installation: Blocked on Expansion Pak hook code.
+
 ## Saturday Night roster importer
 
 The roster branch starts at `edb0ffa`. The shared adapter validated 76 source records and processed all 58 named

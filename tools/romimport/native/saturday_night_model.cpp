@@ -1,5 +1,6 @@
 #include "roster_import.h"
 #include "ecw_house_party_rom.h"
+#include "hulkamania_rom.h"
 #include "monday_night_raw_rom.h"
 #include "ri_images.h"
 #include "ri_mips.h"
@@ -20,6 +21,11 @@ constexpr uint32_t RECORDS = 0x80294A10;
 constexpr uint32_t HAND_KINDS = 0x80041CC4, MODEL_SCALE = 0x8005B138;
 constexpr uint32_t SELECT_SIZE = 0x27210, MATCH_SIZE = 0x72372;
 constexpr uint32_t HEAP_START = 0x80600000, MODEL_POOL = 0x80700000;
+constexpr uint32_t HULKAMANIA_HEAP = 0x80615000;
+// Hulkamania moved the costume workspace from 0x80090320 to 0x80450000 (lui 0x8045 at RAM 0x8000A5F4, 0x8000A6C0,
+// 0x8000ADB4 and 0x8000AFC8) and walks a 0xD9-entry runtime roster table at 0x80400000.
+constexpr uint32_t HULKAMANIA_COSTUMES = 0x80450000, HULKAMANIA_ROSTER = 0x80400000;
+bool is_hulkamania(const WmHackRom& rom) { return std::string_view(rom.game()) == HULKAMANIA_BETA2_GAME; }
 constexpr int BODY_PARTS = 20;
 
 bool is_saturday_night(const WmHackRom& source) { return std::string_view(source.game()) == SATURDAY_NIGHT_GAME; }
@@ -28,6 +34,12 @@ struct WmHackEmu : Emu {
     uint32_t heap = HEAP_START;
     WmHackEmu(const Bytes& ram, const WmHackRom& rom) : Emu(ram, true) {
         if (is_saturday_night(rom)) map_cartridge_words(0xB1F00000, rom.bytes().subspan(0x01F00000, 0x5454));
+        if (is_hulkamania(rom)) {
+            // Hulkamania's Expansion Pak code reads the cartridge directly (lw from 0xB0000000 + offset) and keeps code
+            // at 0x80614000..0x80614F00, so the scratch heap starts after it.
+            map_cartridge_words(0xB0000000, rom.bytes());
+            heap = HULKAMANIA_HEAP;
+        }
         hooks[0x80000898] = [this](Emu& e) {
             if (e.r[4] > MODEL_POOL - heap || ((e.r[4] + 15) & ~15u) > MODEL_POOL - heap)
                 fail("The source model loader ran out of scratch RAM");
@@ -65,8 +77,10 @@ void copy_rom(Bytes& image, uint32_t address, const WmHackRom& source, uint32_t 
 struct SelectImage { Bytes ram; uint32_t heap; };
 
 SelectImage prepare_select(const WmHackRom& source) {
-    Bytes image(Emu::SIZE);
-    copy_rom(image, 0x80000400, source, 0x1000, 0x4B0C0);
+    // Hulkamania starts from its reconstructed RAM image: main segment, Expansion Pak copies and runtime roster table.
+    const bool hulkamania = is_hulkamania(source);
+    Bytes image = hulkamania ? source.ram_image() : Bytes(Emu::SIZE);
+    if (!hulkamania) copy_rom(image, 0x80000400, source, 0x1000, 0x4B0C0);
     // Cart copies made by the boot stub and the roster initialization trampoline in this revision.
     const bool saturday = is_saturday_night(source);
     if (saturday) {
@@ -86,8 +100,9 @@ Captures capture(const WmHackRom& source, const SelectImage& base, const WmRecor
     WmHackEmu select(base.ram, source);
     select.heap = base.heap;
     const bool saturday = is_saturday_night(source);
-    const uint32_t roster = saturday ? 0x80400000 : 0x800411B0;
-    const uint32_t costumes = saturday ? 0x80410000 : 0x80090320;
+    const bool hulkamania = is_hulkamania(source);
+    const uint32_t roster = saturday ? 0x80400000 : hulkamania ? HULKAMANIA_ROSTER : 0x800411B0;
+    const uint32_t costumes = saturday ? 0x80410000 : hulkamania ? HULKAMANIA_COSTUMES : 0x80090320;
     const uint32_t record = select.r32(roster + 4 * wrestler.k);
     if (select.r16(record + 4) != wrestler.id || select.r16(record + 12) != wrestler.moves ||
         select.r16(record + 14) != wrestler.abilities)
@@ -222,20 +237,24 @@ class WmHackSource final : public importer::SourceAdapter {
 public:
     WmHackSource(Roms& roms, const fs::path& data, std::shared_ptr<const Bytes> image, std::unique_ptr<WmHackRom> source)
         : roms_(roms), data_(data), image_(std::move(image)), source_(std::move(source)),
-          saturday_(is_saturday_night(*source_)), ecw_(std::string_view(source_->game()) == ECW_HOUSE_PARTY_GAME) {}
+          saturday_(is_saturday_night(*source_)), ecw_(std::string_view(source_->game()) == ECW_HOUSE_PARTY_GAME),
+          hulkamania_(is_hulkamania(*source_)) {}
 
     const char* title() const override { return source_->title(); }
+    void set_extra_fixes(unsigned fixes) { extra_fixes_ = fixes; }
     const char* page_name() const override {
+        if (hulkamania_) return "HULKAMANIA 64";
         if (ecw_) return "ECW HOUSE PARTY";
         return saturday_ ? "SATURDAY NIGHT" : "MONDAY NIGHT RAW";
     }
     const char* collection_name() const override {
+        if (hulkamania_) return "Hulkamania 64";
         if (ecw_) return "ECW House Party";
         return saturday_ ? page_name() : "Monday Night Raw";
     }
 
     std::string directory(const importer::Wrestler& wrestler) const override {
-        if (saturday_ || ecw_) return wrestler.id;
+        if (saturday_ || ecw_ || hulkamania_) return wrestler.id;
         std::string slug;
         bool separate = false;
         for (char c : wrestler.name) {
@@ -296,7 +315,7 @@ public:
         report["status"] = "model_component";
         if (full) {
             if (!moves_) moves_ = std::make_unique<WmHackMoveConverter>(roms_, data_, *source_);
-            const auto moves = moves_->convert(wrestler, importer::move_fixes(profile));
+            const auto moves = moves_->convert(wrestler, importer::move_fixes(profile) | extra_fixes_);
             write_moves(stage, moves);
 
             ojson looks = ojson::array();
@@ -324,7 +343,10 @@ public:
             report["name"] = saturday_night_text(name);
             report["moveset"] = moves.report;
             report["move_dependencies_validated"] = true;
-            if (ecw_) {
+            if (hulkamania_) {
+                report["hulkamania_profile"] = {{"selected", importer::profile_name(profile)},
+                    {"effective", importer::profile_name(importer::PolishProfile::original)}};
+            } else if (ecw_) {
                 report["ecw_profile"] = {{"selected", importer::profile_name(profile)},
                     {"effective", importer::profile_name(importer::PolishProfile::original)},
                     {"additional_verified_rules", 0}};
@@ -335,7 +357,7 @@ public:
             if (!saturday_) {
                 report["source_code"] = strf("0x%04X", wrestler.id);
                 report["source_roster_index"] = wrestler.k;
-                report["source_repurposed_edit_slot"] = wrestler.k >= 51 && wrestler.k <= (ecw_ ? 56 : 58);
+                if (!hulkamania_) report["source_repurposed_edit_slot"] = wrestler.k >= 51 && wrestler.k <= (ecw_ ? 56 : 58);
                 report["nickname"] = "no_independent_source_field";
             }
         }
@@ -401,11 +423,12 @@ private:
     fs::path data_;
     std::shared_ptr<const Bytes> image_;
     std::unique_ptr<WmHackRom> source_;
-    bool saturday_, ecw_;
+    bool saturday_, ecw_, hulkamania_;
     std::unique_ptr<SelectImage> select_;
     std::unique_ptr<WmHackMoveConverter> moves_;
     Bytes music_ram_;
     std::map<int, FolderTheme> themes_;
+    unsigned extra_fixes_ = 0;
 };
 } // namespace
 
@@ -473,4 +496,14 @@ int saturday_night_install_command(const ri::fs::path& game) {
     if (result.at("status") == "existing") printf("Brian Pillman is already present. His existing folder was kept.\n");
     else printf("Brian Pillman pilot folder written. See conversion.json for coverage and limitations.\n");
     return 0;
+}
+
+// The Hulkamania 64 Beta 2 catalog adapter (hulkamania_source.cpp) writes its selected wrestlers through this.
+std::unique_ptr<importer::SourceAdapter> importer::hulkamania_beta2_writer(Roms& roms, const fs::path& importer_data,
+                                                                        std::shared_ptr<const Bytes> image, bool legacy) {
+    auto source = std::make_unique<HulkamaniaBeta2Rom>(*image);
+    source->set_legacy_image(legacy);
+    auto writer = std::make_unique<WmHackSource>(roms, importer_data, std::move(image), std::move(source));
+    if (legacy) writer->set_extra_fixes(WM_HACK_LEGACY_TAUNTS);
+    return writer;
 }
