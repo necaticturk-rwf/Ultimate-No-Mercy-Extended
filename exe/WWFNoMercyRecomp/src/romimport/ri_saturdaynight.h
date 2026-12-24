@@ -65,6 +65,13 @@ enum SaturdayNightFix : unsigned {
     // Never used for an import: the repair regenerates that earlier output with it, to tell importer-written values
     // from the player's own edits.
     WM_HACK_LEGACY_TAUNTS = 32,
+    // (2026-12-24, universal moveset & taunt overhaul, importer 3.0) Saturday Night, ECW House Party and Hulkamania 64:
+    // the Hulkamania native-taunt order for every source, the closest compatible stock carrier for a source animation
+    // (identical candidates first), the verified native reversal children for every source, and review candidates for
+    // empty taunt slots (reported, never applied). Without the bit the output is byte-identical to the earlier builds,
+    // which the repair needs to tell importer-written values from the player's edits. Monday Night Raw is left out
+    // until its ROM is verified.
+    WM_HACK_MOVESET_V3 = 64,
 };
 
 // Reuse the ROM animation indices, move records and packing state for a whole conversion session.
@@ -81,6 +88,9 @@ public:
     // both packing layouts) and this source's move names. Nothing in it is guessed: raw record bytes plus the fields the
     // engine code names (mod/src/movex.c).
     ojson move_index();
+    // (2026-12-24, importer 3.0) Read-only calibration data for TAUNT_FLOOR: the taunt_motion_similarity of every pair of
+    // different stock taunts (actor files, slots 227..235), as a histogram over 0..100.
+    ojson taunt_calibration();
 private:
     struct State;
     std::unique_ptr<State> state_;

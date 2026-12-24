@@ -15,6 +15,7 @@
 #include "ri_movelib.h"
 #include "ri_saturdaynight.h"
 #include <algorithm>
+#include <cctype>
 #include <climits>
 #include <map>
 #include <set>
@@ -163,6 +164,13 @@ const int SOUND_AT[] = { 20, 22, 24, 26, 28, 30 };
 constexpr uint32_t WM_ANIM0 = 0x1609, WM_ANIM_END = 0x2848, WM_ANIM_RECS = 0x435, WM_MOVE_RECS = 0x3AD, WM_REC_BYTES = 32;
 constexpr uint32_t NM_ANIM0 = 0x2DD9, NM_ANIM_N = 0x169B, NM_ANIM_RECS = 0x2BF, NM_MOVE_RECS = 0x1EF;
 constexpr uint32_t MOVE_SLOT_FLAGS = 0xE000;
+// (V3) The lowest taunt_motion_similarity at which Saturday Night's and ECW's closest No Mercy taunt replaces the source
+// taunt. Calibration (taunt_calibration, 2026-12-24): of the 37,865 pairs of different stock taunts that score above 0,
+// 99.74 % score 75 or less, so a match at 75 is closer than nearly every unrelated pair
+// (reports/universal-moveset-audit/MOVESET_MAPPING_METHODOLOGY.md).
+constexpr int TAUNT_FLOOR = 75;
+// (V3) How much closer by motion another stock move must be before it replaces the earlier carrier of a source animation.
+constexpr int CARRIER_KEEP_MARGIN = 10;
 
 // AKI animation streams contain a four-byte header followed by 49 halfwords
 // per key. This comparison is deliberately useful for near twins only.
@@ -213,6 +221,29 @@ int taunt_motion_similarity(const Bytes& source, const Bytes& target) {
     }
     const double frames = double(std::min(source_frames, target_frames)) / std::max(source_frames, target_frames);
     return int(100.0 * (1.0 - distance / (samples * halfwords)) * (0.75 + 0.25 * frames) + 0.5);
+}
+
+// (V3) The words of a move name that say which technique it is ("piledriver", "suplex", "sleeper"), without numbers,
+// '@' marks and words that only say how or where it starts ("running", "counter", "drop", "attack").
+std::set<std::string> technique_words(const std::string& name) {
+    static const std::set<std::string> generic = { "running", "jumping", "diving", "flying", "counter", "double", "reverse",
+        "big", "super", "quick", "front", "back", "side", "from", "to", "on", "the", "of", "with", "and", "attack", "hold",
+        "move", "special", "top", "rope", "ropes", "corner", "ground", "drop", "r", "s", "a", "in", "over", "turnbuckle",
+        "apron", "outside", "taunt", "generic", "none", "high", "low", "short", "long", "fake", "slow", "fast", "body" };
+    std::set<std::string> words;
+    std::string word;
+    const auto flush = [&]() {
+        if (word.size() > 1 && !generic.count(word)) words.insert(word);
+        word.clear();
+    };
+    for (size_t i = 0; i < name.size(); ++i) {
+        const unsigned char c = name[i];
+        if (c == '@') { flush(); ++i; continue; }
+        if (std::isalpha(c)) word += char(std::tolower(c));
+        else flush();
+    }
+    flush();
+    return words;
 }
 
 std::string technique_label(std::string name) {
@@ -1584,6 +1615,9 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
     const bool saturday = std::string_view(source.game()) == SATURDAY_NIGHT_GAME;
     const bool ecw = std::string_view(source.game()) == ECW_HOUSE_PARTY_GAME;
     const bool hulkamania = std::string_view(source.game()) == HULKAMANIA_BETA2_GAME;
+    // (2026-12-24, importer 3.0) The universal moveset & taunt rules; Monday Night Raw only after real-ROM verification.
+    const bool v3 = (fixes & WM_HACK_MOVESET_V3) && (saturday || ecw || hulkamania);
+    const bool native_taunts = hulkamania ? !(fixes & WM_HACK_LEGACY_TAUNTS) : v3;
 
     Emu original(state_->source_ram, true);
     auto [source_slots, source_abilities] = wm_unpack_moves(original, I.wfile(wrestler.moves), I.wfile(wrestler.abilities), 2'000'000);
@@ -1697,6 +1731,116 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         }
         return true;
     };
+    // (V3) How alike a source move and a stock move move: the mean of taunt_motion_similarity over both roles, 0 .. 100.
+    const auto motion_similarity = [&](int move, int on) {
+        if (move <= 0 || on <= 0 || move >= int(I.WM1.size()) || on >= int(I.NM1.size()) || I.WM1[move] <= 0 ||
+            I.NM1[on] <= 0) return 0;
+        const int first = I.WM1[move] + 0x19DB, target_first = I.NM1[on] + 0x3322;
+        int total = 0;
+        for (int role = 0; role < 2; ++role) {
+            const Bytes* other = target->get(target_first + role);
+            if (!I.ok(first + role) || !other) return 0;
+            total += taunt_motion_similarity(I.wfile(first + role), *other);
+        }
+        return (total + 1) / 2;
+    };
+    // (V3) The same test append_move makes for identical_motion: both files, and the continuation block when there is one.
+    const auto identical_pair = [&](int move, int on) {
+        if (move <= 0 || move + 1 >= int(I.WM1.size()) || on <= 0 || on + 1 >= int(I.NM1.size()) || I.WM1[move] <= 0 ||
+            I.NM1[on] <= 0) return false;
+        const int first = I.WM1[move] + 0x19DB;
+        if (!I.ok(first) || !I.ok(first + 1) || !same_files({first, first + 1}, I.NM1[on] + 0x3322)) return false;
+        if (!I.wm_shape(move).first || I.WM1[move + 1] <= 0) return true;
+        if (I.NM1[on + 1] <= 0) return false;
+        std::vector<int> then;
+        for (int j = 0; j < 8; ++j) {
+            const int file = I.WM1[move + 1] + 0x19DB + j;
+            if (!I.ok(file)) return false;
+            then.push_back(file);
+        }
+        return same_files(then, I.NM1[on + 1] + 0x3322);
+    };
+    // (V3) Whether append_move (a source move, no native variant) takes a stock move: the earlier builds' carrier is the
+    // first one of their order it takes.
+    const auto accepts = [&](int move, int on) {
+        if (on <= 0 || on == 0xFFFF || !compatible(move, on)) return false;
+        if (I.WM1[move] <= 0) return (I.wm_flags(move) & ~MOVE_SLOT_FLAGS) == (I.nm_flags(on) & ~MOVE_SLOT_FLAGS);
+        const int first = I.WM1[move] + 0x19DB;
+        const bool continues = I.wm_shape(move).first;
+        if (continues && (I.WM1[move + 1] > 0) != (I.NM1[on + 1] > 0)) return false;
+        std::vector<int> then;
+        if (continues && I.WM1[move + 1] > 0)
+            for (int j = 0; j < 8; j++) then.push_back(I.WM1[move + 1] + 0x19DB + j);
+        if (!I.ok(first) || !I.ok(first + 1) || std::any_of(then.begin(), then.end(), [&](int f) { return !I.ok(f); }))
+            return false;
+        const bool same = same_files({first, first + 1}, I.NM1[on] + 0x3322) &&
+            (then.empty() || same_files(then, I.NM1[on + 1] + 0x3322));
+        return same || !continues || !then.empty() ||
+            (I.wm_flags(move) & ~MOVE_SLOT_FLAGS) == (I.nm_flags(on) & ~MOVE_SLOT_FLAGS);
+    };
+    // (V3) How many of the slot's derived steps (continuations, catches) play identical files on a given stock base.
+    const auto derived_identical = [&](int from, int dst, int base_on) {
+        const auto t = state_->target_steps.find(dst);
+        const auto s = state_->source_steps.find(from);
+        if (t == state_->target_steps.end() || s == state_->source_steps.end()) return 0;
+        int n = 0;
+        for (const auto& [entry, count, step] : t->second) {
+            if (I.CAN.count(entry) || count > int(s->second.size())) continue;
+            const auto& [source_entry, source_count, source_step] = s->second[count - 1];
+            const int move = source_slots[from].m + source_count * source_step;
+            if (move <= 0 || move >= int(I.WM1.size()) || I.WM1[move] <= 0) continue;
+            n += identical_pair(move, base_on + count * step);
+        }
+        return n;
+    };
+    // (V3) The order in which stock moves are tried for a source move. The earlier builds took the first legal stock move
+    // of the ranking, so a source animation often sat on an unrelated carrier (a sleeper hold on a powerbomb, Saturday
+    // Night's taunts on Kurt Angle's) -- the move seen whenever the source animation does not play, and always in Edit
+    // Mode -- and an identical stock move later in the ranking was missed. Order now (exact matches protected):
+    //   -1  the earlier carrier, when it is identical (an exact match never changes);
+    //    0  an identical stock move whose derived steps stay at least as identical (an exact match the ranking missed);
+    //    1  the earlier carrier, when some derived step of it is identical (those exact steps never change);
+    //    2  the rest whose submission bit is the source move's: a weak stock move (no shared name or technique word,
+    //       motion under 70, no more identical derived steps) after the earlier carrier; then the same name, then a
+    //       shared technique word (technique_words: "piledriver", "sleeper"); then more identical derived steps; then
+    //       the closest motion, the earlier carrier keeping its place unless another is CARRIER_KEEP_MARGIN points
+    //       closer; the earlier ranking last;
+    //    3  the same for stock moves whose submission bit differs (taken only when nothing else passes).
+    // Only the order changes: every candidate still has to pass append_move's record type, continuation, file and flag checks.
+    int legacy_carrier = 0;
+    const auto closest_first = [&](int from, int dst, int move, const std::vector<int>& order) {
+        const std::string name = technique_label(I.get_name(I.WM_NAMES, move - move % 10));
+        const auto words = technique_words(I.get_name(I.WM_NAMES, move - move % 10));
+        const auto it = std::find_if(order.begin(), order.end(), [&](int on) { return accepts(move, on); });
+        const int earlier = legacy_carrier = it == order.end() ? 0 : *it;
+        const bool earlier_same = earlier && identical_pair(move, earlier);
+        const int earlier_derived = earlier ? derived_identical(from, dst, earlier) : 0;
+        std::vector<std::tuple<int, int, int, int, int, int>> keyed;
+        for (size_t i = 0; i < order.size(); ++i) {
+            const int on = order[i];
+            const bool same = identical_pair(move, on);
+            const int derived = derived_identical(from, dst, on);
+            const std::string target_name = I.get_name(I.NM_NAMES, on - on % 10);
+            const auto other = technique_words(target_name);
+            const int named = !name.empty() && name != "none" && name == technique_label(target_name) ? 2 :
+                std::any_of(words.begin(), words.end(), [&](const std::string& w) { return other.count(w) != 0; }) ? 1 : 0;
+            // (motion alone decides only with 10 points to spare over the earlier carrier: a short strike's angles say little)
+            const int motion = same ? 100 : motion_similarity(move, on);
+            const int score = motion + (on == earlier ? CARRIER_KEEP_MARGIN : 0);
+            // (a low-confidence stock move -- no shared name or technique word, motion under 70, no more identical
+            // derived steps -- never replaces the earlier carrier: one weak match is not traded for another)
+            const bool weak = on != earlier && earlier && !same && !named && motion < 70 && derived <= earlier_derived;
+            // (a carrier whose submission bit differs from the source move's comes last: a hold stays on a hold)
+            const bool hold_kept = ((I.wm_flags(move) ^ I.nm_flags(on)) & 0x0400) == 0;
+            const int group = on == earlier && earlier_same ? -1 : same && derived >= earlier_derived ? 0 :
+                on == earlier && earlier_derived > 0 ? 1 : hold_kept ? 2 : 3;
+            keyed.emplace_back(group, int(weak), -named, -derived, -score, int(i));
+        }
+        std::sort(keyed.begin(), keyed.end());
+        std::vector<int> sorted;
+        for (const auto& [group, weak, named, derived, score, i] : keyed) sorted.push_back(order[i]);
+        return sorted;
+    };
     enum class NativeFit { source, exact, close, stock_chain };
     const auto append_move = [&](int from, int dst, const Slot& slot, int on, const char* category,
                                  bool native_variant = false, uint32_t native_variant_flags = 0,
@@ -1762,7 +1906,8 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         if (ecw) {
             auto& row = slot_rows.back();
             row["selection"] = conversion == std::string_view("closest_native_motion") ? "CLOSEST_NATIVE_MATCH" :
-                conversion == std::string_view("source_animation") ? "CHARACTER_AUTHENTIC_FALLBACK" : "EXACT_NATIVE_MATCH";
+                conversion == std::string_view("source_animation") ?
+                    (v3 ? "SOURCE_ANIMATION_ON_CARRIER" : "CHARACTER_AUTHENTIC_FALLBACK") : "EXACT_NATIVE_MATCH";
             row["source_record_type"] = I.wm_rec(move)[3];
             row["target_record_type"] = I.nm_rec(on)[3];
             row["source_record_flags"] = I.wm_flags(move);
@@ -1931,7 +2076,11 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         // on one carrier (14160, Kurt Angle's taunt), the taunt the user saw over and over in game. Order: the identical
         // No Mercy taunt; else the closest one by motion (taunt_motion_similarity), a different one for each source
         // taunt of his; only when no compatible No Mercy taunt exists, the old path below.
-        if (hulkamania && !(fixes & WM_HACK_LEGACY_TAUNTS) && from == dst && dst >= 227 && dst <= 235) {
+        // (V3, 2026-12-24) The same order for Saturday Night and ECW House Party. There a closest taunt below
+        // TAUNT_FLOOR is not taken: the source animation stays, on the closest carrier, and the row asks for review.
+        // Hulkamania keeps the 2.0 choice the user accepted in game.
+        int below_floor = 0, below_floor_move = 0;
+        if (native_taunts && from == dst && dst >= 227 && dst <= 235) {
             for (const int on : I.CAN_kind.at(dst)) {
                 if (!native_exact(from, source_slot.m, on)) continue;
                 const Slot choice{on, source_slot.f2, source_slot.f3, source_slot.f4};
@@ -1961,6 +2110,10 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 };
                 std::stable_partition(near.begin(), near.end(), [&](const auto& x) { return !taken(x.second); });
                 for (const auto& [score, on] : near) {
+                    if (!hulkamania && score < TAUNT_FLOOR) {
+                        if (score > below_floor) below_floor = score, below_floor_move = on;
+                        continue;
+                    }
                     if (!append_move(from, dst, source_slot, on, "primary", false, 0, NativeFit::close)) continue;
                     edit = {on, source_slot.f2, source_slot.f3, source_slot.f4};
                     auto& row = slot_rows.back();
@@ -1980,14 +2133,43 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
                 continue;
             }
         }
-        for (const int on : exact_pack)
+        const bool closest_carrier = v3 && !(dst >= 224 && dst <= 226);   // (entrance carriers: unchanged, see the reports)
+        const auto note_carrier = [&]() {
+            if (!closest_carrier || slot_rows.empty() || slot_rows.back()["target_slot"] != dst ||
+                slot_rows.back()["conversion"] != "source_animation") return;
+            auto& row = slot_rows.back();
+            row["carrier_choice"] = "closest_compatible_motion";
+            if (legacy_carrier && legacy_carrier != match_bases[dst]) {
+                row["earlier_carrier"] = legacy_carrier;
+                row["earlier_carrier_similarity_percent"] = motion_similarity(source_slot.m, legacy_carrier);
+            }
+            row["carrier_similarity_percent"] = motion_similarity(source_slot.m, match_bases[dst]);
+            row["carrier_submission_bit_matches_source"] = ((I.wm_flags(source_slot.m) ^ I.nm_flags(match_bases[dst])) & 0x0400) == 0;
+            {
+                const std::string source_name = I.get_name(I.WM_NAMES, source_slot.m - source_slot.m % 10);
+                const std::string carrier_name = I.get_name(I.NM_NAMES, match_bases[dst] - match_bases[dst] % 10);
+                const auto a = technique_words(source_name), b = technique_words(carrier_name);
+                const std::string label = technique_label(source_name);
+                row["carrier_confidence"] = !label.empty() && label != "none" && label == technique_label(carrier_name) ? "same_name" :
+                    std::any_of(a.begin(), a.end(), [&](const std::string& w) { return b.count(w) != 0; }) ? "same_technique_word" :
+                    row["carrier_similarity_percent"].get<int>() >= 70 ? "close_motion" : "low";
+            }
+            if (below_floor) {
+                row["review"] = "closest_native_taunt_below_confidence_floor";
+                row["closest_native_taunt"] = {{"target_move", below_floor_move}, {"score", below_floor},
+                    {"target_name", latin1_to_utf8(I.get_name(I.NM_NAMES, below_floor_move - below_floor_move % 10))}};
+            }
+        };
+        for (const int on : closest_carrier ? closest_first(from, dst, source_slot.m, exact_pack) : exact_pack)
             if (append_move(from, dst, source_slot, on, "primary")) { edit = { on, source_slot.f2, source_slot.f3, source_slot.f4 }; break; }
-        if (match_bases[dst]) continue;
+        if (match_bases[dst]) { note_carrier(); continue; }
 
         auto match_options = I.CAN_kind.at(dst);
         std::erase_if(match_options, [&](int move) { return encodable(move, categories); });
-        for (const int on : ranked(source_slot.m, match_options))
+        const auto match_order = ranked(source_slot.m, match_options);
+        for (const int on : closest_carrier ? closest_first(from, dst, source_slot.m, match_order) : match_order)
             if (append_move(from, dst, source_slot, on, "match_only_primary")) break;
+        note_carrier();
 
         int empty = encodable(0, categories) ? 0 : 0xFFFF;
         if (!encodable(empty, categories)) {
@@ -2007,6 +2189,30 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             { "source_name", latin1_to_utf8(I.get_name(I.WM_NAMES, source_slot.m - source_slot.m % 10)) },
             { "source_special", source_slot.f4 != 0 }, { "target_move", empty },
             { "reason", present(empty) ? "target_slot_requires_stock_engine_default" : "no_compatible_source_motion" } });
+        // (V3) An empty taunt or entrance slot: the closest No Mercy taunts of the slot's kind by motion, the record type
+        // not required. Reported for review only; the slot stays as the source data allows (empty).
+        const bool source_motion_known = source_slot.m < int(I.WM1.size()) && I.WM1[source_slot.m] > 0 &&
+            I.ok(I.WM1[source_slot.m] + 0x19DB);
+        if (v3 && dst >= 224 && dst <= 235) unsupported.back()["source_animation_available"] = source_motion_known;
+        if (v3 && dst >= 224 && dst <= 235 && source_motion_known) {
+            const Bytes source_motion = I.wfile(I.WM1[source_slot.m] + 0x19DB);
+            std::vector<std::pair<int, int>> near;
+            for (const int on : I.CAN_kind.at(dst)) {
+                if (!present(on) || on % 10 != source_slot.m % 10 || on >= int(I.NM1.size()) || I.NM1[on] <= 0) continue;
+                const Bytes* motion = target->get(I.NM1[on] + 0x3322);
+                if (const int score = motion ? taunt_motion_similarity(source_motion, *motion) : 0) near.emplace_back(score, on);
+            }
+            std::stable_sort(near.begin(), near.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+            ojson candidates = ojson::array();
+            for (const auto& [score, on] : near) {
+                if (candidates.size() == 3) break;
+                candidates.push_back({{"target_move", on}, {"score", score},
+                    {"target_name", latin1_to_utf8(I.get_name(I.NM_NAMES, on - on % 10))},
+                    {"same_record_type", I.wm_rec(source_slot.m) && I.nm_rec(on) && I.wm_rec(source_slot.m)[3] == I.nm_rec(on)[3]},
+                    {"applied", false}});
+            }
+            unsupported.back()["review_candidates"] = std::move(candidates);
+        }
     }
     for (int from = 0; from < 292; from++) {
         const auto& slot = source_slots[from];
@@ -2035,7 +2241,7 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             const Slot variant{ move, 0, 0, 0 };
             // These two reversal pairs use the stock type 0 instead of WM's
             // type 80. append_move still requires both files and all non-slot flags.
-            if (ecw && ((move == 342 && on == 16222) || (move == 622 && on == 552)) &&
+            if ((ecw || v3) && ((move == 342 && on == 16222) || (move == 622 && on == 552)) &&
                 I.wm_rec(move) && I.nm_rec(on) && I.wm_rec(move)[3] == 80 && I.nm_rec(on)[3] == 0 &&
                 append_move(source_entry, entry, variant, on, "derived", true)) continue;
             if (append_move(source_entry, entry, variant, on, "derived")) continue;
@@ -2137,8 +2343,10 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
             break;
         }
     }
+    // (V3 may have given slot 35's source animation a closer carrier than 340; the verified native pair is the same.)
     if (saturday && (fixes & SN_SIGNATURE_MOVES) && wrestler.id == 0x0201 && source_slots[35].m == 340 &&
-        match_bases[35] == 340 && !match_bases[36] && legal(35, 16220) &&
+        (match_bases[35] == 340 || (v3 && match_bases[35] && match_bases[35] != 16220)) && !match_bases[36] &&
+        legal(35, 16220) &&
         step_is(source_steps, 35, 36) && step_is(state_->target_steps, 35, 36) &&
         I.wm_rec(342) && I.wm_rec(342)[3] == 80 && I.nm_rec(16222) && I.nm_rec(16222)[3] == 0 &&
         compatible(340, 16220) && same_files({I.WM1[340] + 0x19DB, I.WM1[340] + 0x19DC}, I.NM1[16220] + 0x3322)) {
@@ -2160,10 +2368,12 @@ SaturdayNightMoves WmHackMoveConverter::convert(const WmRecord& wrestler, unsign
         for (const int slot : {70, 72}) {
             // Only the stock Edit Mode representation changes. The match keeps
             // Sid's original Jackknife on its existing source animation pair.
-            if (source_slots[slot].m != 1780 || packed_slots[slot].m != 1280 ||
-                match_ids[slot] != "own:saturday_night_1780_on_1280" || !legal(slot, 1570)) continue;
+            // (V3 may give the source animation a closer carrier than 1280; the Edit Mode choice is the same.)
+            const int carrier = packed_slots[slot].m;
+            if (source_slots[slot].m != 1780 || (carrier != 1280 && !v3) || carrier == 1570 ||
+                match_ids[slot] != strf("own:saturday_night_1780_on_%d", carrier) || !legal(slot, 1570)) continue;
             packed_slots[slot].m = 1570;
-            editor_fixes.push_back({{"slot", slot}, {"old", 1280}, {"new", 1570}});
+            editor_fixes.push_back({{"slot", slot}, {"old", carrier}, {"new", 1570}});
         }
     }
     if (saturday && (fixes & WM_HACK_POLISH_V2) && wrestler.id == 0x0902) {
@@ -2302,6 +2512,32 @@ Bytes saturday_night_packed_bytes(std::string_view text) {
     for (size_t i = 0; i < bytes.size(); ++i) bytes[i] = uint8_t(hex(text[2*i]) * 16 + hex(text[2*i+1]));
     return bytes;
 }
+}
+
+ojson WmHackMoveConverter::taunt_calibration() {
+    auto& I = state_->index;
+    const auto* target = I.N;
+    std::set<int> files;
+    for (int layout = 0; layout < 2; ++layout) {
+        I.read_target_slots(*I.EV, layout);
+        for (int slot = 227; slot <= 235; ++slot) {
+            if (!I.CAN_kind.count(slot)) continue;
+            for (const int move : I.CAN_kind.at(slot))
+                if (move > 0 && move < int(I.NM1.size()) && I.NM1[move] > 0) files.insert(I.NM1[move] + 0x3322);
+        }
+    }
+    I.read_target_slots(*I.EV, state_->layout < 0 ? 0 : state_->layout);
+    std::vector<const Bytes*> motions;
+    for (const int file : files)
+        if (const Bytes* motion = target->get(file)) motions.push_back(motion);
+    std::vector<long> histogram(101);
+    long identical = 0;
+    for (size_t a = 0; a < motions.size(); ++a)
+        for (size_t b = a + 1; b < motions.size(); ++b) {
+            if (*motions[a] == *motions[b]) { ++identical; continue; }
+            ++histogram[std::clamp(taunt_motion_similarity(*motions[a], *motions[b]), 0, 100)];
+        }
+    return { { "taunt_files", motions.size() }, { "identical_pairs_skipped", identical }, { "histogram", histogram } };
 }
 
 ojson WmHackMoveConverter::move_index() {

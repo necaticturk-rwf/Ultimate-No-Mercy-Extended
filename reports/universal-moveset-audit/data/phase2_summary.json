@@ -1,0 +1,447 @@
+{
+ "summary": {
+  "sn": {
+   "records": 58,
+   "transitions": {
+    "primary:identical_motion->identical_motion": 4437,
+    "primary:source_animation->closest_native_motion": 114,
+    "primary:source_animation->identical_motion": 448,
+    "primary:source_animation->source_animation": 2451,
+    "primary:target_engine_move->target_engine_move": 26,
+    "derived:identical_motion->identical_motion": 2614,
+    "derived:source_animation->identical_motion": 9,
+    "derived:source_animation->source_animation": 384
+   },
+   "counters": {
+    "unconv_before": 454,
+    "unconv_after": 454,
+    "review_candidate_slots": 0,
+    "carrier_changed": 726,
+    "submission_bit_differs": 49,
+    "special_carrier_changed": 46
+   },
+   "carrier_similarity_change": {
+    "better": 477,
+    "equal": 131,
+    "worse": 38
+   },
+   "carrier_similarity_median_before_after": [
+    58,
+    66
+   ],
+   "taunt_visible_before": {
+    "distinct": 31,
+    "top": "Angle 01",
+    "top_share": 0.372
+   },
+   "taunt_visible_after": {
+    "distinct": 94,
+    "top": "Taunt 001",
+    "top_share": 0.125
+   },
+   "native_closest_taunt_confidence": {
+    ">=80": 113,
+    "75-79": 1
+   }
+  },
+  "ecw": {
+   "records": 64,
+   "transitions": {
+    "primary:closest_native_motion->closest_native_motion": 18,
+    "primary:identical_motion->identical_motion": 6255,
+    "primary:source_animation->closest_native_motion": 150,
+    "primary:source_animation->source_animation": 2135,
+    "primary:target_engine_move->target_engine_move": 26,
+    "derived:identical_motion->identical_motion": 2865,
+    "derived:source_animation->identical_motion": 7,
+    "derived:source_animation->source_animation": 375
+   },
+   "counters": {
+    "unconv_before": 501,
+    "unconv_after": 501,
+    "review_candidate_slots": 0,
+    "carrier_changed": 434,
+    "special_carrier_changed": 35,
+    "submission_bit_differs": 40,
+    "taunt_review": 15,
+    "angle_carrier_removed": 5
+   },
+   "carrier_similarity_change": {
+    "better": 302,
+    "equal": 101,
+    "worse": 19
+   },
+   "carrier_similarity_median_before_after": [
+    30,
+    66
+   ],
+   "taunt_visible_before": {
+    "distinct": 81,
+    "top": "Austin",
+    "top_share": 0.149
+   },
+   "taunt_visible_after": {
+    "distinct": 84,
+    "top": "Taunt 008",
+    "top_share": 0.089
+   },
+   "native_closest_taunt_confidence": {
+    ">=80": 143,
+    "75-79": 7
+   }
+  },
+  "hulk": {
+   "records": 81,
+   "transitions": {
+    "primary:closest_native_motion->closest_native_motion": 240,
+    "primary:identical_motion->identical_motion": 6339,
+    "primary:source_animation->identical_motion": 242,
+    "primary:source_animation->source_animation": 3731,
+    "primary:target_engine_move->target_engine_move": 29,
+    "derived:identical_motion->identical_motion": 3498,
+    "derived:source_animation->identical_motion": 26,
+    "derived:source_animation->source_animation": 548,
+    "derived:unconverted->identical_motion": 25
+   },
+   "counters": {
+    "unconv_before": 716,
+    "unconv_after": 691,
+    "review_candidate_slots": 1,
+    "carrier_changed": 842,
+    "special_carrier_changed": 47,
+    "submission_bit_differs": 61
+   },
+   "carrier_similarity_change": {
+    "better": 554,
+    "equal": 120,
+    "worse": 67
+   },
+   "carrier_similarity_median_before_after": [
+    33,
+    66
+   ],
+   "taunt_visible_before": {
+    "distinct": 122,
+    "top": "Taunt 001",
+    "top_share": 0.096
+   },
+   "taunt_visible_after": {
+    "distinct": 122,
+    "top": "Taunt 001",
+    "top_share": 0.096
+   },
+   "native_closest_taunt_confidence": {
+    "<75 (Hulkamania 2.0 only)": 68,
+    ">=80": 172
+   }
+  }
+ },
+ "detail": {
+  "sn": {
+   "before_primary": {
+    "identical_motion": 4437,
+    "source_animation": 3013,
+    "target_engine_move": 26
+   },
+   "before_special": {
+    "identical_motion": 234,
+    "source_animation": 205
+   },
+   "before_entrance": {
+    "source_animation": 162,
+    "identical_motion": 12
+   },
+   "before_taunt": {
+    "source_animation": 391,
+    "identical_motion": 131
+   },
+   "before_taunt_angle": {
+    "source_animation": 194
+   },
+   "before_unconverted": {
+    "no_equivalent_slot_in_stock_packing_layout": 454
+   },
+   "after_primary": {
+    "identical_motion": 4885,
+    "source_animation": 2451,
+    "closest_native_motion": 114,
+    "target_engine_move": 26
+   },
+   "after_special": {
+    "identical_motion": 267,
+    "source_animation": 170,
+    "closest_native_motion": 2
+   },
+   "after_entrance": {
+    "source_animation": 162,
+    "identical_motion": 12
+   },
+   "after_taunt": {
+    "identical_motion": 408,
+    "closest_native_motion": 114
+   },
+   "after_unconverted": {
+    "no_equivalent_slot_in_stock_packing_layout": 454
+   },
+   "after_carrier_conf": {
+    "same_technique_word": 920,
+    "low": 578,
+    "same_name": 693,
+    "close_motion": 98
+   },
+   "after_special_carrier_conf": {
+    "same_name": 32,
+    "low": 70,
+    "same_technique_word": 61,
+    "close_motion": 7
+   }
+  },
+  "ecw": {
+   "before_primary": {
+    "identical_motion": 6255,
+    "source_animation": 2285,
+    "target_engine_move": 26,
+    "closest_native_motion": 18
+   },
+   "before_special": {
+    "identical_motion": 378,
+    "source_animation": 112,
+    "closest_native_motion": 3,
+    "target_engine_move": 1
+   },
+   "before_entrance": {
+    "source_animation": 163,
+    "identical_motion": 29
+   },
+   "before_taunt": {
+    "identical_motion": 409,
+    "source_animation": 167
+   },
+   "before_unconverted": {
+    "no_equivalent_slot_in_stock_packing_layout": 500,
+    "no_compatible_source_motion": 1
+   },
+   "after_primary": {
+    "identical_motion": 6255,
+    "source_animation": 2135,
+    "closest_native_motion": 168,
+    "target_engine_move": 26
+   },
+   "after_special": {
+    "identical_motion": 378,
+    "source_animation": 110,
+    "closest_native_motion": 5,
+    "target_engine_move": 1
+   },
+   "after_entrance": {
+    "source_animation": 163,
+    "identical_motion": 29
+   },
+   "after_taunt": {
+    "identical_motion": 409,
+    "closest_native_motion": 150,
+    "source_animation": 17
+   },
+   "after_unconverted": {
+    "no_equivalent_slot_in_stock_packing_layout": 500,
+    "no_compatible_source_motion": 1
+   },
+   "after_carrier_conf": {
+    "low": 362,
+    "same_name": 828,
+    "same_technique_word": 693,
+    "close_motion": 89
+   },
+   "after_special_carrier_conf": {
+    "low": 32,
+    "same_technique_word": 45,
+    "close_motion": 6,
+    "same_name": 27
+   },
+   "before_taunt_angle": {
+    "source_animation": 22
+   },
+   "after_taunt_angle": {
+    "source_animation": 8
+   }
+  },
+  "hulk": {
+   "before_primary": {
+    "identical_motion": 6339,
+    "source_animation": 3973,
+    "target_engine_move": 29,
+    "closest_native_motion": 240
+   },
+   "before_special": {
+    "identical_motion": 284,
+    "source_animation": 197,
+    "closest_native_motion": 6,
+    "target_engine_move": 2
+   },
+   "before_entrance": {
+    "source_animation": 197,
+    "identical_motion": 9
+   },
+   "before_taunt": {
+    "closest_native_motion": 240,
+    "identical_motion": 455
+   },
+   "before_unconverted": {
+    "no_compatible_source_motion": 78,
+    "no_equivalent_slot_in_stock_packing_layout": 610,
+    "derived_variant_needs_a_compatible_record": 28
+   },
+   "after_primary": {
+    "identical_motion": 6581,
+    "source_animation": 3731,
+    "target_engine_move": 29,
+    "closest_native_motion": 240
+   },
+   "after_special": {
+    "identical_motion": 301,
+    "source_animation": 180,
+    "closest_native_motion": 6,
+    "target_engine_move": 2
+   },
+   "after_entrance": {
+    "source_animation": 197,
+    "identical_motion": 9
+   },
+   "after_taunt": {
+    "closest_native_motion": 240,
+    "identical_motion": 455
+   },
+   "after_unconverted": {
+    "no_compatible_source_motion": 78,
+    "no_equivalent_slot_in_stock_packing_layout": 610,
+    "derived_variant_needs_a_compatible_record": 3
+   },
+   "after_carrier_conf": {
+    "same_technique_word": 1118,
+    "low": 1214,
+    "close_motion": 161,
+    "same_name": 1038
+   },
+   "after_special_carrier_conf": {
+    "same_technique_word": 48,
+    "low": 85,
+    "close_motion": 11,
+    "same_name": 33
+   },
+   "after_taunt_empty": {
+    "no_source_anim": 70,
+    "source_anim": 1
+   },
+   "after_derived_unres_moves": {
+    "342": 3
+   }
+  }
+ },
+ "calibration": {
+  "taunt_files": 436,
+  "identical_pairs_skipped": 8,
+  "histogram": [
+   56957,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   27,
+   55,
+   117,
+   179,
+   282,
+   420,
+   615,
+   900,
+   1229,
+   1701,
+   2138,
+   2457,
+   2910,
+   3181,
+   3397,
+   3414,
+   3186,
+   2759,
+   2404,
+   1997,
+   1477,
+   1185,
+   749,
+   475,
+   263,
+   151,
+   89,
+   45,
+   20,
+   9,
+   5,
+   4,
+   7,
+   1,
+   3,
+   0,
+   2,
+   1,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}
