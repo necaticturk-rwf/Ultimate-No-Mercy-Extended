@@ -1,0 +1,111 @@
+name: NMU Phase 1.1 - Windows update and full build kits
+on:
+  push:
+    branches: [feature/nmu-live-hud]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    if: github.ref == 'refs/heads/feature/nmu-live-hud'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Phase 1 archive for first-time adoption of an existing workspace
+      - name: Prepare verified Windows x64 build tools
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          function Get-CheckedFile($url, $name, $sha) {
+            Invoke-WebRequest -Uri $url -OutFile $name -MaximumRetryCount 2
+            if ((Get-FileHash -Algorithm SHA256 $name).Hash -ne $sha) { throw "Checksum mismatch for $name" }
+          }
+          New-Item -ItemType Directory kit | Out-Null
+          Get-CheckedFile 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip' 'kit/llvm.zip' '89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158'
+          Get-CheckedFile 'https://github.com/libsdl-org/SDL/releases/download/release-2.30.3/SDL2-devel-2.30.3-VC.zip' 'kit/sdl.zip' '89999a6f3dc8f5e4fb03aaea6b4ad01747d9a81690f9f9a0674806e750483a38'
+          Get-CheckedFile 'https://codeload.github.com/microsoft/DirectX-Headers/tar.gz/refs/tags/v1.614.1' 'dx.tar.gz' '344eb454c979ea68d8255d82c818bf7daf01f5109d26ac104f9911d18fae3b21'
+          Get-CheckedFile 'https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip' 'kit/cmake.zip' 'd163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836'
+          Get-CheckedFile 'https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip' 'kit/ninja.zip' 'f550fec705b6d6ff58f2db3c374c2277a37691678d6aba463adcbb129108467a'
+          Get-CheckedFile 'https://raw.githubusercontent.com/ninja-build/ninja/v1.12.1/COPYING' 'kit/ninja-LICENSE.txt' 'eb7e9ab9690124c5c9f42bdc81383d886a3dede26345b6ed15bbad7caf81f7ea'
+          Get-CheckedFile 'https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18%2B20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz' 'python.tar.gz' '4a00e4412e88a7fd2ca85331432f975f1da007e125b304a36c5b21a7a443bdfc'
+          tar -xf python.tar.gz -C kit
+          if ($LASTEXITCODE) { throw 'Python extraction failed' }
+          tar -xf dx.tar.gz
+          if ($LASTEXITCODE) { throw 'DirectX extraction failed' }
+          kit/python/python.exe -I -B -m zipfile -c kit/dx.zip DirectX-Headers-1.614.1
+          if ($LASTEXITCODE) { throw 'DirectX packaging failed' }
+      - name: Check isolation and compile the Windows tools and native renderer
+        shell: pwsh
+        run: |
+          $python = "$env:RUNNER_TEMP/kit/python/python.exe"
+          & $python -B -X utf8 tools/nmu_hud/local/test_local.py
+          if ($LASTEXITCODE) { throw 'Local build tests failed' }
+          & $python -B -X utf8 tools/nmu_hud/local/kit.py "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE) {
+            $log = "$env:RUNNER_TEMP/validate/compile.log"
+            if (Test-Path $log) {
+              Get-Content $log | Where-Object { $_ -match '(?i)error|failed' } | Select-Object -Last 4 | ForEach-Object { Write-Output "::error::$($_.Substring(0,[Math]::Min(400,$_.Length)))" }
+            }
+            throw 'Windows kit validation failed'
+          }
+      - name: Test PowerShell entry point and rejection of incompatible inputs
+        shell: powershell
+        run: |
+          $t = $env:RUNNER_TEMP
+          $game = New-Item -Type Directory "$t\incompatible"
+          $work = "$t\must-not-exist"
+          try {
+            & "$t\kit\Build-NMU.ps1" -GameDir $game.FullName -CheckOnly
+            throw 'Unexpected success'
+          } catch {
+            if ($_.Exception.Message -notlike 'NMU islemi tamamlanamadi*') { throw }
+          }
+          try {
+            & "$t\kit\Build-NMU.ps1" -GameDir $game.FullName -WorkDir $work -GenerateOnly
+            throw 'Unexpected success'
+          } catch {
+            if ($_.Exception.Message -notlike 'NMU islemi tamamlanamadi*') { throw }
+          }
+          if ((Test-Path $work) -or (Get-ChildItem $game.FullName -Force)) { throw 'Unexpected write' }
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NMU-Phase1-Windows-x64-Local-Build-Kit
+          path: ${{ runner.temp }}/kit/
+          if-no-files-found: error
+          compression-level: 1
+      - name: Verify incremental builds and rollbacks and package the update
+        shell: pwsh
+        run: |
+          $t = $env:RUNNER_TEMP
+          $python = "$t/kit/python/python.exe"
+          $env:PATH = "$t\validate\llvm-mingw-20261202-ucrt-x86_64\bin;$t\validate;$env:PATH"
+          & $python -B -X utf8 tools/nmu_hud/local/test_update.py 2>&1 | Tee-Object -FilePath "$t/update-tests.log"
+          if ($LASTEXITCODE) {
+            Get-Content "$t/update-tests.log" | Select-Object -Last 18 | ForEach-Object { Write-Output "::error::$_" }
+            throw 'Update tests failed'
+          }
+          & $python -B -X utf8 tools/nmu_hud/local/package_update.py
+          if ($LASTEXITCODE) { throw 'Update package failed' }
+      - name: Check the offline PowerShell launcher on an unrelated folder
+        shell: powershell
+        run: |
+          $t = $env:RUNNER_TEMP
+          $ErrorActionPreference = "Continue"
+          $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$t\update\Update-NMU.ps1" -WorkDir "$t\incompatible" -CheckOnly 2>&1 | Out-String
+          if (-not $LASTEXITCODE -or $out -notmatch 'Test-NMU.cmd' -or (Get-ChildItem "$t\incompatible" -Force)) {
+            Write-Output "::error::$($out -replace '[\r\n]', ' ')"
+            throw 'Update launcher failed its safety check'
+          }
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NMU-Phase1.1-Windows-x64-Update
+          path: ${{ runner.temp }}/update/
+          if-no-files-found: error
+          compression-level: 6

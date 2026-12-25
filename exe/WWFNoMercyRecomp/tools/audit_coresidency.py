@@ -64,6 +64,47 @@ for m in re.finditer(r'\{ name = "(\w+)", vram = (0x[0-9A-Fa-f]+)', dump):
 def covering(v):
     return [n for n, vr, sz in sections if vr <= v < vr + sz]
 
+def six_origins():
+    """Recover execution context for the port's overlay-specific replacements.
+
+    The code lives in rwblob, but each replacement runs with the overlay that
+    jumped to it resident. Check the actual J/JAL sites before using that fact.
+    See six-engine/work/kb/context.md and build_rom.py (rw_col_result).
+    """
+    import tomllib
+    from pathlib import Path
+    table = (Path(ROOT) / 'src/main/six_rompatch.h').read_text(encoding='utf-8')
+    blob = {}
+    mapped = []
+    for s in tomllib.loads(dump)['section']:
+        if s['name'] == 'rwblob':
+            blob = {f['vram']: f['name'] for f in s['functions']}
+        else:
+            mapped.append(s)
+    required = {
+        'rw_800DFED0': {('ovl_e', 0x800DFED0)},
+        'rw_800E0D20': {('ovl_e', 0x800E0D20)},
+        'rw_800EC484': {('ovl_e', 0x800EC484)},
+        'rw_800EDCF4': {('ovl_e', 0x800EDCF4)},
+        'rw_800EDE48': {('ovl_a', 0x800EDE48)},
+        'rw_80117438': {('ovl_e', 0x80117438)},
+        'rw_80118A20': {('ovl_e', 0x80118A20)},
+        'rw_col_result': {('ovl_c', 0x8011FED4), ('ovl_c', 0x80138EFC)},
+    }
+    sites = defaultdict(set)
+    for off, word in re.findall(r'\{\s*(0x\w+),\s*(0x\w+)\s*\}', table):
+        off, word = int(off, 16), int(word, 16)
+        dest = blob.get(0x80000000 | ((word & 0x03FFFFFF) << 2))
+        if word >> 26 in (2, 3) and dest in required:
+            for s in mapped:
+                if 0 <= off - s['rom'] < s['size']:
+                    sites[dest].add((s['name'], s['vram'] + off - s['rom']))
+    if sites != required:
+        sys.exit('Unexpected six-engine call sites. Review rwblob execution contexts.')
+    return {name: next(iter(calls))[0] for name, calls in sites.items()}
+
+origins = six_origins() if '--six-engine' in sys.argv else {}
+
 call_re = re.compile(r'^\s{4,8}(func_([0-9A-Fa-f]{8})\w*)\(rdram, ctx\);', re.M)
 func_re = re.compile(r'RECOMP_FUNC void (\w+)\(uint8_t\* rdram, recomp_context\* ctx\) \{(.*?)^;\}',
                      re.S | re.M)
@@ -82,6 +123,13 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'RecompiledFuncs', 'funcs_*.c'))
                 continue
         for cm in call_re.finditer(body):
             target = int(cm.group(2), 16)
+            if caller in origins and OVERLAYS.intersection(covering(target)):
+                # Require the bound symbol itself to belong to the active overlay.
+                # The generic audit below also checks every other co-resident slot.
+                csec = origins[caller]
+                if name2sec.get(cm.group(1)) != csec:
+                    print('VIOLATION %s bound to %s outside %s' % (caller, cm.group(1), csec))
+                    violations += 1
             for osec in covering(target):
                 if ident(osec) == ident(csec):
                     continue

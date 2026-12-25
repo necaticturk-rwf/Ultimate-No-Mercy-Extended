@@ -26,6 +26,7 @@
 #include "ultramodern/ultra64.h"
 #include "ultramodern/ultramodern.hpp"
 #include "arcade_host.h"
+#include "nmu_hud/input.h"
 #include "arcade_startup_status.h"   // (startup 2026-11-19)
 #include "arcade_platform.h"
 #include "nm_replay.h"                     // [replay 2026-11-14]
@@ -422,6 +423,7 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
     if (window == nullptr) {
         exit_error("Failed to create window: %s\n", SDL_GetError());
     }
+    if (!nm_headless()) nmu::start(window, arcade::program_folder());
 #if defined(_WIN32)
     SDL_SysWMinfo wmInfo;
     SDL_VERSION(&wmInfo.version);
